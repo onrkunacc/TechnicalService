@@ -1,0 +1,35 @@
+﻿
+@{
+    ViewData["Title"] = "Eğitim Sertifikası";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Sertifika Oluştur</h2>
+
+<form asp-action="CreateCertificate" method="post">
+    <div class="mb-3">
+        <label for="isim" class="form-label">İsim:</label>
+        <input type="text" name="isim" class="form-control" required placeholder="Ad ve Soyad" />
+    </div>
+    <div class="mb-3">
+        <label for="cihaz" class="form-label">Cihaz:</label>
+        <input type="text" name="cihaz" class="form-control" required placeholder="Cihaz Adı" />
+    </div>
+    <div class="mb-3">
+        <label for="tarih" class="form-label">Tarih:</label>
+        <input type="date" name="tarih" class="form-control" required />
+    </div>
+    <div class="mb-3">
+        <label for="trainer" class="form-label">Trainer:</label>
+        <input type="text" name="trainer" class="form-control" required placeholder="Eğitimci Adı" />
+    </div>
+    <div class="mb-3">
+        <label for="sertifikaNo" class="form-label">Sertifika No:</label>
+        <input type="text" name="sertifikaNo" class="form-control" required placeholder="Sertifika Numarası" />
+    </div>
+    <div class="mb-3">
+        <label for="kurum" class="form-label">Kurum:</label>
+        <input type="text" name="kurum" class="form-control" required placeholder="Kurum Adı" />
+    </div>
+    <button type="submit" class="btn btn-success w-100">Oluştur</button>
+</form>

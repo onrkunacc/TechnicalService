@@ -1,0 +1,76 @@
+﻿body {
+    font-family: 'Poppins', sans-serif;
+    background: #f4f6f9;
+}
+
+#auth {
+    display: flex;
+    height: 100vh;
+    justify-content: center;
+    align-items: center;
+    background: #f4f6f9;
+}
+
+.login-box {
+    width: 100%;
+    max-width: 420px;
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+    .login-box h1 {
+        font-weight: 600;
+        font-size: 24px;
+        color: #333;
+    }
+
+    .login-box p {
+        color: #777;
+        margin-bottom: 20px;
+    }
+
+.form-control {
+    background: #f4f6f9;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    padding: 10px 15px;
+    font-size: 16px;
+}
+
+    .form-control:focus {
+        border-color: #3A77FF;
+        box-shadow: none;
+    }
+
+.btn-primary {
+    background-color: #3A77FF;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 15px;
+    font-size: 18px;
+    width: 100%;
+}
+
+.form-group {
+    position: relative;
+}
+
+    .form-group .form-control-icon {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #777;
+    }
+
+.login-box .footer {
+    margin-top: 20px;
+    text-align: center;
+}
+
+.footer span {
+    color: #3A77FF;
+    cursor: pointer;
+}

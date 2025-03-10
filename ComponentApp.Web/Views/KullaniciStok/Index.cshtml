@@ -1,0 +1,108 @@
+﻿@model List<Kullanici_Stok>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sol taraf: Kullanıcı Listesi -->
+        <div class="col-md-4">
+            <h3>Kullanıcılar</h3>
+            <ul class="list-group">
+                @foreach (var kullanici in ViewBag.Kullanicilar)
+                {
+                    <li class="list-group-item @((ViewBag.KullaniciId == kullanici.KullaniciId) ? "active" : "")">
+                        <a href="@Url.Action("Index", new { kullaniciId = kullanici.KullaniciId })" class="text-dark">
+                            @kullanici.Isim @kullanici.Soyisim
+                        </a>
+                    </li>
+                }
+            </ul>
+        </div>
+
+        <!-- Sağ taraf: Seçili Kullanıcının Stok Detayları -->
+        <div class="col-md-8">
+            <h3>Kullanıcının Stok Durumu</h3>
+            @if (Model != null && Model.Any())
+            {
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Parça Adı</th>
+                            <th>Parça Seri No</th>
+                            <th>Adet</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.ParcaAdi</td>
+                                <td>@item.ParcaSeriNo</td>
+                                <td>@item.Adet</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <p>Bu kullanıcının elinde herhangi bir stok bulunmamaktadır.</p>
+            }
+
+            <br />
+            <br />
+
+            <!-- Parça Ekle Formu -->
+            <h4>Kullanıcıya Parça Ekle</h4>
+            <form asp-action="KullaniciyaParcaEkle" method="post">
+                <input type="hidden" name="KullaniciId" value="@ViewBag.KullaniciId" />
+
+                <div class="form-group">
+                    <label for="ParcaSeriNo">Parça Seç</label>
+                    <select name="ParcaSeriNo" class="form-control" required>
+                        @foreach (var stokParca in ViewBag.StokParcalar)
+                        {
+                            <option value="@stokParca.ParcaSeriNo">@stokParca.ParcaAdi (@stokParca.ParcaSeriNo)</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="Adet">Adet</label>
+                    <input type="number" name="Adet" class="form-control" required />
+                </div>
+                <button type="submit" class="btn btn-primary">Ekle</button>
+            </form>
+            <br />
+            <br />
+
+            <!-- Parça Çıkarma Formu -->
+            <h4>Kullanıcıdan Parça Çıkar</h4>
+            <form asp-action="KullaniciyaParcaCikar" method="post">
+                <input type="hidden" name="KullaniciId" value="@ViewBag.KullaniciId" />
+                <div class="form-group">
+                    <label for="ParcaSeriNo">Parça Seri No</label>
+                    <input type="text" name="ParcaSeriNo" class="form-control" required />
+                </div>
+                <div class="form-group">
+                    <label for="Adet">Adet</label>
+                    <input type="number" name="Adet" class="form-control" required />
+                </div>
+                <button type="submit" class="btn btn-danger">Çıkar</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["ErrorMessage"]
+    </div>
+}

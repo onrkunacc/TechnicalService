@@ -1,0 +1,58 @@
+﻿@model LoginViewModel
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giriş Yap - Özem Tıbbi Cihazlar</title>
+    <!-- Font and Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="~/css/style.css"/>
+    
+</head>
+<body>
+    <div id="auth">
+        <div class="login-box">
+            <h1 style="text-align:center">Giriş yap</h1>
+            <p style="text-align:center">Lütfen giriş yapınız.</p>
+
+            <form method="post" asp-action="Login">
+                <div class="form-group">
+                    <input type="text" name="username" class="form-control" placeholder="Kullanıcı Adı" required>
+                    <div class="form-control-icon">
+                        <i class="fas fa-user"></i>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <input type="password" name="password" class="form-control" placeholder="Şifre" required>
+                    <div class="form-control-icon">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Giriş Yap</button>
+            </form>
+
+            @if (ViewBag.Message != null)
+            {
+                <div class="alert alert-danger mt-3">
+                    <p>@ViewBag.Message</p>
+                </div>
+            }
+          
+        </div>
+    </div>
+
+    <!-- Bootstrap JS and dependencies -->
+    <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
+</body>
+</html>

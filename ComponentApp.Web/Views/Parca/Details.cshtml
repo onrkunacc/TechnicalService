@@ -1,0 +1,52 @@
+﻿@model ComponentApp.Data.Models.Istek
+
+@{
+    ViewBag.Title = "Parça Detayları";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Parça Detayları</h2>
+@* 
+<div class="form-group">
+    <label>Parça No</label>
+    <input value="@Model.ParcaNo" class="form-control" readonly />
+</div>
+
+<div class="form-group">
+    <label>Parça Tanımı</label>
+    <input value="@Model.ParcaTanimi" class="form-control" readonly />
+</div> *@
+
+<div class="form-group">
+    <label>Maliyet</label>
+    <input value="@Model.Cost" class="form-control" readonly />
+</div>
+
+<div class="form-group">
+    <label>Kargo Adı</label>
+    <input value="@Model.KargoAdi" class="form-control" readonly />
+</div>
+
+<div class="form-group">
+    <label>Adet</label>
+    <input value="@Model.Adet" class="form-control" readonly />
+</div>
+
+<div class="form-group">
+    <label>Geldi Mi?</label>
+    <input value="@(Model.GeldiMi ? "Evet" : "Hayır")" class="form-control" readonly />
+</div>
+
+@if (Model.GeldiMi)
+{
+    <div class="form-group">
+        <label>Geldiği Tarih</label>
+        <input value="@Model.TarihSaat?.ToString("yyyy-MM-dd HH:mm:ss")" class="form-control" readonly />
+    </div>
+
+    <div class="form-group">
+        <label>Geldi Olarak İşaretleyen Kullanıcı</label>
+        <input value="@Model.GeldiKullanici?.KullaniciAdi" class="form-control" readonly />
+    </div>
+}
+

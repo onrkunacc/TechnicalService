@@ -1,0 +1,104 @@
+﻿@model IstekViewModel
+
+@{
+    ViewBag.Title = "Yeni İstek Formu";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="alert alert-success" id="successMessage" style="display:none;">
+    İstek başarıyla oluşturuldu!
+</div>
+
+<div class="alert alert-danger" id="errorMessage" style="display:none;">
+    <ul id="errorList"></ul>
+</div>
+
+<h2>Yeni İstek Formu</h2>
+
+<form asp-controller="Istek" asp-action="Create" method="post" novalidate>
+    <div class="form-group">
+        <label for="IsteyenKullaniciId">İstek Yapan Kullanıcı</label>
+        <select asp-for="IsteyenKullaniciId" class="form-control">
+            <option value="">Kullanıcı Seçin</option>
+            @foreach (var kullanici in Model.Kullanicilar)
+            {
+                <option value="@kullanici.Value">@kullanici.Text</option>
+            }
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="ParcaId">Parça Seçin</label>
+        <select asp-for="ParcaId" class="form-control">
+            <option value="">Parça Seçin</option>
+            @foreach (var parca in Model.Parcalar)
+            {
+                <option value="@parca.Value">@parca.Text</option>
+            }
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="HastaneId">Hastane Seçin</label>
+        <select asp-for="HastaneId" class="form-control">
+            <option value="">Hastane Seçin</option>
+            @foreach (var hastane in Model.Hastaneler)
+            {
+                <option value="@hastane.Value">@hastane.Text</option>
+            }
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="AksiyonId">Aksiyon Seçin</label>
+        <select asp-for="AksiyonId" class="form-control">
+            <option value="">Aksiyon Seçin</option>
+            @foreach (var aksiyon in Model.Aksiyonlar)
+            {
+                <option value="@aksiyon.Value">@aksiyon.Text</option>
+            }
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="CihazId">Cihaz Seri No</label>
+        <select asp-for="CihazId" class="form-control">
+            <option value="">Cihaz Seçin</option>
+            @foreach (var cihaz in Model.Cihazlar)
+            {
+                <option value="@cihaz.Value">@cihaz.Text</option>
+            }
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="Adet">Adet</label>
+        <input asp-for="Adet" class="form-control" type="number" min="1" />
+    </div>
+
+    <div class="form-group">
+        <label for="Aciklama">Açıklama</label>
+        <textarea asp-for="Aciklama" class="form-control" rows="3"></textarea>
+    </div>
+
+    <div class="form-group">
+        <label for="CmsTicketNo">CMS Ticket No</label>
+        <input asp-for="CmsTicketNo" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label for="KargoAdi">Kargo Adı</label>
+        <input asp-for="KargoAdi" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label for="FseStok">FSE/STOK</label>
+        <input asp-for="FseStok" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label for="Cost">Maliyet</label>
+        <input asp-for="Cost" class="form-control" type="number" step="0.01" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">İstek Yap</button>
+</form>
