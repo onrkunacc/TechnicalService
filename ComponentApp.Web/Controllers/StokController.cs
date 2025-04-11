@@ -1,43 +1,113 @@
 ﻿using ComponentApp.Services.Interfaces;
+using ComponentApp.Services.Services;
+using ComponentApp.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace ComponentApp.Web.Controllers
 {
     public class StokController : Controller
     {
         private readonly IStokService _stokService;
+        private readonly IParcaService _parcaService;
 
-        public StokController(IStokService stokService)
+        public StokController(IStokService stokService, IParcaService parcaService)
         {
             _stokService = stokService;
+            _parcaService = parcaService;
+
         }
 
         public IActionResult Index()
         {
-            if (HttpContext.Session.GetString("UserId") == null)
-            {
-                return RedirectToAction("Login", "Auth");
-            }
-
             var stoklar = _stokService.GetAll();
             return View(stoklar);
         }
 
-        [HttpPost]
-        public IActionResult ParcaEkleCikar(string ParcaAdi, string ParcaSeriNo, int Adet, string action)
+        public IActionResult YeniParca()
         {
-            if (action == "Ekle")
+            var model = new YeniParcaViewModel
             {
-                _stokService.ParcaEkle(ParcaAdi, ParcaSeriNo, Adet);
-                TempData["SuccessMessage"] = "Parça başarıyla eklendi!";
-            }
-            else if (action == "Çıkar")
+                Parcalar = _parcaService.GetAllParcalar().Select(p => new SelectListItem
+                {
+                    Value = p.ParcaId.ToString(),
+                    Text = $"{p.ParcaTanimi} ({p.ParcaNo})"
+                }).ToList(),
+                Stoklar = _stokService.GetAll()
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+        public IActionResult YeniParca(int? ParcaId, string ParcaSeriNo, int Adet, string ActionType)
+        {
+            try
             {
-                _stokService.ParcaCikar(ParcaSeriNo, Adet);
-                TempData["SuccessMessage"] = "Parça başarıyla çıkarıldı!";
+                if (string.IsNullOrWhiteSpace(ParcaSeriNo) || Adet <= 0)
+                {
+                    TempData["ErrorMessage"] = "Lütfen geçerli değerler girin.";
+                    return RedirectToAction("YeniParca");
+                }
+
+                if (ActionType == "Ekle")
+                {
+                    if (ParcaId == null)
+                    {
+                        TempData["ErrorMessage"] = "Parça seçilmedi.";
+                        return RedirectToAction("YeniParca");
+                    }
+
+                    var parca = _parcaService.GetParcaById(ParcaId.Value);
+                    if (parca == null)
+                    {
+                        TempData["ErrorMessage"] = "Seçilen parça bulunamadı.";
+                        return RedirectToAction("YeniParca");
+                    }
+
+                    _stokService.ParcaEkle(parca.ParcaTanimi, ParcaSeriNo, Adet);
+                    TempData["SuccessMessage"] = "Parça başarıyla eklendi!";
+                }
+                else if (ActionType == "Cikar")
+                {
+                    _stokService.ParcaCikar(ParcaSeriNo, Adet);
+                    TempData["SuccessMessage"] = "Parça başarıyla çıkarıldı!";
+                }
+
+                return RedirectToAction("Index");
             }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = "Hata oluştu: " + ex.Message;
+                return RedirectToAction("YeniParca");
+            }
+        }
+
+        [HttpPost]
+        public IActionResult GuncelleAdet(string seriNo, string islem)
+        {
+            if (string.IsNullOrEmpty(seriNo)) return RedirectToAction("Index");
+
+            if (islem == "arttir")
+                _stokService.ParcaEkle("", seriNo, 1);
+            else if (islem == "azalt")
+                _stokService.ParcaCikar(seriNo, 1);
 
             return RedirectToAction("Index");
+        }
+
+        [HttpGet]
+        public JsonResult GetParcaNo(int parcaId)
+        {
+            var parca = _parcaService.GetParcaById(parcaId);
+            if (parca == null)
+                return Json(new { success = false });
+
+            return Json(new
+            {
+                success = true,
+                parcaNo = parca.ParcaNo
+            });
         }
     }
 }

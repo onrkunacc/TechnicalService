@@ -14,11 +14,12 @@ namespace ComponentApp.Services.Services
     {
         private readonly IRepository<Parca> _parcaRepository;
         private readonly IRepository<Istek> _istekRepository;
-
-        public ParcaService(IRepository<Parca> parcaRepository, IRepository<Istek> istekRepository)
+        private readonly IRepository<Stok_Parcalar> _stokParcaRepository;
+        public ParcaService(IRepository<Parca> parcaRepository, IRepository<Istek> istekRepository,IRepository<Stok_Parcalar> stokParcaRepository)
         {
             _parcaRepository = parcaRepository;
             _istekRepository = istekRepository;
+            _stokParcaRepository = stokParcaRepository;
 
         }
 
@@ -57,5 +58,11 @@ namespace ComponentApp.Services.Services
         {
             _parcaRepository.Update(parca);
         }
+
+        public List<Stok_Parcalar> GetStokParcalar()
+        {
+            return _stokParcaRepository.GetAll().ToList();
+        }
+
     }
 }

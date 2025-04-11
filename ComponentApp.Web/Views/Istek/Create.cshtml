@@ -5,100 +5,164 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<div class="alert alert-success" id="successMessage" style="display:none;">
-    İstek başarıyla oluşturuldu!
+<h2 class="mb-4">Yeni İstek Formu</h2>
+
+<div class="container">
+    <div class="alert alert-success d-none" id="successMessage">İstek başarıyla oluşturuldu!</div>
+    <div class="alert alert-danger d-none" id="errorMessage">
+        <ul id="errorList" class="mb-0"></ul>
+    </div>
+
+    <form asp-controller="Istek" asp-action="Create" method="post" novalidate>
+        <div class="row g-3">
+
+            <div class="col-12 col-md-6">
+                <label asp-for="IsteyenKullaniciId" class="form-label">İstek Yapan Kullanıcı</label>
+                <select asp-for="IsteyenKullaniciId" class="form-select">
+                    <option value="">Kullanıcı Seçin</option>
+                    @foreach (var kullanici in Model.Kullanicilar)
+                    {
+                        <option value="@kullanici.Value">@kullanici.Text</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-8 col-md-5">
+                <label asp-for="ParcaId" class="form-label">Parça Seçin</label>
+                <select asp-for="ParcaId" class="form-select" id="parcaDropdown">
+                    <option value="">Parça Seçin</option>
+                    @foreach (var parca in Model.Parcalar)
+                    {
+                        <option value="@parca.Value">@parca.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="col-4 col-md-1 d-flex align-items-end">
+                <button type="button" class="btn btn-outline-info w-100" onclick="stokKontrolAc()">Stok Kontrol</button>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label asp-for="HastaneId" class="form-label">Hastane Seçin</label>
+                <select asp-for="HastaneId" class="form-select">
+                    <option value="">Hastane Seçin</option>
+                    @foreach (var hastane in Model.Hastaneler)
+                    {
+                        <option value="@hastane.Value">@hastane.Text</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label asp-for="AksiyonId" class="form-label">Aksiyon Seçin</label>
+                <select asp-for="AksiyonId" class="form-select">
+                    <option value="">Aksiyon Seçin</option>
+                    @foreach (var aksiyon in Model.Aksiyonlar)
+                    {
+                        <option value="@aksiyon.Value">@aksiyon.Text</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label asp-for="CihazId" class="form-label">Cihaz Seri No</label>
+                <select asp-for="CihazId" class="form-select">
+                    <option value="">Cihaz Seçin</option>
+                    @foreach (var cihaz in Model.Cihazlar)
+                    {
+                        <option value="@cihaz.Value">@cihaz.Text</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label asp-for="Adet" class="form-label">Adet</label>
+                <input asp-for="Adet" type="number" min="1" class="form-control" />
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Aciklama" class="form-label">Açıklama</label>
+                <textarea asp-for="Aciklama" class="form-control" rows="3"></textarea>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label asp-for="CmsTicketNo" class="form-label">CMS Ticket No</label>
+                <input asp-for="CmsTicketNo" class="form-control" />
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label asp-for="KargoAdi" class="form-label">Kargo Adı</label>
+                <input asp-for="KargoAdi" class="form-control" />
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label asp-for="FseStok" class="form-label">FSE/STOK</label>
+                <input asp-for="FseStok" class="form-control" />
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label asp-for="Cost" class="form-label">Maliyet</label>
+                <input asp-for="Cost" type="number" step="0.01" class="form-control" />
+            </div>
+
+            <div class="col-12 text-end">
+                <button type="submit" class="btn btn-primary">İstek Yap</button>
+            </div>
+        </div>
+    </form>
 </div>
 
-<div class="alert alert-danger" id="errorMessage" style="display:none;">
-    <ul id="errorList"></ul>
+<!-- Modal -->
+<div class="modal fade" id="stokModal" tabindex="-1" aria-labelledby="stokModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Stok Durumu</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body" id="stokModalBody">
+                <div class="text-center">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Yükleniyor...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
-<h2>Yeni İstek Formu</h2>
+@section Scripts {
+    <script>
+        function stokKontrolAc() {
+            const parcaId = document.getElementById("parcaDropdown").value;
+            const modalBody = document.getElementById("stokModalBody");
+            modalBody.innerHTML = `<div class="text-center"><div class="spinner-border" role="status"><span class="visually-hidden">Yükleniyor...</span></div></div>`;
 
-<form asp-controller="Istek" asp-action="Create" method="post" novalidate>
-    <div class="form-group">
-        <label for="IsteyenKullaniciId">İstek Yapan Kullanıcı</label>
-        <select asp-for="IsteyenKullaniciId" class="form-control">
-            <option value="">Kullanıcı Seçin</option>
-            @foreach (var kullanici in Model.Kullanicilar)
-            {
-                <option value="@kullanici.Value">@kullanici.Text</option>
+            if (!parcaId) {
+                modalBody.innerHTML = `<div class="alert alert-warning mt-2">Lütfen önce bir parça seçin.</div>`;
+                new bootstrap.Modal(document.getElementById('stokModal')).show();
+                return;
             }
-        </select>
-    </div>
-    <div class="form-group">
-        <label for="ParcaId">Parça Seçin</label>
-        <select asp-for="ParcaId" class="form-control">
-            <option value="">Parça Seçin</option>
-            @foreach (var parca in Model.Parcalar)
-            {
-                <option value="@parca.Value">@parca.Text</option>
-            }
-        </select>
-    </div>
 
-    <div class="form-group">
-        <label for="HastaneId">Hastane Seçin</label>
-        <select asp-for="HastaneId" class="form-control">
-            <option value="">Hastane Seçin</option>
-            @foreach (var hastane in Model.Hastaneler)
-            {
-                <option value="@hastane.Value">@hastane.Text</option>
-            }
-        </select>
-    </div>
+            fetch(`/Istek/GetStokDurumu?parcaId=${parcaId}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (!data.success || !data.stoklar.length) {
+                        modalBody.innerHTML = `<div class="alert alert-danger">Bu parçaya ait stok bilgisi bulunamadı.</div>`;
+                    } else {
+                        let html = `<table class="table table-striped">
+                            <thead><tr><th>Parça Adı</th><th>Seri No</th><th>Adet</th></tr></thead><tbody>`;
+                        data.stoklar.forEach(p => {
+                            html += `<tr><td>${p.parcaAdi}</td><td>${p.parcaSeriNo}</td><td>${p.adet}</td></tr>`;
+                        });
+                        html += `</tbody></table>`;
+                        modalBody.innerHTML = html;
+                    }
+                })
+                .catch(() => {
+                    modalBody.innerHTML = `<div class="alert alert-danger">Stok bilgisi alınamadı.</div>`;
+                });
 
-    <div class="form-group">
-        <label for="AksiyonId">Aksiyon Seçin</label>
-        <select asp-for="AksiyonId" class="form-control">
-            <option value="">Aksiyon Seçin</option>
-            @foreach (var aksiyon in Model.Aksiyonlar)
-            {
-                <option value="@aksiyon.Value">@aksiyon.Text</option>
-            }
-        </select>
-    </div>
-
-    <div class="form-group">
-        <label for="CihazId">Cihaz Seri No</label>
-        <select asp-for="CihazId" class="form-control">
-            <option value="">Cihaz Seçin</option>
-            @foreach (var cihaz in Model.Cihazlar)
-            {
-                <option value="@cihaz.Value">@cihaz.Text</option>
-            }
-        </select>
-    </div>
-
-    <div class="form-group">
-        <label for="Adet">Adet</label>
-        <input asp-for="Adet" class="form-control" type="number" min="1" />
-    </div>
-
-    <div class="form-group">
-        <label for="Aciklama">Açıklama</label>
-        <textarea asp-for="Aciklama" class="form-control" rows="3"></textarea>
-    </div>
-
-    <div class="form-group">
-        <label for="CmsTicketNo">CMS Ticket No</label>
-        <input asp-for="CmsTicketNo" class="form-control" />
-    </div>
-
-    <div class="form-group">
-        <label for="KargoAdi">Kargo Adı</label>
-        <input asp-for="KargoAdi" class="form-control" />
-    </div>
-
-    <div class="form-group">
-        <label for="FseStok">FSE/STOK</label>
-        <input asp-for="FseStok" class="form-control" />
-    </div>
-
-    <div class="form-group">
-        <label for="Cost">Maliyet</label>
-        <input asp-for="Cost" class="form-control" type="number" step="0.01" />
-    </div>
-
-    <button type="submit" class="btn btn-primary">İstek Yap</button>
-</form>
+            new bootstrap.Modal(document.getElementById('stokModal')).show();
+        }
+    </script>
+}

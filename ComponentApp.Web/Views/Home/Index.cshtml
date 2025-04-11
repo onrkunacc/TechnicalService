@@ -1,108 +1,101 @@
 ﻿@model IEnumerable<ComponentApp.Web.ViewModels.HomeIstekViewModel>
-
 @{
     ViewBag.Title = "Kargosu Gelmeyen Parçalar";
+    Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<h2>Kargosu Gelmeyen Parçalar</h2>
+<div class="container py-4">
+    <h2 class="mb-4">Kargosu Gelmeyen Parçalar</h2>
 
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>Parça No</th>
-            <th>Parça Tanımı</th>
-            <th>Adet</th>
-            <th>Hastane Adı</th>
-            <th>Seri No</th>
-            <th>İsteyen Kişi</th>
-            <th>Aksiyon</th>
-            <th>Kargo Adı</th>
-            <th>FSE/STOK</th>
-            <th>CMS Ticket No</th>
-            <th>Tarih/Saat</th>
-            <th>Maliyet</th>
-            <th>Geldi Mi?</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var istek in Model)
-        {
-            <tr>
-                <td>@istek.ParcaNo</td>
-                <td>@istek.ParcaTanimi</td>
-                <td>@istek.Adet</td>
-                <td>@istek.HastaneAdi</td>
-                <td>@istek.SeriNo</td>
-                <td>@istek.IsteyenKullaniciAdi</td>
-                <td>@istek.AksiyonTanimi</td>
-                <td>@istek.KargoAdi</td>
-                <td>@istek.FseStok</td>
-                <td>@istek.CmsTicketNo</td>
-                <td>@istek.TarihSaat</td>
-                <td>@istek.Cost $</td>
-                <td>
-                    <input type="checkbox" class="geldigeldiCheckbox" data-id="@istek.IstekId" @(istek.GeldiMi ? "checked" : "") />
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered align-middle text-center">
+            <thead class="table-light">
+                <tr>
+                    <th>Parça No</th>
+                    <th>Parça Tanımı</th>
+                    <th>Adet</th>
+                    <th>Hastane</th>
+                    <th>Seri No</th>
+                    <th>İsteyen</th>
+                    <th>Aksiyon</th>
+                    <th>Kargo</th>
+                    <th>FSE/STOK</th>
+                    <th>CMS Ticket</th>
+                    <th>Tarih/Saat</th>
+                    <th>Maliyet</th>
+                    <th>Geldi Mi?</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var istek in Model)
+                {
+                    <tr>
+                        <td>@istek.ParcaNo</td>
+                        <td>@istek.ParcaTanimi</td>
+                        <td>@istek.Adet</td>
+                        <td>@istek.HastaneAdi</td>
+                        <td>@istek.SeriNo</td>
+                        <td>@istek.IsteyenKullaniciAdi</td>
+                        <td>@istek.AksiyonTanimi</td>
+                        <td>@istek.KargoAdi</td>
+                        <td>@istek.FseStok</td>
+                        <td>@istek.CmsTicketNo</td>
+                        <td>@istek.TarihSaat</td>
+                        <td>@istek.Cost $</td>
+                        <td>
+                            <input type="checkbox" class="geldigeldiCheckbox form-check-input" data-id="@istek.IstekId" @(istek.GeldiMi ? "checked" : "") />
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
 
 <!-- Modal -->
 <div class="modal fade" id="parcaGeldiModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog" role="document">
+    <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down" role="document">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalLabel">Parça Geldi Bilgisi</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <form id="geldiMiForm" method="post" action="@Url.Action("UpdateParcaGeldi")">
-                    <input type="hidden" id="IstekId" name="id" />
-                    <div class="form-group">
-                        <label for="GeldiKullaniciAdi">Gelen Parça Teslim Alan Kişi</label>
+            <form id="geldiMiForm" method="post" action="@Url.Action("UpdateParcaGeldi")">
+                <input type="hidden" id="IstekId" name="id" />
+                <div class="modal-header">
+                    <h5 class="modal-title">Parça Geldi Bilgisi</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="GeldiKullaniciAdi" class="form-label">Teslim Alan Kişi</label>
                         <input type="text" class="form-control" id="GeldiKullaniciAdi" name="GeldiKullaniciAdi" required />
                     </div>
-                    <div class="form-group">
-                        <label for="GeldiTarih">Geldiği Tarih</label>
-                        <input type="date" class="form-control" id="GeldiTarih" name="GeldiTarih" required />
+                    <div class="mb-3 row">
+                        <div class="col-6">
+                            <label for="GeldiTarih" class="form-label">Geldiği Tarih</label>
+                            <input type="date" class="form-control" id="GeldiTarih" name="GeldiTarih" required />
+                        </div>
+                        <div class="col-6">
+                            <label for="GeldiSaat" class="form-label">Saat</label>
+                            <input type="time" class="form-control" id="GeldiSaat" name="GeldiSaat" required />
+                        </div>
                     </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Kapat</button>
-                <button type="button" class="btn btn-primary" id="saveGeldiMi">Kaydet</button>
-            </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-primary" id="saveGeldiMi">Kaydet</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
 
 @section Scripts {
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-
     <script>
-        $(document).ready(function () {
-            var isSubmitting = false;
-
-            // Checkbox'a tıklanınca modal'ı aç
-            $('.geldigeldiCheckbox').on('change', function () {
-                var istekId = $(this).data('id');
-                $('#IstekId').val(istekId); // Hidden input'a istek ID'sini koy
-                $('#parcaGeldiModal').modal('show');
-            });
-
-            // Modal'daki "Kaydet" butonuna tıklanınca formu submit et
-            $('#saveGeldiMi').off('click').on('click', function () {
-                $('#geldiMiForm').submit(); // Formu gönder
-                $(this).prop('disabled', true); // Çift tıklamayı önlemek için butonu devre dışı bırak
-            });
-
-            // Form submit işleminden sonra isSubmitting'i tekrar false yapalım
-            $('#geldiMiForm').on('submit', function () {
-                isSubmitting = false; // Form gönderildiğinde flag'i sıfırla
+        document.addEventListener("DOMContentLoaded", function () {
+            document.querySelectorAll(".geldigeldiCheckbox").forEach(chk => {
+                chk.addEventListener("change", function () {
+                    const id = this.dataset.id;
+                    document.getElementById("IstekId").value = id;
+                    new bootstrap.Modal(document.getElementById("parcaGeldiModal")).show();
+                });
             });
         });
     </script>

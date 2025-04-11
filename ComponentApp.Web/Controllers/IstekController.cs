@@ -175,6 +175,37 @@ namespace ComponentApp.Web.Controllers
             return Json(aksiyonlar);
         }
 
+        [HttpGet]
+        public JsonResult GetStokDurumu(int parcaId)
+        {
+            try
+            {
+                // Önce parça bilgilerini bul
+                var parca = _parcaService.GetParcaById(parcaId);
+                if (parca == null)
+                {
+                    return Json(new { success = false, message = "Parça bulunamadı." });
+                }
+
+                var stoklar = _parcaService.GetStokParcalar()
+                    .Where(p => p.ParcaAdi.Trim().ToLower() == parca.ParcaTanimi.Trim().ToLower()
+                             && p.ParcaSeriNo.Trim().ToLower() == parca.ParcaNo.Trim().ToLower())
+                    .Select(p => new
+                    {
+                        parcaAdi = p.ParcaAdi,
+                        parcaSeriNo = p.ParcaSeriNo,
+                        adet = p.Adet
+                    }).ToList();
+
+                return Json(new { success = true, stoklar });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+
 
     }
 }

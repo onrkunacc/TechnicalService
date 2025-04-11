@@ -29,6 +29,12 @@ namespace ComponentApp.Web.Controllers
             return View(parcalar);
         }
 
+        [HttpGet]
+        public IActionResult Create() 
+        {
+            return View();        
+        }
+
         [HttpPost]
         public IActionResult Create(Parca parca)
         {

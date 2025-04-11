@@ -12,5 +12,6 @@ namespace ComponentApp.Services.Interfaces
         void UpdateParca(Parca parca);
         void DeleteParcaById(int id);
         void AddIstek(Istek istek);
+        List<Stok_Parcalar> GetStokParcalar();
     }
 }

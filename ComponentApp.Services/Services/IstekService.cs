@@ -50,34 +50,39 @@ namespace ComponentApp.Services.Services
 
         public void UpdateIstek(Istek istek)
         {
-           
-
             _istekRepository.Update(istek);
 
             // Eğer parça geldi olarak işaretlenmişse
             if (istek.GeldiMi == true)
             {
-                // Geçmiş İstekler tablosuna ekle
-                var gecmisIstek = new GecmisIstek
-                {
-                    ParcaNo = istek.Parca.ParcaNo,
-                    ParcaTanimi = istek.Parca.ParcaTanimi,
-                    Adet = istek.Adet,
-                    HastaneAdi = istek.Hastane.HastaneAdi,
-                    SeriNo = istek.Cihaz?.SeriNo ?? "Bilinmiyor",  // Cihaz null olabilir, kontrol ekleyin
-                    IsteyenKullaniciAdi = istek.IsteyenKullanici.KullaniciAdi,
-                    AksiyonTanimi = istek.Aksiyon.AksiyonTanimi,
-                    KargoAdi = istek.KargoAdi,
-                    FseStok = istek.FseStok,
-                    CmsTicketNo = istek.CmsTicketNo,
-                    TarihSaat = istek.TarihSaat ?? DateTime.Now,
-                    Cost = istek.Cost,
-                    GeldiMi = true,
-                    GeldiTarih = DateTime.Now,
-                    GeldiKullaniciAdi = "Kullanıcı Adı Buraya" // Giriş yapan kullanıcıyı ekle
-                };
+                // **Çift kaydı önlemek için önce kontrol yap!**
+                var existingGecmisIstek = _gecmisIstekRepository.GetAll()
+                    .FirstOrDefault(g => g.IstekId == istek.IstekId);
 
-                _gecmisIstekRepository.Add(gecmisIstek);
+                if (existingGecmisIstek == null) // Eğer zaten varsa, yeniden ekleme
+                {
+                    var gecmisIstek = new GecmisIstek
+                    {
+                        IstekId = istek.IstekId,
+                        ParcaNo = istek.Parca.ParcaNo,
+                        ParcaTanimi = istek.Parca.ParcaTanimi,
+                        Adet = istek.Adet,
+                        HastaneAdi = istek.Hastane.HastaneAdi,
+                        SeriNo = istek.Cihaz?.SeriNo ?? "Bilinmiyor",
+                        IsteyenKullaniciAdi = istek.IsteyenKullanici.KullaniciAdi,
+                        AksiyonTanimi = istek.Aksiyon.AksiyonTanimi,
+                        KargoAdi = istek.KargoAdi,
+                        FseStok = istek.FseStok,
+                        CmsTicketNo = istek.CmsTicketNo,
+                        TarihSaat = istek.TarihSaat ?? DateTime.Now,
+                        Cost = istek.Cost,
+                        GeldiMi = true,
+                        GeldiTarih = DateTime.Now,
+                        GeldiKullaniciAdi = "Kullanıcı Adı Buraya"
+                    };
+
+                    _gecmisIstekRepository.Add(gecmisIstek);
+                }
             }
 
             _istekRepository.Save();

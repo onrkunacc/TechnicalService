@@ -1,0 +1,103 @@
+﻿@model ComponentApp.Web.ViewModels.YeniParcaViewModel
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Stok Parça Yönetim";
+}
+
+<div class="container py-4">
+    <h3 class="mb-4">Stok Parça Yönetim</h3>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="row g-4">
+
+        <!-- PARÇA EKLE FORMU -->
+        <div class="col-12 col-md-6">
+            <h5>Parça Ekle</h5>
+            <form asp-action="YeniParca" method="post">
+                <input type="hidden" name="ActionType" value="Ekle" />
+                <div class="mb-3">
+                    <label class="form-label">Parça Seçin</label>
+                    <select name="ParcaId" class="form-select" required>
+                        <option value="">Parça Seçin</option>
+                        @foreach (var parca in Model.Parcalar)
+                        {
+                            <option value="@parca.Value">@parca.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Parça Seri No</label>
+                    <input type="text" name="ParcaSeriNo" id="parcaNoInput" class="form-control" readonly />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Adet</label>
+                    <input type="number" name="Adet" class="form-control" min="1" required />
+                </div>
+                <button type="submit" class="btn btn-primary">Parça Ekle</button>
+            </form>
+        </div>
+
+        <!-- PARÇA ÇIKAR FORMU -->
+        <div class="col-12 col-md-6">
+            <h5>Parça Çıkar</h5>
+            <form asp-action="YeniParca" method="post">
+                <input type="hidden" name="ActionType" value="Cikar" />
+                <div class="mb-3">
+                    <label class="form-label">Stoktan Parça Seçin</label>
+                    <select name="ParcaSeriNo" class="form-select" required>
+                        <option value="">Parça Seçin</option>
+                        @foreach (var stok in Model.Stoklar)
+                        {
+                            <option value="@stok.ParcaSeriNo">@stok.ParcaAdi (@stok.ParcaSeriNo)</option>
+                        }
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Adet</label>
+                    <input type="number" name="Adet" class="form-control" min="1" required />
+                </div>
+                <button type="submit" class="btn btn-danger">Parça Çıkar</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a href="@Url.Action("Index")" class="btn btn-secondary">Geri Dön</a>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const parcaDropdown = document.querySelector("select[name='ParcaId']");
+            const parcaNoInput = document.getElementById("parcaNoInput");
+
+            parcaDropdown.addEventListener("change", function () {
+                const selectedId = this.value;
+                if (!selectedId) {
+                    parcaNoInput.value = "";
+                    return;
+                }
+
+                fetch(`/Stok/GetParcaNo?parcaId=${selectedId}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            parcaNoInput.value = data.parcaNo;
+                        } else {
+                            parcaNoInput.value = "";
+                        }
+                    });
+            });
+        });
+    </script>
+}

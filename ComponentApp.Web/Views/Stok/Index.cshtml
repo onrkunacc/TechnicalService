@@ -1,56 +1,50 @@
 ﻿@model List<Stok_Parcalar>
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Stok Yönetimi";
 }
 
-<h2>Teknik Servis Stok Yönetimi</h2>
-<br />
-<br />
-<table class="table">
-    <thead>
-        <tr>
-            <th>Parça Adı</th>
-            <th>Parça Seri No</th>
-            <th>Adet</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
+<div class="container py-4">
+    <h2 class="mb-4">Teknik Servis Stok Yönetimi</h2>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    <table class="table table-hover table-bordered">
+        <thead class="table-light">
             <tr>
-                <td>@item.ParcaAdi</td>
-                <td>@item.ParcaSeriNo</td>
-                <td>@item.Adet</td>
+                <th>Parça Adı</th>
+                <th>Parça Seri No</th>
+                <th class="text-center">Adet</th>
+                <th class="text-center">İşlem</th>
             </tr>
-        }
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.ParcaAdi</td>
+                    <td>@item.ParcaSeriNo</td>
+                    <td class="text-center">@item.Adet</td>
+                    <td class="text-center">
+                        <form asp-action="GuncelleAdet" method="post" class="d-inline">
+                            <input type="hidden" name="seriNo" value="@item.ParcaSeriNo" />
+                            <button type="submit" name="islem" value="arttir" class="btn btn-sm btn-success">+</button>
+                            <button type="submit" name="islem" value="azalt" class="btn btn-sm btn-danger">-</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
 
-<br />
-<br />
-<br />
-
-<h3>Parça Ekle / Çıkar</h3>
-<form asp-action="ParcaEkleCikar" method="post">
-    <div class="form-group">
-        <label for="ParcaAdi">Parça Adı</label>
-        <input type="text" name="ParcaAdi" class="form-control" required />
+    <div class="text-end">
+        <a href="@Url.Action("YeniParca")" class="btn btn-primary">Yeni Parça Ekle / Çıkar</a>
     </div>
-    <div class="form-group">
-        <label for="ParcaSeriNo">Parça Seri No</label>
-        <input type="text" name="ParcaSeriNo" class="form-control" required />
-    </div>
-    <div class="form-group">
-        <label for="Adet">Adet</label>
-        <input type="number" name="Adet" class="form-control" required />
-    </div>
-    <button type="submit" name="action" value="Ekle" class="btn btn-primary">Parça Ekle</button>
-    <button type="submit" name="action" value="Çıkar" class="btn btn-danger">Parça Çıkar</button>
-</form>
-
-@if (TempData["SuccessMessage"] != null)
-{
-    <div class="alert alert-success mt-3">
-        @TempData["SuccessMessage"]
-    </div>
-}
+</div>

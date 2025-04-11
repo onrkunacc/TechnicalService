@@ -45,7 +45,7 @@ namespace ComponentApp.Web.Controllers
                         ParcaTanimi = i.Parca != null ? i.Parca.ParcaTanimi : "Bilinmiyor",
                         Adet = i.Adet,
                         HastaneAdi = i.Hastane != null ? i.Hastane.HastaneAdi : "Bilinmiyor",
-                        SeriNo = i.Parca != null && i.Parca.Cihaz != null ? i.Parca.Cihaz.SeriNo : "Bilinmiyor",
+                        SeriNo = i.Cihaz != null ? i.Cihaz.SeriNo : "Bilinmiyor",
                         IsteyenKullaniciAdi = i.IsteyenKullanici != null ? i.IsteyenKullanici.KullaniciAdi : "Bilinmiyor",
                         AksiyonTanimi = i.Aksiyon != null ? i.Aksiyon.AksiyonTanimi : "Bilinmiyor",
                         KargoAdi = i.KargoAdi,
@@ -65,70 +65,57 @@ namespace ComponentApp.Web.Controllers
             }
 
         }
+
         [HttpPost]
-        public IActionResult UpdateParcaGeldi(int id, string GeldiKullaniciAdi, DateTime GeldiTarih)
+        public IActionResult UpdateParcaGeldi(int id, string GeldiKullaniciAdi, DateTime GeldiTarih, string GeldiSaat)
         {
-            using (var transaction = _context.Database.BeginTransaction(System.Data.IsolationLevel.ReadCommitted))
+            using var transaction = _context.Database.BeginTransaction();
+            try
             {
-                try
+                var istek = _istekService.GetIstekById(id);
+                if (istek == null) return BadRequest("Ýstek bulunamadý.");
+
+                var saatParca = TimeSpan.TryParse(GeldiSaat, out var saat) ? saat : TimeSpan.Zero;
+                var tamZaman = GeldiTarih.Date + saatParca;
+
+                if (_gecmisIstekService.GetByIstekId(id) != null)
+                    return BadRequest("Bu istek zaten geçmiþ isteklere eklenmiþ.");
+
+                istek.GeldiMi = true;
+                istek.TarihSaat = DateTime.Now;
+
+                _gecmisIstekService.AddGecmisIstek(new GecmisIstek
                 {
-                    var istek = _istekService.GetIstekById(id);
-                    if (istek == null)
-                    {
-                        return BadRequest("Ýstek bulunamadý.");
-                    }
+                    IstekId = id,
+                    ParcaNo = istek.Parca.ParcaNo,
+                    ParcaTanimi = istek.Parca.ParcaTanimi,
+                    Adet = istek.Adet,
+                    HastaneAdi = istek.Hastane.HastaneAdi,
+                    SeriNo = istek.Cihaz?.SeriNo ?? "Bilinmiyor",
+                    IsteyenKullaniciAdi = istek.IsteyenKullanici.KullaniciAdi,
+                    AksiyonTanimi = istek.Aksiyon.AksiyonTanimi,
+                    KargoAdi = istek.KargoAdi,
+                    FseStok = istek.FseStok,
+                    CmsTicketNo = istek.CmsTicketNo,
+                    TarihSaat = istek.TarihSaat ?? DateTime.Now,
+                    Cost = istek.Cost,
+                    GeldiMi = true,
+                    GeldiTarih = tamZaman,
+                    GeldiKullaniciAdi = GeldiKullaniciAdi
+                });
 
-                    if (istek.Parca == null || istek.Hastane == null || istek.Aksiyon == null || istek.IsteyenKullanici == null)
-                    {
-                        return BadRequest("Eksik iliþkili veriler var.");
-                    }
-
-                    // **Bu istek zaten geçmiþ isteklere eklenmiþ mi?**
-                    var existingGecmisIstek = _gecmisIstekService.GetByIstekId(istek.IstekId);
-                    if (existingGecmisIstek != null)
-                    {
-                        return BadRequest("Bu istek zaten geçmiþ isteklere eklenmiþ.");
-                    }
-
-                    // Güncelleme iþlemi
-                    istek.GeldiMi = true;
-                    istek.TarihSaat = DateTime.Now;
-
-                    // Yeni geçmiþ istek oluþtur ve ekle
-                    var gecmisIstek = new GecmisIstek
-                    {
-                        IstekId = istek.IstekId,
-                        ParcaNo = istek.Parca.ParcaNo,
-                        ParcaTanimi = istek.Parca.ParcaTanimi,
-                        Adet = istek.Adet,
-                        HastaneAdi = istek.Hastane.HastaneAdi,
-                        SeriNo = istek.Parca.Cihaz?.SeriNo ?? "Bilinmiyor",
-                        IsteyenKullaniciAdi = istek.IsteyenKullanici.KullaniciAdi,
-                        AksiyonTanimi = istek.Aksiyon.AksiyonTanimi,
-                        KargoAdi = istek.KargoAdi,
-                        FseStok = istek.FseStok,
-                        CmsTicketNo = istek.CmsTicketNo,
-                        TarihSaat = istek.TarihSaat ?? DateTime.Now,
-                        Cost = istek.Cost,
-                        GeldiMi = true,
-                        GeldiTarih = GeldiTarih,
-                        GeldiKullaniciAdi = GeldiKullaniciAdi
-                    };
-
-                    _gecmisIstekService.AddGecmisIstek(gecmisIstek);
-                    _istekService.UpdateIstek(istek);
-
-                    transaction.Commit();
-                    return RedirectToAction("Index");
-                }
-                catch (Exception ex)
-                {
-                    transaction.Rollback();
-                    Console.WriteLine("Hata: " + ex.Message);
-                    return RedirectToAction("Error", "Home");
-                }
+                _istekService.UpdateIstek(istek);
+                transaction.Commit();
+                return RedirectToAction("Index");
+            }
+            catch (Exception ex)
+            {
+                transaction.Rollback();
+                Console.WriteLine("Hata: " + ex.Message);
+                return RedirectToAction("Error", "Home");
             }
         }
+
 
         public IActionResult Error()
         {
