@@ -46,7 +46,9 @@ namespace ComponentApp.Web.Controllers
                         Adet = i.Adet,
                         HastaneAdi = i.Hastane != null ? i.Hastane.HastaneAdi : "Bilinmiyor",
                         SeriNo = i.Cihaz != null ? i.Cihaz.SeriNo : "Bilinmiyor",
-                        IsteyenKullaniciAdi = i.IsteyenKullanici != null ? i.IsteyenKullanici.KullaniciAdi : "Bilinmiyor",
+                        IsteyenKullaniciAdi = i.IsteyenKullanici != null
+                            ? $"{i.IsteyenKullanici.Isim} {i.IsteyenKullanici.Soyisim}"
+                            : "Bilinmiyor",
                         AksiyonTanimi = i.Aksiyon != null ? i.Aksiyon.AksiyonTanimi : "Bilinmiyor",
                         KargoAdi = i.KargoAdi,
                         FseStok = i.FseStok,

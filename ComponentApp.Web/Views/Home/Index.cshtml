@@ -5,12 +5,24 @@
 }
 
 <div class="container py-4">
-    <h2 class="mb-4">Kargosu Gelmeyen Parçalar</h2>
+    <h2 class="mb-4 text-center">Kargosu Gelmeyen Parçalar</h2>
+
+    <!-- Butonlar -->
+    <div class="mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <button class="btn btn-outline-primary" id="secModuBtn">✔️ Satır Seç</button>
+        <div id="exportButtons" class="d-none d-flex flex-wrap gap-2">
+            <button class="btn btn-success" id="exportExcel">📊 Excel</button>
+            <button class="btn btn-danger" id="exportPDF">📄 PDF</button>
+            <button class="btn btn-info" id="exportPNG">🖼️ PNG</button>
+            <button class="btn btn-warning" id="copyTableHTML">📋 Kopyala (Mail)</button>
+        </div>
+    </div>
 
     <div class="table-responsive">
-        <table class="table table-striped table-bordered align-middle text-center">
+        <table class="table table-striped table-bordered align-middle text-center" id="istekTable">
             <thead class="table-light">
                 <tr>
+                    <th class="d-none select-mode-col">✔</th>
                     <th>Parça No</th>
                     <th>Parça Tanımı</th>
                     <th>Adet</th>
@@ -30,6 +42,9 @@
                 @foreach (var istek in Model)
                 {
                     <tr>
+                        <td class="d-none select-mode-col">
+                            <input type="checkbox" class="row-check form-check-input" />
+                        </td>
                         <td>@istek.ParcaNo</td>
                         <td>@istek.ParcaTanimi</td>
                         <td>@istek.Adet</td>
@@ -52,9 +67,9 @@
     </div>
 </div>
 
-<!-- Modal -->
-<div class="modal fade" id="parcaGeldiModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down" role="document">
+<!-- Geldi Mi Modal -->
+<div class="modal fade" id="parcaGeldiModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
         <div class="modal-content">
             <form id="geldiMiForm" method="post" action="@Url.Action("UpdateParcaGeldi")">
                 <input type="hidden" id="IstekId" name="id" />
@@ -64,23 +79,23 @@
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
-                        <label for="GeldiKullaniciAdi" class="form-label">Teslim Alan Kişi</label>
+                        <label class="form-label">Teslim Alan Kişi</label>
                         <input type="text" class="form-control" id="GeldiKullaniciAdi" name="GeldiKullaniciAdi" required />
                     </div>
-                    <div class="mb-3 row">
-                        <div class="col-6">
-                            <label for="GeldiTarih" class="form-label">Geldiği Tarih</label>
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label">Geldiği Tarih</label>
                             <input type="date" class="form-control" id="GeldiTarih" name="GeldiTarih" required />
                         </div>
-                        <div class="col-6">
-                            <label for="GeldiSaat" class="form-label">Saat</label>
+                        <div class="col-6 mb-3">
+                            <label class="form-label">Saat</label>
                             <input type="time" class="form-control" id="GeldiSaat" name="GeldiSaat" required />
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
-                    <button type="submit" class="btn btn-primary" id="saveGeldiMi">Kaydet</button>
+                    <button type="submit" class="btn btn-primary">Kaydet</button>
                 </div>
             </form>
         </div>
@@ -88,15 +103,84 @@
 </div>
 
 @section Scripts {
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            document.querySelectorAll(".geldigeldiCheckbox").forEach(chk => {
-                chk.addEventListener("change", function () {
-                    const id = this.dataset.id;
-                    document.getElementById("IstekId").value = id;
-                    new bootstrap.Modal(document.getElementById("parcaGeldiModal")).show();
-                });
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        document.querySelectorAll(".geldigeldiCheckbox").forEach(chk => {
+            chk.addEventListener("change", function () {
+                document.getElementById("IstekId").value = this.dataset.id;
+                new bootstrap.Modal(document.getElementById("parcaGeldiModal")).show();
             });
         });
-    </script>
+
+        const secModuBtn = document.getElementById("secModuBtn");
+        const exportButtons = document.getElementById("exportButtons");
+
+        secModuBtn.addEventListener("click", () => {
+            document.querySelectorAll(".select-mode-col").forEach(e => e.classList.toggle("d-none"));
+            exportButtons.classList.toggle("d-none");
+        });
+
+        function getSelectedRows() {
+            return [...document.querySelectorAll(".row-check:checked")].map(chk => chk.closest("tr"));
+        }
+
+        document.getElementById("exportExcel").addEventListener("click", () => {
+            const wb = XLSX.utils.book_new();
+            const data = getSelectedRows().map(row => [...row.children].slice(1).map(td => td.innerText.trim()));
+            const headers = [...document.querySelectorAll("thead tr th")].slice(1).map(th => th.innerText.trim());
+            const ws = XLSX.utils.aoa_to_sheet([headers, ...data]);
+            XLSX.utils.book_append_sheet(wb, ws, "Istekler");
+            XLSX.writeFile(wb, "istekler.xlsx");
+        });
+
+        document.getElementById("exportPDF").addEventListener("click", () => {
+            html2canvas(document.querySelector("#istekTable")).then(canvas => {
+                const pdf = new jspdf.jsPDF();
+                const imgData = canvas.toDataURL("image/png");
+                pdf.addImage(imgData, 'PNG', 10, 10, 190, 0);
+                pdf.save("istekler.pdf");
+            });
+        });
+
+        document.getElementById("exportPNG").addEventListener("click", () => {
+            html2canvas(document.querySelector("#istekTable")).then(canvas => {
+                const link = document.createElement("a");
+                link.download = "istekler.png";
+                link.href = canvas.toDataURL();
+                link.click();
+            });
+        });
+
+        document.getElementById("copyTableHTML").addEventListener("click", () => {
+            const rows = getSelectedRows();
+            if (rows.length === 0) {
+                alert("Lütfen en az bir satır seçin.");
+                return;
+            }
+
+            const headers = [...document.querySelectorAll("thead tr th")].slice(1);
+            let html = `<table border="1" cellpadding="5" style="border-collapse: collapse; font-family: Arial; font-size: 14px;">`;
+            html += `<tr style="background-color:#cce6ff;">${headers.map(th => `<th>${th.innerText}</th>`).join("")}</tr>`;
+            rows.forEach(tr => {
+                html += `<tr>${[...tr.children].slice(1).map(td => `<td>${td.innerText}</td>`).join("")}</tr>`;
+            });
+            html += `</table>`;
+
+            // Kopyalama için ClipboardItem kullanımı (HTML olarak)
+            const blob = new Blob([html], { type: "text/html" });
+            const data = [new ClipboardItem({ "text/html": blob })];
+
+            navigator.clipboard.write(data).then(() => {
+                alert("📋 HTML tablo başarıyla kopyalandı, e-posta içerisine yapıştırabilirsiniz.");
+            }).catch(err => {
+                console.error("Clipboard hatası:", err);
+                alert("Kopyalama başarısız oldu.");
+            });
+        });
+    });
+</script>
 }

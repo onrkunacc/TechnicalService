@@ -1,10 +1,13 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Spire.Doc;
+using System;
 
 namespace ComponentApp.Web.Controllers
 {
     public class CertificateController : Controller
     {
+        private static readonly object _certLock = new object();
+
         [HttpGet]
         public IActionResult CreateCertificate()
         {
@@ -12,27 +15,40 @@ namespace ComponentApp.Web.Controllers
         }
 
         [HttpPost]
-        public IActionResult CreateCertificate(string isim, string cihaz, string tarih, string trainer, string sertifikaNo, string kurum)
+        public IActionResult CreateCertificate(string isim, string cihaz, string tarih, string trainer, string kurum)
         {
-            // Gerekli parametrelerin boş olup olmadığını kontrol ediyoruz
             if (string.IsNullOrEmpty(isim) || string.IsNullOrEmpty(cihaz) || string.IsNullOrEmpty(tarih) ||
-                string.IsNullOrEmpty(trainer) || string.IsNullOrEmpty(sertifikaNo) || string.IsNullOrEmpty(kurum))
+                string.IsNullOrEmpty(trainer) || string.IsNullOrEmpty(kurum))
             {
                 throw new ArgumentException("Gerekli parametreler eksik.");
             }
 
+            string sertifikaNo;
+            var counterPath = Path.Combine(Directory.GetCurrentDirectory(),"cert_counter.txt");
 
-            var docPath = Path.Combine(Directory.GetCurrentDirectory(), "Templates", "CertificateTemplate.doc");
-
-            if (!System.IO.File.Exists(docPath))
+            lock (_certLock)
             {
-                throw new FileNotFoundException("Belge bulunamadı: " + docPath);
+                int sonNumara = 1204;
+                if (System.IO.File.Exists(counterPath))
+                {
+                    var text = System.IO.File.ReadAllText(counterPath);
+                    int.TryParse(text, out sonNumara);
+                }
+
+                int yeniSertifikaNo = sonNumara + 1;
+                System.IO.File.WriteAllText(counterPath, yeniSertifikaNo.ToString());
+                sertifikaNo = yeniSertifikaNo.ToString();
             }
+
+
+            // Word şablonu
+            var docPath = Path.Combine(Directory.GetCurrentDirectory(), "Templates", "CertificateTemplate.doc");
+            if (!System.IO.File.Exists(docPath))
+                throw new FileNotFoundException("Şablon bulunamadı: " + docPath);
 
             Document doc = new Document();
             doc.LoadFromFile(docPath);
 
-            // Yer tutucuları parametrelerle değiştiriyoruz
             doc.Replace("{İsim}", isim, true, true);
             doc.Replace("{Cihaz}", cihaz, true, true);
             doc.Replace("{Tarih}", tarih, true, true);
@@ -40,20 +56,13 @@ namespace ComponentApp.Web.Controllers
             doc.Replace("{SertifikaNo}", sertifikaNo, true, true);
             doc.Replace("{Kurum}", kurum, true, true);
 
-            // wwwroot/certificates klasörünü kontrol ediyoruz
-            var certificatesFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/certificates");
+            // Geçici PDF oluştur
+            var tempPdfPath = Path.Combine(Path.GetTempPath(), $"{sertifikaNo}_Certificate_{isim}.pdf");
+            doc.SaveToFile(tempPdfPath, FileFormat.PDF);
 
-            if (!Directory.Exists(certificatesFolder))
-            {
-                Directory.CreateDirectory(certificatesFolder);
-            }
+            var fileBytes = System.IO.File.ReadAllBytes(tempPdfPath);
+            System.IO.File.Delete(tempPdfPath);
 
-            // PDF olarak kaydetme
-            var pdfFilePath = Path.Combine(certificatesFolder, $"{sertifikaNo}_Certificate_{isim}.pdf");
-            doc.SaveToFile(pdfFilePath, Spire.Doc.FileFormat.PDF);
-
-            // PDF dosyasını indiriyoruz
-            var fileBytes = System.IO.File.ReadAllBytes(pdfFilePath);
             return File(fileBytes, "application/pdf", $"{sertifikaNo}_Certificate_{isim}.pdf");
         }
     }
