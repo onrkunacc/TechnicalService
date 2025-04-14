@@ -47,6 +47,34 @@ namespace ComponentApp.Web.Controllers
 
         }
 
+        [HttpGet]
+        public IActionResult Edit(int id)
+        {
+            var parca = _parcaService.GetParcaById(id);
+            if (parca == null)
+            {
+                return NotFound();
+            }
+            return View(parca);
+        }
+
+        [HttpPost]
+        public IActionResult Edit(int id, Parca parca)
+        {
+            if (id != parca.ParcaId)
+            {
+                return BadRequest();
+            }
+
+            if (ModelState.IsValid)
+            {
+                _parcaService.UpdateParca(parca);
+                return RedirectToAction("Index");
+            }
+            return View(parca);
+        }
+
+
         public IActionResult Delete(int id)
         {
             var parca = _parcaService.GetParcaById(id);
@@ -66,5 +94,7 @@ namespace ComponentApp.Web.Controllers
             _parcaService.DeleteParcaById(id);
             return RedirectToAction("Index");
         }
+
+
     }
 }

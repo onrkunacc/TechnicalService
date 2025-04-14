@@ -1,0 +1,22 @@
+﻿@model ComponentApp.Data.Models.Parca
+@{
+    ViewData["Title"] = "Parça Düzenle";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <h3>🛠️ Parça Bilgisi Düzenle</h3>
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="ParcaId" />
+        <div class="mb-3">
+            <label asp-for="ParcaNo" class="form-label">Parça No</label>
+            <input asp-for="ParcaNo" class="form-control" required />
+        </div>
+        <div class="mb-3">
+            <label asp-for="ParcaTanimi" class="form-label">Parça Tanımı</label>
+            <input asp-for="ParcaTanimi" class="form-control" required />
+        </div>
+        <button type="submit" class="btn btn-outline-primary">💾 Kaydet</button>
+        <a asp-action="Index" class="btn btn-outline-danger">İptal</a>
+    </form>
+</div>
