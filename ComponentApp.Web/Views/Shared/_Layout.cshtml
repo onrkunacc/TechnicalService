@@ -10,7 +10,11 @@
     <link rel="stylesheet" href="~/mazer-1.0.0/dist/assets/vendors/perfect-scrollbar/perfect-scrollbar.css">
     <link rel="stylesheet" href="~/mazer-1.0.0/dist/assets/vendors/bootstrap-icons/bootstrap-icons.css">
     <link rel="stylesheet" href="~/mazer-1.0.0/dist/assets/css/app.css">
-    <link rel="shortcut icon" href="~/mazer-1.0.0/dist/assets/images/favicon.svg" type="image/x-icon">
+    <link rel="shortcut icon" href="~/mazer-1.0.0/dist/assets/images/logo/logo_icon.png" type="image/x-icon">
+
+    <!-- PWA -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0d6efd" />
 </head>
 <body>
     <div id="app">
@@ -18,19 +22,17 @@
             <div class="sidebar-wrapper active">
                 <div class="sidebar-header">
                     <div class="d-flex justify-content-between">
-                        @* <div class="logo">
-                            <a href="~/Home/Index"><img src="~/mazer-1.0.0/dist/assets/images/logo/ozemLogo2.png" alt="Logo"/></a>
-                            <a href="~/Home/Index"> ÖZEM </a> 
-                        </div> *@
                         <div class="toggler">
-                            <a href="#" class="sidebar-hide d-xl-none d-block"><i class="bi bi-x bi-middle"></i></a>
+                            <a href="#" class="sidebar-hide d-xl-none d-block">
+                                <i class="bi bi-x bi-middle"></i>
+                            </a>
                         </div>
                     </div>
                 </div>
                 <div class="sidebar-menu">
                     <ul class="menu">
                         <li class="sidebar-title">
-                            <a href="~/Home/Index" >
+                            <a href="~/Home/Index">
                                 <i class="bi bi-house-fill"></i>
                                 <strong>&nbsp;&nbsp; Ana Sayfa</strong>
                             </a>
@@ -42,51 +44,46 @@
                                 <span>Teknik Servis</span>
                             </a>
                             <ul class="submenu">
-                                <li class="submenu-item">
-                                    <a href="~/Istek/Create">Parça İstek</a>
-                                </li>
-                                <li class="submenu-item">
-                                    <a href="~/GecmisIstek/Index">Geçmiş İstekler</a>
-                                </li>
-                                <li class="submenu-item">
-                                    <a href="~/Parca/Index">Parça Listesi</a>
-                                </li>
+                                <li class="submenu-item"><a href="~/Istek/Create">Parça İstek</a></li>
+                                <li class="submenu-item"><a href="~/GecmisIstek/Index">Geçmiş İstekler</a></li>
+                                <li class="submenu-item"><a href="~/Parca/Index">Parça Listesi</a></li>
                             </ul>
                         </li>
 
-                        <li class="sidebar-item  has-sub">
+                        <li class="sidebar-item has-sub">
                             <a href="#" class='sidebar-link'>
                                 <i class="bi bi-stack"></i>
                                 <span>Depo</span>
                             </a>
                             <ul class="submenu">
-                                <li class="submenu-item">
-                                    <a href="~/Stok/Index">Stok Listesi</a>
-                                </li>
-                                <li class="submenu-item">
-                                    <a href="~/Stok/YeniParca">Stok Ekle-Çıkar</a>
-                                </li>
-                                <li class="submenu-item">
-                                    <a href="~/KullaniciStok/Index">Kullanıcılardaki Stok</a>
-                                </li>
+                                <li class="submenu-item"><a href="~/Stok/Index">Stok Listesi</a></li>
+                                <li class="submenu-item"><a href="~/Stok/YeniParca">Stok Ekle-Çıkar</a></li>
+                                <li class="submenu-item"><a href="~/KullaniciStok/Index">Kullanıcılardaki Stok</a></li>
                             </ul>
                         </li>
-                        <li class="sidebar-item  has-sub">
+
+                        <li class="sidebar-item has-sub">
                             <a href="#" class='sidebar-link'>
                                 <i class="bi bi-stack"></i>
                                 <span>Eğitim Sertifikası</span>
                             </a>
                             <ul class="submenu">
-                                <li class="submenu-item">
-                                    <a href="~/Certificate/CreateCertificate">Sertifika Oluştur</a>
-                                </li>
+                                <li class="submenu-item"><a href="~/Certificate/CreateCertificate">Sertifika Oluştur</a></li>
                             </ul>
                         </li>
+
                         <li class="sidebar-item">
                             <a href="~/Auth/Logout" class='sidebar-link'>
                                 <i class="bi bi-box-arrow-right"></i>
                                 <span>Çıkış Yap</span>
                             </a>
+                        </li>
+
+                        <!-- PWA YÜKLE BUTONU -->
+                        <li class="sidebar-item mt-3 text-center">
+                            <button id="installPwaBtn" class="btn btn-sm btn-outline-success w-75 d-none">
+                                📲 Uygulamayı İndir
+                            </button>
                         </li>
                     </ul>
                 </div>
@@ -121,7 +118,6 @@
                     <div class="float-start">
                         <p>2025 &copy; ÖZ-EM Tıbbi Cihazlar</p>
                     </div>
-                   
                 </div>
             </footer>
         </div>
@@ -131,5 +127,27 @@
     <script src="~/mazer-1.0.0/dist/assets/js/bootstrap.bundle.min.js"></script>
     <script src="~/mazer-1.0.0/dist/assets/js/main.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
+
+    <!-- PWA Script -->
+    <script>
+        let deferredPrompt;
+        const installBtn = document.getElementById('installPwaBtn');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installBtn.classList.remove('d-none');
+        });
+
+        installBtn?.addEventListener('click', () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then(() => {
+                    deferredPrompt = null;
+                    installBtn.classList.add('d-none');
+                });
+            }
+        });
+    </script>
 </body>
 </html>

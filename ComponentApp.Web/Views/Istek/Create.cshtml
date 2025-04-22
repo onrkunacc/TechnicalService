@@ -27,8 +27,15 @@
                 </select>
             </div>
 
-            <div class="col-8 col-md-5">
-                <label asp-for="ParcaId" class="form-label">Parça Seçin</label>
+            <div class="col-12 col-md-6">
+                <label asp-for="ParcaId" class="form-label d-flex justify-content-between align-items-center">
+                    Parça Seçin
+                    <div>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#parcaAramaModal">🔍</button>
+                        <button type="button" class="btn btn-sm btn-outline-info" onclick="stokKontrolAc()">📦</button>
+                    </div>
+                </label>
+
                 <select asp-for="ParcaId" class="form-select" id="parcaDropdown">
                     <option value="">Parça Seçin</option>
                     @foreach (var parca in Model.Parcalar)
@@ -36,9 +43,6 @@
                         <option value="@parca.Value">@parca.Text</option>
                     }
                 </select>
-            </div>
-            <div class="col-4 col-md-1 d-flex align-items-end">
-                <button type="button" class="btn btn-outline-info w-100" onclick="stokKontrolAc()">Stok Kontrol</button>
             </div>
 
             <div class="col-12 col-md-6">
@@ -111,7 +115,7 @@
     </form>
 </div>
 
-<!-- Modal -->
+<!-- Stok Kontrol Modal -->
 <div class="modal fade" id="stokModal" tabindex="-1" aria-labelledby="stokModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
         <div class="modal-content">
@@ -125,6 +129,27 @@
                         <span class="visually-hidden">Yükleniyor...</span>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Parça Arama Modal -->
+<div class="modal fade" id="parcaAramaModal" tabindex="-1" aria-labelledby="parcaAramaLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Parça Ara</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="modalParcaSearchInput" class="form-control mb-3" placeholder="Parça adı veya numarası ile arayın..." />
+                <ul class="list-group" id="modalParcaList">
+                    @foreach (var parca in Model.Parcalar)
+                    {
+                        <li class="list-group-item list-group-item-action" data-value="@parca.Value">@parca.Text</li>
+                    }
+                </ul>
             </div>
         </div>
     </div>
@@ -149,8 +174,7 @@
                     if (!data.success || !data.stoklar.length) {
                         modalBody.innerHTML = `<div class="alert alert-danger">Bu parçaya ait stok bilgisi bulunamadı.</div>`;
                     } else {
-                        let html = `<table class="table table-striped">
-                            <thead><tr><th>Parça Adı</th><th>Seri No</th><th>Adet</th></tr></thead><tbody>`;
+                        let html = `<table class="table table-striped"><thead><tr><th>Parça Adı</th><th>Seri No</th><th>Adet</th></tr></thead><tbody>`;
                         data.stoklar.forEach(p => {
                             html += `<tr><td>${p.parcaAdi}</td><td>${p.parcaSeriNo}</td><td>${p.adet}</td></tr>`;
                         });
@@ -164,5 +188,21 @@
 
             new bootstrap.Modal(document.getElementById('stokModal')).show();
         }
+
+        document.getElementById("modalParcaSearchInput").addEventListener("input", function () {
+            const filter = this.value.toLowerCase();
+            document.querySelectorAll("#modalParcaList li").forEach(item => {
+                const text = item.textContent.toLowerCase();
+                item.style.display = text.includes(filter) ? "" : "none";
+            });
+        });
+
+        document.querySelectorAll("#modalParcaList li").forEach(item => {
+            item.addEventListener("click", function () {
+                const value = this.getAttribute("data-value");
+                document.getElementById("parcaDropdown").value = value;
+                bootstrap.Modal.getInstance(document.getElementById("parcaAramaModal")).hide();
+            });
+        });
     </script>
 }

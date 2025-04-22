@@ -4,8 +4,11 @@
     ViewBag.Title = "Stok Yönetimi";
 }
 
+<!-- DataTables CSS -->
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+
 <div class="container py-4">
-    <h2 class="mb-4">Teknik Servis Stok Yönetimi</h2>
+    <h2 class="mb-4 text-center">📦 Teknik Servis Stok Yönetimi</h2>
 
     @if (TempData["SuccessMessage"] != null)
     {
@@ -16,35 +19,57 @@
         <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
     }
 
-    <table class="table table-hover table-bordered">
-        <thead class="table-light">
-            <tr>
-                <th>Parça Adı</th>
-                <th>Parça Seri No</th>
-                <th class="text-center">Adet</th>
-                <th class="text-center">İşlem</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var item in Model)
-            {
+    <div class="table-responsive">
+        <table id="stokTable" class="table table-striped table-bordered text-center align-middle">
+            <thead class="table-light">
                 <tr>
-                    <td>@item.ParcaAdi</td>
-                    <td>@item.ParcaSeriNo</td>
-                    <td class="text-center">@item.Adet</td>
-                    <td class="text-center">
-                        <form asp-action="GuncelleAdet" method="post" class="d-inline">
-                            <input type="hidden" name="seriNo" value="@item.ParcaSeriNo" />
-                            <button type="submit" name="islem" value="arttir" class="btn btn-sm btn-success">+</button>
-                            <button type="submit" name="islem" value="azalt" class="btn btn-sm btn-danger">-</button>
-                        </form>
-                    </td>
+                    <th>Parça Adı</th>
+                    <th>Parça Seri No</th>
+                    <th>Adet</th>
+                    <th>İşlem</th>
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.ParcaAdi</td>
+                        <td>@item.ParcaSeriNo</td>
+                        <td>@item.Adet</td>
+                        <td>
+                            <form asp-action="GuncelleAdet" method="post" class="d-inline">
+                                <input type="hidden" name="seriNo" value="@item.ParcaSeriNo" />
+                                <button type="submit" name="islem" value="arttir" class="btn btn-sm btn-success">+</button>
+                                <button type="submit" name="islem" value="azalt" class="btn btn-sm btn-danger">-</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 
-    <div class="text-end">
+    <div class="text-end mt-3">
         <a href="@Url.Action("YeniParca")" class="btn btn-primary">Yeni Parça Ekle / Çıkar</a>
     </div>
 </div>
+
+@section Scripts {
+    <!-- DataTables JS -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            $('#stokTable').DataTable({
+                responsive: true,
+                language: {
+                    url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/tr.json"
+                },
+                pageLength: 10,
+                lengthChange: false
+            });
+        });
+    </script>
+}

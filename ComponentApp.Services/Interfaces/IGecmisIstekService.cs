@@ -15,5 +15,7 @@ namespace ComponentApp.Services.Interfaces
         void AddGecmisIstek(GecmisIstek gecmisIstek);
         void UpdateGecmisIstek(GecmisIstek gecmisIstek);
         void DeleteGecmisIstek(int id);
+
+       
     }
 }
