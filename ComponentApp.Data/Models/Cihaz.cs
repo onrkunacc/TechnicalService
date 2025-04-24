@@ -19,7 +19,6 @@ namespace ComponentApp.Data.Models
         [Required]
         public string SeriNo { get; set; }
 
-        // Bir cihazın birden çok parçası olabilir
         public ICollection<Parca> Parcalar { get; set; } // Navigation Property
     }
 }

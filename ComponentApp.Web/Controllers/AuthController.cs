@@ -28,15 +28,10 @@ namespace ComponentApp.Web.Controllers
                 var user = _kullaniciService.ValidateUser(model.Username, model.Password);
                 if (user != null)
                 {
-                    // Kullanıcı bilgilerini session'a kaydediyoruz.
                     HttpContext.Session.SetString("UserId", user.KullaniciId.ToString());
-                    HttpContext.Session.SetString("FullName", user.KullaniciAdi);
+                    HttpContext.Session.SetString("KullaniciAdi", $"{user.Isim} {user.Soyisim}");
 
-                    // Konsola yazdırarak kontrol ediyoruz
-                    Console.WriteLine($"Session UserId: {HttpContext.Session.GetString("UserId")}");
-                    Console.WriteLine($"Session FullName: {HttpContext.Session.GetString("FullName")}");
-
-                    return RedirectToAction("Index", "Home");  // Giriş başarılıysa Anasayfaya yönlendirme
+                    return RedirectToAction("Index", "Home");
                 }
                 ViewBag.Message = "Geçersiz kullanıcı adı veya şifre";
             }

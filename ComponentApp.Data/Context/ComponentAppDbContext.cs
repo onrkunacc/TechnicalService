@@ -76,7 +76,7 @@ namespace ComponentApp.Data.Context
             modelBuilder.Entity<Parca>()
                   .HasOne(p => p.Cihaz)
                   .WithMany(c => c.Parcalar)
-                  .HasForeignKey(p => p.CihazId) // CihazId1 yerine CihazId olmalı
+                  .HasForeignKey(p => p.CihazId) 
                   .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<Kullanicilar>()
@@ -105,6 +105,11 @@ namespace ComponentApp.Data.Context
                       .HasDefaultValueSql("GETDATE()");  // Varsayılan olarak geçerli tarihi atama
             });
 
+            modelBuilder.Entity<CertificateCounter>().HasData(new CertificateCounter
+            {
+                Id = 1,
+                LastNumber = 1206
+            });
 
             base.OnModelCreating(modelBuilder);
         }

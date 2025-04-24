@@ -69,7 +69,7 @@ namespace ComponentApp.Web.Controllers
         }
 
         [HttpPost]
-        public IActionResult UpdateParcaGeldi(int id, string GeldiKullaniciAdi, DateTime GeldiTarih, string GeldiSaat)
+        public IActionResult UpdateParcaGeldi(int id, DateTime GeldiTarih, string GeldiSaat)
         {
             using var transaction = _context.Database.BeginTransaction();
             try
@@ -80,6 +80,8 @@ namespace ComponentApp.Web.Controllers
                 var saatParca = TimeSpan.TryParse(GeldiSaat, out var saat) ? saat : TimeSpan.Zero;
                 var tamZaman = GeldiTarih.Date + saatParca;
 
+                var geldikullaniciAdi = HttpContext.Session.GetString("KullaniciAdi") ?? "Bilinmiyor";
+
                 if (_gecmisIstekService.GetByIstekId(id) != null)
                     return BadRequest("Bu istek zaten geçmiþ isteklere eklenmiþ.");
 
@@ -89,13 +91,14 @@ namespace ComponentApp.Web.Controllers
                 _gecmisIstekService.AddGecmisIstek(new GecmisIstek
                 {
                     IstekId = id,
-                    ParcaNo = istek.Parca.ParcaNo,
-                    ParcaTanimi = istek.Parca.ParcaTanimi,
+                    ParcaNo = istek.Parca?.ParcaNo ?? "Bilinmiyor",
+                    ParcaTanimi = istek.Parca?.ParcaTanimi ?? "Bilinmiyor",
                     Adet = istek.Adet,
-                    HastaneAdi = istek.Hastane.HastaneAdi,
+                    HastaneAdi = istek.Hastane?.HastaneAdi ?? "Bilinmiyor",
                     SeriNo = istek.Cihaz?.SeriNo ?? "Bilinmiyor",
-                    IsteyenKullaniciAdi = istek.IsteyenKullanici.KullaniciAdi,
-                    AksiyonTanimi = istek.Aksiyon.AksiyonTanimi,
+                    IsteyenKullaniciAdi = istek.IsteyenKullanici != null
+                        ? $"{istek.IsteyenKullanici.Isim} {istek.IsteyenKullanici.Soyisim}" : "Bilinmiyor",
+                    AksiyonTanimi = istek.Aksiyon?.AksiyonTanimi ?? "Bilinmiyor",
                     KargoAdi = istek.KargoAdi,
                     FseStok = istek.FseStok,
                     CmsTicketNo = istek.CmsTicketNo,
@@ -103,7 +106,7 @@ namespace ComponentApp.Web.Controllers
                     Cost = istek.Cost,
                     GeldiMi = true,
                     GeldiTarih = tamZaman,
-                    GeldiKullaniciAdi = GeldiKullaniciAdi
+                    GeldiKullaniciAdi = geldikullaniciAdi
                 });
 
                 _istekService.UpdateIstek(istek);
@@ -117,6 +120,7 @@ namespace ComponentApp.Web.Controllers
                 return RedirectToAction("Error", "Home");
             }
         }
+
 
 
         public IActionResult Error()

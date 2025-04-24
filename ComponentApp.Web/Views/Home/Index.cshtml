@@ -34,8 +34,8 @@
                     <th>FSE/STOK</th>
                     <th>CMS Ticket</th>
                     <th>Tarih/Saat</th>
-                    <th>Maliyet</th>
-                    <th>Geldi Mi?</th>
+                    <th class="no-export">Maliyet</th>
+                    <th class="no-export">Geldi Mi?</th>
                 </tr>
             </thead>
             <tbody>
@@ -56,8 +56,8 @@
                         <td>@istek.FseStok</td>
                         <td>@istek.CmsTicketNo</td>
                         <td>@istek.TarihSaat</td>
-                        <td>@istek.Cost $</td>
-                        <td>
+                        <td class="no-export">@istek.Cost $</td>
+                        <td class="no-export">
                             <input type="checkbox" class="geldigeldiCheckbox form-check-input" data-id="@istek.IstekId" @(istek.GeldiMi ? "checked" : "") />
                         </td>
                     </tr>
@@ -78,10 +78,6 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label">Teslim Alan Kişi</label>
-                        <input type="text" class="form-control" id="GeldiKullaniciAdi" name="GeldiKullaniciAdi" required />
-                    </div>
                     <div class="row">
                         <div class="col-6 mb-3">
                             <label class="form-label">Geldiği Tarih</label>
@@ -101,86 +97,98 @@
         </div>
     </div>
 </div>
-
 @section Scripts {
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
 
-<script>
-    document.addEventListener("DOMContentLoaded", () => {
-        document.querySelectorAll(".geldigeldiCheckbox").forEach(chk => {
-            chk.addEventListener("change", function () {
-                document.getElementById("IstekId").value = this.dataset.id;
-                new bootstrap.Modal(document.getElementById("parcaGeldiModal")).show();
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            document.querySelectorAll(".geldigeldiCheckbox").forEach(chk => {
+                chk.addEventListener("change", function () {
+                    document.getElementById("IstekId").value = this.dataset.id;
+                    new bootstrap.Modal(document.getElementById("parcaGeldiModal")).show();
+                });
             });
-        });
 
-        const secModuBtn = document.getElementById("secModuBtn");
-        const exportButtons = document.getElementById("exportButtons");
+            const secModuBtn = document.getElementById("secModuBtn");
+            const exportButtons = document.getElementById("exportButtons");
 
-        secModuBtn.addEventListener("click", () => {
-            document.querySelectorAll(".select-mode-col").forEach(e => e.classList.toggle("d-none"));
-            exportButtons.classList.toggle("d-none");
-        });
-
-        function getSelectedRows() {
-            return [...document.querySelectorAll(".row-check:checked")].map(chk => chk.closest("tr"));
-        }
-
-        document.getElementById("exportExcel").addEventListener("click", () => {
-            const wb = XLSX.utils.book_new();
-            const data = getSelectedRows().map(row => [...row.children].slice(1).map(td => td.innerText.trim()));
-            const headers = [...document.querySelectorAll("thead tr th")].slice(1).map(th => th.innerText.trim());
-            const ws = XLSX.utils.aoa_to_sheet([headers, ...data]);
-            XLSX.utils.book_append_sheet(wb, ws, "Istekler");
-            XLSX.writeFile(wb, "istekler.xlsx");
-        });
-
-        document.getElementById("exportPDF").addEventListener("click", () => {
-            html2canvas(document.querySelector("#istekTable")).then(canvas => {
-                const pdf = new jspdf.jsPDF();
-                const imgData = canvas.toDataURL("image/png");
-                pdf.addImage(imgData, 'PNG', 10, 10, 190, 0);
-                pdf.save("istekler.pdf");
+            secModuBtn.addEventListener("click", () => {
+                document.querySelectorAll(".select-mode-col").forEach(e => e.classList.toggle("d-none"));
+                exportButtons.classList.toggle("d-none");
             });
-        });
 
-        document.getElementById("exportPNG").addEventListener("click", () => {
-            html2canvas(document.querySelector("#istekTable")).then(canvas => {
-                const link = document.createElement("a");
-                link.download = "istekler.png";
-                link.href = canvas.toDataURL();
-                link.click();
-            });
-        });
-
-        document.getElementById("copyTableHTML").addEventListener("click", () => {
-            const rows = getSelectedRows();
-            if (rows.length === 0) {
-                alert("Lütfen en az bir satır seçin.");
-                return;
+            function getSelectedRows() {
+                return [...document.querySelectorAll(".row-check:checked")].map(chk => chk.closest("tr"));
             }
 
-            const headers = [...document.querySelectorAll("thead tr th")].slice(1);
-            let html = `<table border="1" cellpadding="5" style="border-collapse: collapse; font-family: Arial; font-size: 14px;">`;
-            html += `<tr style="background-color:#cce6ff;">${headers.map(th => `<th>${th.innerText}</th>`).join("")}</tr>`;
-            rows.forEach(tr => {
-                html += `<tr>${[...tr.children].slice(1).map(td => `<td>${td.innerText}</td>`).join("")}</tr>`;
+            function getExportableColumns(row) {
+                return [...row.children].filter(td => !td.classList.contains("no-export"));
+            }
+
+            document.getElementById("exportExcel").addEventListener("click", () => {
+                const wb = XLSX.utils.book_new();
+                const headers = [...document.querySelectorAll("thead tr th")]
+                    .filter(th => !th.classList.contains("no-export"))
+                    .slice(1)
+                    .map(th => th.innerText.trim());
+
+                const data = getSelectedRows().map(row =>
+                    getExportableColumns(row).slice(1).map(td => td.innerText.trim())
+                );
+
+                const ws = XLSX.utils.aoa_to_sheet([headers, ...data]);
+                XLSX.utils.book_append_sheet(wb, ws, "Istekler");
+                XLSX.writeFile(wb, "istekler.xlsx");
             });
-            html += `</table>`;
 
-            // Kopyalama için ClipboardItem kullanımı (HTML olarak)
-            const blob = new Blob([html], { type: "text/html" });
-            const data = [new ClipboardItem({ "text/html": blob })];
+            document.getElementById("exportPDF").addEventListener("click", () => {
+                html2canvas(document.querySelector("#istekTable")).then(canvas => {
+                    const pdf = new jspdf.jsPDF();
+                    const imgData = canvas.toDataURL("image/png");
+                    pdf.addImage(imgData, 'PNG', 10, 10, 190, 0);
+                    pdf.save("istekler.pdf");
+                });
+            });
 
-            navigator.clipboard.write(data).then(() => {
-                alert("📋 HTML tablo başarıyla kopyalandı, e-posta içerisine yapıştırabilirsiniz.");
-            }).catch(err => {
-                console.error("Clipboard hatası:", err);
-                alert("Kopyalama başarısız oldu.");
+            document.getElementById("exportPNG").addEventListener("click", () => {
+                html2canvas(document.querySelector("#istekTable")).then(canvas => {
+                    const link = document.createElement("a");
+                    link.download = "istekler.png";
+                    link.href = canvas.toDataURL();
+                    link.click();
+                });
+            });
+
+            document.getElementById("copyTableHTML").addEventListener("click", () => {
+                const rows = getSelectedRows();
+                if (rows.length === 0) {
+                    alert("Lütfen en az bir satır seçin.");
+                    return;
+                }
+
+                const headers = [...document.querySelectorAll("thead tr th")]
+                    .filter(th => !th.classList.contains("no-export"))
+                    .slice(1)
+                    .map(th => th.innerText);
+
+                let html = `<table border="1" cellpadding="5" style="border-collapse: collapse; font-family: Arial; font-size: 14px;">`;
+                html += `<tr style="background-color:#cce6ff;">${headers.map(th => `<th>${th}</th>`).join("")}</tr>`;
+                rows.forEach(tr => {
+                    const cells = getExportableColumns(tr).slice(1);
+                    html += `<tr>${cells.map(td => `<td>${td.innerText}</td>`).join("")}</tr>`;
+                });
+                html += `</table>`;
+
+                const blob = new Blob([html], { type: "text/html" });
+                navigator.clipboard.write([new ClipboardItem({ "text/html": blob })])
+                    .then(() => alert("📋 HTML tablo başarıyla kopyalandı, e-posta içerisine yapıştırabilirsiniz."))
+                    .catch(err => {
+                        console.error("Clipboard hatası:", err);
+                        alert("Kopyalama başarısız oldu.");
+                    });
             });
         });
-    });
-</script>
+    </script>
 }
