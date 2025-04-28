@@ -27,7 +27,7 @@ namespace ComponentApp.Web.Controllers
             _context = context;
         }
         
-        // Anasayfa => false olan istekler görünecek.
+        
         public IActionResult Index()
         {
             try

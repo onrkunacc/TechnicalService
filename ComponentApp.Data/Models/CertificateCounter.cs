@@ -8,7 +8,7 @@ namespace ComponentApp.Data.Models
 {
     public class CertificateCounter
     {
-        public int Id { get; set; } = 1;
+        public int Id { get; set; }
         public int LastNumber { get; set; }
     }
 }

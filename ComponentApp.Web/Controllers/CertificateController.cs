@@ -1,12 +1,20 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using ComponentApp.Data.Context;
+using ComponentApp.Data.Models;
 using Spire.Doc;
-using System;
+using System.IO;
+using System.Linq;
 
 namespace ComponentApp.Web.Controllers
 {
     public class CertificateController : Controller
     {
-        private static readonly object _certLock = new object();
+        private readonly ComponentAppDbContext _context;
+
+        public CertificateController(ComponentAppDbContext context)
+        {
+            _context = context;
+        }
 
         [HttpGet]
         public IActionResult CreateCertificate()
@@ -17,34 +25,24 @@ namespace ComponentApp.Web.Controllers
         [HttpPost]
         public IActionResult CreateCertificate(string isim, string cihaz, string tarih, string trainer, string kurum)
         {
-            if (string.IsNullOrEmpty(isim) || string.IsNullOrEmpty(cihaz) || string.IsNullOrEmpty(tarih) ||
-                string.IsNullOrEmpty(trainer) || string.IsNullOrEmpty(kurum))
+            if (string.IsNullOrEmpty(isim) || string.IsNullOrEmpty(cihaz) ||
+                string.IsNullOrEmpty(tarih) || string.IsNullOrEmpty(trainer) || string.IsNullOrEmpty(kurum))
             {
-                throw new ArgumentException("Gerekli parametreler eksik.");
+                return BadRequest("Gerekli alanlar eksik.");
             }
 
-            string sertifikaNo;
-            var counterPath = Path.Combine(Directory.GetCurrentDirectory(),"cert_counter.txt");
+            var counter = _context.CertificateCounter.FirstOrDefault(c => c.Id == 1);
+            if (counter == null) return StatusCode(500, "Sayaç bulunamadı.");
 
-            lock (_certLock)
-            {
-                int sonNumara = 1204;
-                if (System.IO.File.Exists(counterPath))
-                {
-                    var text = System.IO.File.ReadAllText(counterPath);
-                    int.TryParse(text, out sonNumara);
-                }
+            int yeniSertifikaNo = counter.LastNumber + 1;
+            counter.LastNumber = yeniSertifikaNo;
+            _context.SaveChanges();
 
-                int yeniSertifikaNo = sonNumara + 1;
-                System.IO.File.WriteAllText(counterPath, yeniSertifikaNo.ToString());
-                sertifikaNo = yeniSertifikaNo.ToString();
-            }
+            string sertifikaNo = yeniSertifikaNo.ToString();
 
-
-            // Word şablonu
             var docPath = Path.Combine(Directory.GetCurrentDirectory(), "Templates", "CertificateTemplate.doc");
             if (!System.IO.File.Exists(docPath))
-                throw new FileNotFoundException("Şablon bulunamadı: " + docPath);
+                return NotFound("Şablon bulunamadı: " + docPath);
 
             Document doc = new Document();
             doc.LoadFromFile(docPath);
@@ -56,7 +54,6 @@ namespace ComponentApp.Web.Controllers
             doc.Replace("{SertifikaNo}", sertifikaNo, true, true);
             doc.Replace("{Kurum}", kurum, true, true);
 
-            // Geçici PDF oluştur
             var tempPdfPath = Path.Combine(Path.GetTempPath(), $"{sertifikaNo}_Certificate_{isim}.pdf");
             doc.SaveToFile(tempPdfPath, FileFormat.PDF);
 

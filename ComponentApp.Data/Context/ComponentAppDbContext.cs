@@ -27,6 +27,7 @@ namespace ComponentApp.Data.Context
         public DbSet<Stok_Parcalar> Stok_Parcalar { get; set; }
         public DbSet<Kullanici_Stok> Kullanici_Stok { get; set; }
         public DbSet<GecmisIstek> GecmisIstekler { get; set; }
+        public DbSet<CertificateCounter> CertificateCounter { get; set; }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
