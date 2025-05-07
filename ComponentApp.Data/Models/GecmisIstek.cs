@@ -43,5 +43,7 @@ namespace ComponentApp.Data.Models
         public DateTime? GeldiTarih { get; set; }  // Geldiği tarih
 
         public string? GeldiKullaniciAdi { get; set; }  // İşaretleyen kullanıcı
+        public string? FseKullaniciAdi { get; set; }
+        public int? FseKullaniciId { get; set; }
     }
 }

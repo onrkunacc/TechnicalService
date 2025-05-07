@@ -90,6 +90,11 @@ namespace ComponentApp.Web.Controllers
                 istek.GeldiMi = true;
                 istek.TarihSaat = DateTime.Now;
 
+                var fseId = istek.FseKullaniciId;
+                var fseAd = fseId.HasValue
+                    ? _context.FseKullanicilar.FirstOrDefault(x => x.Id == fseId)?.AdSoyad ?? "Bilinmiyor"
+                    : "Bilinmiyor";
+
                 _gecmisIstekService.AddGecmisIstek(new GecmisIstek
                 {
                     IstekId = id,
@@ -101,14 +106,14 @@ namespace ComponentApp.Web.Controllers
                     IsteyenKullaniciAdi = istek.IsteyenKullanici != null
                         ? $"{istek.IsteyenKullanici.Isim} {istek.IsteyenKullanici.Soyisim}" : "Bilinmiyor",
                     AksiyonTanimi = istek.Aksiyon?.AksiyonTanimi ?? "Bilinmiyor",
-                    KargoAdi = istek.KargoAdi,
-                    FseStok = istek.FseStok,
                     CmsTicketNo = istek.CmsTicketNo,
-                    TarihSaat = istek.TarihSaat ?? DateTime.Now,
                     Cost = istek.Cost,
+                    TarihSaat = istek.TarihSaat ?? DateTime.Now,
                     GeldiMi = true,
                     GeldiTarih = tamZaman,
-                    GeldiKullaniciAdi = geldikullaniciAdi
+                    GeldiKullaniciAdi = geldikullaniciAdi,
+                    FseKullaniciId = fseId,
+                    FseKullaniciAdi = fseAd
                 });
 
                 _istekService.UpdateIstek(istek);
@@ -122,6 +127,7 @@ namespace ComponentApp.Web.Controllers
                 return RedirectToAction("Error", "Home");
             }
         }
+
 
 
 
