@@ -9,9 +9,12 @@
 
 <div class="container">
     <div class="alert alert-success d-none" id="successMessage">İstek başarıyla oluşturuldu!</div>
-    <div class="alert alert-danger d-none" id="errorMessage">
-        <ul id="errorList" class="mb-0"></ul>
-    </div>
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
 
     <form asp-controller="Istek" asp-action="Create" method="post" novalidate>
         <div class="row g-3">
@@ -87,20 +90,19 @@
                 <label asp-for="Aciklama" class="form-label">Açıklama</label>
                 <textarea asp-for="Aciklama" class="form-control" rows="3"></textarea>
             </div>
-
+            <div class="col-12 col-md-6">
+                <label asp-for="FseKullaniciId" class="form-label">FSE Kullanıcısı</label>
+                <select asp-for="FseKullaniciId" class="form-select">
+                    <option value="">FSE Seçin</option>
+                    @foreach (var fse in Model.FseStoklar)
+                    {
+                        <option value="@fse.Value">@fse.Text</option>
+                    }
+                </select>
+            </div>
             <div class="col-12 col-md-6">
                 <label asp-for="CmsTicketNo" class="form-label">CMS Ticket No</label>
                 <input asp-for="CmsTicketNo" class="form-control" />
-            </div>
-
-            <div class="col-12 col-md-6">
-                <label asp-for="KargoAdi" class="form-label">Kargo Adı</label>
-                <input asp-for="KargoAdi" class="form-control" />
-            </div>
-
-            <div class="col-12 col-md-6">
-                <label asp-for="FseStok" class="form-label">FSE/STOK</label>
-                <input asp-for="FseStok" class="form-control" />
             </div>
 
             <div class="col-12 col-md-6">
@@ -204,5 +206,42 @@
                 bootstrap.Modal.getInstance(document.getElementById("parcaAramaModal")).hide();
             });
         });
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const hastaneDropdown = document.querySelector("select[name='HastaneId']");
+            const cihazDropdown = document.querySelector("select[name='CihazId']");
+
+            if (hastaneDropdown && cihazDropdown) {
+                hastaneDropdown.addEventListener("change", function () {
+                    const hastaneId = this.value;
+                    cihazDropdown.innerHTML = `<option value="">Cihaz Seçin</option>`;
+
+                    if (!hastaneId) return;
+
+                    fetch(`/Istek/GetCihazlarByHastane?hastaneId=${hastaneId}`)
+                        .then(res => res.json())
+                        .then(data => {
+                            if (!data.length) {
+                                const opt = document.createElement("option");
+                                opt.text = "Bu hastaneye ait cihaz yok";
+                                opt.disabled = true;
+                                cihazDropdown.appendChild(opt);
+                            } else {
+                                data.forEach(cihaz => {
+                                    const opt = document.createElement("option");
+                                    opt.value = cihaz.value;
+                                    opt.text = cihaz.text;
+                                    cihazDropdown.appendChild(opt);
+                                });
+                            }
+                        })
+                        .catch(error => {
+                            cihazDropdown.innerHTML = `<option value="">Cihaz yüklenemedi</option>`;
+                            console.error("Cihaz fetch hatası:", error);
+                        });
+                });
+            }
+        });
+        
     </script>
 }

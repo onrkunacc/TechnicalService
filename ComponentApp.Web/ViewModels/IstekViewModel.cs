@@ -32,6 +32,7 @@ namespace ComponentApp.Web.ViewModels
         [Required(ErrorMessage = "İstek yapan kullanıcı seçimi zorunludur.")]
         public int IsteyenKullaniciId { get; set; }  // Seçilen kullanıcı
 
+        public int? FseKullaniciId { get; set; }
         [BindNever]
         public List<SelectListItem> Parcalar { get; set; }
 
@@ -45,5 +46,6 @@ namespace ComponentApp.Web.ViewModels
         // Kullanıcılar için dropdown listesi
         public List<SelectListItem> Kullanicilar { get; set; }
 
+        public List<SelectListItem> FseStoklar { get; set; } = new();  // Dropdown için liste
     }
 }

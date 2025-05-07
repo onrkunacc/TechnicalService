@@ -1,4 +1,5 @@
 ﻿using ComponentApp.Common.Extensions;
+using ComponentApp.Data.Context;
 using ComponentApp.Data.Models;
 using ComponentApp.Services.Interfaces;
 using ComponentApp.Services.Services;
@@ -18,8 +19,9 @@ namespace ComponentApp.Web.Controllers
         private readonly IIstekService _istekService;
         private readonly IAksiyonService _aksiyonService;
         private readonly ICihazService _cihazService;
+        private readonly ComponentAppDbContext _context;
 
-        public IstekController(IParcaService parcaService, IKullaniciService kullaniciService, IHastaneService hastaneService, IIstekService istekService, IAksiyonService aksiyonService, ICihazService cihazService)
+        public IstekController(ComponentAppDbContext context,IParcaService parcaService, IKullaniciService kullaniciService, IHastaneService hastaneService, IIstekService istekService, IAksiyonService aksiyonService, ICihazService cihazService)
         {
             _parcaService = parcaService;
             _kullaniciService = kullaniciService;
@@ -27,6 +29,7 @@ namespace ComponentApp.Web.Controllers
             _istekService = istekService;
             _aksiyonService = aksiyonService;
             _cihazService = cihazService;
+            _context = context;
         }
 
         //Istek Formu
@@ -34,35 +37,47 @@ namespace ComponentApp.Web.Controllers
         {
             var model = new IstekViewModel
             {
-                Parcalar = _parcaService.GetAllParcalar().Select(p => new SelectListItem
-                {
-                    Value = p.ParcaId.ToString(),
-                    Text = $"{p.ParcaTanimi} ({p.ParcaNo})"
-                }).ToList(),  // ToList() ekleyerek IEnumerable'dan list yapıyoruz
+                Parcalar = _parcaService.GetAllParcalar()
+                    .Select(p => new SelectListItem
+                    {
+                        Value = p.ParcaId.ToString(),
+                        Text = $"{p.ParcaTanimi ?? "Tanımsız"} ({p.ParcaNo ?? "-"})"
+                    }).ToList(),
 
-                Hastaneler = _hastaneService.GetAllHastaneler().Select(h => new SelectListItem
-                {
-                    Value = h.HastaneId.ToString(),
-                    Text = h.HastaneAdi
-                }).ToList(),
+                Hastaneler = _hastaneService.GetAllHastaneler()
+                    .Select(h => new SelectListItem
+                    {
+                        Value = h.HastaneId.ToString(),
+                        Text = h.HastaneAdi ?? "Tanımsız Hastane"
+                    }).ToList(),
 
-                Aksiyonlar = _aksiyonService.GetAllAksiyonlar().Select(a => new SelectListItem
-                {
-                    Value = a.AksiyonId.ToString(),
-                    Text = a.AksiyonTanimi
-                }).ToList(),
+                Aksiyonlar = _aksiyonService.GetAllAksiyonlar()
+                    .Select(a => new SelectListItem
+                    {
+                        Value = a.AksiyonId.ToString(),
+                        Text = a.AksiyonTanimi ?? "Tanımsız Aksiyon"
+                    }).ToList(),
 
-                Cihazlar = _cihazService.GetAllCihazlar().Select(c => new SelectListItem
+                Cihazlar = _cihazService.GetAllCihazlar()
+                    .Select(c => new SelectListItem
+                    {
+                        Value = c.CihazId.ToString(),
+                        Text = $"{(c.CihazAdi ?? "Cihaz")} - {(c.SeriNo ?? "SeriNo Yok")}"
+                    }).ToList(),
+
+                Kullanicilar = _kullaniciService.GetAllKullanicilar()
+                    .Select(k => new SelectListItem
+                    {
+                        Value = k.KullaniciId.ToString(),
+                        Text = $"{(k.Isim ?? "İsim Yok")} {(k.Soyisim ?? "")}".Trim()
+                    }).ToList(),
+
+                FseStoklar = _context.FseKullanicilar
+                    .Select(f => new SelectListItem
                 {
-                    Value = c.CihazId.ToString(),
-                    Text = $"{c.CihazAdi} - {c.SeriNo}"
-                }).ToList(),
-                Kullanicilar = _kullaniciService.GetAllKullanicilar().Select(k => new SelectListItem
-                {
-                    Value = k.KullaniciId.ToString(),
-                    Text = $"{k.Isim} {k.Soyisim}"
+                    Value = f.Id.ToString(),
+                    Text = f.AdSoyad
                 }).ToList()
-
             };
 
             return View(model);
@@ -70,22 +85,20 @@ namespace ComponentApp.Web.Controllers
         [HttpPost]
         public IActionResult Create(IstekViewModel model)
         {
-         
             if (model.ParcaId == null || model.HastaneId == null || model.AksiyonId == null)
             {
                 ModelState.AddModelError("", "Dropdown seçeneklerinden birini seçmeniz gerekiyor.");
-                return Json(new { success = false, errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList() });
+                PrepareDropdowns(model);
+                return View(model);
             }
 
-
-
-            // CihazSeriNo ile veritabanından CihazId'yi al
             var cihaz = _cihazService.GetAllCihazlar().FirstOrDefault(c => c.CihazId == model.CihazId);
 
             if (cihaz == null)
             {
                 ModelState.AddModelError("", "Geçerli bir cihaz seri numarası girilmedi.");
-                return View(model);  // Hata varsa formu yeniden göster
+                PrepareDropdowns(model);
+                return View(model);
             }
 
             var istek = new Istek
@@ -93,14 +106,13 @@ namespace ComponentApp.Web.Controllers
                 ParcaId = model.ParcaId,
                 HastaneId = model.HastaneId,
                 AksiyonId = model.AksiyonId,
-                CihazId = cihaz.CihazId, // CihazId veritabanından alındı
+                CihazId = cihaz.CihazId,
                 Adet = model.Adet,
                 Aciklama = model.Aciklama,
                 CmsTicketNo = model.CmsTicketNo,
-                KargoAdi = model.KargoAdi,
-                FseStok = model.FseStok,
+                FseKullaniciId = model.FseKullaniciId,
                 Cost = model.Cost,
-                IsteyenKullaniciId = model.IsteyenKullaniciId, // Örneğin, statik kullanıcı ID
+                IsteyenKullaniciId = model.IsteyenKullaniciId,
                 TarihSaat = DateTime.Now
             };
 
@@ -111,9 +123,54 @@ namespace ComponentApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                ModelState.AddModelError("", "Veritabanına kayıt işlemi sırasında bir hata oluştu: " + ex.Message);
-                return View(model);  // Hata varsa formu yeniden göster
+                TempData["ErrorMessage"] = "İstek kaydedilirken bir hata oluştu: " + ex.Message;
+                PrepareDropdowns(model);
+                return View(model);
             }
+        }
+        private void PrepareDropdowns(IstekViewModel model)
+        {
+            model.Parcalar = _parcaService.GetAllParcalar()
+                .Select(p => new SelectListItem
+                {
+                    Value = p.ParcaId.ToString(),
+                    Text = $"{p.ParcaTanimi ?? "Tanımsız"} ({p.ParcaNo ?? "-"})"
+                }).ToList();
+
+            model.Hastaneler = _hastaneService.GetAllHastaneler()
+                .Select(h => new SelectListItem
+                {
+                    Value = h.HastaneId.ToString(),
+                    Text = h.HastaneAdi ?? "Tanımsız Hastane"
+                }).ToList();
+
+            model.Aksiyonlar = _aksiyonService.GetAllAksiyonlar()
+                .Select(a => new SelectListItem
+                {
+                    Value = a.AksiyonId.ToString(),
+                    Text = a.AksiyonTanimi ?? "Tanımsız Aksiyon"
+                }).ToList();
+
+            model.Cihazlar = _cihazService.GetAllCihazlar()
+                .Select(c => new SelectListItem
+                {
+                    Value = c.CihazId.ToString(),
+                    Text = $"{c.CihazAdi ?? "Cihaz"} - {c.SeriNo ?? "SeriNo Yok"}"
+                }).ToList();
+
+            model.Kullanicilar = _kullaniciService.GetAllKullanicilar()
+                .Select(k => new SelectListItem
+                {
+                    Value = k.KullaniciId.ToString(),
+                    Text = $"{k.Isim} {k.Soyisim}"
+                }).ToList();
+
+            model.FseStoklar = _context.FseKullanicilar
+                .Select(f => new SelectListItem
+                {
+                    Value = f.Id.ToString(),
+                    Text = f.AdSoyad
+                }).ToList();
         }
 
         [HttpGet]
@@ -121,7 +178,6 @@ namespace ComponentApp.Web.Controllers
         {
             if (string.IsNullOrEmpty(term))
             {
-                // Eğer term boşsa, bir hata mesajı dönebiliriz.
                 return Json(new { success = false, message = "Arama kriteri boş." });
             }
 
@@ -141,7 +197,6 @@ namespace ComponentApp.Web.Controllers
         {
             if (string.IsNullOrEmpty(term))
             {
-                // Eğer term boşsa, bir hata mesajı dönebiliriz.
                 return Json(new { success = false, message = "Arama kriteri boş." });
             }
 
@@ -161,7 +216,6 @@ namespace ComponentApp.Web.Controllers
         {
             if (string.IsNullOrEmpty(term))
             {
-                // Eğer term boşsa, bir hata mesajı dönebiliriz.
                 return Json(new { success = false, message = "Arama kriteri boş." });
             }
             var aksiyonlar = _aksiyonService.GetAllAksiyonlar()
@@ -205,7 +259,18 @@ namespace ComponentApp.Web.Controllers
             }
         }
 
+        [HttpGet]
+        public JsonResult GetCihazlarByHastane(int hastaneId)
+        {
+            var cihazlar = _cihazService.GetAllCihazlar()
+                .Where(c => c.HastaneId == hastaneId)
+                .Select(c => new SelectListItem
+                {
+                    Value = c.CihazId.ToString(),
+                    Text = $"{c.CihazAdi ?? "Cihaz"} - {c.SeriNo ?? "SeriNo Yok"}"
+                }).ToList();
 
-
+            return Json(cihazlar);
+        }
     }
 }

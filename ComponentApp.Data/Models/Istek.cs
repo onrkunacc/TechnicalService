@@ -55,5 +55,9 @@ namespace ComponentApp.Data.Models
         [Required]
         public int CihazId { get; set; } // Foreign Key - Cihazlar tablosu ile ilişki
         public Cihaz Cihaz { get; set; } // Navigation property
+        public int? FseKullaniciId { get; set; }  
+
+        [ForeignKey(nameof(FseKullaniciId))]
+        public FseKullanici? FseKullanici { get; set; }  
     }
 }

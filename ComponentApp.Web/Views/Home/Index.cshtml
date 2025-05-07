@@ -30,8 +30,7 @@
                     <th>Seri No</th>
                     <th>İsteyen</th>
                     <th>Aksiyon</th>
-                    <th>Kargo</th>
-                    <th>FSE/STOK</th>
+                    <th>FSE Kullanıcı</th>
                     <th>CMS Ticket</th>
                     <th>Tarih/Saat</th>
                     <th class="no-export">Maliyet</th>
@@ -52,8 +51,7 @@
                         <td>@istek.SeriNo</td>
                         <td>@istek.IsteyenKullaniciAdi</td>
                         <td>@istek.AksiyonTanimi</td>
-                        <td>@istek.KargoAdi</td>
-                        <td>@istek.FseStok</td>
+                        <td>@istek.FseKullaniciAdi</td>
                         <td>@istek.CmsTicketNo</td>
                         <td>@istek.TarihSaat</td>
                         <td class="no-export">@istek.Cost $</td>
@@ -97,6 +95,7 @@
         </div>
     </div>
 </div>
+
 @section Scripts {
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>

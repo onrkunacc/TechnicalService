@@ -1,4 +1,4 @@
-using ComponentApp.Data.Context;
+ï»¿using ComponentApp.Data.Context;
 using ComponentApp.Data.Models;
 using ComponentApp.Services.Interfaces;
 using ComponentApp.Web.Models;
@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Data.SqlTypes;
 using System.Diagnostics;
+using System.Runtime.Intrinsics.X86;
 
 namespace ComponentApp.Web.Controllers
 {
@@ -26,8 +27,8 @@ namespace ComponentApp.Web.Controllers
             _gecmisIstekService = gecmisIstekService;
             _context = context;
         }
-        
-        
+
+
         public IActionResult Index()
         {
             try
@@ -37,6 +38,8 @@ namespace ComponentApp.Web.Controllers
                     .Include(i => i.Aksiyon)
                     .Include(i => i.Hastane)
                     .Include(i => i.IsteyenKullanici)
+                    .Include(i => i.Cihaz)
+                    .Include(i => i.FseKullanici) // âœ… burasÄ± eklendi
                     .Where(i => i.GeldiMi == false)
                     .Select(i => new HomeIstekViewModel
                     {
@@ -50,10 +53,9 @@ namespace ComponentApp.Web.Controllers
                             ? $"{i.IsteyenKullanici.Isim} {i.IsteyenKullanici.Soyisim}"
                             : "Bilinmiyor",
                         AksiyonTanimi = i.Aksiyon != null ? i.Aksiyon.AksiyonTanimi : "Bilinmiyor",
-                        KargoAdi = i.KargoAdi,
-                        FseStok = i.FseStok,
+                        FseKullaniciAdi = i.FseKullanici != null ? i.FseKullanici.AdSoyad : "â€”", // âœ… dÃ¼zeltildi
                         CmsTicketNo = i.CmsTicketNo,
-                        TarihSaat = i.TarihSaat.HasValue ? i.TarihSaat.Value.ToString("dd.MM.yyyy HH:mm") : "Belirtilmemiþ",
+                        TarihSaat = i.TarihSaat.HasValue ? i.TarihSaat.Value.ToString("dd.MM.yyyy HH:mm") : "BelirtilmemiÅŸ",
                         Cost = i.Cost,
                         GeldiMi = i.GeldiMi
                     }).ToList();
@@ -62,11 +64,11 @@ namespace ComponentApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine("Index sayfasýnda hata: " + ex.Message);
+                Console.WriteLine("Index sayfasÄ±nda hata: " + ex.Message);
                 return RedirectToAction("Error", "Home");
             }
-
         }
+
 
         [HttpPost]
         public IActionResult UpdateParcaGeldi(int id, DateTime GeldiTarih, string GeldiSaat)
@@ -75,7 +77,7 @@ namespace ComponentApp.Web.Controllers
             try
             {
                 var istek = _istekService.GetIstekById(id);
-                if (istek == null) return BadRequest("Ýstek bulunamadý.");
+                if (istek == null) return BadRequest("Ä°stek bulunamadÄ±.");
 
                 var saatParca = TimeSpan.TryParse(GeldiSaat, out var saat) ? saat : TimeSpan.Zero;
                 var tamZaman = GeldiTarih.Date + saatParca;
@@ -83,7 +85,7 @@ namespace ComponentApp.Web.Controllers
                 var geldikullaniciAdi = HttpContext.Session.GetString("KullaniciAdi") ?? "Bilinmiyor";
 
                 if (_gecmisIstekService.GetByIstekId(id) != null)
-                    return BadRequest("Bu istek zaten geçmiþ isteklere eklenmiþ.");
+                    return BadRequest("Bu istek zaten geÃ§miÅŸ isteklere eklenmiÅŸ.");
 
                 istek.GeldiMi = true;
                 istek.TarihSaat = DateTime.Now;
@@ -128,7 +130,7 @@ namespace ComponentApp.Web.Controllers
             var error = HttpContext.Features.Get<IExceptionHandlerFeature>();
             if (error != null)
             {
-                Console.WriteLine($"Hata Mesajý: {error.Error.Message}");
+                Console.WriteLine($"Hata MesajÄ±: {error.Error.Message}");
             }
             return View();
         }

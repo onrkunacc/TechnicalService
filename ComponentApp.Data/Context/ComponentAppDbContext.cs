@@ -28,6 +28,7 @@ namespace ComponentApp.Data.Context
         public DbSet<Kullanici_Stok> Kullanici_Stok { get; set; }
         public DbSet<GecmisIstek> GecmisIstekler { get; set; }
         public DbSet<CertificateCounter> CertificateCounter { get; set; }
+        public DbSet<FseKullanici> FseKullanicilar { get; set; }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -92,6 +93,13 @@ namespace ComponentApp.Data.Context
                 .WithOne(p => p.Cihaz)
                 .HasForeignKey(p => p.CihazId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Cihaz>()
+                .HasOne(c => c.Hastane)
+                .WithMany(h => h.Cihazlar)
+                .HasForeignKey(c => c.HastaneId)
+                .OnDelete(DeleteBehavior.Cascade);
+
 
             modelBuilder.Entity<GecmisIstek>(entity =>
             {

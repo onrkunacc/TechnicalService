@@ -12,7 +12,10 @@ namespace ComponentApp.Data.Models
     {
         public int HastaneId { get; set; }
         public string HastaneAdi { get; set; }
-        public ICollection<Parca> Parcalar { get; set; }
+        public string? Yetkili { get; set; }
+        public string? Telefon { get; set; }
+
+        public ICollection<Cihaz> Cihazlar { get; set; }  // Navigation Property
 
     }
 }

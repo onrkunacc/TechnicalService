@@ -34,4 +34,10 @@
     <ProjectReference Include="..\ComponentApp.Services\ComponentApp.Services.csproj" />
   </ItemGroup>
 
+	<ItemGroup>
+		<Content Include="Templates\CertificateTemplate.doc">
+			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</Content>
+	</ItemGroup>
+
 </Project>

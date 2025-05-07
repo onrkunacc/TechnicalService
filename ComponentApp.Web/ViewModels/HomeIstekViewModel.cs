@@ -10,8 +10,7 @@
         public string SeriNo { get; set; }
         public string IsteyenKullaniciAdi { get; set; }
         public string AksiyonTanimi { get; set; }
-        public string KargoAdi { get; set; }
-        public string FseStok { get; set; }
+        public string FseKullaniciAdi { get; set; }
         public string CmsTicketNo { get; set; }
         public string TarihSaat { get; set; }
         public decimal Cost { get; set; }

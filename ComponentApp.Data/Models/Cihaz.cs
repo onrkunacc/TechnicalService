@@ -19,6 +19,9 @@ namespace ComponentApp.Data.Models
         [Required]
         public string SeriNo { get; set; }
 
-        public ICollection<Parca> Parcalar { get; set; } // Navigation Property
+        [ForeignKey("Hastane")]
+        public int? HastaneId { get; set; }
+        public Hastane Hastane { get; set; } 
+        public ICollection<Parca> Parcalar { get; set; }
     }
 }
