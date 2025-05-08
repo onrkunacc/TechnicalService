@@ -1,0 +1,91 @@
+﻿@model IEnumerable<CihazViewModel>
+
+@{
+    ViewData["Title"] = "Cihaz Listesi";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+
+<div class="container py-4">
+    <h2 class="mb-4 text-center">Cihazlar</h2>
+
+    <div class="mb-3 d-flex justify-content-between flex-wrap gap-2">
+        <a class="btn btn-success" asp-action="Create">➕ Yeni Cihaz Ekle</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped text-center" id="cihazTable">
+            <thead class="table-light">
+                <tr>
+                    <th>Cihaz Adı</th>
+                    <th>Seri No</th>
+                    <th>Hastane</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var cihaz in Model)
+                {
+                    <tr>
+                        <td>@cihaz.CihazAdi</td>
+                        <td>@cihaz.SeriNo</td>
+                        <td>@cihaz.HastaneAdi</td>
+                        <td>
+                            <a class="btn btn-sm btn-primary" asp-action="Edit" asp-route-id="@cihaz.CihazId">✏️</a>
+                            <button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal" data-id="@cihaz.CihazId" data-name="@cihaz.CihazAdi">🗑️</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Silme Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="deleteForm" method="post" asp-action="DeleteConfirmed">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteModalLabel">Cihazı Sil</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    <p><strong><span id="deleteDeviceName"></span></strong> adlı cihazı silmek istediğinize emin misiniz?</p>
+                    <input type="hidden" name="id" id="deleteDeviceId" />
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                    <button type="submit" class="btn btn-danger">Sil</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        const deleteModal = document.getElementById('deleteModal');
+        deleteModal.addEventListener('show.bs.modal', event => {
+            const button = event.relatedTarget;
+            const id = button.getAttribute('data-id');
+            const name = button.getAttribute('data-name');
+            document.getElementById('deleteDeviceId').value = id;
+            document.getElementById('deleteDeviceName').innerText = name;
+        });
+
+        $(document).ready(function () {
+            $('#cihazTable').DataTable({
+                pageLength: 30,
+                lengthChange: false,
+                ordering: true,
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/tr.json'
+                }
+            });
+        });
+    </script>
+}

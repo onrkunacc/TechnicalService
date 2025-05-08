@@ -1,0 +1,32 @@
+﻿@model CihazViewModel
+
+@{
+    ViewData["Title"] = "Cihaz Düzenle";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-4">
+    <h2 class="mb-4 text-center">✏️ Cihaz Düzenle</h2>
+
+    <form asp-action="Edit" method="post" class="row g-3">
+        <input type="hidden" asp-for="CihazId" />
+        <div class="col-md-6">
+            <label asp-for="CihazAdi" class="form-label">Cihaz Adı</label>
+            <input asp-for="CihazAdi" class="form-control" />
+        </div>
+        <div class="col-md-6">
+            <label asp-for="SeriNo" class="form-label">Seri No</label>
+            <input asp-for="SeriNo" class="form-control" />
+        </div>
+        <div class="col-md-6">
+            <label asp-for="HastaneId" class="form-label">Hastane</label>
+            <select asp-for="HastaneId" class="form-select" asp-items="Model.Hastaneler">
+                <option value="">Seçiniz</option>
+            </select>
+        </div>
+        <div class="col-12 text-end">
+            <button type="submit" class="btn btn-primary">Güncelle</button>
+            <a asp-action="Index" class="btn btn-secondary">Geri</a>
+        </div>
+    </form>
+</div>

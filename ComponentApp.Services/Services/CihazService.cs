@@ -1,6 +1,7 @@
 ﻿using ComponentApp.Data.Interfaces;
 using ComponentApp.Data.Models;
 using ComponentApp.Services.Interfaces;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,7 +21,7 @@ namespace ComponentApp.Services.Services
 
         public IEnumerable<Cihaz> GetAllCihazlar()
         {
-            return _cihazRepository.GetAll();
+            return _cihazRepository.GetAll().Include(c => c.Hastane);
         }
 
         public Cihaz GetCihazById(int id)
