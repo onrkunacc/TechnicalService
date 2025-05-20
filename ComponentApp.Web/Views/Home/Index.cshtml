@@ -7,7 +7,6 @@
 <div class="container py-4">
     <h2 class="mb-4 text-center">Kargosu Gelmeyen Parçalar</h2>
 
-    <!-- Butonlar -->
     <div class="mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
         <button class="btn btn-outline-primary" id="secModuBtn">✔️ Satır Seç</button>
         <div id="exportButtons" class="d-none d-flex flex-wrap gap-2">
@@ -40,7 +39,7 @@
             <tbody>
                 @foreach (var istek in Model)
                 {
-                    <tr>
+                    <tr data-aciklama="@istek.Aciklama">
                         <td class="d-none select-mode-col">
                             <input type="checkbox" class="row-check form-check-input" />
                         </td>
@@ -179,6 +178,14 @@
                     html += `<tr>${cells.map(td => `<td>${td.innerText}</td>`).join("")}</tr>`;
                 });
                 html += `</table>`;
+
+                const aciklamalar = rows.map(r => r.dataset.aciklama).filter(x => x && x.trim() !== "");
+                if (aciklamalar.length > 0) {
+                    html += `<br/><p style="font-family: Arial; font-size: 14px;"><strong>Açıklamalar:</strong></p>`;
+                    aciklamalar.forEach(a => {
+                        html += `<p style="font-family: Arial; font-size: 14px;">${a}</p>`;
+                    });
+                }
 
                 const blob = new Blob([html], { type: "text/html" });
                 navigator.clipboard.write([new ClipboardItem({ "text/html": blob })])

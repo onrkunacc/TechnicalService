@@ -15,5 +15,6 @@
         public string TarihSaat { get; set; }
         public decimal Cost { get; set; }
         public bool GeldiMi { get; set; }
+        public string? Aciklama { get; set; }  // ✔️ Ekle
     }
 }

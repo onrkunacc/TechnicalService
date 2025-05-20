@@ -55,6 +55,7 @@ namespace ComponentApp.Web.Controllers
                         AksiyonTanimi = i.Aksiyon != null ? i.Aksiyon.AksiyonTanimi : "Bilinmiyor",
                         FseKullaniciAdi = i.FseKullanici != null ? i.FseKullanici.AdSoyad : "—", // ✅ düzeltildi
                         CmsTicketNo = i.CmsTicketNo,
+                        Aciklama = i.Aciklama,
                         TarihSaat = i.TarihSaat.HasValue ? i.TarihSaat.Value.ToString("dd.MM.yyyy HH:mm") : "Belirtilmemiş",
                         Cost = i.Cost,
                         GeldiMi = i.GeldiMi
