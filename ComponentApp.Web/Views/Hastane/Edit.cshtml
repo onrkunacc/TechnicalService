@@ -1,0 +1,31 @@
+﻿@model ComponentApp.Web.ViewModels.HastaneViewModel
+
+
+@{
+    ViewData["Title"] = "Hastane Düzenle";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-4">
+    <h2 class="mb-4">✏️ Hastane Düzenle</h2>
+
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="HastaneId" />
+
+        <div class="mb-3">
+            <label asp-for="HastaneAdi" class="form-label">Hastane Adı</label>
+            <input asp-for="HastaneAdi" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label asp-for="Yetkili" class="form-label">Yetkili</label>
+            <input asp-for="Yetkili" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label asp-for="Telefon" class="form-label">Telefon</label>
+            <input asp-for="Telefon" class="form-control" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Güncelle</button>
+        <a asp-action="Index" class="btn btn-secondary">İptal</a>
+    </form>
+</div>
