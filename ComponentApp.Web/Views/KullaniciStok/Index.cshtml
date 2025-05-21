@@ -7,102 +7,122 @@
     var stokParcalar = ViewBag.StokParcalar;
 }
 
-<div class="container-fluid">
+<div class="container py-4">
     <div class="row">
+        <!-- SOL PANEL -->
         <div class="col-md-4 mb-4">
-            <h5 class="text-primary">Kullanıcılar</h5>
-            <ul class="list-group">
-                @foreach (var kullanici in kullanicilar)
-                {
-                    <li class="list-group-item @(kullanici.KullaniciId == kullaniciId ? "active" : "")">
-                        <a href="@Url.Action("Index", new { kullaniciId = kullanici.KullaniciId })" class="text-decoration-none text-dark">
-                            @kullanici.Isim @kullanici.Soyisim
-                        </a>
-                    </li>
-                }
-            </ul>
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">👤 Kullanıcılar</div>
+                <ul class="list-group list-group-flush">
+                    @foreach (var kullanici in kullanicilar)
+                    {
+                        <li class="list-group-item p-2 @(kullanici.KullaniciId == kullaniciId ? "active text-white" : "")">
+                            <a href="@Url.Action("Index", new { kullaniciId = kullanici.KullaniciId })"
+                               class="text-decoration-none @(kullanici.KullaniciId == kullaniciId ? "text-white" : "text-dark")">
+                                @kullanici.Isim @kullanici.Soyisim
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </div>
         </div>
 
+        <!-- SAĞ PANEL -->
         <div class="col-md-8">
-            <h4 class="mb-3">Kullanıcının Stok Durumu</h4>
-            @if (Model.Any())
+            @if (kullaniciId == null || kullaniciId == 0)
             {
-                <div class="table-responsive">
-                    <table class="table table-bordered table-hover text-center">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Parça Adı</th>
-                                <th>Seri No</th>
-                                <th>Adet</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var item in Model)
-                            {
-                                <tr>
-                                    <td>@item.ParcaAdi</td>
-                                    <td>@item.ParcaSeriNo</td>
-                                    <td>@item.Adet</td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
+                <div class="alert alert-warning text-center">
+                    Lütfen önce bir <strong>kullanıcı</strong> seçiniz.
                 </div>
             }
             else
             {
-                <div class="alert alert-info">Bu kullanıcıya ait stok bulunmamaktadır.</div>
-            }
+                <h4 class="mb-3">Kullanıcının Stok Durumu</h4>
+                @if (Model.Any())
+                {
+                    <div class="table-responsive mb-4">
+                        <table class="table table-bordered table-hover text-center">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Parça Adı</th>
+                                    <th>Seri No</th>
+                                    <th>Adet</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>@item.ParcaAdi</td>
+                                        <td>@item.ParcaSeriNo</td>
+                                        <td>@item.Adet</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info">Bu kullanıcıya ait stok bulunmamaktadır.</div>
+                }
 
-            <hr />
+                <!-- PARÇA EKLE -->
+                <div class="card mb-4 shadow-sm">
+                    <div class="card-header bg-success text-white">➕ Parça Ekle</div>
+                    <div class="card-body">
+                        <form asp-action="KullaniciyaParcaEkle" method="post" class="row g-3">
+                            <input type="hidden" name="kullaniciId" value="@kullaniciId" />
+                            <div class="col-md-8">
+                                <select name="parcaSeriNo" class="form-select" required>
+                                    @foreach (var parca in stokParcalar)
+                                    {
+                                        <option value="@parca.ParcaSeriNo">@parca.ParcaAdi (@parca.ParcaSeriNo)</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="number" name="adet" class="form-control" placeholder="Adet" min="1" required />
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-success w-100">Parça Ekle</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
 
-            <h5>Parça Ekle</h5>
-            <form asp-action="KullaniciyaParcaEkle" method="post" class="row g-3">
-                <input type="hidden" name="kullaniciId" value="@kullaniciId" />
-                <div class="col-md-8">
-                    <select name="parcaSeriNo" class="form-select" required>
-                        @foreach (var parca in stokParcalar)
-                        {
-                            <option value="@parca.ParcaSeriNo">@parca.ParcaAdi (@parca.ParcaSeriNo)</option>
-                        }
-                    </select>
+                <!-- PARÇA ÇIKAR -->
+                <div class="card shadow-sm">
+                    <div class="card-header bg-danger text-white">➖ Parça Çıkar</div>
+                    <div class="card-body">
+                        <form asp-action="KullaniciyaParcaCikar" method="post" class="row g-3">
+                            <input type="hidden" name="kullaniciId" value="@kullaniciId" />
+                            <div class="col-md-8">
+                                <select name="parcaSeriNo" class="form-select" id="cikarDropdown" onchange="updateParcaAdi()" required>
+                                    @foreach (var parca in Model)
+                                    {
+                                        <option value="@parca.ParcaSeriNo" data-parca="@parca.ParcaAdi">@parca.ParcaAdi (@parca.ParcaSeriNo)</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="number" name="adet" class="form-control" placeholder="Adet" min="1" required />
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-danger w-100">Parça Çıkar</button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
-                <div class="col-md-4">
-                    <input type="number" name="adet" class="form-control" placeholder="Adet" min="1" required />
-                </div>
-                <div class="col-12">
-                    <button type="submit" class="btn btn-success w-100">Parça Ekle</button>
-                </div>
-            </form>
 
-            <hr class="my-4" />
-
-            <h5>Parça Çıkar</h5>
-            <form asp-action="KullaniciyaParcaCikar" method="post" class="row g-3">
-                <input type="hidden" name="kullaniciId" value="@kullaniciId" />
-                <div class="col-md-8">
-                    <select name="parcaSeriNo" class="form-select" required>
-                        @foreach (var parca in Model)
-                        {
-                            <option value="@parca.ParcaSeriNo">@parca.ParcaAdi (@parca.ParcaSeriNo)</option>
-                        }
-                    </select>
-                </div>
-                <div class="col-md-4">
-                    <input type="number" name="adet" class="form-control" placeholder="Adet" min="1" required />
-                </div>
-                <div class="col-12">
-                    <button type="submit" class="btn btn-danger w-100">Parça Çıkar</button>
-                </div>
-            </form>
-
-            @if (TempData["SuccessMessage"] != null)
-            {
-                <div class="alert alert-success mt-3">@TempData["SuccessMessage"]</div>
-            }
-            @if (TempData["ErrorMessage"] != null)
-            {
-                <div class="alert alert-danger mt-3">@TempData["ErrorMessage"]</div>
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success mt-3">@TempData["SuccessMessage"]</div>
+                }
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger mt-3">@TempData["ErrorMessage"]</div>
+                }
             }
         </div>
     </div>
@@ -117,7 +137,10 @@
             document.getElementById("selectedParcaAdi").innerText = "Parça Adı: " + parcaAdi;
         }
 
-        // Başlangıçta çağır
-        updateParcaAdi();
+        document.addEventListener("DOMContentLoaded", () => {
+            if (document.getElementById("cikarDropdown")) {
+                updateParcaAdi();
+            }
+        });
     </script>
 }

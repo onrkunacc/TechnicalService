@@ -46,12 +46,37 @@
                         <td>@item.ParcaTanimi</td>
                         <td>
                             <a asp-action="Edit" asp-route-id="@item.ParcaId" class="btn btn-warning btn-sm me-1">📝</a>
-                            <a asp-action="Delete" asp-route-id="@item.ParcaId" class="btn btn-danger btn-sm">🗑️</a>
+                            <a href="#" class="btn btn-danger btn-sm"
+                               data-bs-toggle="modal"
+                               data-bs-target="#deleteModal"
+                               data-id="@item.ParcaId"
+                               data-name="@item.ParcaTanimi">🗑️</a>
                         </td>
                     </tr>
                 }
             </tbody>
         </table>
+    </div>
+</div>
+<!-- Delete Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="deleteForm" method="post" asp-action="Delete">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteModalLabel">Parça Sil</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    <p><strong><span id="deleteParcaName"></span></strong> parçasını silmek istediğinize emin misiniz?</p>
+                    <input type="hidden" name="id" id="deleteParcaId" />
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 
@@ -73,4 +98,15 @@
             });
         });
     </script>
+    <script>
+        const deleteModal = document.getElementById('deleteModal');
+        deleteModal.addEventListener('show.bs.modal', event => {
+            const button = event.relatedTarget;
+            const id = button.getAttribute('data-id');
+            const name = button.getAttribute('data-name');
+            document.getElementById('deleteParcaId').value = id;
+            document.getElementById('deleteParcaName').innerText = name;
+        });
+    </script>
+
 }

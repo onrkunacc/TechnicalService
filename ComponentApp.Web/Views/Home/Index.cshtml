@@ -34,6 +34,7 @@
                     <th>Tarih/Saat</th>
                     <th class="no-export">Maliyet</th>
                     <th class="no-export">Geldi Mi?</th>
+                    <th class="no-export">İşlemler</th>
                 </tr>
             </thead>
             <tbody>
@@ -57,13 +58,40 @@
                         <td class="no-export">
                             <input type="checkbox" class="geldigeldiCheckbox form-check-input" data-id="@istek.IstekId" @(istek.GeldiMi ? "checked" : "") />
                         </td>
+                        <td class="no-export">
+                            <a href="#" class="btn btn-sm btn-danger"
+                               data-bs-toggle="modal"
+                               data-bs-target="#deleteModal"
+                               data-id="@istek.IstekId"
+                               data-name="@istek.ParcaTanimi">🗑️</a>
+                        </td>
                     </tr>
                 }
             </tbody>
         </table>
     </div>
 </div>
-
+<!-- Silme Onayı Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form method="post" action="@Url.Action("DeleteConfirmed", "Home")">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteModalLabel">İstek Sil</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p><strong><span id="deleteIstekName"></span></strong> parçasını silmek istiyor musunuz?</p>
+                    <input type="hidden" name="id" id="deleteIstekId" />
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 <!-- Geldi Mi Modal -->
 <div class="modal fade" id="parcaGeldiModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
@@ -195,6 +223,16 @@
                         alert("Kopyalama başarısız oldu.");
                     });
             });
+        });
+    </script>
+    <script>
+        const deleteModal = document.getElementById('deleteModal');
+        deleteModal.addEventListener('show.bs.modal', event => {
+            const button = event.relatedTarget;
+            const id = button.getAttribute('data-id');
+            const name = button.getAttribute('data-name');
+            document.getElementById('deleteIstekId').value = id;
+            document.getElementById('deleteIstekName').innerText = name;
         });
     </script>
 }

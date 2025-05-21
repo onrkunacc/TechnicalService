@@ -127,9 +127,23 @@ namespace ComponentApp.Web.Controllers
                 Console.WriteLine("Hata: " + ex.Message);
                 return RedirectToAction("Error", "Home");
             }
+        }     
+
+
+        [HttpPost]
+        public IActionResult DeleteConfirmed(int id)
+        {
+            try
+            {
+                _istekService.DeleteIstek(id);
+                return RedirectToAction("Index");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("İstek silme hatası: " + ex.Message);
+                return RedirectToAction("Error");
+            }
         }
-
-
 
 
         public IActionResult Error()
