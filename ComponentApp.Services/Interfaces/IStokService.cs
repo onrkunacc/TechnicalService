@@ -11,7 +11,7 @@ namespace ComponentApp.Services.Interfaces
     {
         List<Stok_Parcalar> GetAll(); // Tüm stok parçalarını getirir
 
-        void ParcaEkle(string parcaAdi, string parcaSeriNo, int adet); // Stoğa parça ekler
+        void ParcaEkle(string parcaAdi, string parcaSeriNo, int adet, string stokDurumu);
 
         void ParcaCikar(string parcaSeriNo, int adet); // Stoktan parça çıkarır
 

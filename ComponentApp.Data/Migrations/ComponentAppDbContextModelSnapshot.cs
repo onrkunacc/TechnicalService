@@ -17,7 +17,7 @@ namespace ComponentApp.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.8")
+                .HasAnnotation("ProductVersion", "8.0.10")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -35,12 +35,35 @@ namespace ComponentApp.Data.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
-                    b.Property<DateTime>("TarihSaat")
+                    b.Property<DateTime?>("TarihSaat")
                         .HasColumnType("datetime2");
 
                     b.HasKey("AksiyonId");
 
-                    b.ToTable("Aksiyonlar", (string)null);
+                    b.ToTable("Aksiyonlar");
+                });
+
+            modelBuilder.Entity("ComponentApp.Data.Models.CertificateCounter", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("LastNumber")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("CertificateCounter");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            LastNumber = 1206
+                        });
                 });
 
             modelBuilder.Entity("ComponentApp.Data.Models.Cihaz", b =>
@@ -52,8 +75,10 @@ namespace ComponentApp.Data.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CihazId"));
 
                     b.Property<string>("CihazAdi")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("HastaneId")
+                        .HasColumnType("int");
 
                     b.Property<string>("SeriNo")
                         .IsRequired()
@@ -61,7 +86,97 @@ namespace ComponentApp.Data.Migrations
 
                     b.HasKey("CihazId");
 
-                    b.ToTable("Cihazlar", (string)null);
+                    b.HasIndex("HastaneId");
+
+                    b.ToTable("Cihazlar");
+                });
+
+            modelBuilder.Entity("ComponentApp.Data.Models.FseKullanici", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AdSoyad")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("FseKullanicilar");
+                });
+
+            modelBuilder.Entity("ComponentApp.Data.Models.GecmisIstek", b =>
+                {
+                    b.Property<int>("GecmisIstekId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("GecmisIstekId"));
+
+                    b.Property<int>("Adet")
+                        .HasColumnType("int");
+
+                    b.Property<string>("AksiyonTanimi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CmsTicketNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("Cost")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("FseKullaniciAdi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("FseKullaniciId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FseStok")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GeldiKullaniciAdi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("GeldiMi")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("GeldiTarih")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("HastaneAdi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("IstekId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("IsteyenKullaniciAdi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("KargoAdi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ParcaNo")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("ParcaTanimi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SeriNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("TarihSaat")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETDATE()");
+
+                    b.HasKey("GecmisIstekId");
+
+                    b.ToTable("GecmisIstekler");
                 });
 
             modelBuilder.Entity("ComponentApp.Data.Models.Hastane", b =>
@@ -76,9 +191,15 @@ namespace ComponentApp.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Telefon")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Yetkili")
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("HastaneId");
 
-                    b.ToTable("Hastaneler", (string)null);
+                    b.ToTable("Hastaneler");
                 });
 
             modelBuilder.Entity("ComponentApp.Data.Models.Istek", b =>
@@ -89,21 +210,28 @@ namespace ComponentApp.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IstekId"));
 
+                    b.Property<string>("Aciklama")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("Adet")
                         .HasColumnType("int");
 
                     b.Property<int>("AksiyonId")
                         .HasColumnType("int");
 
+                    b.Property<int>("CihazId")
+                        .HasColumnType("int");
+
                     b.Property<string>("CmsTicketNo")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("Cost")
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("decimal(18, 2)");
+
+                    b.Property<int?>("FseKullaniciId")
+                        .HasColumnType("int");
 
                     b.Property<string>("FseStok")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("GeldiKullaniciId")
@@ -119,7 +247,6 @@ namespace ComponentApp.Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("KargoAdi")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("ParcaId")
@@ -132,6 +259,10 @@ namespace ComponentApp.Data.Migrations
 
                     b.HasIndex("AksiyonId");
 
+                    b.HasIndex("CihazId");
+
+                    b.HasIndex("FseKullaniciId");
+
                     b.HasIndex("GeldiKullaniciId");
 
                     b.HasIndex("HastaneId");
@@ -140,10 +271,39 @@ namespace ComponentApp.Data.Migrations
 
                     b.HasIndex("ParcaId");
 
-                    b.ToTable("Istekler", (string)null);
+                    b.ToTable("Istekler");
                 });
 
-            modelBuilder.Entity("ComponentApp.Data.Models.Kullanici", b =>
+            modelBuilder.Entity("ComponentApp.Data.Models.Kullanici_Stok", b =>
+                {
+                    b.Property<int>("KullaniciStokId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("KullaniciStokId"));
+
+                    b.Property<int?>("Adet")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("KullaniciId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ParcaAdi")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("ParcaSeriNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("KullaniciStokId");
+
+                    b.HasIndex("KullaniciId");
+
+                    b.ToTable("Kullanici_Stok");
+                });
+
+            modelBuilder.Entity("ComponentApp.Data.Models.Kullanicilar", b =>
                 {
                     b.Property<int>("KullaniciId")
                         .ValueGeneratedOnAdd()
@@ -151,8 +311,15 @@ namespace ComponentApp.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("KullaniciId"));
 
+                    b.Property<decimal?>("Bakiye")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("Email")
                         .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Isim")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("KullaniciAdi")
@@ -166,11 +333,14 @@ namespace ComponentApp.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Soyisim")
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("KullaniciId");
 
                     b.HasIndex("RolId");
 
-                    b.ToTable("Kullanicilar", (string)null);
+                    b.ToTable("Kullanicilar");
                 });
 
             modelBuilder.Entity("ComponentApp.Data.Models.Parca", b =>
@@ -181,30 +351,22 @@ namespace ComponentApp.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ParcaId"));
 
-                    b.Property<int>("CihazId")
-                        .HasColumnType("int");
-
-
                     b.Property<int?>("HastaneId")
                         .HasColumnType("int");
 
                     b.Property<string>("ParcaNo")
                         .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ParcaTanimi")
                         .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("ParcaId");
 
-                    b.HasIndex("CihazId");
-
                     b.HasIndex("HastaneId");
 
-                    b.ToTable("Parcalar", (string)null);
+                    b.ToTable("Parcalar");
                 });
 
             modelBuilder.Entity("ComponentApp.Data.Models.Rol", b =>
@@ -221,7 +383,46 @@ namespace ComponentApp.Data.Migrations
 
                     b.HasKey("RolId");
 
-                    b.ToTable("Roller", (string)null);
+                    b.ToTable("Roller");
+                });
+
+            modelBuilder.Entity("ComponentApp.Data.Models.Stok_Parcalar", b =>
+                {
+                    b.Property<int>("StokParcaId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("StokParcaId"));
+
+                    b.Property<int>("Adet")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ParcaAdi")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("ParcaSeriNo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("StokDurumu")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("StokParcaId");
+
+                    b.ToTable("Stok_Parcalar");
+                });
+
+            modelBuilder.Entity("ComponentApp.Data.Models.Cihaz", b =>
+                {
+                    b.HasOne("ComponentApp.Data.Models.Hastane", "Hastane")
+                        .WithMany("Cihazlar")
+                        .HasForeignKey("HastaneId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Hastane");
                 });
 
             modelBuilder.Entity("ComponentApp.Data.Models.Istek", b =>
@@ -232,7 +433,17 @@ namespace ComponentApp.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("ComponentApp.Data.Models.Kullanici", "GeldiKullanici")
+                    b.HasOne("ComponentApp.Data.Models.Cihaz", "Cihaz")
+                        .WithMany()
+                        .HasForeignKey("CihazId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ComponentApp.Data.Models.FseKullanici", "FseKullanici")
+                        .WithMany()
+                        .HasForeignKey("FseKullaniciId");
+
+                    b.HasOne("ComponentApp.Data.Models.Kullanicilar", "GeldiKullanici")
                         .WithMany()
                         .HasForeignKey("GeldiKullaniciId")
                         .OnDelete(DeleteBehavior.SetNull);
@@ -243,7 +454,7 @@ namespace ComponentApp.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("ComponentApp.Data.Models.Kullanici", "IsteyenKullanici")
+                    b.HasOne("ComponentApp.Data.Models.Kullanicilar", "IsteyenKullanici")
                         .WithMany()
                         .HasForeignKey("IsteyenKullaniciId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -257,6 +468,10 @@ namespace ComponentApp.Data.Migrations
 
                     b.Navigation("Aksiyon");
 
+                    b.Navigation("Cihaz");
+
+                    b.Navigation("FseKullanici");
+
                     b.Navigation("GeldiKullanici");
 
                     b.Navigation("Hastane");
@@ -266,7 +481,16 @@ namespace ComponentApp.Data.Migrations
                     b.Navigation("Parca");
                 });
 
-            modelBuilder.Entity("ComponentApp.Data.Models.Kullanici", b =>
+            modelBuilder.Entity("ComponentApp.Data.Models.Kullanici_Stok", b =>
+                {
+                    b.HasOne("ComponentApp.Data.Models.Kullanicilar", "Kullanici")
+                        .WithMany()
+                        .HasForeignKey("KullaniciId");
+
+                    b.Navigation("Kullanici");
+                });
+
+            modelBuilder.Entity("ComponentApp.Data.Models.Kullanicilar", b =>
                 {
                     b.HasOne("ComponentApp.Data.Models.Rol", "Rol")
                         .WithMany("Kullanicilar")
@@ -279,17 +503,11 @@ namespace ComponentApp.Data.Migrations
 
             modelBuilder.Entity("ComponentApp.Data.Models.Parca", b =>
                 {
-                    b.HasOne("ComponentApp.Data.Models.Cihaz", "Cihaz")
+                    b.HasOne("ComponentApp.Data.Models.Hastane", "Hastane")
                         .WithMany()
-                        .HasForeignKey("CihazId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("ComponentApp.Data.Models.Hastane", null)
-                        .WithMany("Parcalar")
                         .HasForeignKey("HastaneId");
 
-                    b.Navigation("Cihaz");
+                    b.Navigation("Hastane");
                 });
 
             modelBuilder.Entity("ComponentApp.Data.Models.Aksiyon", b =>
@@ -297,14 +515,9 @@ namespace ComponentApp.Data.Migrations
                     b.Navigation("Istekler");
                 });
 
-            modelBuilder.Entity("ComponentApp.Data.Models.Cihaz", b =>
-                {
-                    b.Navigation("Parcalar");
-                });
-
             modelBuilder.Entity("ComponentApp.Data.Models.Hastane", b =>
                 {
-                    b.Navigation("Parcalar");
+                    b.Navigation("Cihazlar");
                 });
 
             modelBuilder.Entity("ComponentApp.Data.Models.Rol", b =>

@@ -45,6 +45,16 @@
                     <label class="form-label">Adet</label>
                     <input type="number" name="Adet" class="form-control" min="1" required />
                 </div>
+                <div class="mb-3">
+                    <label class="form-label">Stok Durumu</label>
+                    <select name="StokDurumu" class="form-select" required>
+                        <option value="">Durum Seçin</option>
+                        <option value="D0">Denizli - Sıfır</option>
+                        <option value="D2">Denizli - 2.El</option>
+                        <option value="A0">Antalya - Sıfır</option>
+                        <option value="A2">Antalya - 2.El</option>
+                    </select>
+                </div>
                 <button type="submit" class="btn btn-primary">Parça Ekle</button>
             </form>
         </div>

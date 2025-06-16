@@ -39,8 +39,9 @@ namespace ComponentApp.Web.Controllers
                     .Include(i => i.Hastane)
                     .Include(i => i.IsteyenKullanici)
                     .Include(i => i.Cihaz)
-                    .Include(i => i.FseKullanici) // ✅ burası eklendi
+                    .Include(i => i.FseKullanici)
                     .Where(i => i.GeldiMi == false)
+                    .OrderByDescending(i => i.TarihSaat)
                     .Select(i => new HomeIstekViewModel
                     {
                         IstekId = i.IstekId,
@@ -72,13 +73,22 @@ namespace ComponentApp.Web.Controllers
 
 
         [HttpPost]
-        public IActionResult UpdateParcaGeldi(int id, DateTime GeldiTarih, string GeldiSaat)
+        public IActionResult UpdateParcaGeldi(int id, DateTime GeldiTarih, string GeldiSaat, bool StoğaEkle, string? StokDurumu)
         {
             using var transaction = _context.Database.BeginTransaction();
             try
             {
-                var istek = _istekService.GetIstekById(id);
-                if (istek == null) return BadRequest("İstek bulunamadı.");
+                var istek = _istekService.GetAllIstekler()
+                    .Include(x => x.Parca)
+                    .Include(x => x.Hastane)
+                    .Include(x => x.IsteyenKullanici)
+                    .Include(x => x.Aksiyon)
+                    .Include(x => x.Cihaz)
+                    .Include(x => x.FseKullanici)
+                    .FirstOrDefault(x => x.IstekId == id);
+
+                if (istek == null)
+                    return BadRequest("İstek bulunamadı.");
 
                 var saatParca = TimeSpan.TryParse(GeldiSaat, out var saat) ? saat : TimeSpan.Zero;
                 var tamZaman = GeldiTarih.Date + saatParca;
@@ -118,6 +128,31 @@ namespace ComponentApp.Web.Controllers
                 });
 
                 _istekService.UpdateIstek(istek);
+
+                if (StoğaEkle && istek.Parca != null && !string.IsNullOrEmpty(StokDurumu))
+                {
+                    var mevcutStok = _context.Stok_Parcalar.FirstOrDefault(x => x.ParcaSeriNo == istek.Parca.ParcaNo);
+
+                    if (mevcutStok != null)
+                    {
+                        mevcutStok.Adet += istek.Adet;
+                        mevcutStok.StokDurumu = StokDurumu;
+                    }
+                    else
+                    {
+                        var yeniStok = new Stok_Parcalar
+                        {
+                            ParcaAdi = istek.Parca.ParcaTanimi,
+                            ParcaSeriNo = istek.Parca.ParcaNo,
+                            Adet = istek.Adet,
+                            StokDurumu = StokDurumu
+                        };
+                        _context.Stok_Parcalar.Add(yeniStok);
+                    }
+
+                    _context.SaveChanges();
+                }
+
                 transaction.Commit();
                 return RedirectToAction("Index");
             }
@@ -127,8 +162,7 @@ namespace ComponentApp.Web.Controllers
                 Console.WriteLine("Hata: " + ex.Message);
                 return RedirectToAction("Error", "Home");
             }
-        }     
-
+        }
 
         [HttpPost]
         public IActionResult DeleteConfirmed(int id)

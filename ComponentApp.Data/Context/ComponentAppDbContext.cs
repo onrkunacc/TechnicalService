@@ -75,12 +75,6 @@ namespace ComponentApp.Data.Context
                 .Property(i => i.Cost)
                 .HasColumnType("decimal(18, 2)");
 
-            modelBuilder.Entity<Parca>()
-                  .HasOne(p => p.Cihaz)
-                  .WithMany(c => c.Parcalar)
-                  .HasForeignKey(p => p.CihazId) 
-                  .OnDelete(DeleteBehavior.Cascade);
-
             modelBuilder.Entity<Kullanicilar>()
                   .HasKey(k => k.KullaniciId);
 
@@ -88,11 +82,7 @@ namespace ComponentApp.Data.Context
                   .Property(k => k.Bakiye)
                   .HasPrecision(18, 2);
 
-            modelBuilder.Entity<Cihaz>()
-                .HasMany(c => c.Parcalar)
-                .WithOne(p => p.Cihaz)
-                .HasForeignKey(p => p.CihazId)
-                .OnDelete(DeleteBehavior.Cascade);
+
 
             modelBuilder.Entity<Cihaz>()
                 .HasOne(c => c.Hastane)

@@ -113,6 +113,24 @@
                             <input type="time" class="form-control" id="GeldiSaat" name="GeldiSaat" required />
                         </div>
                     </div>
+
+                    <hr />
+
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" value="true" id="StoğaEkle" name="StoğaEkle">
+                        <label class="form-check-label" for="StoğaEkle">Stoğa Ekle</label>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Stok Durumu</label>
+                        <select class="form-select" name="StokDurumu">
+                            <option value="">-- Seçin --</option>
+                            <option value="D0">Denizli - Sıfır</option>
+                            <option value="D2">Denizli - 2. El</option>
+                            <option value="A0">Antalya - Sıfır</option>
+                            <option value="A2">Antalya - 2. El</option>
+                        </select>
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
@@ -122,7 +140,6 @@
         </div>
     </div>
 </div>
-
 @section Scripts {
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>

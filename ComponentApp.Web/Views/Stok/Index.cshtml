@@ -4,7 +4,6 @@
     ViewBag.Title = "Stok Yönetimi";
 }
 
-<!-- DataTables CSS -->
 <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
 
 <div class="container py-4">
@@ -26,6 +25,7 @@
                     <th>Parça Adı</th>
                     <th>Parça Seri No</th>
                     <th>Adet</th>
+                    <th>Stok Durumu</th>
                     <th>İşlem</th>
                 </tr>
             </thead>
@@ -36,6 +36,14 @@
                         <td>@item.ParcaAdi</td>
                         <td>@item.ParcaSeriNo</td>
                         <td>@item.Adet</td>
+                        <td>
+                            @item.StokDurumu
+                            (@(item.StokDurumu == "D0" ? "Denizli Sıfır"
+                               : item.StokDurumu == "D2" ? "Denizli 2. El"
+                               : item.StokDurumu == "A0" ? "Antalya Sıfır"
+                               : item.StokDurumu == "A2" ? "Antalya 2. El"
+                               : "Tanımsız"))
+                        </td>
                         <td>
                             <form asp-action="GuncelleAdet" method="post" class="d-inline">
                                 <input type="hidden" name="seriNo" value="@item.ParcaSeriNo" />
@@ -55,7 +63,6 @@
 </div>
 
 @section Scripts {
-    <!-- DataTables JS -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>

@@ -9,19 +9,13 @@ namespace ComponentApp.Data.Models
 {
     public class Stok_Parcalar
     {
-
         [Key]
-        public int StokParcaId { get; set; }
-
-      
+        public int StokParcaId { get; set; }      
         [MaxLength(100)]
-        public string ParcaAdi { get; set; }
-
-     
+        public string ParcaAdi { get; set; }     
         [MaxLength(50)]
-        public string ParcaSeriNo { get; set; }
-
-  
+        public string ParcaSeriNo { get; set; }  
         public int Adet { get; set; }
+        public string? StokDurumu { get; set; }
     }
 }

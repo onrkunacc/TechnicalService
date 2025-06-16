@@ -22,6 +22,5 @@ namespace ComponentApp.Data.Models
         [ForeignKey("Hastane")]
         public int? HastaneId { get; set; }
         public Hastane Hastane { get; set; } 
-        public ICollection<Parca> Parcalar { get; set; }
     }
 }

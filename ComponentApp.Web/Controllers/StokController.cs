@@ -40,7 +40,7 @@ namespace ComponentApp.Web.Controllers
         }
 
         [HttpPost]
-        public IActionResult YeniParca(int? ParcaId, string ParcaSeriNo, int Adet, string ActionType)
+        public IActionResult YeniParca(int? ParcaId, string ParcaSeriNo, int Adet, string ActionType, string StokDurumu)
         {
             try
             {
@@ -65,7 +65,7 @@ namespace ComponentApp.Web.Controllers
                         return RedirectToAction("YeniParca");
                     }
 
-                    _stokService.ParcaEkle(parca.ParcaTanimi, ParcaSeriNo, Adet);
+                    _stokService.ParcaEkle(parca.ParcaTanimi, ParcaSeriNo, Adet, StokDurumu);
                     TempData["SuccessMessage"] = "Parça başarıyla eklendi!";
                 }
                 else if (ActionType == "Cikar")
@@ -84,17 +84,48 @@ namespace ComponentApp.Web.Controllers
         }
 
         [HttpPost]
-        public IActionResult GuncelleAdet(string seriNo, string islem)
+        public IActionResult GuncelleAdet(string seriNo, string islem, string stokDurumu)
         {
-            if (string.IsNullOrEmpty(seriNo)) return RedirectToAction("Index");
+            try
+            {
+                if (string.IsNullOrEmpty(seriNo) || string.IsNullOrEmpty(stokDurumu))
+                {
+                    TempData["ErrorMessage"] = "Seri no ve stok durumu boş olamaz.";
+                    return RedirectToAction("Index");
+                }
 
-            if (islem == "arttir")
-                _stokService.ParcaEkle("", seriNo, 1);
-            else if (islem == "azalt")
-                _stokService.ParcaCikar(seriNo, 1);
+                var mevcutParca = _stokService.GetAll()
+                    .FirstOrDefault(p => p.ParcaSeriNo == seriNo && p.StokDurumu == stokDurumu);
 
-            return RedirectToAction("Index");
+                if (mevcutParca == null)
+                {
+                    TempData["ErrorMessage"] = "Parça bulunamadı.";
+                    return RedirectToAction("Index");
+                }
+
+                var parcaAdi = mevcutParca.ParcaAdi;
+
+                if (islem == "arttir")
+                {
+                    _stokService.ParcaEkle(parcaAdi, seriNo, 1, stokDurumu);
+                    TempData["SuccessMessage"] = "Parça adedi artırıldı.";
+                }
+                else if (islem == "azalt")
+                {
+                    _stokService.ParcaCikar(seriNo, 1);
+                    TempData["SuccessMessage"] = "Parça adedi azaltıldı.";
+                }
+
+                return RedirectToAction("Index");
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = $"İşlem sırasında hata oluştu: {ex.Message}";
+                return RedirectToAction("Index");
+            }
         }
+
+
 
         [HttpGet]
         public JsonResult GetParcaNo(int parcaId)

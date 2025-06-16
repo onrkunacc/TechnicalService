@@ -22,9 +22,10 @@ namespace ComponentApp.Services.Services
             return _stokParcalarRepository.GetAll().ToList();
         }
 
-        public void ParcaEkle(string parcaAdi, string parcaSeriNo, int adet)
+        public void ParcaEkle(string parcaAdi, string parcaSeriNo, int adet, string stokDurumu)
         {
-            var parca = _stokParcalarRepository.GetAll().FirstOrDefault(p => p.ParcaSeriNo == parcaSeriNo);
+            var parca = _stokParcalarRepository.GetAll()
+                .FirstOrDefault(p => p.ParcaSeriNo == parcaSeriNo && p.StokDurumu == stokDurumu);
 
             if (parca != null)
             {
@@ -37,13 +38,13 @@ namespace ComponentApp.Services.Services
                 {
                     ParcaAdi = parcaAdi,
                     ParcaSeriNo = parcaSeriNo,
-                    Adet = adet
+                    Adet = adet,
+                    StokDurumu = stokDurumu
                 });
             }
 
             _stokParcalarRepository.Save();
         }
-
         public void ParcaCikar(string parcaSeriNo, int adet)
         {
             var parca = _stokParcalarRepository.GetAll().FirstOrDefault(p => p.ParcaSeriNo == parcaSeriNo);
