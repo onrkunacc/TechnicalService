@@ -30,6 +30,9 @@
                     </div>
                 </div>
                 <div class="sidebar-menu">
+                    @{
+                        var rol = Context.Session.GetString("Rol");
+                    }
                     <ul class="menu">
                         <li class="sidebar-title">
                             <a href="~/Home/Index">
@@ -49,6 +52,7 @@
                                 <li class="submenu-item"><a href="~/Parca/Index">Parça Listesi</a></li>
                             </ul>
                         </li>
+
                         <li class="sidebar-item has-sub">
                             <a href="#" class='sidebar-link'>
                                 <i class="bi bi-stack"></i>
@@ -56,8 +60,13 @@
                             </a>
                             <ul class="submenu">
                                 <li class="submenu-item"><a href="~/Cihaz/Index">Cihaz Listesi</a></li>
+                                @if (rol == "admin")
+                                {
+                                    <li class="submenu-item"><a href="~/Cihaz/Create">Cihaz Ekle</a></li>
+                                }
                             </ul>
                         </li>
+
                         <li class="sidebar-item has-sub">
                             <a href="#" class='sidebar-link'>
                                 <i class="bi bi-stack"></i>
@@ -65,8 +74,17 @@
                             </a>
                             <ul class="submenu">
                                 <li class="submenu-item"><a href="~/Hastane/Index">Hastane Listesi</a></li>
+                                @if (rol == "admin")
+                                {
+                                    <li class="submenu-item">
+                                        <a href="~/Hastane/Create">
+                                            Hastane Ekle
+                                        </a>
+                                    </li>
+                                }
                             </ul>
                         </li>
+
                         <li class="sidebar-item has-sub">
                             <a href="#" class='sidebar-link'>
                                 <i class="bi bi-stack"></i>
@@ -78,6 +96,7 @@
                                 <li class="submenu-item"><a href="~/KullaniciStok/Index">Kullanıcılardaki Stok</a></li>
                             </ul>
                         </li>
+
                         <li class="sidebar-item has-sub">
                             <a href="#" class='sidebar-link'>
                                 <i class="bi bi-stack"></i>
@@ -87,6 +106,16 @@
                                 <li class="submenu-item"><a href="~/Certificate/CreateCertificate">Sertifika Oluştur</a></li>
                             </ul>
                         </li>
+
+                        @if (rol == "admin")
+                        {
+                            <li class="sidebar-item">
+                                <a href="~/Admin/Index" class='sidebar-link'>
+                                    <i class="bi bi-lock-fill"></i>
+                                    <span>Admin Paneli</span>
+                                </a>
+                            </li>
+                        }
 
                         <li class="sidebar-item">
                             <a href="~/Auth/Logout" class='sidebar-link'>

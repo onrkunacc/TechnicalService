@@ -1,8 +1,10 @@
 ﻿using ComponentApp.Data.Context;
 using ComponentApp.Data.Interfaces;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -47,6 +49,17 @@ namespace ComponentApp.Data.Repositories
         {
             _context.Set<T>().Update(entity);
             Save();
+        }
+        public IQueryable<T> GetAllIncluding(params Expression<Func<T, object>>[] includeProperties)
+        {
+            IQueryable<T> query = _context.Set<T>();
+
+            foreach (var includeProperty in includeProperties)
+            {
+                query = query.Include(includeProperty);
+            }
+
+            return query;
         }
     }
 }

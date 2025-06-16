@@ -41,14 +41,16 @@ namespace ComponentApp.Services.Services
 
         public IEnumerable<Kullanicilar> GetAllKullanicilar()
         {
-            return _kullaniciRepository.GetAll();
+            return _kullaniciRepository.GetAllIncluding(k => k.Rol).ToList();
         }
+
 
         public Kullanicilar ValidateUser(string username, string password)
         {
-            // Kullanıcı adı ve şifre ile veritabanında kontrol yapıyoruz
-            return _kullaniciRepository.GetAll()
-                                       .FirstOrDefault(k => k.KullaniciAdi == username && k.Sifre == password);
+            return _kullaniciRepository
+                .GetAllIncluding(k => k.Rol)
+                .FirstOrDefault(k => k.KullaniciAdi == username && k.Sifre == password);
         }
+
     }
 }

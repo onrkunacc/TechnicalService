@@ -30,6 +30,7 @@ namespace ComponentApp.Web.Controllers
                 {
                     HttpContext.Session.SetString("UserId", user.KullaniciId.ToString());
                     HttpContext.Session.SetString("KullaniciAdi", $"{user.Isim} {user.Soyisim}");
+                    HttpContext.Session.SetString("Rol", user.Rol?.RolAdi ?? "");
 
                     return RedirectToAction("Index", "Home");
                 }
@@ -38,9 +39,13 @@ namespace ComponentApp.Web.Controllers
             return View(model);
         }
 
+        public IActionResult AccessDenied()
+        {
+            return View();
+        }
         public IActionResult Logout()
         {
-            HttpContext.Session.Clear();  // Oturum kapatıldığında session temizleniyor
+            HttpContext.Session.Clear(); 
             return RedirectToAction("Login");
         }
     }

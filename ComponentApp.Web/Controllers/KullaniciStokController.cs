@@ -21,14 +21,18 @@ namespace ComponentApp.Web.Controllers
         {
             var kullaniciStok = _kullaniciStokService.GetStokByKullaniciId(kullaniciId).ToList();
             var stokParcalar = _stokService.GetAll().ToList();
-            var kullanicilar = _kullaniciService.GetAllKullanicilar().ToList();
+
+            var kullanicilar = _kullaniciService.GetAllKullanicilar()
+                .Where(k => k.Rol != null && k.Rol.RolAdi == "user")
+                .ToList();
 
             ViewBag.KullaniciId = kullaniciId;
             ViewBag.Kullanicilar = kullanicilar;
-            ViewBag.StokParcalar = stokParcalar; // Stokta bulunan parçalar
+            ViewBag.StokParcalar = stokParcalar;
 
             return View(kullaniciStok);
         }
+
         [HttpPost]
         public IActionResult KullaniciyaParcaEkle(int kullaniciId, string parcaSeriNo, int adet)
         {

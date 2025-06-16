@@ -1,5 +1,6 @@
 ﻿using ComponentApp.Data.Models;
 using ComponentApp.Services.Interfaces;
+using ComponentApp.Web.Filters;
 using ComponentApp.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -40,7 +41,7 @@ namespace ComponentApp.Web.Controllers
                 return View(new List<CihazViewModel>());
             }
         }
-
+        [RoleCheck("admin")]
         public IActionResult Create()
         {
             try
@@ -63,7 +64,7 @@ namespace ComponentApp.Web.Controllers
                 return RedirectToAction("Index");
             }
         }
-
+        [RoleCheck("admin")]
         [HttpPost]
         public IActionResult Create(CihazViewModel model)
         {
@@ -97,7 +98,7 @@ namespace ComponentApp.Web.Controllers
                 return RedirectToAction("Index");
             }
         }
-
+        [RoleCheck("admin")]
         public IActionResult Edit(int id)
         {
             try
@@ -127,7 +128,7 @@ namespace ComponentApp.Web.Controllers
                 return RedirectToAction("Index");
             }
         }
-
+        [RoleCheck("admin")]
         [HttpPost]
         public IActionResult Edit(CihazViewModel model)
         {
@@ -161,7 +162,7 @@ namespace ComponentApp.Web.Controllers
                 return RedirectToAction("Index");
             }
         }
-
+        [RoleCheck("admin")]
         public IActionResult Delete(int id)
         {
             try
@@ -178,7 +179,7 @@ namespace ComponentApp.Web.Controllers
                 return RedirectToAction("Index");
             }
         }
-
+        [RoleCheck("admin")]
         [HttpPost]
         public IActionResult DeleteConfirmed(int id)
         {
