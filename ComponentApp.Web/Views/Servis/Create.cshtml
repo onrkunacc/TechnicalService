@@ -1,0 +1,245 @@
+﻿@model ComponentApp.Web.ViewModels.ServisViewModel
+@{
+    ViewData["Title"] = "Servis Kaydı";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<div class="container mt-4">
+    <h4 class="text-danger mb-3">🧾 Servis Kayıt Formu</h4>
+
+    <form asp-action="Create" method="post" id="servisForm">
+        <div class="row g-3">
+
+            <!-- Kurum Seçimi -->
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Kurum</label>
+                <select asp-for="KurumId" class="form-select" required>
+                    <option value="">Kurum Seçiniz</option>
+                    @foreach (var h in Model.Hastaneler)
+                    {
+                        <option value="@h.HastaneId">@h.HastaneAdi</option>
+                    }
+                </select>
+            </div>
+
+            <!-- Cihaz Seçimi -->
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Cihaz</label>
+                <select asp-for="CihazId" class="form-select">
+                    <option value="">Cihaz Seçiniz</option>
+                    @foreach (var cihaz in Model.Cihazlar ?? new List<SelectListItem>())
+                    {
+                        <option value="@cihaz.Value">@cihaz.Text</option>
+                    }
+                </select>
+            </div>
+
+            <!-- Çağrı Nedeni -->
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Çağrı Nedeni</label>
+                <select asp-for="CagriNedeniId" class="form-select">
+                    <option value="">Seçiniz</option>
+                    @foreach (var c in Model.CagriNedenleri)
+                    {
+                        <option value="@c.Id">@c.Ad</option>
+                    }
+                </select>
+            </div>
+
+            <!-- Problem Açıklaması -->
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Problem Açıklaması</label>
+                <select asp-for="ProblemAciklamaId" class="form-select">
+                    <option value="">Seçiniz</option>
+                    @foreach (var p in Model.ProblemAciklamalari)
+                    {
+                        <option value="@p.Id">@p.Ad</option>
+                    }
+                </select>
+            </div>
+
+            <!-- Tarih Alanları -->
+            <div class="col-md-4">
+                <label class="form-label fw-bold">Çağrı Alınma Tarihi</label>
+                <input asp-for="CagriAlinmaTarih" type="datetime-local" class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label fw-bold">Müdahale Başlangıcı</label>
+                <input asp-for="CalismaBaslangic" type="datetime-local" class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label fw-bold">Problem Çözüm Tarihi</label>
+                <input asp-for="CozumTarihi" type="datetime-local" class="form-control" />
+            </div>
+
+            <!-- Çalışma ve Seyahat Süreleri -->
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Onarım Çalışma Saati (dk)</label>
+                <input asp-for="CalismaDakika" class="form-control" type="number" min="0" />
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Seyahat Süresi (dk)</label>
+                <input asp-for="SeyahatDakika" class="form-control" type="number" min="0" />
+            </div>
+
+            <!-- Personel Alanları -->
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Servis Personeli</label>
+                <select asp-for="KaydiYapanId" class="form-select">
+                    <option value="">Seçiniz</option>
+                    @foreach (var p in Model.Personeller)
+                    {
+                        <option value="@p.KullaniciId">@p.Isim @p.Soyisim</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Laboratuvar Personeli</label>
+                <input />
+            </div>
+
+            <div class="col-md-12">
+                <label class="form-label fw-bold">Diğer Personeller</label>
+                <select id="digerPersoneller" name="DigerPersoneller" class="form-select" multiple>
+                    @foreach (var p in Model.Personeller)
+                    {
+                        <option value="@p.KullaniciId">@p.Isim @p.Soyisim</option>
+                    }
+                </select>
+            </div>
+
+            <!-- Açıklama Alanları -->
+            <div class="col-md-12">
+                <label class="form-label fw-bold">Detay</label>
+                <textarea asp-for="Detay" class="form-control" rows="2"></textarea>
+            </div>
+
+            <div class="col-md-12">
+                <label class="form-label fw-bold">Yapılan İşler</label>
+                <textarea asp-for="YapilanIsler" class="form-control" rows="2"></textarea>
+            </div>
+
+            <!-- Durum -->
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Durum</label>
+                <select asp-for="DurumId" class="form-select">
+                    <option value="">Seçiniz</option>
+                    @foreach (var d in Model.Durumlar)
+                    {
+                        <option value="@d.Id">@d.Ad</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex justify-content-between">
+            <div>
+                <button type="submit" class="btn btn-success me-2">💾 Kaydet</button>
+                <a href="@Url.Action("Index", "Servis")" class="btn btn-secondary">🔙 Geri</a>
+            </div>
+
+            <div>
+                <button type="button" class="btn btn-danger me-2" data-bs-toggle="modal" data-bs-target="#openServisModal">Kurumun Açık Servisleri</button>
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#parcaModal">Parça Ekle</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- 🔹 Açık Servisler Modal -->
+<div class="modal fade" id="openServisModal" tabindex="-1" aria-labelledby="openServisModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="openServisModalLabel">Kurumun Devam Eden Servisleri</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="openServisList">Yükleniyor...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 🔹 Parça Ekle Modal -->
+<div class="modal fade" id="parcaModal" tabindex="-1" aria-labelledby="parcaModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="parcaModalLabel">Yedek Parça Ekle</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <select class="form-select" id="parcaSelect">
+                    <option value="">Parça Seçiniz</option>
+                    @foreach (var p in Model.ParcaHareketleri ?? new List<ParcaHareket>())
+                    {
+                        <option value="@p.Id">@p.Parca?.ParcaTanimi (@p.Adet adet)</option>
+                    }
+                </select>
+                <input type="number" class="form-control mt-2" id="parcaAdet" placeholder="Adet" />
+                <button class="btn btn-success mt-2" id="btnParcaEkle">Ekle</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Çoklu personel seçimi
+            $('#digerPersoneller').select2({
+                placeholder: "Personel Seçiniz",
+                allowClear: true,
+                tags: true,
+                width: '100%'
+            });           
+        });
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const hastaneDropdown = document.querySelector("select[name='KurumId']");
+            const cihazDropdown = document.querySelector("select[name='CihazId']");
+
+            if (!hastaneDropdown || !cihazDropdown) return;
+
+            hastaneDropdown.addEventListener("change", function () {
+                const hastaneId = this.value;
+                cihazDropdown.innerHTML = `<option value="">Cihaz Seçin</option>`;
+
+                if (!hastaneId) return;
+
+                fetch(`/Servis/GetCihazlarByHastane?hastaneId=${hastaneId}`)
+                    .then(res => {
+                        if (!res.ok) throw new Error("HTTP hata: " + res.status);
+                        return res.json();
+                    })
+                    .then(data => {
+                        if (!data || !data.length) {
+                            const opt = document.createElement("option");
+                            opt.text = "Bu hastaneye ait cihaz yok";
+                            opt.disabled = true;
+                            cihazDropdown.appendChild(opt);
+                        } else {
+                            data.forEach(cihaz => {
+                                const opt = document.createElement("option");
+                                opt.value = cihaz.value;
+                                opt.text = cihaz.text;
+                                cihazDropdown.appendChild(opt);
+                            });
+                        }
+                    })
+                    .catch(err => {
+                        console.error("Cihaz yüklenemedi:", err);
+                        cihazDropdown.innerHTML = `<option value="">Cihazlar yüklenemedi</option>`;
+                    });
+            });
+        });
+    </script>
+}

@@ -1,11 +1,12 @@
+using ComponentApp.Data.Models;
 using ComponentApp.Services.Interfaces;
 using ComponentApp.Services.Services;
-using DinkToPdf.Contracts;
 using DinkToPdf;
-using System.Runtime.Loader;
-using System.Reflection;
-using Microsoft.EntityFrameworkCore;
+using DinkToPdf.Contracts;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.EntityFrameworkCore;
+using System.Reflection;
+using System.Runtime.Loader;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,6 +25,14 @@ builder.Services.AddScoped<IAksiyonService, AksiyonService>();
 builder.Services.AddScoped<IStokService, StokService>();
 builder.Services.AddScoped<IKullaniciStokService, KullaniciStokService>();
 builder.Services.AddScoped<IGecmisIstekService, GecmisIstekService>();
+builder.Services.AddScoped<IServisService, ServisService>();
+builder.Services.AddScoped<IYedekParcaService, YedekParcaService>();
+builder.Services.AddScoped<IParcaHareketService, ParcaHareketService>();
+builder.Services.AddScoped<ICagriNedeniService, CagriNedeniService>();
+builder.Services.AddScoped<IProblemAciklamaService, ProblemAciklamaService>();
+builder.Services.AddScoped<IDurumService, DurumService>();
+builder.Services.AddScoped<IMudahaleService, MudahaleService>();
+builder.Services.AddScoped<IMudahaleTipiService, MudahaleTipiService>();
 
 // Oturum yönetimi için servisleri ekleme
 builder.Services.AddSession(options =>

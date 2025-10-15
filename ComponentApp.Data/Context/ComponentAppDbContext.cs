@@ -30,6 +30,14 @@ namespace ComponentApp.Data.Context
         public DbSet<CertificateCounter> CertificateCounter { get; set; }
         public DbSet<FseKullanici> FseKullanicilar { get; set; }
 
+        public DbSet<Servis> Servisler { get; set; }
+        public DbSet<ServisMudahale> ServisMudahaleleri { get; set; }
+        public DbSet<MudahaleTipi> MudahaleTipleri { get; set; }
+        public DbSet<ProblemAciklama> ProblemAciklamalari { get; set; }
+        public DbSet<CagriNedeni> CagriNedenleri { get; set; }
+        public DbSet<Durum> Durumlar { get; set; }
+        public DbSet<ParcaHareket> ParcaHareketleri { get; set; }
+        public DbSet<YedekParca> YedekParcalar { get; set; }
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             if (!optionsBuilder.IsConfigured)

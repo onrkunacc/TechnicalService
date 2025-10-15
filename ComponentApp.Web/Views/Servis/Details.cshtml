@@ -1,0 +1,54 @@
+﻿@model ComponentApp.Web.ViewModels.ServisViewModel
+@{
+    ViewData["Title"] = "Servis Detay";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    @* <h4 class="text-primary">Servis Detay - @Model.FormNo</h4> *@
+    <hr />
+
+    <dl class="row">
+        <dt class="col-sm-3">Kurum</dt>
+        <dd class="col-sm-9">@Model.KurumId</dd>
+
+        <dt class="col-sm-3">Cihaz</dt>
+        <dd class="col-sm-9">@Model.CihazId</dd>
+
+        <dt class="col-sm-3">Durum</dt>
+        <dd class="col-sm-9">@Model.DurumId</dd>
+    </dl>
+
+    <h5 class="mt-4 text-secondary">🧰 Müdahaleler</h5>
+    <div class="d-flex justify-content-end mb-2">
+        <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#createMudahaleModal">Yeni Müdahale</button>
+    </div>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Personel</th>
+                <th>Tip</th>
+                <th>Başlangıç</th>
+                <th>Bitiş</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var m in Model.Mudahaleler)
+            {
+                <tr>
+                    <td>@m.Personel?.Isim @m.Personel?.Soyisim</td>
+                    <td>@m.Tip?.Ad</td>
+                    <td>@m.Baslangic</td>
+                    <td>@m.Bitis</td>
+                    <td>
+                        <button class="btn btn-sm btn-warning" data-id="@m.Id" data-bs-toggle="modal" data-bs-target="#editMudahaleModal">Düzenle</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @Html.Partial("~/Views/Mudahale/_CreateMudahaleModal.cshtml", new ComponentApp.Web.ViewModels.MudahaleViewModel { ServisId = Model.Id })
+</div>

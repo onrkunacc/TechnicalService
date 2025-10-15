@@ -1,179 +1,190 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@{
+    var rol = Context.Session.GetString("Rol");
+}
+<!DOCTYPE html>
+<html lang="tr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@ViewData["Title"]</title>
-    <link rel="preconnect" href="https://fonts.gstatic.com">
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="~/mazer-1.0.0/dist/assets/css/bootstrap.css">
-    <link rel="stylesheet" href="~/mazer-1.0.0/dist/assets/vendors/perfect-scrollbar/perfect-scrollbar.css">
     <link rel="stylesheet" href="~/mazer-1.0.0/dist/assets/vendors/bootstrap-icons/bootstrap-icons.css">
-    <link rel="stylesheet" href="~/mazer-1.0.0/dist/assets/css/app.css">
     <link rel="shortcut icon" href="~/mazer-1.0.0/dist/assets/images/logo/logo_icon.png" type="image/x-icon">
-
-    <!-- PWA -->
     <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#0d6efd" />
+    <meta name="theme-color" content="#5a6fe0" />
+
+    <style>
+        body {
+            background-color: #eef2f9;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        .navbar-custom {
+            background: linear-gradient(90deg, #5a6fe0, #6c83ec);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .navbar-brand img {
+            border-radius: 8px;
+        }
+
+        .nav-link {
+            color: #f8f9fa !important;
+            font-weight: 500;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .nav-link:hover {
+            color: #ffecb3 !important;
+        }
+
+        .dropdown-menu {
+            border-radius: 10px;
+            border: none;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        #installPwaBtn {
+            border: 1px solid #f8f9fa;
+            transition: all 0.3s ease;
+        }
+
+        #installPwaBtn:hover {
+            background-color: #f8f9fa;
+            color: #5a6fe0 !important;
+        }
+
+        footer {
+            background-color: #f9fafc;
+            color: #444;
+        }
+    </style>
 </head>
+
 <body>
-    <div id="app">
-        <div id="sidebar" class="active">
-            <div class="sidebar-wrapper active">
-                <div class="sidebar-header">
-                    <div class="d-flex justify-content-between">
-                        <div class="toggler">
-                            <a href="#" class="sidebar-hide d-xl-none d-block">
-                                <i class="bi bi-x bi-middle"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-                <div class="sidebar-menu">
-                    @{
-                        var rol = Context.Session.GetString("Rol");
+    <nav class="navbar navbar-expand-lg navbar-custom navbar-dark sticky-top py-2">
+        <div class="container-fluid">
+            <a class="navbar-brand d-flex align-items-center" href="~/Home/Index">
+                <img src="~/mazer-1.0.0/dist/assets/images/logo/logo_icon.png" alt="Logo" width="30" class="me-2">
+                Özem Tıbbi Cihazlar
+            </a>
+
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                <i class="bi bi-list text-white fs-2"></i>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNavbar">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="servisDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-tools"></i> Teknik Servis
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="~/Servis/Index">Servisler</a></li>
+                            <li><a class="dropdown-item" href="~/Servis/Create">Servis Oluştur</a></li>
+                            <li><a class="dropdown-item" href="~/Servis/Details">Servis Detayları</a></li>
+                        </ul>
+                    </li>
+
+                    <!-- Teknik Servis -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="parcaDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-puzzle"></i> Parça İşlemleri
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="~/Istek/Create">Parça İstek</a></li>
+                            <li><a class="dropdown-item" href="~/GecmisIstek/Index">Geçmiş İstekler</a></li>
+                            <li><a class="dropdown-item" href="~/Parca/Index">Parça Listesi</a></li>
+                        </ul>
+                    </li>
+
+                    <!-- Cihaz -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="cihazDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-cpu"></i> Cihaz İşlemleri
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="~/Cihaz/Index">Cihaz Listesi</a></li>
+                            @if (rol == "admin")
+                            {
+                                <li><a class="dropdown-item" href="~/Cihaz/Create">Cihaz Ekle</a></li>
+                            }
+                        </ul>
+                    </li>
+
+                    <!-- Hastane -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="hastaneDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-building"></i> Hastane İşlemleri
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="~/Hastane/Index">Hastane Listesi</a></li>
+                            @if (rol == "admin")
+                            {
+                                <li><a class="dropdown-item" href="~/Hastane/Create">Hastane Ekle</a></li>
+                            }
+                        </ul>
+                    </li>
+
+                    <!-- Depo -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="depoDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-box-seam"></i> Depo
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="~/Stok/Index">Stok Listesi</a></li>
+                            <li><a class="dropdown-item" href="~/Stok/YeniParca">Stok Ekle-Çıkar</a></li>
+                            <li><a class="dropdown-item" href="~/KullaniciStok/Index">Kullanıcılardaki Stok</a></li>
+                        </ul>
+                    </li>
+
+                    <!-- Sertifika -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="~/Certificate/CreateCertificate">
+                            <i class="bi bi-award-fill"></i> Sertifika Oluştur
+                        </a>
+                    </li>
+
+                    @if (rol == "admin")
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" href="~/Admin/Index"><i class="bi bi-lock-fill"></i> Admin Paneli</a>
+                        </li>
                     }
-                    <ul class="menu">
-                        <li class="sidebar-title">
-                            <a href="~/Home/Index">
-                                <i class="bi bi-house-fill"></i>
-                                <strong>&nbsp;&nbsp; Ana Sayfa</strong>
-                            </a>
-                        </li>
 
-                        <li class="sidebar-item has-sub">
-                            <a href="#" class='sidebar-link'>
-                                <i class="bi bi-grid-fill"></i>
-                                <span>Teknik Servis</span>
-                            </a>
-                            <ul class="submenu">
-                                <li class="submenu-item"><a href="~/Istek/Create">Parça İstek</a></li>
-                                <li class="submenu-item"><a href="~/GecmisIstek/Index">Geçmiş İstekler</a></li>
-                                <li class="submenu-item"><a href="~/Parca/Index">Parça Listesi</a></li>
-                            </ul>
-                        </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="~/Auth/Logout"><i class="bi bi-box-arrow-right"></i> Çıkış</a>
+                    </li>
+                </ul>
 
-                        <li class="sidebar-item has-sub">
-                            <a href="#" class='sidebar-link'>
-                                <i class="bi bi-stack"></i>
-                                <span>Cihaz İşlemleri</span>
-                            </a>
-                            <ul class="submenu">
-                                <li class="submenu-item"><a href="~/Cihaz/Index">Cihaz Listesi</a></li>
-                                @if (rol == "admin")
-                                {
-                                    <li class="submenu-item"><a href="~/Cihaz/Create">Cihaz Ekle</a></li>
-                                }
-                            </ul>
-                        </li>
-
-                        <li class="sidebar-item has-sub">
-                            <a href="#" class='sidebar-link'>
-                                <i class="bi bi-stack"></i>
-                                <span>Hastane İşlemleri</span>
-                            </a>
-                            <ul class="submenu">
-                                <li class="submenu-item"><a href="~/Hastane/Index">Hastane Listesi</a></li>
-                                @if (rol == "admin")
-                                {
-                                    <li class="submenu-item">
-                                        <a href="~/Hastane/Create">
-                                            Hastane Ekle
-                                        </a>
-                                    </li>
-                                }
-                            </ul>
-                        </li>
-
-                        <li class="sidebar-item has-sub">
-                            <a href="#" class='sidebar-link'>
-                                <i class="bi bi-stack"></i>
-                                <span>Depo</span>
-                            </a>
-                            <ul class="submenu">
-                                <li class="submenu-item"><a href="~/Stok/Index">Stok Listesi</a></li>
-                                <li class="submenu-item"><a href="~/Stok/YeniParca">Stok Ekle-Çıkar</a></li>
-                                <li class="submenu-item"><a href="~/KullaniciStok/Index">Kullanıcılardaki Stok</a></li>
-                            </ul>
-                        </li>
-
-                        <li class="sidebar-item has-sub">
-                            <a href="#" class='sidebar-link'>
-                                <i class="bi bi-stack"></i>
-                                <span>Eğitim Sertifikası</span>
-                            </a>
-                            <ul class="submenu">
-                                <li class="submenu-item"><a href="~/Certificate/CreateCertificate">Sertifika Oluştur</a></li>
-                            </ul>
-                        </li>
-
-                        @if (rol == "admin")
-                        {
-                            <li class="sidebar-item">
-                                <a href="~/Admin/Index" class='sidebar-link'>
-                                    <i class="bi bi-lock-fill"></i>
-                                    <span>Admin Paneli</span>
-                                </a>
-                            </li>
-                        }
-
-                        <li class="sidebar-item">
-                            <a href="~/Auth/Logout" class='sidebar-link'>
-                                <i class="bi bi-box-arrow-right"></i>
-                                <span>Çıkış Yap</span>
-                            </a>
-                        </li>
-
-                        <!-- PWA YÜKLE BUTONU -->
-                        <li class="sidebar-item mt-3 text-center">
-                            <button id="installPwaBtn" class="btn btn-sm btn-outline-success w-75 d-none">
-                                📲 Uygulamayı İndir
-                            </button>
-                        </li>
-                    </ul>
-                </div>
-                <button class="sidebar-toggler btn x"><i data-feather="x"></i></button>
+                <!-- Sağ tarafta PWA butonu -->
+                <button id="installPwaBtn" class="btn btn-sm btn-outline-light d-none">📲 Uygulamayı İndir</button>
             </div>
         </div>
+    </nav>
 
-        <div id="main">
-            <header class="mb-3">
-                <a href="#" class="burger-btn d-block d-xl-none">
-                    <i class="bi bi-justify fs-3"></i>
-                </a>
-            </header>
+    <main class="container mt-4">
+        <h3 class="mb-3 fw-bold">@ViewData["PageTitle"]</h3>
+        <p class="text-muted">@ViewData["Subtitle"]</p>
+        <section>
+            @RenderBody()
+        </section>
+    </main>
 
-            <div class="page-heading">
-                <div class="page-title">
-                    <div class="row">
-                        <div class="col-12 col-md-6">
-                            <h3>@ViewData["PageTitle"]</h3>
-                            <p class="text-subtitle text-muted">@ViewData["Subtitle"]</p>
-                        </div>
-                    </div>
-                </div>
+    <footer class="text-center py-3 mt-5 border-top">
+        <p class="mb-0 small">&copy; 2025 ÖZ-EM Tıbbi Cihazlar</p>
+    </footer>
 
-                <section class="section">
-                    @RenderBody()
-                </section>
-            </div>
-
-            <footer>
-                <div class="footer clearfix mb-0 text-muted">
-                    <div class="float-start">
-                        <p>2025 &copy; ÖZ-EM Tıbbi Cihazlar</p>
-                    </div>
-                </div>
-            </footer>
-        </div>
-    </div>
-
-    <script src="~/mazer-1.0.0/dist/assets/vendors/perfect-scrollbar/perfect-scrollbar.min.js"></script>
     <script src="~/mazer-1.0.0/dist/assets/js/bootstrap.bundle.min.js"></script>
-    <script src="~/mazer-1.0.0/dist/assets/js/main.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
 
-    <!-- PWA Script -->
     <script>
         let deferredPrompt;
         const installBtn = document.getElementById('installPwaBtn');

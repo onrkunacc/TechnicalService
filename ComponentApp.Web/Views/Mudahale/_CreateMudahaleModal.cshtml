@@ -1,0 +1,116 @@
+﻿@model ComponentApp.Web.ViewModels.MudahaleViewModel
+
+<div class="modal fade" id="createMudahaleModal" tabindex="-1" aria-labelledby="createMudahaleLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <form id="createMudahaleForm">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="createMudahaleLabel">🧰 Yeni Müdahale Kaydı</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <input type="hidden" name="ServisId" value="@Model.ServisId" />
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Personel</label>
+                            <select name="PersonelId" class="form-select" required>
+                                <option value="">Seçiniz...</option>
+                                @foreach (var p in Model.Personeller)
+                                {
+                                    <option value="@p.KullaniciId">@p.Isim @p.Soyisim</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Müdahale Tipi</label>
+                            <select name="TipId" class="form-select">
+                                <option value="">Seçiniz...</option>
+                                @foreach (var t in Model.MudahaleTipleri)
+                                {
+                                    <option value="@t.Id">@t.Ad</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-12">
+                            <label class="form-label">Müdahale Edenler (Varsa ek bilgi)</label>
+                            <input type="text" name="MudahaleEdenler" class="form-control" placeholder="Ek personel isimleri..." />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Başlangıç</label>
+                            <input type="datetime-local" name="Baslangic" class="form-control" required />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Bitiş</label>
+                            <input type="datetime-local" name="Bitis" class="form-control" />
+                        </div>
+
+                        <div class="col-md-12 mt-2">
+                            <div id="timeResult" class="alert alert-info d-none small p-2"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                    <button type="submit" class="btn btn-success">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+
+            // Süre Hesaplama
+            $('#createMudahaleForm input[name="Bitis"]').on('change', function () {
+                const baslangic = $('#createMudahaleForm input[name="Baslangic"]').val();
+                const bitis = $(this).val();
+                if (!baslangic || !bitis) return;
+
+                $.post('/Mudahale/CalculateWorkingTime', { baslangic, bitis }, function (res) {
+                    if (res.success) {
+                        $('#timeResult')
+                            .removeClass('d-none alert-danger')
+                            .addClass('alert-info')
+                            .html(`⏱ Çalışma Süresi: ${res.saat} saat ${res.dakika} dakika`);
+                    } else {
+                        $('#timeResult')
+                            .removeClass('d-none alert-info')
+                            .addClass('alert-danger')
+                            .html(res.message);
+                    }
+                });
+            });
+
+            // Form Submit
+            $('#createMudahaleForm').on('submit', function (e) {
+                e.preventDefault();
+
+                $.ajax({
+                    url: '/Mudahale/Create',
+                    type: 'POST',
+                    data: $(this).serialize(),
+                    success: function (res) {
+                        if (res.success) {
+                            alert(res.message);
+                            location.reload();
+                        } else {
+                            alert('⚠️ ' + res.message);
+                        }
+                    },
+                    error: function () {
+                        alert('❌ Müdahale kaydedilemedi.');
+                    }
+                });
+            });
+        });
+    </script>
+}

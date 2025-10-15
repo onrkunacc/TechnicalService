@@ -43,6 +43,23 @@ namespace ComponentApp.Data.Migrations
                     b.ToTable("Aksiyonlar");
                 });
 
+            modelBuilder.Entity("ComponentApp.Data.Models.CagriNedeni", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("CagriNedenleri");
+                });
+
             modelBuilder.Entity("ComponentApp.Data.Models.CertificateCounter", b =>
                 {
                     b.Property<int>("Id")
@@ -89,6 +106,23 @@ namespace ComponentApp.Data.Migrations
                     b.HasIndex("HastaneId");
 
                     b.ToTable("Cihazlar");
+                });
+
+            modelBuilder.Entity("ComponentApp.Data.Models.Durum", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Durumlar");
                 });
 
             modelBuilder.Entity("ComponentApp.Data.Models.FseKullanici", b =>
@@ -343,6 +377,23 @@ namespace ComponentApp.Data.Migrations
                     b.ToTable("Kullanicilar");
                 });
 
+            modelBuilder.Entity("ComponentApp.Data.Models.MudahaleTipi", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("MudahaleTipleri");
+                });
+
             modelBuilder.Entity("ComponentApp.Data.Models.Parca", b =>
                 {
                     b.Property<int>("ParcaId")
@@ -369,6 +420,57 @@ namespace ComponentApp.Data.Migrations
                     b.ToTable("Parcalar");
                 });
 
+            modelBuilder.Entity("ComponentApp.Data.Models.ParcaHareket", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Adet")
+                        .HasColumnType("int");
+
+                    b.Property<int>("KullaniciId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ParcaId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ServisId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Tarih")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KullaniciId");
+
+                    b.HasIndex("ParcaId");
+
+                    b.HasIndex("ServisId");
+
+                    b.ToTable("ParcaHareketleri");
+                });
+
+            modelBuilder.Entity("ComponentApp.Data.Models.ProblemAciklama", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ProblemAciklamalari");
+                });
+
             modelBuilder.Entity("ComponentApp.Data.Models.Rol", b =>
                 {
                     b.Property<int>("RolId")
@@ -384,6 +486,183 @@ namespace ComponentApp.Data.Migrations
                     b.HasKey("RolId");
 
                     b.ToTable("Roller");
+                });
+
+            modelBuilder.Entity("ComponentApp.Data.Models.Servis", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Aciklama")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("AcmaTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("CagriAlinmaTarih")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("CagriNedeniId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("CalismaBaslangic")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("CalismaBitis")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("CalismaDakika")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CalismaSaat")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CihazId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("CozumTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Detay")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DigerPersoneller")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("DurumId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("DuzenlemeTarih")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FormNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Islem")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("IslemTarih")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("KapandiMi")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("KapanmaTarih")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("KapatanId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("KaydiYapanId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("KayitTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("KurumId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("LabPersonelAdi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("PersonelId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ProblemAciklamaId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("SeyahatBaslangic")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("SeyahatBitis")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("SeyahatDakika")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SeyahatSaat")
+                        .HasColumnType("int");
+
+                    b.Property<string>("YapilanIsler")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("YedekParcalar")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CagriNedeniId");
+
+                    b.HasIndex("CihazId");
+
+                    b.HasIndex("DurumId");
+
+                    b.HasIndex("KapatanId");
+
+                    b.HasIndex("KaydiYapanId");
+
+                    b.HasIndex("KurumId");
+
+                    b.HasIndex("PersonelId");
+
+                    b.HasIndex("ProblemAciklamaId");
+
+                    b.ToTable("Servisler");
+                });
+
+            modelBuilder.Entity("ComponentApp.Data.Models.ServisMudahale", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Aciklama")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("Baslangic")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("Bitis")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("CalismaBaslangic")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("CalismaBitis")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("MudahaleEdenler")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("PersonelId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ServisId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("SeyahatBaslangic")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("SeyahatBitis")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("TipId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PersonelId");
+
+                    b.HasIndex("ServisId");
+
+                    b.HasIndex("TipId");
+
+                    b.ToTable("ServisMudahaleleri");
                 });
 
             modelBuilder.Entity("ComponentApp.Data.Models.Stok_Parcalar", b =>
@@ -413,6 +692,40 @@ namespace ComponentApp.Data.Migrations
                     b.HasKey("StokParcaId");
 
                     b.ToTable("Stok_Parcalar");
+                });
+
+            modelBuilder.Entity("ComponentApp.Data.Models.YedekParca", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Adet")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ParcaId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ParcaNo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ServisId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParcaId");
+
+                    b.HasIndex("ServisId");
+
+                    b.ToTable("YedekParcalar");
                 });
 
             modelBuilder.Entity("ComponentApp.Data.Models.Cihaz", b =>
@@ -510,6 +823,128 @@ namespace ComponentApp.Data.Migrations
                     b.Navigation("Hastane");
                 });
 
+            modelBuilder.Entity("ComponentApp.Data.Models.ParcaHareket", b =>
+                {
+                    b.HasOne("ComponentApp.Data.Models.Kullanicilar", "Kullanici")
+                        .WithMany()
+                        .HasForeignKey("KullaniciId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ComponentApp.Data.Models.Parca", "Parca")
+                        .WithMany()
+                        .HasForeignKey("ParcaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ComponentApp.Data.Models.Servis", "Servis")
+                        .WithMany("ParcaHareketleri")
+                        .HasForeignKey("ServisId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Kullanici");
+
+                    b.Navigation("Parca");
+
+                    b.Navigation("Servis");
+                });
+
+            modelBuilder.Entity("ComponentApp.Data.Models.Servis", b =>
+                {
+                    b.HasOne("ComponentApp.Data.Models.CagriNedeni", "CagriNedeni")
+                        .WithMany()
+                        .HasForeignKey("CagriNedeniId");
+
+                    b.HasOne("ComponentApp.Data.Models.Cihaz", "Cihaz")
+                        .WithMany()
+                        .HasForeignKey("CihazId");
+
+                    b.HasOne("ComponentApp.Data.Models.Durum", "Durum")
+                        .WithMany()
+                        .HasForeignKey("DurumId");
+
+                    b.HasOne("ComponentApp.Data.Models.Kullanicilar", "Kapatan")
+                        .WithMany()
+                        .HasForeignKey("KapatanId");
+
+                    b.HasOne("ComponentApp.Data.Models.Kullanicilar", "KaydiYapan")
+                        .WithMany()
+                        .HasForeignKey("KaydiYapanId");
+
+                    b.HasOne("ComponentApp.Data.Models.Hastane", "Kurum")
+                        .WithMany()
+                        .HasForeignKey("KurumId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ComponentApp.Data.Models.Kullanicilar", "Personel")
+                        .WithMany()
+                        .HasForeignKey("PersonelId");
+
+                    b.HasOne("ComponentApp.Data.Models.ProblemAciklama", "ProblemAciklama")
+                        .WithMany()
+                        .HasForeignKey("ProblemAciklamaId");
+
+                    b.Navigation("CagriNedeni");
+
+                    b.Navigation("Cihaz");
+
+                    b.Navigation("Durum");
+
+                    b.Navigation("Kapatan");
+
+                    b.Navigation("KaydiYapan");
+
+                    b.Navigation("Kurum");
+
+                    b.Navigation("Personel");
+
+                    b.Navigation("ProblemAciklama");
+                });
+
+            modelBuilder.Entity("ComponentApp.Data.Models.ServisMudahale", b =>
+                {
+                    b.HasOne("ComponentApp.Data.Models.Kullanicilar", "Personel")
+                        .WithMany()
+                        .HasForeignKey("PersonelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ComponentApp.Data.Models.Servis", "Servis")
+                        .WithMany("Mudahaleler")
+                        .HasForeignKey("ServisId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ComponentApp.Data.Models.MudahaleTipi", "Tip")
+                        .WithMany("Mudahaleler")
+                        .HasForeignKey("TipId");
+
+                    b.Navigation("Personel");
+
+                    b.Navigation("Servis");
+
+                    b.Navigation("Tip");
+                });
+
+            modelBuilder.Entity("ComponentApp.Data.Models.YedekParca", b =>
+                {
+                    b.HasOne("ComponentApp.Data.Models.Parca", "Parca")
+                        .WithMany()
+                        .HasForeignKey("ParcaId");
+
+                    b.HasOne("ComponentApp.Data.Models.Servis", "Servis")
+                        .WithMany()
+                        .HasForeignKey("ServisId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Parca");
+
+                    b.Navigation("Servis");
+                });
+
             modelBuilder.Entity("ComponentApp.Data.Models.Aksiyon", b =>
                 {
                     b.Navigation("Istekler");
@@ -520,9 +955,21 @@ namespace ComponentApp.Data.Migrations
                     b.Navigation("Cihazlar");
                 });
 
+            modelBuilder.Entity("ComponentApp.Data.Models.MudahaleTipi", b =>
+                {
+                    b.Navigation("Mudahaleler");
+                });
+
             modelBuilder.Entity("ComponentApp.Data.Models.Rol", b =>
                 {
                     b.Navigation("Kullanicilar");
+                });
+
+            modelBuilder.Entity("ComponentApp.Data.Models.Servis", b =>
+                {
+                    b.Navigation("Mudahaleler");
+
+                    b.Navigation("ParcaHareketleri");
                 });
 #pragma warning restore 612, 618
         }

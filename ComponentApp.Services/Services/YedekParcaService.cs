@@ -1,0 +1,68 @@
+﻿using ComponentApp.Data.Context;
+using ComponentApp.Data.Models;
+using ComponentApp.Services.Interfaces;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace ComponentApp.Services.Services
+{
+    public class YedekParcaService : IYedekParcaService
+    {
+        private readonly ComponentAppDbContext _context;
+
+        public YedekParcaService(ComponentAppDbContext context)
+        {
+            _context = context;
+        }
+
+        public IEnumerable<YedekParca> GetAll()
+        {
+            return _context.YedekParcalar
+                .Include(y => y.Parca)
+                .Include(y => y.Servis)
+                .ToList();
+        }
+
+        public YedekParca? GetById(int id)
+        {
+            return _context.YedekParcalar
+                .Include(y => y.Parca)
+                .Include(y => y.Servis)
+                .FirstOrDefault(y => y.Id == id);
+        }
+
+        public void Add(YedekParca parca)
+        {
+            _context.YedekParcalar.Add(parca);
+            _context.SaveChanges();
+        }
+
+        public void Update(YedekParca parca)
+        {
+            _context.YedekParcalar.Update(parca);
+            _context.SaveChanges();
+        }
+
+        public void Delete(int id)
+        {
+            var entity = _context.YedekParcalar.Find(id);
+            if (entity != null)
+            {
+                _context.YedekParcalar.Remove(entity);
+                _context.SaveChanges();
+            }
+        }
+
+        public IEnumerable<YedekParca> Search(string keyword)
+        {
+            return _context.YedekParcalar
+                .Include(y => y.Parca)
+                .Where(y => y.Parca.ParcaTanimi.Contains(keyword) || y.Parca.ParcaNo.Contains(keyword))
+                .ToList();
+        }
+    }
+}

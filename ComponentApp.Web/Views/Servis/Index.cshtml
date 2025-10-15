@@ -1,0 +1,74 @@
+﻿@model ComponentApp.Web.ViewModels.ServisListViewModel
+@{
+    ViewData["Title"] = "Servis Listesi";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <h4 class="mb-3 text-primary fw-bold">Servis Listesi</h4>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    <div class="d-flex justify-content-end mb-3">
+        <a href="@Url.Action("Create", "Servis")" class="btn btn-success">➕ Yeni Servis</a>
+    </div>
+
+    <h5 class="text-secondary">📂 Devam Eden Servisler</h5>
+    <table class="table table-striped table-hover align-middle mt-2">
+        <thead class="table-light">
+            <tr>
+                <th>Form No</th>
+                <th>Kurum</th>
+                <th>Cihaz</th>
+                <th>Durum</th>
+                <th>Kayıt Tarihi</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var servis in Model.DevamEdenServisler)
+            {
+                <tr>
+                    <td>@servis.FormNo</td>
+                    <td>@servis.Kurum?.HastaneAdi</td>
+                    <td>@servis.Cihaz?.CihazAdi</td>
+                    <td>@servis.DurumId</td>
+                    <td>@servis.KayitTarihi?.ToString("dd.MM.yyyy")</td>
+                    <td>
+                        <a href="@Url.Action("Details", "Servis", new { id = servis.Id })" class="btn btn-sm btn-info text-white">Detay</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <h5 class="text-secondary mt-5">✅ Kapanmış Servisler</h5>
+    <table class="table table-bordered table-hover mt-2">
+        <thead class="table-light">
+            <tr>
+                <th>Form No</th>
+                <th>Kurum</th>
+                <th>Cihaz</th>
+                <th>Kapanma Tarihi</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var servis in Model.KapanmisServisler)
+            {
+                <tr>
+                    <td>@servis.FormNo</td>
+                    <td>@servis.Kurum?.HastaneAdi</td>
+                    <td>@servis.Cihaz?.CihazAdi</td>
+                    <td>@servis.KapanmaTarih?.ToString("dd.MM.yyyy")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

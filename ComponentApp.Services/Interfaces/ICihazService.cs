@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ComponentApp.Services.Interfaces
+namespace ComponentApp.Services.Interfaces 
 {
     public interface ICihazService
     {

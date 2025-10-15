@@ -1,0 +1,90 @@
+﻿@model ComponentApp.Web.ViewModels.MudahaleViewModel
+
+<div class="modal fade" id="editMudahaleModal" tabindex="-1" aria-labelledby="editMudahaleLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <form id="editMudahaleForm">
+                <div class="modal-header bg-warning text-dark">
+                    <h5 class="modal-title" id="editMudahaleLabel">✏️ Müdahale Güncelle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <input type="hidden" name="Id" value="@Model.Id" />
+                    <input type="hidden" name="ServisId" value="@Model.ServisId" />
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Personel</label>
+                            <select name="PersonelId" class="form-select">
+                                @foreach (var p in Model.Personeller)
+                                {
+                                    <option value="@p.KullaniciId" selected="@(p.KullaniciId == Model.PersonelId)">
+                                        @p.Isim @p.Soyisim
+                                    </option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Müdahale Tipi</label>
+                            <select name="TipId" class="form-select">
+                                @foreach (var t in Model.MudahaleTipleri)
+                                {
+                                    <option value="@t.Id" selected="@(t.Id == Model.TipId)">@t.Ad</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-12">
+                            <label class="form-label">Müdahale Edenler</label>
+                            <input type="text" name="MudahaleEdenler" class="form-control" value="@Model.MudahaleEdenler" />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Başlangıç</label>
+                            <input type="datetime-local" name="Baslangic" class="form-control"
+                                   value="@Model.Baslangic.ToString("yyyy-MM-ddTHH:mm")" />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Bitiş</label>
+                            <input type="datetime-local" name="Bitis" class="form-control"
+                                   value="@(Model.Bitis?.ToString("yyyy-MM-ddTHH:mm"))" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                    <button type="submit" class="btn btn-primary">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $('#editMudahaleForm').on('submit', function (e) {
+            e.preventDefault();
+
+            $.ajax({
+                url: '/Mudahale/Edit',
+                type: 'POST',
+                data: $(this).serialize(),
+                success: function (res) {
+                    if (res.success) {
+                        alert(res.message);
+                        location.reload();
+                    } else {
+                        alert('⚠️ ' + res.message);
+                    }
+                },
+                error: function () {
+                    alert('❌ Müdahale güncellenemedi.');
+                }
+            });
+        });
+    </script>
+}
