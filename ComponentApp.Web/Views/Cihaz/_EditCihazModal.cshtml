@@ -1,0 +1,59 @@
+﻿@model ComponentApp.Web.ViewModels.CihazViewModel
+
+<div class="modal fade" id="editCihazModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <form id="editCihazForm">
+                <input type="hidden" asp-for="CihazId" />
+                <div class="modal-header">
+                    <h5 class="modal-title">✏️ Cihaz Düzenle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="CihazAdi" class="form-label"></label>
+                        <input asp-for="CihazAdi" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="SeriNo" class="form-label"></label>
+                        <input asp-for="SeriNo" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="HastaneId" class="form-label"></label>
+                        <select asp-for="HastaneId" asp-items="Model.Hastaneler" class="form-select"></select>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Durum" class="form-label"></label>
+                        <input asp-for="Durum" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Konum" class="form-label"></label>
+                        <input asp-for="Konum" class="form-control" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                    <button type="submit" class="btn btn-primary">Güncelle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    $('#editCihazForm').submit(function (e) {
+        e.preventDefault();
+        $.ajax({
+            type: "POST",
+            url: '/Cihaz/Edit',
+            data: $(this).serialize(),
+            success: function (response) {
+                if (response.success) {
+                    Swal.fire("Başarılı", response.message, "success").then(() => location.reload());
+                } else {
+                    Swal.fire("Hata", response.message, "error");
+                }
+            }
+        });
+    });
+</script>

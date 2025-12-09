@@ -1,23 +1,83 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace ComponentApp.Web.ViewModels
 {
     public class CihazViewModel
     {
+        // 🔹 Ana Bilgiler
         public int CihazId { get; set; }
 
         [Required(ErrorMessage = "Cihaz adı zorunludur.")]
+        [Display(Name = "Cihaz Adı")]
         public string? CihazAdi { get; set; }
 
         [Required(ErrorMessage = "Seri numarası zorunludur.")]
+        [Display(Name = "Seri No")]
         public string SeriNo { get; set; }
 
+        // 🔹 Kurum Bilgisi
         [Required(ErrorMessage = "Hastane seçimi zorunludur.")]
+        [Display(Name = "Bağlı Hastane")]
         public int? HastaneId { get; set; }
 
+        [Display(Name = "Hastane Adı")]
         public string? HastaneAdi { get; set; }
 
         public List<SelectListItem>? Hastaneler { get; set; } = new();
+
+        // 🔹 Durum & Konum Bilgisi
+        [Display(Name = "Durum")]
+        public string? Durum { get; set; } // Aktif, Arızalı, Serviste vb.
+
+        [Display(Name = "Konum / Birim")]
+        public string? Konum { get; set; } // Mikrobiyoloji, Laboratuvar vb.
+
+        [Display(Name = "Aktif İşlem")]
+        public string? AktifIslem { get; set; } // Serviste, Kurulumda vb.
+
+        // 🔹 Bakım Bilgileri
+        [Display(Name = "Son Bakım Tarihi")]
+        [DataType(DataType.Date)]
+        public DateTime? SonBakimTarihi { get; set; }
+
+        [Display(Name = "Kayıt Tarihi")]
+        [DataType(DataType.Date)]
+        public DateTime? KayitTarihi { get; set; }
+
+        [Display(Name = "Güncelleme Tarihi")]
+        [DataType(DataType.Date)]
+        public DateTime? GuncellemeTarihi { get; set; }
+
+        // Görsel Yardım Alanı (durum rozetleri için)
+        public string? DurumBadgeClass
+        {
+            get
+            {
+                return Durum switch
+                {
+                    "Aktif" => "badge bg-success",
+                    "Serviste" => "badge bg-warning text-dark",
+                    "Arızalı" => "badge bg-danger",
+                    _ => "badge bg-secondary"
+                };
+            }
+        }
+
+        public string? DurumIkon
+        {
+            get
+            {
+                return Durum switch
+                {
+                    "Aktif" => "✅",
+                    "Serviste" => "🧰",
+                    "Arızalı" => "❌",
+                    _ => "⚙️"
+                };
+            }
+        }
     }
 }

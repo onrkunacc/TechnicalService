@@ -39,10 +39,12 @@
                         <td>
                             @item.StokDurumu
                             (@(item.StokDurumu == "D0" ? "Denizli Sıfır"
-                               : item.StokDurumu == "D2" ? "Denizli 2. El"
-                               : item.StokDurumu == "A0" ? "Antalya Sıfır"
-                               : item.StokDurumu == "A2" ? "Antalya 2. El"
-                               : "Tanımsız"))
+                                                    : item.StokDurumu == "D2" ? "Denizli 2. El"
+                                                    : item.StokDurumu == "A0" ? "Antalya Sıfır"
+                                                    : item.StokDurumu == "A2" ? "Antalya 2. El"
+                                                    : item.StokDurumu == "ILSP" ? "İstanbul LSP"
+                                                    : item.StokDurumu == "DLSP" ? "Denizli LSP"
+                                                    : "Tanımsız"))
                         </td>
                         <td>
                             <form asp-action="GuncelleAdet" method="post" class="d-inline">

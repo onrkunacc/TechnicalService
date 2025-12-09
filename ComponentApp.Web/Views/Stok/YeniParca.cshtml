@@ -22,14 +22,17 @@
         <!-- PARÇA EKLE FORMU -->
         <div class="col-12 col-md-6">
             <h5>Parça Ekle</h5>
-            <form asp-action="YeniParca" method="post">
+            <form asp-action="YeniParca" method="post" id="parcaEkleForm">
                 <input type="hidden" name="ActionType" value="Ekle" />
+
                 <div class="mb-3">
                     <label class="form-label d-flex justify-content-between">
                         Parça Seçin
-                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#parcaAramaModal">🔍 Parça Ara</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#parcaAramaModal">
+                            🔍 Parça Ara
+                        </button>
                     </label>
-                    <select name="ParcaId" id="parcaDropdown" class="form-select" required>
+                    <select name="ParcaId" id="stokParcaDropdown" class="form-select" required>
                         <option value="">Parça Seçin</option>
                         @foreach (var parca in Model.Parcalar)
                         {
@@ -37,24 +40,28 @@
                         }
                     </select>
                 </div>
+
                 <div class="mb-3">
                     <label class="form-label">Parça Seri No</label>
-                    <input type="text" name="ParcaSeriNo" id="parcaNoInput" class="form-control" readonly />
+                    <input type="text" name="ParcaSeriNo" id="stokParcaNoInput" class="form-control" readonly />
                 </div>
+
                 <div class="mb-3">
                     <label class="form-label">Adet</label>
                     <input type="number" name="Adet" class="form-control" min="1" required />
                 </div>
+
                 <div class="mb-3">
                     <label class="form-label">Stok Durumu</label>
                     <select name="StokDurumu" class="form-select" required>
                         <option value="">Durum Seçin</option>
-                        <option value="D0">Denizli - Sıfır</option>
-                        <option value="D2">Denizli - 2.El</option>
-                        <option value="A0">Antalya - Sıfır</option>
-                        <option value="A2">Antalya - 2.El</option>
+                        @foreach (var durum in Model.StokDurumlari)
+                        {
+                            <option value="@durum.Value">@durum.Text</option>
+                        }
                     </select>
                 </div>
+
                 <button type="submit" class="btn btn-primary">Parça Ekle</button>
             </form>
         </div>
@@ -64,6 +71,7 @@
             <h5>Parça Çıkar</h5>
             <form asp-action="YeniParca" method="post">
                 <input type="hidden" name="ActionType" value="Cikar" />
+
                 <div class="mb-3">
                     <label class="form-label">Stoktan Parça Seçin</label>
                     <select name="ParcaSeriNo" class="form-select" required>
@@ -74,10 +82,12 @@
                         }
                     </select>
                 </div>
+
                 <div class="mb-3">
                     <label class="form-label">Adet</label>
                     <input type="number" name="Adet" class="form-control" min="1" required />
                 </div>
+
                 <button type="submit" class="btn btn-danger">Parça Çıkar</button>
             </form>
         </div>
@@ -112,45 +122,43 @@
 @section Scripts {
     <script>
         document.addEventListener("DOMContentLoaded", function () {
-            const parcaDropdown = document.getElementById("parcaDropdown");
-            const parcaNoInput = document.getElementById("parcaNoInput");
+            const parcaDropdown = document.getElementById("stokParcaDropdown");
+            const parcaNoInput = document.getElementById("stokParcaNoInput");
+            const modalSearchInput = document.getElementById("modalParcaSearchInput");
+            const modalListItems = document.querySelectorAll("#modalParcaList li");
 
-            // Parça değiştiğinde otomatik seri no getir
-            parcaDropdown.addEventListener("change", function () {
+            // 🔹 Dropdown değiştiğinde otomatik seri no getir
+            parcaDropdown.addEventListener("change", async function () {
                 const selectedId = this.value;
                 if (!selectedId) {
                     parcaNoInput.value = "";
                     return;
                 }
 
-                fetch(`/Stok/GetParcaNo?parcaId=${selectedId}`)
-                    .then(res => res.json())
-                    .then(data => {
-                        if (data.success) {
-                            parcaNoInput.value = data.parcaNo;
-                        } else {
-                            parcaNoInput.value = "";
-                        }
-                    });
+                try {
+                    const res = await fetch(`/Stok/GetParcaNo?parcaId=${selectedId}`);
+                    const data = await res.json();
+                    parcaNoInput.value = (data.success && data.parcaNo) ? data.parcaNo : "";
+                } catch (err) {
+                    console.error("Parça no alınamadı:", err);
+                    parcaNoInput.value = "";
+                }
             });
 
-            // Modal filtreleme
-            const searchInput = document.getElementById("modalParcaSearchInput");
-            const listItems = document.querySelectorAll("#modalParcaList li");
-
-            searchInput.addEventListener("input", function () {
+            // 🔹 Modal filtreleme
+            modalSearchInput.addEventListener("input", function () {
                 const val = this.value.toLowerCase();
-                listItems.forEach(li => {
+                modalListItems.forEach(li => {
                     li.style.display = li.textContent.toLowerCase().includes(val) ? "" : "none";
                 });
             });
 
-            // Seçim yapıldığında dropdown'u güncelle
-            listItems.forEach(item => {
+            // 🔹 Modal'dan seçim yapıldığında dropdown'u güncelle
+            modalListItems.forEach(item => {
                 item.addEventListener("click", function () {
-                    const value = this.dataset.value;
-                    parcaDropdown.value = value;
-                    parcaDropdown.dispatchEvent(new Event("change"));
+                    const selectedValue = this.dataset.value;
+                    parcaDropdown.value = selectedValue;
+                    parcaDropdown.dispatchEvent(new Event("change")); // Seri no tetikle
                     bootstrap.Modal.getInstance(document.getElementById("parcaAramaModal")).hide();
                 });
             });

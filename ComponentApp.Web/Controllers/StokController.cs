@@ -33,7 +33,15 @@ namespace ComponentApp.Web.Controllers
                     Value = p.ParcaId.ToString(),
                     Text = $"{p.ParcaTanimi} ({p.ParcaNo})"
                 }).ToList(),
-                Stoklar = _stokService.GetAll()
+                Stoklar = _stokService.GetAll(),
+                StokDurumlari = new List<SelectListItem>
+                {
+                   new SelectListItem  { Text = "İstanbul - LSP", Value = "ILSP" },
+                   new SelectListItem  { Text = "Denizli - LSP", Value = "DLSP" },
+                   new SelectListItem  {Text="Denizli - Sıfır",Value="D0"},
+                   new SelectListItem  {Text="Antalya - Sıfır",Value="A0"},
+                   new SelectListItem  {Text="Antalya - 2.El",Value="A2" }
+                }
             };
 
             return View(model);
@@ -130,7 +138,9 @@ namespace ComponentApp.Web.Controllers
         [HttpGet]
         public JsonResult GetParcaNo(int parcaId)
         {
-            var parca = _parcaService.GetParcaById(parcaId);
+            var parca = _parcaService.GetAllParcalar()
+                .FirstOrDefault(p => p.ParcaId == parcaId);
+
             if (parca == null)
                 return Json(new { success = false });
 

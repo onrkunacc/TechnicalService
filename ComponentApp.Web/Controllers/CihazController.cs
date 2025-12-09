@@ -11,13 +11,16 @@ namespace ComponentApp.Web.Controllers
     {
         private readonly ICihazService _cihazService;
         private readonly IHastaneService _hastaneService;
+        private readonly ILogger<CihazController> _logger;
 
-        public CihazController(ICihazService cihazService, IHastaneService hastaneService)
+        public CihazController(ICihazService cihazService, IHastaneService hastaneService, ILogger<CihazController> logger)
         {
             _cihazService = cihazService;
             _hastaneService = hastaneService;
+            _logger = logger;
         }
 
+        // 🟩 Cihaz Listesi
         public IActionResult Index()
         {
             try
@@ -29,18 +32,25 @@ namespace ComponentApp.Web.Controllers
                     CihazId = c.CihazId,
                     CihazAdi = c.CihazAdi,
                     SeriNo = c.SeriNo,
-                    HastaneId = c.HastaneId,
-                    HastaneAdi = c.Hastane?.HastaneAdi ?? "Bilinmiyor"
+                    Konum = c.Konum,
+                    Durum = c.Durum,
+                    HastaneAdi = c.Hastane?.HastaneAdi ?? "Bilinmiyor",
+                    SonBakimTarihi = c.SonBakimTarihi,
+                    AktifIslem = c.AktifIslem
                 }).ToList();
 
                 return View(viewModels);
             }
             catch (Exception ex)
             {
-                TempData["Error"] = "Cihaz listesi yüklenemedi: " + ex.Message;
+                _logger.LogError(ex, "Cihaz listesi yüklenirken hata oluştu.");
+                TempData["Error"] = "Cihaz listesi yüklenemedi.";
                 return View(new List<CihazViewModel>());
             }
         }
+
+        // 🟦 Yeni Cihaz Ekleme Modal (GET)
+        [HttpGet]
         [RoleCheck("admin")]
         public IActionResult Create()
         {
@@ -56,62 +66,67 @@ namespace ComponentApp.Web.Controllers
                         }).ToList()
                 };
 
-                return View(model);
+                return PartialView("_CreateCihazModal", model);
             }
             catch (Exception ex)
             {
-                TempData["Error"] = "Sayfa yüklenemedi: " + ex.Message;
-                return RedirectToAction("Index");
+                _logger.LogError(ex, "Cihaz ekleme formu yüklenirken hata oluştu.");
+                return StatusCode(500, "Form yüklenemedi.");
             }
         }
-        [RoleCheck("admin")]
+
+        // 🟦 Yeni Cihaz Ekleme Modal (POST)
         [HttpPost]
+        [RoleCheck("admin")]
+        [ValidateAntiForgeryToken]
         public IActionResult Create(CihazViewModel model)
         {
+            if (!ModelState.IsValid)
+                return Json(new { success = false, message = "Lütfen gerekli alanları doldurun." });
+
             try
             {
-                if (!ModelState.IsValid)
-                {
-                    model.Hastaneler = _hastaneService.GetAllHastaneler()
-                        .Select(h => new SelectListItem
-                        {
-                            Value = h.HastaneId.ToString(),
-                            Text = h.HastaneAdi
-                        }).ToList();
-
-                    return View(model);
-                }
-
                 var cihaz = new Cihaz
                 {
                     CihazAdi = model.CihazAdi,
                     SeriNo = model.SeriNo,
-                    HastaneId = model.HastaneId
+                    HastaneId = model.HastaneId,
+                    Konum = model.Konum,
+                    Durum = model.Durum,
+                    AktifIslem = "Kayıt oluşturuldu",
+                    KayitTarihi = DateTime.Now
                 };
 
                 _cihazService.AddCihaz(cihaz);
-                return RedirectToAction("Index");
+                return Json(new { success = true, message = "Cihaz başarıyla eklendi." });
             }
             catch (Exception ex)
             {
-                TempData["Error"] = "Cihaz eklenirken hata oluştu: " + ex.Message;
-                return RedirectToAction("Index");
+                _logger.LogError(ex, "Cihaz eklenirken hata oluştu.");
+                return Json(new { success = false, message = "Cihaz kaydı yapılamadı." });
             }
         }
+
+        // 🟨 Cihaz Düzenleme Modal (GET)
+        [HttpGet]
         [RoleCheck("admin")]
         public IActionResult Edit(int id)
         {
             try
             {
                 var cihaz = _cihazService.GetCihazById(id);
-                if (cihaz == null) return NotFound();
+                if (cihaz == null)
+                    return NotFound();
 
                 var model = new CihazViewModel
                 {
                     CihazId = cihaz.CihazId,
                     CihazAdi = cihaz.CihazAdi,
                     SeriNo = cihaz.SeriNo,
+                    Konum = cihaz.Konum,
+                    Durum = cihaz.Durum,
                     HastaneId = cihaz.HastaneId,
+                    AktifIslem = cihaz.AktifIslem,
                     Hastaneler = _hastaneService.GetAllHastaneler()
                         .Select(h => new SelectListItem
                         {
@@ -120,78 +135,92 @@ namespace ComponentApp.Web.Controllers
                         }).ToList()
                 };
 
-                return View(model);
+                return PartialView("_EditCihazModal", model);
             }
             catch (Exception ex)
             {
-                TempData["Error"] = "Düzenleme sayfası yüklenemedi: " + ex.Message;
-                return RedirectToAction("Index");
+                _logger.LogError(ex, $"Cihaz düzenleme formu yüklenemedi. Id: {id}");
+                return StatusCode(500, "Form yüklenemedi.");
             }
         }
-        [RoleCheck("admin")]
+
+        // 🟨 Cihaz Düzenleme Modal (POST)
         [HttpPost]
+        [RoleCheck("admin")]
         public IActionResult Edit(CihazViewModel model)
         {
+            if (!ModelState.IsValid)
+                return Json(new { success = false, message = "Gerekli alanlar eksik." });
+
             try
             {
-                if (!ModelState.IsValid)
-                {
-                    model.Hastaneler = _hastaneService.GetAllHastaneler()
-                        .Select(h => new SelectListItem
-                        {
-                            Value = h.HastaneId.ToString(),
-                            Text = h.HastaneAdi
-                        }).ToList();
-
-                    return View(model);
-                }
-
                 var cihaz = _cihazService.GetCihazById(model.CihazId);
-                if (cihaz == null) return NotFound();
+                if (cihaz == null)
+                    return Json(new { success = false, message = "Cihaz bulunamadı." });
 
                 cihaz.CihazAdi = model.CihazAdi;
                 cihaz.SeriNo = model.SeriNo;
+                cihaz.Konum = model.Konum;
+                cihaz.Durum = model.Durum;
                 cihaz.HastaneId = model.HastaneId;
+                cihaz.GuncellemeTarihi = DateTime.Now;
+                cihaz.AktifIslem = "Bilgiler güncellendi";
 
                 _cihazService.UpdateCihaz(cihaz);
-                return RedirectToAction("Index");
+                return Json(new { success = true, message = "Cihaz başarıyla güncellendi." });
             }
             catch (Exception ex)
             {
-                TempData["Error"] = "Cihaz güncellenirken hata oluştu: " + ex.Message;
-                return RedirectToAction("Index");
+                _logger.LogError(ex, $"Cihaz güncellenirken hata oluştu. Id: {model.CihazId}");
+                return Json(new { success = false, message = "Güncelleme başarısız." });
             }
         }
+
+        // 🟥 Cihaz Silme Modal
+        [HttpPost]
         [RoleCheck("admin")]
         public IActionResult Delete(int id)
         {
             try
             {
-                var cihaz = _cihazService.GetCihazById(id);
-                if (cihaz == null) return NotFound();
-
                 _cihazService.DeleteCihaz(id);
-                return RedirectToAction("Index");
+                return Json(new { success = true, message = "Cihaz silindi." });
             }
             catch (Exception ex)
             {
-                TempData["Error"] = "Cihaz silinirken hata oluştu: " + ex.Message;
-                return RedirectToAction("Index");
+                _logger.LogError(ex, $"Cihaz silinirken hata oluştu. Id: {id}");
+                return Json(new { success = false, message = "Cihaz silinemedi." });
             }
         }
-        [RoleCheck("admin")]
-        [HttpPost]
-        public IActionResult DeleteConfirmed(int id)
+
+        // 🟧 Cihaz Detay Modal
+        [HttpGet]
+        public IActionResult Details(int id)
         {
             try
             {
-                _cihazService.DeleteCihaz(id);
-                return RedirectToAction("Index");
+                var cihaz = _cihazService.GetCihazById(id);
+                if (cihaz == null)
+                    return NotFound();
+
+                var model = new CihazViewModel
+                {
+                    CihazId = cihaz.CihazId,
+                    CihazAdi = cihaz.CihazAdi,
+                    SeriNo = cihaz.SeriNo,
+                    Konum = cihaz.Konum,
+                    Durum = cihaz.Durum,
+                    AktifIslem = cihaz.AktifIslem,
+                    SonBakimTarihi = cihaz.SonBakimTarihi,
+                    HastaneAdi = cihaz.Hastane?.HastaneAdi
+                };
+
+                return PartialView("_CihazDetailsModal", model);
             }
             catch (Exception ex)
             {
-                TempData["Error"] = "Silme işlemi başarısız: " + ex.Message;
-                return RedirectToAction("Index");
+                _logger.LogError(ex, $"Cihaz detayları yüklenirken hata oluştu. Id: {id}");
+                return StatusCode(500, "Detay yüklenemedi.");
             }
         }
     }

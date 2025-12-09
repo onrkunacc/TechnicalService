@@ -38,6 +38,8 @@ namespace ComponentApp.Data.Context
         public DbSet<Durum> Durumlar { get; set; }
         public DbSet<ParcaHareket> ParcaHareketleri { get; set; }
         public DbSet<YedekParca> YedekParcalar { get; set; }
+        public DbSet<YardimciBirim> YardimciBirimler { get; set; }
+
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             if (!optionsBuilder.IsConfigured)

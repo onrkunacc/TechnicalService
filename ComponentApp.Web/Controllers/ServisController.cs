@@ -67,7 +67,12 @@ namespace ComponentApp.Web.Controllers
                 var vm = new ServisViewModel
                 {
                     Hastaneler = _hastaneService.GetAllHastaneler(),
-                    Cihazlar = new List<SelectListItem>(),
+                    Cihazlar = _cihazService.GetAllCihazlar()
+                    .Select(c => new SelectListItem
+                    {
+                        Value = c.CihazId.ToString(),
+                        Text = $"{(c.CihazAdi ?? "Cihaz")} - {(c.SeriNo ?? "SeriNo Yok")}"
+                    }).ToList(),
                     CagriNedenleri = _cagriNedeniService.GetAll(),
                     ProblemAciklamalari = _problemAciklamaService.GetAll(),
                     Durumlar = _durumService.GetAll(),
@@ -194,7 +199,7 @@ namespace ComponentApp.Web.Controllers
 
             try
             {
-                var cihazlar = _cihazService.GetAllCihazlar() // 💥 Burada çöküyordur
+                var cihazlar = _cihazService.GetAllCihazlar() 
                     .Where(c => c.HastaneId == hastaneId)
                     .Select(c => new
                     {
