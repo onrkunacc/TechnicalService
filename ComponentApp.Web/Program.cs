@@ -33,6 +33,7 @@ builder.Services.AddScoped<IProblemAciklamaService, ProblemAciklamaService>();
 builder.Services.AddScoped<IDurumService, DurumService>();
 builder.Services.AddScoped<IMudahaleService, MudahaleService>();
 builder.Services.AddScoped<IMudahaleTipiService, MudahaleTipiService>();
+builder.Services.AddScoped<IYardimciBirimService, YardimciBirimService>();
 
 // Oturum yönetimi için servisleri ekleme
 builder.Services.AddSession(options =>

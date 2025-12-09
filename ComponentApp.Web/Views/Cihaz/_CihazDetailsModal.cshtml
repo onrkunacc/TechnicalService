@@ -1,0 +1,28 @@
+﻿@model ComponentApp.Web.ViewModels.CihazViewModel
+
+<div class="modal fade" id="cihazDetailsModal" tabindex="-1" aria-labelledby="detailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title">🔍 Cihaz Detayları</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <dl class="row">
+                    <dt class="col-sm-4">Cihaz Adı</dt>
+                    <dd class="col-sm-8">@Model.CihazAdi</dd>
+                    <dt class="col-sm-4">Seri No</dt>
+                    <dd class="col-sm-8">@Model.SeriNo</dd>
+                    <dt class="col-sm-4">Durum</dt>
+                    <dd class="col-sm-8">@Model.Durum</dd>
+                    <dt class="col-sm-4">Konum</dt>
+                    <dd class="col-sm-8">@Model.Konum</dd>
+                    <dt class="col-sm-4">Hastane</dt>
+                    <dd class="col-sm-8">@Model.HastaneAdi</dd>
+                    <dt class="col-sm-4">Son Bakım</dt>
+                    <dd class="col-sm-8">@Model.SonBakimTarihi?.ToString("dd.MM.yyyy") ?? "-"</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>

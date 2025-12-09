@@ -1,0 +1,83 @@
+﻿@model ComponentApp.Web.ViewModels.YardimciBirimViewModel
+
+<div class="modal fade" id="createBirimModal" tabindex="-1" aria-labelledby="createBirimLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <form id="createBirimForm" method="post">
+                @Html.AntiForgeryToken()
+
+                <!-- Modal Başlık -->
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="createBirimLabel">➕ Yeni Yardımcı Birim Ekle</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+
+                <!-- Modal Gövde -->
+                <div class="modal-body row g-3 px-3">
+
+                    <div class="col-md-6">
+                        <label asp-for="BirimAdi" class="form-label fw-bold"></label>
+                        <input asp-for="BirimAdi" class="form-control" placeholder="Örn: UPS, Klima, Yazıcı..." />
+                        <span asp-validation-for="BirimAdi" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="SeriNo" class="form-label fw-bold"></label>
+                        <input asp-for="SeriNo" class="form-control" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Marka" class="form-label fw-bold"></label>
+                        <input asp-for="Marka" class="form-control" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Model" class="form-label fw-bold"></label>
+                        <input asp-for="Model" class="form-control" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="HastaneId" class="form-label fw-bold"></label>
+                        <select asp-for="HastaneId" asp-items="Model.Hastaneler" class="form-select">
+                            <option value="">Seçiniz</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Durum" class="form-label fw-bold"></label>
+                        <input asp-for="Durum" class="form-control" placeholder="Aktif / Arızalı / Serviste" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Konum" class="form-label fw-bold"></label>
+                        <input asp-for="Konum" class="form-control" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="KurulumTarihi" class="form-label fw-bold"></label>
+                        <input asp-for="KurulumTarihi" type="date" class="form-control" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="SonBakimTarihi" class="form-label fw-bold"></label>
+                        <input asp-for="SonBakimTarihi" type="date" class="form-control" />
+                    </div>
+
+                    <div class="col-md-12">
+                        <label asp-for="Notlar" class="form-label fw-bold"></label>
+                        <textarea asp-for="Notlar" class="form-control" rows="3"></textarea>
+                    </div>
+
+                </div>
+
+                <!-- Modal Alt -->
+                <div class="modal-footer bg-light border-top">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Kapat</button>
+                    <button type="submit" class="btn btn-primary">
+                        💾 Kaydet
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

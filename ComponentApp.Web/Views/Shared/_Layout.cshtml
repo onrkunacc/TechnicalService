@@ -113,10 +113,16 @@
                         </a>
                         <ul class="dropdown-menu">
                             <li><a class="dropdown-item" href="~/Cihaz/Index">Cihaz Listesi</a></li>
-                            @if (rol == "admin")
-                            {
-                                <li><a class="dropdown-item" href="~/Cihaz/Create">Cihaz Ekle</a></li>
-                            }
+                        </ul>
+                    </li>
+
+                    <!-- Yardımcı Birimler -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="yardimciBirimDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-cpu"></i> Yardımcı Birimler
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="~/YardimciBirim/Index">Yardımcı Birim Listesi</a></li>
                         </ul>
                     </li>
 

@@ -1,0 +1,89 @@
+﻿@model ComponentApp.Web.ViewModels.YardimciBirimViewModel
+
+<div class="modal fade" id="editBirimModal" tabindex="-1" aria-labelledby="editBirimLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <form id="editBirimForm" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+
+                <div class="modal-header bg-warning">
+                    <h5 class="modal-title" id="editBirimLabel">✏️ Yardımcı Birim Düzenle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="BirimAdi" class="form-label fw-bold"></label>
+                        <input asp-for="BirimAdi" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="SeriNo" class="form-label fw-bold"></label>
+                        <input asp-for="SeriNo" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Marka" class="form-label fw-bold"></label>
+                        <input asp-for="Marka" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Model" class="form-label fw-bold"></label>
+                        <input asp-for="Model" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="HastaneId" class="form-label fw-bold"></label>
+                        <select asp-for="HastaneId" asp-items="Model.Hastaneler" class="form-select"></select>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Durum" class="form-label fw-bold"></label>
+                        <input asp-for="Durum" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Konum" class="form-label fw-bold"></label>
+                        <input asp-for="Konum" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="SonBakimTarihi" class="form-label fw-bold"></label>
+                        <input asp-for="SonBakimTarihi" type="date" class="form-control" />
+                    </div>
+                    <div class="col-md-12">
+                        <label asp-for="Notlar" class="form-label fw-bold"></label>
+                        <textarea asp-for="Notlar" class="form-control" rows="3"></textarea>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                    <button type="submit" class="btn btn-warning text-white">Güncelle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $('#editBirimForm').submit(function (e) {
+            e.preventDefault();
+
+            var token = $('input[name="__RequestVerificationToken"]').val();
+
+            $.ajax({
+                type: "POST",
+                url: '/YardimciBirim/Edit',
+                data: $(this).serialize(),
+                headers: { 'RequestVerificationToken': token },
+                success: function (response) {
+                    if (response.success) {
+                        Swal.fire("Güncellendi", response.message, "success")
+                            .then(() => location.reload());
+                    } else {
+                        Swal.fire("Hata", response.message, "error");
+                    }
+                },
+                error: function (xhr) {
+                    Swal.fire("Hata", "Sunucu hatası: " + xhr.status, "error");
+                }
+            });
+        });
+    </script>
+}

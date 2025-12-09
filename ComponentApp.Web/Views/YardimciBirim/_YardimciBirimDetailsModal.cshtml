@@ -1,0 +1,31 @@
+﻿@model ComponentApp.Web.ViewModels.YardimciBirimViewModel
+
+<div class="modal fade" id="birimDetailsModal" tabindex="-1" aria-labelledby="birimDetailsLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title" id="birimDetailsLabel">🔍 Yardımcı Birim Detayları</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <table class="table table-borderless">
+                    <tbody>
+                        <tr><th>Birim Adı</th><td>@Model.BirimAdi</td></tr>
+                        <tr><th>Marka</th><td>@Model.Marka</td></tr>
+                        <tr><th>Model</th><td>@Model.Model</td></tr>
+                        <tr><th>Seri No</th><td>@Model.SeriNo</td></tr>
+                        <tr><th>Durum</th><td>@Model.Durum</td></tr>
+                        <tr><th>Konum</th><td>@Model.Konum</td></tr>
+                        <tr><th>Bağlı Hastane</th><td>@Model.HastaneAdi</td></tr>
+                        <tr><th>Kurulum Tarihi</th><td>@(Model.KurulumTarihi?.ToString("dd.MM.yyyy") ?? "-")</td></tr>
+                        <tr><th>Son Bakım Tarihi</th><td>@(Model.SonBakimTarihi?.ToString("dd.MM.yyyy") ?? "-")</td></tr>
+                        <tr><th>Notlar</th><td>@Model.Notlar</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+            </div>
+        </div>
+    </div>
+</div>

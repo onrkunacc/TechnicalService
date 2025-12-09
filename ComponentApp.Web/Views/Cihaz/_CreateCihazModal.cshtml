@@ -3,7 +3,8 @@
 <div class="modal fade" id="createCihazModal" tabindex="-1" aria-labelledby="createModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
-            <form id="createCihazForm">
+            <form id="createCihazForm" method="post">
+                    @Html.AntiForgeryToken()
                 <div class="modal-header">
                     <h5 class="modal-title">➕ Yeni Cihaz Ekle</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -44,16 +45,25 @@
 <script>
     $('#createCihazForm').submit(function (e) {
         e.preventDefault();
+
+        var token = $('input[name="__RequestVerificationToken"]').val();
+
         $.ajax({
             type: "POST",
             url: '/Cihaz/Create',
             data: $(this).serialize(),
+            headers: {
+                'RequestVerificationToken': token
+            },
             success: function (response) {
                 if (response.success) {
                     Swal.fire("Başarılı", response.message, "success").then(() => location.reload());
                 } else {
                     Swal.fire("Hata", response.message, "error");
                 }
+            },
+            error: function (xhr) {
+                Swal.fire("Hata", "Sunucuya istek gönderilemedi: " + xhr.status, "error");
             }
         });
     });

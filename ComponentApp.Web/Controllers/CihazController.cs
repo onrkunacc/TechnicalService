@@ -20,7 +20,7 @@ namespace ComponentApp.Web.Controllers
             _logger = logger;
         }
 
-        // 🟩 Cihaz Listesi
+        // Cihaz Listesi
         public IActionResult Index()
         {
             try
@@ -49,7 +49,7 @@ namespace ComponentApp.Web.Controllers
             }
         }
 
-        // 🟦 Yeni Cihaz Ekleme Modal (GET)
+        // Yeni Cihaz Ekleme Modal (GET)
         [HttpGet]
         [RoleCheck("admin")]
         public IActionResult Create()
@@ -75,14 +75,20 @@ namespace ComponentApp.Web.Controllers
             }
         }
 
-        // 🟦 Yeni Cihaz Ekleme Modal (POST)
+        // Yeni Cihaz Ekleme Modal (POST)
         [HttpPost]
         [RoleCheck("admin")]
         [ValidateAntiForgeryToken]
         public IActionResult Create(CihazViewModel model)
         {
             if (!ModelState.IsValid)
-                return Json(new { success = false, message = "Lütfen gerekli alanları doldurun." });
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "Lütfen gerekli alanları doldurunuz."
+                });
+            }
 
             try
             {
@@ -92,22 +98,30 @@ namespace ComponentApp.Web.Controllers
                     SeriNo = model.SeriNo,
                     HastaneId = model.HastaneId,
                     Konum = model.Konum,
-                    Durum = model.Durum,
-                    AktifIslem = "Kayıt oluşturuldu",
+                    Durum = string.IsNullOrEmpty(model.Durum) ? "Aktif" : model.Durum,
+                    AktifIslem = "Kayıt",
                     KayitTarihi = DateTime.Now
                 };
 
                 _cihazService.AddCihaz(cihaz);
-                return Json(new { success = true, message = "Cihaz başarıyla eklendi." });
+
+                return Json(new
+                {
+                    success = true,
+                    message = "Cihaz başarıyla kaydedildi."
+                });
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Cihaz eklenirken hata oluştu.");
-                return Json(new { success = false, message = "Cihaz kaydı yapılamadı." });
+                return Json(new
+                {
+                    success = false,
+                    message = "Kayıt sırasında hata oluştu: " + ex.Message
+                });
             }
         }
 
-        // 🟨 Cihaz Düzenleme Modal (GET)
+        // Cihaz Düzenleme Modal (GET)
         [HttpGet]
         [RoleCheck("admin")]
         public IActionResult Edit(int id)
@@ -144,7 +158,7 @@ namespace ComponentApp.Web.Controllers
             }
         }
 
-        // 🟨 Cihaz Düzenleme Modal (POST)
+        // Cihaz Düzenleme Modal (POST)
         [HttpPost]
         [RoleCheck("admin")]
         public IActionResult Edit(CihazViewModel model)
@@ -176,7 +190,7 @@ namespace ComponentApp.Web.Controllers
             }
         }
 
-        // 🟥 Cihaz Silme Modal
+        // Cihaz Silme Modal
         [HttpPost]
         [RoleCheck("admin")]
         public IActionResult Delete(int id)
@@ -193,7 +207,7 @@ namespace ComponentApp.Web.Controllers
             }
         }
 
-        // 🟧 Cihaz Detay Modal
+        // Cihaz Detay Modal
         [HttpGet]
         public IActionResult Details(int id)
         {
@@ -212,7 +226,7 @@ namespace ComponentApp.Web.Controllers
                     Durum = cihaz.Durum,
                     AktifIslem = cihaz.AktifIslem,
                     SonBakimTarihi = cihaz.SonBakimTarihi,
-                    HastaneAdi = cihaz.Hastane?.HastaneAdi
+                    HastaneAdi = cihaz.Hastane?.HastaneAdi ?? "Bilinmiyor"
                 };
 
                 return PartialView("_CihazDetailsModal", model);

@@ -1,4 +1,5 @@
-﻿using ComponentApp.Data.Interfaces;
+﻿using ComponentApp.Data.Context;
+using ComponentApp.Data.Interfaces;
 using ComponentApp.Data.Models;
 using ComponentApp.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -13,10 +14,12 @@ namespace ComponentApp.Services.Services
     public class CihazService :ICihazService
     {
         private readonly IRepository<Cihaz> _cihazRepository;
+        private readonly ComponentAppDbContext _context;
 
-        public CihazService(IRepository<Cihaz> cihazRepository)
+        public CihazService(IRepository<Cihaz> cihazRepository,ComponentAppDbContext context)
         {
             _cihazRepository = cihazRepository;
+            _context = context; 
         }
 
         public IEnumerable<Cihaz> GetAllCihazlar()
@@ -26,7 +29,9 @@ namespace ComponentApp.Services.Services
 
         public Cihaz GetCihazById(int id)
         {
-            return _cihazRepository.GetById(id);
+            return _context.Cihazlar
+                .Include(c => c.Hastane) // 🔹 ilişkiyi getiriyoruz
+                .FirstOrDefault(c => c.CihazId == id);
         }
 
         public void AddCihaz(Cihaz cihaz)
