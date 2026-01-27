@@ -14,8 +14,8 @@ namespace ComponentApp.Services.Interfaces
         void Add(YedekParca parca);
         void Update(YedekParca parca);
         void Delete(int id);
-
-        // 🔹 Yeni eklenen:
+        Task AddRangeAsync(IEnumerable<YedekParca> items, CancellationToken cancellationToken = default);
+        // Yeni eklenen:
         IEnumerable<YedekParca> Search(string keyword);
     }
 }

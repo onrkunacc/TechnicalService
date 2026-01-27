@@ -3,7 +3,6 @@
     ViewData["Title"] = "Servis Listesi";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
-
 <div class="container mt-4">
     <h4 class="mb-3 text-primary fw-bold">Servis Listesi</h4>
 
@@ -29,7 +28,7 @@
                 <th>Cihaz</th>
                 <th>Durum</th>
                 <th>Kayıt Tarihi</th>
-                <th></th>
+                <th class="text-nowrap">İşlemler</th>
             </tr>
         </thead>
         <tbody>
@@ -39,10 +38,16 @@
                     <td>@servis.FormNo</td>
                     <td>@servis.Kurum?.HastaneAdi</td>
                     <td>@servis.Cihaz?.CihazAdi</td>
-                    <td>@servis.DurumId</td>
+                    <td>@servis.Durum?.Ad</td>
                     <td>@servis.KayitTarihi?.ToString("dd.MM.yyyy")</td>
-                    <td>
-                        <a href="@Url.Action("Details", "Servis", new { id = servis.Id })" class="btn btn-sm btn-info text-white">Detay</a>
+                    <td class="text-nowrap">
+                        <a href="@Url.Action("Details", "Servis", new { id = servis.Id })" class="btn btn-sm btn-info text-white me-1">Detay</a>
+
+                        <form class="d-inline frm-quick-close" data-id="@servis.Id" method="post" action="@Url.Action("QuickClose","Servis")">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@servis.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Servisi Kapat</button>
+                        </form>
                     </td>
                 </tr>
             }
@@ -72,3 +77,45 @@
         </tbody>
     </table>
 </div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        (() => {
+          document.querySelectorAll('.frm-quick-close').forEach(frm => {
+            frm.addEventListener('submit', (e) => {
+              e.preventDefault();
+
+              Swal.fire({
+                title: 'Servis kapatılsın mı?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Kapat',
+                cancelButtonText: 'Vazgeç'
+              }).then(res => {
+                if (!res.isConfirmed) return;
+
+                const formData = new FormData(frm);
+                fetch(frm.action, {
+                  method: 'POST',
+                  headers: {
+                    'RequestVerificationToken': frm.querySelector('input[name="__RequestVerificationToken"]').value
+                  },
+                  body: formData
+                })
+                .then(r => r.json())
+                .then(res => {
+                  if (res.success) {
+                    Swal.fire({ title: 'Başarılı', text: res.message, icon: 'success' })
+                      .then(() => location.reload());
+                  } else {
+                    Swal.fire({ title: 'Kapatılamadı', text: res.message || 'İşlem başarısız.', icon: 'error' });
+                  }
+                })
+                .catch(() => Swal.fire({ title: 'Hata', text: 'İşlem başarısız.', icon: 'error' }));
+              });
+            });
+          });
+        })();
+    </script>
+}

@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace ComponentApp.Services.Services
 {
-    public  class ServisService : IServisService
+    public class ServisService : IServisService
     {
         private readonly ComponentAppDbContext _context;
 
@@ -26,20 +26,42 @@ namespace ComponentApp.Services.Services
                 .Include(s => s.Kurum)
                 .Include(s => s.CagriNedeni)
                 .Include(s => s.ProblemAciklama)
+                .Include(s => s.Durum)
                 .ToList();
         }
 
-        public IEnumerable<Servis> GetActive() => _context.Servisler.Where(s => !s.KapandiMi).ToList();
+        public IEnumerable<Servis> GetActive()
+        {
+            return _context.Servisler
+                .Include(s => s.Kurum)
+                .Include(s => s.Cihaz)
+                .Include(s => s.Durum)
+                .Where(s => !s.KapandiMi)
+                .OrderByDescending(s => s.KayitTarihi)
+                .ToList();
+        }
 
-        public IEnumerable<Servis> GetClosed() => _context.Servisler.Where(s => s.KapandiMi).ToList();
+        public IEnumerable<Servis> GetClosed()
+        {
+            return _context.Servisler
+                .Include(s => s.Kurum)
+                .Include(s => s.Cihaz)
+                .Include(s => s.Durum)
+                .Where(s => s.KapandiMi)
+                .OrderByDescending(s => s.KapanmaTarih)
+                .ToList();
+        }
 
         public Servis? GetById(int id)
         {
             return _context.Servisler
-                .Include(s => s.Cihaz)
                 .Include(s => s.Kurum)
+                .Include(s => s.Cihaz)
+                .Include(s => s.Durum)
                 .Include(s => s.Mudahaleler)
-                .Include(s => s.YedekParcalar)
+                    .ThenInclude(m => m.Personel)   
+                .Include(s => s.Mudahaleler)
+                    .ThenInclude(m => m.Tip)        
                 .FirstOrDefault(s => s.Id == id);
         }
 
@@ -47,7 +69,11 @@ namespace ComponentApp.Services.Services
         {
             servis.KayitTarihi = DateTime.Now;
             servis.KapandiMi = false;
+
             _context.Servisler.Add(servis);
+            _context.SaveChanges();
+
+            servis.FormNo = $"SRV-{servis.KayitTarihi:yyyyMMdd}-K{servis.KurumId}-S{servis.Id:D6}";
             _context.SaveChanges();
         }
 
@@ -70,14 +96,17 @@ namespace ComponentApp.Services.Services
         public void CloseServis(int id, int kapatanId, DateTime? tarih)
         {
             var servis = _context.Servisler.Find(id);
-            if (servis != null)
-            {
-                servis.KapandiMi = true;
-                servis.KapanmaTarih = tarih ?? DateTime.Now;
-                servis.KapatanId = kapatanId;
-                _context.SaveChanges();
-            }
+            if (servis == null) return;
+
+            // KapatanId zorunluysa:
+            if (kapatanId <= 0) throw new InvalidOperationException("Kapatan kullanıcı belirlenemedi.");
+
+            servis.KapandiMi = true;
+            servis.KapanmaTarih = tarih ?? DateTime.Now;
+            servis.KapatanId = kapatanId;
+            _context.SaveChanges();
         }
+
 
         public void UpdateDurum(int servisId, string durumAdi)
         {
@@ -113,6 +142,7 @@ namespace ComponentApp.Services.Services
             return await _context.Servisler
                 .Where(s => s.KurumId == hastaneId)
                 .Include(s => s.Cihaz)
+                .Include(s => s.Kurum)
                 .ToListAsync();
         }
     }

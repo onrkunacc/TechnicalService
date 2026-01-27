@@ -9,7 +9,6 @@ namespace ComponentApp.Web.Controllers
 {
     public class YardimciBirimController : Controller
     {
-
         private readonly IYardimciBirimService _yardimciBirimService;
         private readonly IHastaneService _hastaneService;
         private readonly ILogger<YardimciBirimController> _logger;
@@ -23,35 +22,26 @@ namespace ComponentApp.Web.Controllers
 
         public IActionResult Index()
         {
-            try
+            var birimler = _yardimciBirimService.GetAllBirimler();
+            var vmList = birimler.Select(b => new YardimciBirimViewModel
             {
-                var birimler = _yardimciBirimService.GetAllBirimler();
-                var vmList = birimler.Select(b => new YardimciBirimViewModel
-                {
-                    Id = b.Id,
-                    BirimAdi = b.BirimAdi,
-                    Marka = b.Marka,
-                    Model = b.Model,
-                    SeriNo = b.SeriNo,
-                    Durum = b.Durum,
-                    Konum = b.Konum,
-                    HastaneAdi = b.Hastane?.HastaneAdi ?? "Bilinmiyor",
-                    KurulumTarihi = b.KurulumTarihi,
-                    SonBakimTarihi = b.SonBakimTarihi,
-                    Notlar = b.Notlar
-                }).ToList();
+                Id = b.Id,
+                BirimAdi = b.BirimAdi,
+                Marka = b.Marka,
+                Model = b.Model,
+                SeriNo = b.SeriNo,
+                Durum = b.Durum,
+                Konum = b.Konum,
+                HastaneAdi = b.Hastane?.HastaneAdi ?? "Bilinmiyor",
+                KurulumTarihi = b.KurulumTarihi,
+                SonBakimTarihi = b.SonBakimTarihi,
+                Notlar = b.Notlar
+            }).ToList();
 
-                return View(vmList);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Yardımcı birimler listesi yüklenemedi.");
-                TempData["Error"] = "Yardımcı birimler yüklenemedi.";
-                return View(new List<YardimciBirimViewModel>());
-            }
+            return View(vmList);
         }
 
-        // Create Modal GET
+        // CREATE (GET)
         [HttpGet]
         [RoleCheck("admin")]
         public IActionResult Create()
@@ -68,14 +58,19 @@ namespace ComponentApp.Web.Controllers
             return PartialView("_CreateYardimciBirimModal", model);
         }
 
-        // Create Modal POST
+        // CREATE (POST)
         [HttpPost]
         [RoleCheck("admin")]
         [ValidateAntiForgeryToken]
         public IActionResult Create([Bind(Prefix = "")] YardimciBirimViewModel model)
         {
             if (!ModelState.IsValid)
-                return Json(new { success = false, message = "Zorunlu alanları doldurunuz." });
+            {
+                var errors = string.Join(" | ", ModelState.Values
+                    .SelectMany(v => v.Errors)
+                    .Select(e => e.ErrorMessage));
+                return Json(new { success = false, message = $"Validasyon hatası: {errors}" });
+            }
 
             try
             {
@@ -104,7 +99,7 @@ namespace ComponentApp.Web.Controllers
             }
         }
 
-        // Edit Modal GET
+        // EDIT (GET)
         [HttpGet]
         [RoleCheck("admin")]
         public IActionResult Edit(int id)
@@ -135,13 +130,19 @@ namespace ComponentApp.Web.Controllers
             return PartialView("_EditYardimciBirimModal", model);
         }
 
-        // Edit Modal POST
+        // EDIT (POST)
         [HttpPost]
         [RoleCheck("admin")]
-        public IActionResult Edit(YardimciBirimViewModel model)
+        [ValidateAntiForgeryToken]
+        public IActionResult Edit([Bind(Prefix = "")] YardimciBirimViewModel model)
         {
             if (!ModelState.IsValid)
-                return Json(new { success = false, message = "Eksik veya hatalı alanlar var." });
+            {
+                var errors = string.Join(" | ", ModelState.Values
+                    .SelectMany(v => v.Errors)
+                    .Select(e => e.ErrorMessage));
+                return Json(new { success = false, message = $"Validasyon hatası: {errors}" });
+            }
 
             try
             {
@@ -171,7 +172,7 @@ namespace ComponentApp.Web.Controllers
             }
         }
 
-        // Delete
+        // DELETE
         [HttpPost]
         [RoleCheck("admin")]
         public IActionResult Delete(int id)
@@ -188,7 +189,7 @@ namespace ComponentApp.Web.Controllers
             }
         }
 
-        // Details
+        // DETAILS
         [HttpGet]
         public IActionResult Details(int id)
         {

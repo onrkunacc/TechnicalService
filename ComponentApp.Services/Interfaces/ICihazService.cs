@@ -14,5 +14,7 @@ namespace ComponentApp.Services.Interfaces
         void AddCihaz(Cihaz Cihaz);
         void UpdateCihaz(Cihaz Cihaz);  
         void DeleteCihaz(int id);
+        IEnumerable<(int Id, string Text)> GetCihazSelectItemsByHastane(int hastaneId);
+
     }
 }

@@ -3,6 +3,7 @@ using ComponentApp.Services.Interfaces;
 using ComponentApp.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using System.Text.Json;
 
 namespace ComponentApp.Web.Controllers
 {
@@ -16,6 +17,8 @@ namespace ComponentApp.Web.Controllers
         private readonly IProblemAciklamaService _problemAciklamaService;
         private readonly IDurumService _durumService;
         private readonly IKullaniciService _kullaniciService;
+        private readonly IParcaService _parcaService;
+        private readonly IYedekParcaService _yedekParcaService;
         private readonly ILogger<ServisController> _logger;
 
         public ServisController(
@@ -26,6 +29,8 @@ namespace ComponentApp.Web.Controllers
             IProblemAciklamaService problemAciklamaService,
             IDurumService durumService,
             IKullaniciService kullaniciService,
+            IParcaService parcaService,
+            IYedekParcaService yedekParcaService,
             ILogger<ServisController> logger)
         {
             _servisService = servisService;
@@ -35,20 +40,21 @@ namespace ComponentApp.Web.Controllers
             _problemAciklamaService = problemAciklamaService;
             _durumService = durumService;
             _kullaniciService = kullaniciService;
+            _parcaService = parcaService;
+            _yedekParcaService = yedekParcaService;
             _logger = logger;
         }
 
-        // Ana Sayfa: Devam eden ve kapanan servisler
         public IActionResult Index()
         {
             try
             {
+                
                 var viewModel = new ServisListViewModel
                 {
                     DevamEdenServisler = _servisService.GetActive().ToList(),
                     KapanmisServisler = _servisService.GetClosed().ToList()
                 };
-
                 return View(viewModel);
             }
             catch (Exception ex)
@@ -59,7 +65,6 @@ namespace ComponentApp.Web.Controllers
             }
         }
 
-        // Yeni Servis Formu (GET)
         public IActionResult Create()
         {
             try
@@ -67,16 +72,12 @@ namespace ComponentApp.Web.Controllers
                 var vm = new ServisViewModel
                 {
                     Hastaneler = _hastaneService.GetAllHastaneler(),
-                    Cihazlar = _cihazService.GetAllCihazlar()
-                    .Select(c => new SelectListItem
-                    {
-                        Value = c.CihazId.ToString(),
-                        Text = $"{(c.CihazAdi ?? "Cihaz")} - {(c.SeriNo ?? "SeriNo Yok")}"
-                    }).ToList(),
+                    Cihazlar = Enumerable.Empty<SelectListItem>(),
                     CagriNedenleri = _cagriNedeniService.GetAll(),
                     ProblemAciklamalari = _problemAciklamaService.GetAll(),
                     Durumlar = _durumService.GetAll(),
-                    Personeller = _kullaniciService.GetAllKullanicilar()
+                    Personeller = _kullaniciService.GetAllKullanicilar(),
+                    Parcalar = Enumerable.Empty<Parca>()
                 };
                 return View(vm);
             }
@@ -84,14 +85,13 @@ namespace ComponentApp.Web.Controllers
             {
                 _logger.LogError(ex, "Yeni servis formu hazırlanırken hata oluştu.");
                 TempData["Error"] = "Form yüklenemedi.";
-                return RedirectToAction("Index"); 
+                return RedirectToAction("Index");
             }
         }
 
-        // Yeni Servis Kaydı (POST)
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Create(ServisViewModel model)
+        public async Task<IActionResult> Create(ServisViewModel model)
         {
             if (!ModelState.IsValid)
             {
@@ -100,6 +100,21 @@ namespace ComponentApp.Web.Controllers
                 model.ProblemAciklamalari = _problemAciklamaService.GetAll();
                 model.Durumlar = _durumService.GetAll();
                 model.Personeller = _kullaniciService.GetAllKullanicilar();
+
+                var cihazQuery = _cihazService.GetAllCihazlar().AsQueryable();
+                if (model.KurumId > 0)
+                    cihazQuery = cihazQuery.Where(c => c.HastaneId == model.KurumId);
+                model.Cihazlar = cihazQuery.Select(c => new SelectListItem
+                {
+                    Value = c.CihazId.ToString(),
+                    Text = $"{(c.CihazAdi ?? "Cihaz")} - {(c.SeriNo ?? "Seri No Yok")}"
+                }).ToList();
+
+                model.Parcalar = _parcaService
+                    .GetAllParcalar()
+                    .Where(p => p.HastaneId == null || p.HastaneId == model.KurumId)
+                    .ToList();
+
                 TempData["Error"] = "Lütfen tüm zorunlu alanları doldurun.";
                 return View(model);
             }
@@ -123,11 +138,44 @@ namespace ComponentApp.Web.Controllers
                     CalismaBaslangic = model.CalismaBaslangic,
                     CozumTarihi = model.CozumTarihi,
                     SeyahatDakika = model.SeyahatDakika,
-                    CalismaDakika = model.CalismaDakika,
-                    KapandiMi = false
+                    CalismaDakika = model.CalismaDakika
                 };
 
-                _servisService.Add(servis);
+                _servisService.Add(servis); 
+
+              
+                var yedekParcaInputs = new List<YedekParcaInput>();
+                if (!string.IsNullOrWhiteSpace(model.YedekParcalarJson))
+                {
+                    try
+                    {
+                        yedekParcaInputs = JsonSerializer.Deserialize<List<YedekParcaInput>>(model.YedekParcalarJson!)
+                                           ?? new List<YedekParcaInput>();
+                    }
+                    catch (Exception jex)
+                    {
+                        _logger.LogWarning(jex, "YedekParcalarJson deserialize edilemedi. Json: {Json}", model.YedekParcalarJson);
+                    }
+                }
+
+                if (yedekParcaInputs.Any())
+                {
+                    var kayitlar = yedekParcaInputs
+                        .Where(i => i.ParcaId > 0 && i.Adet > 0)
+                        .Select(i => new YedekParca
+                        {
+                            ParcaId = i.ParcaId,
+                            ParcaNo = i.ParcaNo ?? string.Empty,
+                            Ad = i.ParcaAd ?? string.Empty,
+                            Adet = i.Adet,
+                            ServisId = servis.Id
+                        })
+                        .ToList();
+
+                    if (kayitlar.Count > 0)
+                        await _yedekParcaService.AddRangeAsync(kayitlar);
+                }
+
                 TempData["Success"] = "Yeni servis başarıyla kaydedildi.";
                 return RedirectToAction("Index");
             }
@@ -135,12 +183,59 @@ namespace ComponentApp.Web.Controllers
             {
                 _logger.LogError(ex, "Servis kaydı sırasında hata oluştu.");
                 TempData["Error"] = "Servis kaydedilemedi.";
+
+                model.Hastaneler = _hastaneService.GetAllHastaneler();
+                model.CagriNedenleri = _cagriNedeniService.GetAll();
+                model.ProblemAciklamalari = _problemAciklamaService.GetAll();
+                model.Durumlar = _durumService.GetAll();
+                model.Personeller = _kullaniciService.GetAllKullanicilar();
+                model.Parcalar = _parcaService.GetAllParcalar().ToList();
                 return View(model);
             }
         }
 
+      
+        [HttpGet]
+        [ResponseCache(Duration = 60, Location = ResponseCacheLocation.Client, NoStore = false)]
+        public IActionResult GetParcalarByHastane([FromQuery] int hastaneId)
+        {
+            try
+            {
+                var parcalar = _parcaService.GetAllParcalar()
+                    .Where(p => hastaneId <= 0 || p.HastaneId == null || p.HastaneId == hastaneId)
+                    .Select(p => new { value = p.ParcaId, text = $"{p.ParcaTanimi} ({p.ParcaNo})", no = p.ParcaNo, ad = p.ParcaTanimi })
+                    .ToList();
 
-        // Servis Detayı
+                return Ok(parcalar);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Parça listesi alınamadı!");
+                return StatusCode(500, new { success = false, message = "Parça listesi alınamadı." });
+            }
+        }
+
+        [HttpGet]
+        [ResponseCache(Duration = 30, Location = ResponseCacheLocation.Client)]
+        public IActionResult GetCihazlarByHastane([FromQuery] int hastaneId)
+        {
+            if (hastaneId <= 0) return Ok(Array.Empty<object>());
+            try
+            {
+                var cihazlar = _cihazService.GetCihazSelectItemsByHastane(hastaneId)
+                    .Select(x => new { value = x.Id, text = x.Text })
+                    .ToList();
+
+                return Ok(cihazlar);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Cihaz listesi alınamadı!");
+                return StatusCode(500, new { success = false, message = "Cihaz listesi alınamadı." });
+            }
+        }
+
+
         public IActionResult Details(int id)
         {
             try
@@ -155,13 +250,23 @@ namespace ComponentApp.Web.Controllers
                 var vm = new ServisViewModel
                 {
                     Id = servis.Id,
+                    FormNo = servis.FormNo,
+                    KayitTarihi = servis.KayitTarihi,
+
                     KurumId = servis.KurumId,
                     CihazId = servis.CihazId,
+                    DurumId = servis.DurumId,
+
+                    KurumAdi = servis.Kurum?.HastaneAdi,
+                    CihazAdi = servis.Cihaz?.CihazAdi,
+                    DurumAdi = servis.Durum?.Ad,
+
                     Detay = servis.Detay,
                     Aciklama = servis.Aciklama,
                     YapilanIsler = servis.YapilanIsler,
-                    Mudahaleler = servis.Mudahaleler?.ToList(),
-                    ParcaHareketleri = new List<ParcaHareket>() // ileride ParcaController’dan gelecek
+
+                    Mudahaleler = servis.Mudahaleler?.OrderBy(m => m.Baslangic).ToList() ?? new(),
+                    ParcaHareketleri = servis.ParcaHareketleri?.ToList() ?? new()
                 };
 
                 return View(vm);
@@ -173,14 +278,31 @@ namespace ComponentApp.Web.Controllers
                 return RedirectToAction("Index");
             }
         }
-
-        // Servis Kapatma
         [HttpPost]
-        public IActionResult Close(int id, int kapatanId)
+        [ValidateAntiForgeryToken]
+        public IActionResult Close(int id, int kapatanId, bool force = false)
         {
             try
             {
-                _servisService.CloseServis(id, kapatanId, DateTime.Now);
+                var servis = _servisService.GetById(id);
+                if (servis == null)
+                {
+                    TempData["Error"] = "Servis bulunamadı.";
+                    return RedirectToAction("Index");
+                }
+
+                var sessionUserId = HttpContext.Session.GetInt32("KullaniciId");
+                var finalKapatanId = (kapatanId > 0 ? kapatanId
+                                      : (sessionUserId ?? servis.KaydiYapanId ?? 0));
+
+                var hasOpen = servis.Mudahaleler != null && servis.Mudahaleler.Any(m => m.Bitis == null);
+                if (hasOpen && !force)
+                {
+                    TempData["Error"] = "Açık (bitmemiş) müdahaleler var. Lütfen tamamlayın veya ‘Zorla Kapat’ kullanın.";
+                    return RedirectToAction("Details", new { id });
+                }
+
+                _servisService.CloseServis(id, finalKapatanId, DateTime.Now);
                 TempData["Success"] = "Servis başarıyla kapatıldı.";
             }
             catch (Exception ex)
@@ -188,36 +310,34 @@ namespace ComponentApp.Web.Controllers
                 _logger.LogError(ex, $"Servis kapatma sırasında hata oluştu. ServisId: {id}");
                 TempData["Error"] = "Servis kapatılamadı.";
             }
-
             return RedirectToAction("Index");
         }
 
-        [HttpGet("GetCihazlarByHastane")]
-        public IActionResult GetCihazlarByHastane(int hastaneId)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult QuickClose(int id)
         {
-            _logger.LogInformation($"GetCihazlarByHastane çağrıldı. hastaneId={hastaneId}");
-
             try
             {
-                var cihazlar = _cihazService.GetAllCihazlar() 
-                    .Where(c => c.HastaneId == hastaneId)
-                    .Select(c => new
-                    {
-                        value = c.CihazId,
-                        text = $"{c.CihazAdi ?? "Cihaz"} - {c.SeriNo ?? "Seri No Yok"}"
-                    })
-                    .ToList();
+                var servis = _servisService.GetById(id);
+                if (servis == null)
+                    return Json(new { success = false, message = "Servis bulunamadı." });
 
-                return Json(cihazlar);
+                var hasOpen = servis.Mudahaleler != null && servis.Mudahaleler.Any(m => m.Bitis == null);
+                if (hasOpen)
+                    return Json(new { success = false, message = "Açık (bitmemiş) müdahale var. Önce bitirin veya detaydan ‘Zorla Kapat’ kullanın." });
+
+                var sessionUserId = HttpContext.Session.GetInt32("KullaniciId");
+                var finalKapatanId = sessionUserId ?? servis.KaydiYapanId ?? 0; 
+
+                _servisService.CloseServis(id, finalKapatanId, DateTime.Now);
+                return Json(new { success = true, message = "Servis kapatıldı." });
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Cihaz listesi alınamadı!");
-                return Json(new { success = false, message = ex.Message });
+                _logger.LogError(ex, "QuickClose hata");
+                return Json(new { success = false, message = "Kapatma başarısız (loglara bakınız)." });
             }
         }
-
-
-
     }
 }

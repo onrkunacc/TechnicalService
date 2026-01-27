@@ -5,13 +5,14 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
+<!-- ✅ DataTables ve SweetAlert -->
 <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" />
 
 <div class="container py-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="fw-bold text-primary">🏢 Yardımcı Birim Yönetimi</h4>
-        <button class="btn btn-primary btn-sm" id="btnYeniBirim">
+        <button class="btn btn-primary btn-sm shadow-sm" id="btnYeniBirim">
             ➕ Yeni Birim Ekle
         </button>
     </div>
@@ -70,14 +71,14 @@
     <script>
         $(document).ready(function () {
 
-            // 🔹 Tablo Başlat
+            // ✅ DataTable başlat
             $('#birimTable').DataTable({
                 pageLength: 25,
                 lengthChange: false,
                 language: { url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/tr.json" }
             });
 
-            // 🔹 Yeni Birim Ekle Butonu
+            // ✅ Yeni Birim Ekle
             $('#btnYeniBirim').click(function () {
                 $.get('/YardimciBirim/Create', function (html) {
                     $('#modalContainer').html(html);
@@ -86,23 +87,24 @@
                 });
             });
 
-            // 🔹 Form Gönderme (Dinamik Modal İçin)
+            // ✅ Create Modal - Form Submit
             $(document).on('submit', '#createBirimForm', function (e) {
                 e.preventDefault();
                 const form = $(this);
                 const data = form.serialize();
+                const token = form.find('input[name="__RequestVerificationToken"]').val();
 
                 $.ajax({
                     type: "POST",
                     url: '/YardimciBirim/Create',
                     data: data,
+                    headers: { 'RequestVerificationToken': token },
                     success: function (response) {
                         if (response.success) {
                             Swal.fire({
                                 icon: "success",
                                 title: "Başarılı",
                                 text: response.message,
-                                confirmButtonText: "Tamam",
                                 confirmButtonColor: "#0d6efd"
                             }).then(() => location.reload());
                         } else {
@@ -115,7 +117,7 @@
                 });
             });
 
-            // 🔹 Düzenleme Modalı
+            // ✅ Edit Modal
             $(document).on('click', '.edit-btn', function () {
                 const id = $(this).data('id');
                 $.get('/YardimciBirim/Edit', { id: id }, function (html) {
@@ -125,7 +127,37 @@
                 });
             });
 
-            // 🔹 Detay Modalı
+            // ✅ Edit Modal - Form Submit
+            $(document).on('submit', '#editBirimForm', function (e) {
+                e.preventDefault();
+                const form = $(this);
+                const data = form.serialize();
+                const token = form.find('input[name="__RequestVerificationToken"]').val();
+
+                $.ajax({
+                    type: "POST",
+                    url: '/YardimciBirim/Edit',
+                    data: data,
+                    headers: { 'RequestVerificationToken': token },
+                    success: function (response) {
+                        if (response.success) {
+                            Swal.fire({
+                                icon: "success",
+                                title: "Güncellendi",
+                                text: response.message,
+                                confirmButtonColor: "#0d6efd"
+                            }).then(() => location.reload());
+                        } else {
+                            Swal.fire("Hata", response.message, "error");
+                        }
+                    },
+                    error: function (xhr) {
+                        Swal.fire("Sunucu Hatası", xhr.status + " - " + xhr.statusText, "error");
+                    }
+                });
+            });
+
+            //  Detay Modal
             $(document).on('click', '.detay-btn', function () {
                 const id = $(this).data('id');
                 $.get('/YardimciBirim/Details', { id: id }, function (html) {
@@ -135,7 +167,7 @@
                 });
             });
 
-            // 🔹 Silme İşlemi
+            //  Silme İşlemi
             $(document).on('click', '.delete-btn', function () {
                 const id = $(this).data('id');
                 const name = $(this).data('name');

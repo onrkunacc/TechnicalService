@@ -1,137 +1,160 @@
-﻿@{
+﻿<!-- /Views/Shared/_Layout.cshtml  (TAM DOSYA: güncellenmiş CSS + küçük JS) -->
+@{
     var rol = Context.Session.GetString("Rol");
 }
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"]</title>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="~/mazer-1.0.0/dist/assets/css/bootstrap.css">
-    <link rel="stylesheet" href="~/mazer-1.0.0/dist/assets/vendors/bootstrap-icons/bootstrap-icons.css">
-    <link rel="shortcut icon" href="~/mazer-1.0.0/dist/assets/images/logo/logo_icon.png" type="image/x-icon">
-    <link rel="manifest" href="/manifest.json">
+
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/mazer-1.0.0/dist/assets/css/bootstrap.css" />
+    <link rel="stylesheet" href="~/mazer-1.0.0/dist/assets/vendors/bootstrap-icons/bootstrap-icons.css" />
+    <link rel="shortcut icon" href="~/mazer-1.0.0/dist/assets/images/logo/logo_icon.png" type="image/x-icon" />
+    <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#5a6fe0" />
 
     <style>
+        /* --------- Base --------- */
         body {
             background-color: #eef2f9;
             font-family: 'Nunito', sans-serif;
         }
 
+        /* --------- Navbar (Bootstrap hiyerarşisine uygun) --------- */
         .navbar-custom {
             background: linear-gradient(90deg, #5a6fe0, #6c83ec);
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 2px 10px rgba(0,0,0,.1);
         }
 
         .navbar-brand {
             font-weight: 700;
-            letter-spacing: 0.5px;
+            letter-spacing: .5px;
         }
 
-        .navbar-brand img {
-            border-radius: 8px;
-        }
+            .navbar-brand img {
+                border-radius: 8px;
+            }
 
         .nav-link {
             color: #f8f9fa !important;
             font-weight: 500;
-            transition: all 0.2s ease-in-out;
+            transition: all .2s;
         }
 
-        .nav-link:hover {
-            color: #ffecb3 !important;
-        }
+            .nav-link:hover {
+                color: #ffecb3 !important;
+            }
 
+        /* NİYE: Modal(backdrop 1050 / modal 1055) üstte kalabilsin diye. */
+        .navbar.sticky-top {
+            z-index: 1030;
+        }
+        /* < 1050 */
+        .navbar .dropdown-menu {
+            z-index: 1040;
+        }
+        /* < 1050 */
+
+        /* Dropdown görünümü */
         .dropdown-menu {
             border-radius: 10px;
             border: none;
-            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 3px 12px rgba(0,0,0,.1);
         }
 
+        /* PWA butonu */
         #installPwaBtn {
             border: 1px solid #f8f9fa;
-            transition: all 0.3s ease;
+            transition: all .3s;
         }
 
-        #installPwaBtn:hover {
-            background-color: #f8f9fa;
-            color: #5a6fe0 !important;
-        }
+            #installPwaBtn:hover {
+                background: #f8f9fa;
+                color: #5a6fe0 !important;
+            }
 
         footer {
             background-color: #f9fafc;
             color: #444;
         }
+
+        /* --------- AŞIRI z-index KALDIRILDI ---------
+                   NOT: DataTables gibi plugin'lerde ihtiyaç varsa ilgili view'da yerel verin. */
+        /* .dataTables_wrapper, .dataTables_scroll, ...  (TAMAMINI KALDIRDIK) */
+
+        /* --------- Opsiyonel: sticky table header boşluğu --------- */
+        .table-header-sticky {
+            top: 56px;
+        }
+        /* navbar yüksekliği referans */
     </style>
 </head>
-
 <body>
     <nav class="navbar navbar-expand-lg navbar-custom navbar-dark sticky-top py-2">
         <div class="container-fluid">
-            <a class="navbar-brand d-flex align-items-center" href="~/Home/Index">
-                <img src="~/mazer-1.0.0/dist/assets/images/logo/logo_icon.png" alt="Logo" width="30" class="me-2">
-                Özem Tıbbi Cihazlar
+            <a class="navbar-brand d-flex align-items-center" href="~/Home/Index" aria-label="Anasayfa">
+                <img src="~/mazer-1.0.0/dist/assets/images/logo/logo_icon.png" alt="Logo" width="30" class="me-2" />
             </a>
 
-            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+                    aria-controls="mainNavbar" aria-expanded="false" aria-label="Menüyü Aç/Kapat">
                 <i class="bi bi-list text-white fs-2"></i>
             </button>
 
             <div class="collapse navbar-collapse" id="mainNavbar">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="servisDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-tools"></i> Teknik Servis (Yapım Aşamasında)
-                        </a>
-                        <ul class="dropdown-menu">
+                        <button class="nav-link dropdown-toggle btn btn-link px-0 text-decoration-none" id="servisDropdown"
+                                data-bs-toggle="dropdown" aria-expanded="false" type="button">
+                            <i class="bi bi-tools"></i> Teknik Servis
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="servisDropdown">
                             <li><a class="dropdown-item" href="~/Servis/Index">Servisler</a></li>
                             <li><a class="dropdown-item" href="~/Servis/Create">Servis Oluştur</a></li>
-                            <li><a class="dropdown-item" href="~/Servis/Details">Servis Detayları</a></li>
                         </ul>
                     </li>
 
-                    <!-- Teknik Servis -->
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="menuParcaDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <button class="nav-link dropdown-toggle btn btn-link px-0 text-decoration-none" id="menuParcaDropdown"
+                                data-bs-toggle="dropdown" aria-expanded="false" type="button">
                             <i class="bi bi-puzzle"></i> Parça İşlemleri
-                        </a>
-                        <ul class="dropdown-menu">
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="menuParcaDropdown">
                             <li><a class="dropdown-item" href="~/Istek/Create">Parça İstek</a></li>
                             <li><a class="dropdown-item" href="~/GecmisIstek/Index">Geçmiş İstekler</a></li>
                             <li><a class="dropdown-item" href="~/Parca/Index">Parça Listesi</a></li>
                         </ul>
                     </li>
 
-
-                    <!-- Cihaz -->
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="cihazDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <button class="nav-link dropdown-toggle btn btn-link px-0 text-decoration-none" id="cihazDropdown"
+                                data-bs-toggle="dropdown" aria-expanded="false" type="button">
                             <i class="bi bi-cpu"></i> Cihaz İşlemleri
-                        </a>
-                        <ul class="dropdown-menu">
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="cihazDropdown">
                             <li><a class="dropdown-item" href="~/Cihaz/Index">Cihaz Listesi</a></li>
                         </ul>
                     </li>
 
-                    <!-- Yardımcı Birimler -->
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="yardimciBirimDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <button class="nav-link dropdown-toggle btn btn-link px-0 text-decoration-none" id="yardimciBirimDropdown"
+                                data-bs-toggle="dropdown" aria-expanded="false" type="button">
                             <i class="bi bi-cpu"></i> Yardımcı Birimler
-                        </a>
-                        <ul class="dropdown-menu">
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="yardimciBirimDropdown">
                             <li><a class="dropdown-item" href="~/YardimciBirim/Index">Yardımcı Birim Listesi</a></li>
                         </ul>
                     </li>
 
-                    <!-- Hastane -->
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="hastaneDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <button class="nav-link dropdown-toggle btn btn-link px-0 text-decoration-none" id="hastaneDropdown"
+                                data-bs-toggle="dropdown" aria-expanded="false" type="button">
                             <i class="bi bi-building"></i> Hastane İşlemleri
-                        </a>
-                        <ul class="dropdown-menu">
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="hastaneDropdown">
                             <li><a class="dropdown-item" href="~/Hastane/Index">Hastane Listesi</a></li>
                             @if (rol == "admin")
                             {
@@ -140,19 +163,18 @@
                         </ul>
                     </li>
 
-                    <!-- Depo -->
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="depoDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <button class="nav-link dropdown-toggle btn btn-link px-0 text-decoration-none" id="depoDropdown"
+                                data-bs-toggle="dropdown" aria-expanded="false" type="button">
                             <i class="bi bi-box-seam"></i> Depo
-                        </a>
-                        <ul class="dropdown-menu">
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="depoDropdown">
                             <li><a class="dropdown-item" href="~/Stok/Index">Stok Listesi</a></li>
                             <li><a class="dropdown-item" href="~/Stok/YeniParca">Stok Ekle-Çıkar</a></li>
                             <li><a class="dropdown-item" href="~/KullaniciStok/Index">Kullanıcılardaki Stok</a></li>
                         </ul>
                     </li>
 
-                    <!-- Sertifika -->
                     <li class="nav-item">
                         <a class="nav-link" href="~/Certificate/CreateCertificate">
                             <i class="bi bi-award-fill"></i> Sertifika Oluştur
@@ -161,17 +183,12 @@
 
                     @if (rol == "admin")
                     {
-                        <li class="nav-item">
-                            <a class="nav-link" href="~/Admin/Index"><i class="bi bi-lock-fill"></i> Admin Paneli</a>
-                        </li>
+                        <li class="nav-item"><a class="nav-link" href="~/Admin/Index"><i class="bi bi-lock-fill"></i> Admin Paneli</a></li>
                     }
 
-                    <li class="nav-item">
-                        <a class="nav-link" href="~/Auth/Logout"><i class="bi bi-box-arrow-right"></i> Çıkış</a>
-                    </li>
+                    <li class="nav-item"><a class="nav-link" href="~/Auth/Logout"><i class="bi bi-box-arrow-right"></i> Çıkış</a></li>
                 </ul>
 
-                <!-- Sağ tarafta PWA butonu -->
                 <button id="installPwaBtn" class="btn btn-sm btn-outline-light d-none">📲 Uygulamayı İndir</button>
             </div>
         </div>
@@ -180,9 +197,7 @@
     <main class="container mt-4">
         <h3 class="mb-3 fw-bold">@ViewData["PageTitle"]</h3>
         <p class="text-muted">@ViewData["Subtitle"]</p>
-        <section>
-            @RenderBody()
-        </section>
+        <section>@RenderBody()</section>
     </main>
 
     <footer class="text-center py-3 mt-5 border-top">
@@ -193,23 +208,41 @@
     @await RenderSectionAsync("Scripts", required: false)
 
     <script>
+        (function () {
+          if (!window.bootstrap) return;
+
+          // Dropdown güvenli init
+          document.querySelectorAll('.dropdown-toggle').forEach(function (el) {
+            try {
+              const inst = bootstrap.Dropdown.getInstance(el);
+              if (inst) inst.dispose();
+              bootstrap.Dropdown.getOrCreateInstance(el);
+            } catch (e) { console.error('[NAV] dropdown init', e); }
+          });
+
+          // DEBUG OFF by default; ihtiyaçta konsoldan NAV_UNBLOCK()
+          function unblock() {
+            const pts = [[20, 10], [200, 10], [400, 10], [600, 10]];
+            pts.forEach(([x, y]) => {
+              const el = document.elementFromPoint(x, y);
+              if (el && !el.closest('.navbar')) {
+                try { el.style.pointerEvents = 'none'; } catch (_) {}
+              }
+            });
+          }
+          window.NAV_UNBLOCK = unblock;
+        })();
+
+        // PWA
         let deferredPrompt;
         const installBtn = document.getElementById('installPwaBtn');
-
         window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-            installBtn.classList.remove('d-none');
+          e.preventDefault(); deferredPrompt = e; installBtn.classList.remove('d-none');
         });
-
         installBtn?.addEventListener('click', () => {
-            if (deferredPrompt) {
-                deferredPrompt.prompt();
-                deferredPrompt.userChoice.then(() => {
-                    deferredPrompt = null;
-                    installBtn.classList.add('d-none');
-                });
-            }
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.finally(() => { deferredPrompt = null; installBtn.classList.add('d-none'); });
         });
     </script>
 </body>

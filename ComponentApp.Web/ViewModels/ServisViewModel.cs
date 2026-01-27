@@ -8,13 +8,24 @@ namespace ComponentApp.Web.ViewModels
     {
         public int Id { get; set; }
 
-        // Form Alanları
+        // 🔹 Liste/detay için
+        public string? FormNo { get; set; }
+        public DateTime? KayitTarihi { get; set; }
+
+        [Range(1, int.MaxValue, ErrorMessage = "Kurum seçiniz.")]
         public int KurumId { get; set; }
         public int? CihazId { get; set; }
+        [Range(1, int.MaxValue, ErrorMessage = "Çağrı nedeni seçiniz.")]
         public int? CagriNedeniId { get; set; }
+
+        [Range(1, int.MaxValue, ErrorMessage = "Problem açıklaması seçiniz.")]
         public int? ProblemAciklamaId { get; set; }
+
+        [Range(1, int.MaxValue, ErrorMessage = "Durum seçiniz.")]
         public int? DurumId { get; set; }
         public int? KaydiYapanId { get; set; }
+        [Required(ErrorMessage = "Detay giriniz.")]
+        [StringLength(1000, ErrorMessage = "Detay en fazla 1000 karakter olabilir.")]
         public string? Detay { get; set; }
         public string? YapilanIsler { get; set; }
         public string? Aciklama { get; set; }
@@ -25,6 +36,11 @@ namespace ComponentApp.Web.ViewModels
         public DateTime? CozumTarihi { get; set; }
         public int? CalismaDakika { get; set; }
         public int? SeyahatDakika { get; set; }
+
+        // 🔹 Gösterim adları
+        public string? KurumAdi { get; set; }
+        public string? CihazAdi { get; set; }
+        public string? DurumAdi { get; set; }
 
         // DropDown Listeler
         public IEnumerable<Hastane> Hastaneler { get; set; } = new List<Hastane>();
@@ -37,5 +53,9 @@ namespace ComponentApp.Web.ViewModels
         // Alt ilişkiler
         public List<ServisMudahale>? Mudahaleler { get; set; }
         public List<ParcaHareket>? ParcaHareketleri { get; set; }
+        public IEnumerable<Parca> Parcalar { get; set; } = Enumerable.Empty<Parca>();
+
+        // Yedek parça modal → POST gizli alanı
+        public string? YedekParcalarJson { get; set; }
     }
 }

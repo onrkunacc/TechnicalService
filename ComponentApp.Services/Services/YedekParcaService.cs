@@ -19,6 +19,7 @@ namespace ComponentApp.Services.Services
             _context = context;
         }
 
+
         public IEnumerable<YedekParca> GetAll()
         {
             return _context.YedekParcalar
@@ -63,6 +64,28 @@ namespace ComponentApp.Services.Services
                 .Include(y => y.Parca)
                 .Where(y => y.Parca.ParcaTanimi.Contains(keyword) || y.Parca.ParcaNo.Contains(keyword))
                 .ToList();
+        }
+
+        public async Task AddRangeAsync(IEnumerable<YedekParca> items, CancellationToken cancellationToken = default)
+        {
+            // NİYE: Boş/NULL durumda gereksiz işlem ve DB çağrısını önlemek
+            if (items == null) return;
+            var list = items.Where(i => i is not null).ToList();
+            if (list.Count == 0) return;
+
+            // NİYE: Hepsi ya kaydedilsin ya da hiçbiri (tutarlılık)
+            await using var tx = await _context.Database.BeginTransactionAsync(cancellationToken);
+            try
+            {
+                await _context.YedekParcalar.AddRangeAsync(list, cancellationToken);
+                await _context.SaveChangesAsync(cancellationToken);
+                await tx.CommitAsync(cancellationToken);
+            }
+            catch
+            {
+                await tx.RollbackAsync(cancellationToken);
+                throw; // NİYE: Üst katmana hata fırlatılarak log/uyarı akışı korunur
+            }
         }
     }
 }

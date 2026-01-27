@@ -52,5 +52,19 @@ namespace ComponentApp.Services.Services
                 _cihazRepository.Delete(cihaz);
             }
         }
+
+        public IEnumerable<(int Id, string Text)> GetCihazSelectItemsByHastane(int hastaneId)
+        {
+            return _context.Cihazlar
+                .AsNoTracking()
+                .Where(c => c.HastaneId == hastaneId)
+                .OrderBy(c => c.CihazAdi)
+                .Select(c => new ValueTuple<int, string>(
+                    c.CihazId,
+                    $"{(c.CihazAdi ?? "Cihaz")} - {(c.SeriNo ?? "Seri No Yok")}"
+                ))
+                .ToList();
+        }
+
     }
 }

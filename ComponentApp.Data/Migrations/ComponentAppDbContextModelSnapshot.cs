@@ -795,11 +795,16 @@ namespace ComponentApp.Data.Migrations
                     b.Property<int>("ServisId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("YedekParcaId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ParcaId");
 
                     b.HasIndex("ServisId");
+
+                    b.HasIndex("YedekParcaId");
 
                     b.ToTable("YedekParcalar");
                 });
@@ -1027,6 +1032,10 @@ namespace ComponentApp.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("ComponentApp.Data.Models.YedekParca", null)
+                        .WithMany("YedekParcalarNav")
+                        .HasForeignKey("YedekParcaId");
+
                     b.Navigation("Parca");
 
                     b.Navigation("Servis");
@@ -1062,6 +1071,11 @@ namespace ComponentApp.Data.Migrations
                     b.Navigation("Mudahaleler");
 
                     b.Navigation("ParcaHareketleri");
+                });
+
+            modelBuilder.Entity("ComponentApp.Data.Models.YedekParca", b =>
+                {
+                    b.Navigation("YedekParcalarNav");
                 });
 #pragma warning restore 612, 618
         }

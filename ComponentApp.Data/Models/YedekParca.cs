@@ -16,5 +16,6 @@ namespace ComponentApp.Data.Models
         public Servis? Servis { get; set; }
         public int? ParcaId { get; set; }
         public Parca? Parca { get; set; }
+        public ICollection<YedekParca>? YedekParcalarNav { get; set; }
     }
 }

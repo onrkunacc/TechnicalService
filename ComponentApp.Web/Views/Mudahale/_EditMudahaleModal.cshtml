@@ -1,9 +1,13 @@
 ﻿@model ComponentApp.Web.ViewModels.MudahaleViewModel
-
+@{
+    var personeller = Model.Personeller ?? Enumerable.Empty<ComponentApp.Data.Models.Kullanicilar>();
+    var tipler = Model.MudahaleTipleri ?? Enumerable.Empty<ComponentApp.Data.Models.MudahaleTipi>();
+}
 <div class="modal fade" id="editMudahaleModal" tabindex="-1" aria-labelledby="editMudahaleLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content">
-            <form id="editMudahaleForm">
+            <form id="editMudahaleForm" method="post" action="/Mudahale/Edit">
+                @Html.AntiForgeryToken()
                 <div class="modal-header bg-warning text-dark">
                     <h5 class="modal-title" id="editMudahaleLabel">✏️ Müdahale Güncelle</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -16,12 +20,17 @@
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label">Personel</label>
-                            <select name="PersonelId" class="form-select">
-                                @foreach (var p in Model.Personeller)
+                            <select name="PersonelId" class="form-select" required>
+                                @foreach (var p in personeller)
                                 {
-                                    <option value="@p.KullaniciId" selected="@(p.KullaniciId == Model.PersonelId)">
-                                        @p.Isim @p.Soyisim
-                                    </option>
+                                    if (p.KullaniciId == Model.PersonelId)
+                                    {
+                                        <option value="@p.KullaniciId" selected>@p.Isim @p.Soyisim</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@p.KullaniciId">@p.Isim @p.Soyisim</option>
+                                    }
                                 }
                             </select>
                         </div>
@@ -29,9 +38,16 @@
                         <div class="col-md-6">
                             <label class="form-label">Müdahale Tipi</label>
                             <select name="TipId" class="form-select">
-                                @foreach (var t in Model.MudahaleTipleri)
+                                @foreach (var t in tipler)
                                 {
-                                    <option value="@t.Id" selected="@(t.Id == Model.TipId)">@t.Ad</option>
+                                    if (t.Id == Model.TipId)
+                                    {
+                                        <option value="@t.Id" selected>@t.Ad</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@t.Id">@t.Ad</option>
+                                    }
                                 }
                             </select>
                         </div>
@@ -44,7 +60,7 @@
                         <div class="col-md-6">
                             <label class="form-label">Başlangıç</label>
                             <input type="datetime-local" name="Baslangic" class="form-control"
-                                   value="@Model.Baslangic.ToString("yyyy-MM-ddTHH:mm")" />
+                                   value="@Model.Baslangic.ToString("yyyy-MM-ddTHH:mm")" required />
                         </div>
 
                         <div class="col-md-6">
@@ -63,28 +79,3 @@
         </div>
     </div>
 </div>
-
-@section Scripts {
-    <script>
-        $('#editMudahaleForm').on('submit', function (e) {
-            e.preventDefault();
-
-            $.ajax({
-                url: '/Mudahale/Edit',
-                type: 'POST',
-                data: $(this).serialize(),
-                success: function (res) {
-                    if (res.success) {
-                        alert(res.message);
-                        location.reload();
-                    } else {
-                        alert('⚠️ ' + res.message);
-                    }
-                },
-                error: function () {
-                    alert('❌ Müdahale güncellenemedi.');
-                }
-            });
-        });
-    </script>
-}

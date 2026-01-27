@@ -3,25 +3,38 @@
     ViewData["Title"] = "Servis Detay";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
-
 <div class="container mt-4">
-    @* <h4 class="text-primary">Servis Detay - @Model.FormNo</h4> *@
+    <h4 class="text-primary">Servis Detay - @Model.FormNo</h4>
     <hr />
-
     <dl class="row">
         <dt class="col-sm-3">Kurum</dt>
-        <dd class="col-sm-9">@Model.KurumId</dd>
+        <dd class="col-sm-9">@Model.KurumAdi</dd>
 
         <dt class="col-sm-3">Cihaz</dt>
-        <dd class="col-sm-9">@Model.CihazId</dd>
+        <dd class="col-sm-9">@Model.CihazAdi</dd>
 
         <dt class="col-sm-3">Durum</dt>
-        <dd class="col-sm-9">@Model.DurumId</dd>
+        <dd class="col-sm-9">@Model.DurumAdi</dd>
+
+        <dt class="col-sm-3">Kayıt Tarihi</dt>
+        <dd class="col-sm-9">@Model.KayitTarihi?.ToString("dd.MM.yyyy HH:mm")</dd>
     </dl>
 
-    <h5 class="mt-4 text-secondary">🧰 Müdahaleler</h5>
-    <div class="d-flex justify-content-end mb-2">
-        <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#createMudahaleModal">Yeni Müdahale</button>
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="text-secondary mb-0">🧰 Müdahaleler</h5>
+        <div class="d-flex gap-2">
+            <button id="btnOpenCreateMudahale" type="button" class="btn btn-success">Yeni Müdahale</button>
+
+            <form id="frmCloseServis" method="post" action="@Url.Action("Close","Servis")" class="d-inline">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                <input type="hidden" name="kapatanId" value="@Model.KaydiYapanId" />
+                <input type="hidden" name="force" value="false" />
+                <button type="submit" class="btn btn-outline-danger">Servisi Kapat</button>
+            </form>
+
+            <button type="button" id="btnForceClose" class="btn btn-danger">Zorla Kapat</button>
+        </div>
     </div>
 
     <table class="table table-striped">
@@ -34,8 +47,8 @@
                 <th></th>
             </tr>
         </thead>
-        <tbody>
-            @foreach (var m in Model.Mudahaleler)
+        <tbody id="mudahaleTbody">
+            @foreach (var m in Model.Mudahaleler ?? Enumerable.Empty<ComponentApp.Data.Models.ServisMudahale>())
             {
                 <tr>
                     <td>@m.Personel?.Isim @m.Personel?.Soyisim</td>
@@ -43,12 +56,146 @@
                     <td>@m.Baslangic</td>
                     <td>@m.Bitis</td>
                     <td>
-                        <button class="btn btn-sm btn-warning" data-id="@m.Id" data-bs-toggle="modal" data-bs-target="#editMudahaleModal">Düzenle</button>
+                        <button type="button" class="btn btn-sm btn-outline-primary btn-edit" data-id="@m.Id">Düzenle</button>
                     </td>
                 </tr>
             }
         </tbody>
     </table>
-
-    @Html.Partial("~/Views/Mudahale/_CreateMudahaleModal.cshtml", new ComponentApp.Web.ViewModels.MudahaleViewModel { ServisId = Model.Id })
 </div>
+
+<!-- Modal host -->
+<div id="createMudahaleModalHost"></div>
+<div id="editMudahaleModalHost"></div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        (() => {
+          const createHost = document.getElementById('createMudahaleModalHost');
+          const editHost   = document.getElementById('editMudahaleModalHost');
+          const loadCreateUrl = '@Url.Action("Create", "Mudahale", new { servisId = Model.Id })';
+
+          const openModal = (id) => {
+            const el = document.getElementById(id);
+            if (!el || !window.bootstrap?.Modal) {
+              Swal.fire({ title: 'Uyarı', text: 'Bootstrap JS gerekli.', icon: 'warning' });
+              return;
+            }
+            const M = window.bootstrap.Modal;
+            (M.getOrCreateInstance ? M.getOrCreateInstance(el) : (M.getInstance(el) || new M(el))).show();
+          };
+
+          const bindCreateForm = () => {
+            const form  = document.getElementById('createMudahaleForm');
+            if (!form) return;
+            const token = form.querySelector('input[name="__RequestVerificationToken"]')?.value;
+
+            // Süre hesaplama
+            const bas = form.querySelector('input[name="Baslangic"]');
+            const bit = form.querySelector('input[name="Bitis"]');
+            const infoBox = document.getElementById('timeResult');
+            bit?.addEventListener('change', () => {
+              if (!bas.value || !bit.value) return;
+              fetch('/Mudahale/CalculateWorkingTime', {
+                method: 'POST',
+                headers: { 'Content-Type':'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ baslangic: bas.value, bitis: bit.value })
+              }).then(r=>r.json()).then(res=>{
+                if (!infoBox) return;
+                infoBox.classList.remove('d-none','alert-danger','alert-info');
+                if (res.success) { infoBox.classList.add('alert','alert-info'); infoBox.textContent = `⏱ ${res.saat} saat ${res.dakika} dakika`; }
+                else { infoBox.classList.add('alert','alert-danger'); infoBox.textContent = res.message; }
+              });
+            });
+
+            // Submit
+            form.addEventListener('submit', (e) => {
+              e.preventDefault();
+              fetch(form.action, {
+                method: 'POST',
+                headers: token ? { 'RequestVerificationToken': token } : {},
+                body: new FormData(form)
+              }).then(r=>r.json()).then(res=>{
+                if (res.success) location.reload();
+                else Swal.fire({ title: 'Hata', text: res.message || 'Müdahale kaydı başarısız.', icon: 'error' });
+              }).catch(()=> Swal.fire({ title: 'Hata', text: 'Müdahale kaydedilemedi.', icon: 'error' }));
+            });
+          };
+
+          const bindEditForm = () => {
+            const form  = document.getElementById('editMudahaleForm');
+            if (!form) return;
+            const token = form.querySelector('input[name="__RequestVerificationToken"]')?.value;
+
+            form.addEventListener('submit', (e) => {
+              e.preventDefault();
+              fetch(form.action, {
+                method: 'POST',
+                headers: token ? { 'RequestVerificationToken': token } : {},
+                body: new FormData(form)
+              }).then(r=>r.json()).then(res=>{
+                if (res.success) location.reload();
+                else Swal.fire({ title: 'Hata', text: res.message || 'Güncelleme başarısız.', icon: 'error' });
+              }).catch(()=> Swal.fire({ title: 'Hata', text: 'Güncelleme hatası.', icon: 'error' }));
+            });
+          };
+
+          // Yeni Müdahale
+          document.getElementById('btnOpenCreateMudahale')?.addEventListener('click', () => {
+            if (document.getElementById('createMudahaleModal')) { openModal('createMudahaleModal'); return; }
+            fetch(loadCreateUrl, { headers: { 'X-Requested-With':'XMLHttpRequest' }})
+              .then(r => r.text())
+              .then(html => { createHost.innerHTML = html; bindCreateForm(); openModal('createMudahaleModal'); })
+              .catch(() => Swal.fire({ title: 'Hata', text: 'Müdahale formu yüklenemedi.', icon: 'error' }));
+          });
+
+          // Düzenle
+          document.getElementById('mudahaleTbody')?.addEventListener('click', (e) => {
+            const btn = e.target.closest('.btn-edit');
+            if (!btn) return;
+            const url = `/Mudahale/Edit?id=${encodeURIComponent(btn.dataset.id)}`;
+            fetch(url, { headers: { 'X-Requested-With':'XMLHttpRequest' }})
+              .then(r => r.text())
+              .then(html => { editHost.innerHTML = html; bindEditForm(); openModal('editMudahaleModal'); })
+              .catch(() => Swal.fire({ title: 'Hata', text: 'Düzenleme formu yüklenemedi.', icon: 'error' }));
+          });
+
+          // Servisi kapat — açık müdahale uyarısı + SweetAlert
+          document.getElementById('frmCloseServis')?.addEventListener('submit', function(e){
+            e.preventDefault();
+            const hasOpen = [...document.querySelectorAll('#mudahaleTbody tr')]
+              .some(tr => (tr.cells[3]?.textContent || '').trim() === '');
+
+            Swal.fire({
+              title: 'Servis kapatılsın mı?',
+              text: hasOpen ? 'Bitmemiş müdahaleler var. Yine de kapatılsın mı?' : '',
+              icon: 'question',
+              showCancelButton: true,
+              confirmButtonText: 'Kapat',
+              cancelButtonText: 'Vazgeç'
+            }).then(r => {
+              if (r.isConfirmed) e.target.submit();
+            });
+          });
+
+          // Zorla kapat
+          document.getElementById('btnForceClose')?.addEventListener('click', () => {
+            Swal.fire({
+              title: 'Zorla kapat',
+              text: 'Tüm kontroller atlanarak servis kapatılacak.',
+              icon: 'warning',
+              showCancelButton: true,
+              confirmButtonText: 'Evet, kapat',
+              cancelButtonText: 'Vazgeç'
+            }).then(r => {
+              if (!r.isConfirmed) return;
+              const frm = document.getElementById('frmCloseServis');
+              frm.querySelector('input[name="force"]').value = 'true';
+              frm.submit();
+            });
+          });
+        })();
+    </script>
+}
