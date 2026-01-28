@@ -3,9 +3,23 @@
     ViewData["Title"] = "Servis Detay";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
+
 <div class="container mt-4">
-    <h4 class="text-primary">Servis Detay - @Model.FormNo</h4>
+    <div class="d-flex justify-content-between align-items-center">
+        <h4 class="text-primary mb-0">Servis Detay - @Model.FormNo</h4>
+
+        <div class="d-flex gap-2">
+            <!-- PDF Görüntüle Butonu -->
+            <a class="btn btn-outline-secondary"
+               target="_blank"
+               href="@Url.Action("Pdf", "Servis", new { id = Model.Id })">
+                📄 PDF Görüntüle
+            </a>
+        </div>
+    </div>
+
     <hr />
+
     <dl class="row">
         <dt class="col-sm-3">Kurum</dt>
         <dd class="col-sm-9">@Model.KurumAdi</dd>
@@ -22,18 +36,27 @@
 
     <div class="d-flex justify-content-between align-items-center mb-2">
         <h5 class="text-secondary mb-0">🧰 Müdahaleler</h5>
-        <div class="d-flex gap-2">
-            <button id="btnOpenCreateMudahale" type="button" class="btn btn-success">Yeni Müdahale</button>
 
+        <div class="d-flex gap-2">
+            <button id="btnOpenCreateMudahale" type="button" class="btn btn-success">
+                Yeni Müdahale
+            </button>
+
+            <!-- Close: artık ajax kullanacağız -->
             <form id="frmCloseServis" method="post" action="@Url.Action("Close","Servis")" class="d-inline">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="id" value="@Model.Id" />
                 <input type="hidden" name="kapatanId" value="@Model.KaydiYapanId" />
                 <input type="hidden" name="force" value="false" />
-                <button type="submit" class="btn btn-outline-danger">Servisi Kapat</button>
+
+                <button type="submit" class="btn btn-outline-danger">
+                    Servisi Kapat
+                </button>
             </form>
 
-            <button type="button" id="btnForceClose" class="btn btn-danger">Zorla Kapat</button>
+            <button type="button" id="btnForceClose" class="btn btn-danger">
+                Zorla Kapat
+            </button>
         </div>
     </div>
 
@@ -56,7 +79,9 @@
                     <td>@m.Baslangic</td>
                     <td>@m.Bitis</td>
                     <td>
-                        <button type="button" class="btn btn-sm btn-outline-primary btn-edit" data-id="@m.Id">Düzenle</button>
+                        <button type="button" class="btn btn-sm btn-outline-primary btn-edit" data-id="@m.Id">
+                            Düzenle
+                        </button>
                     </td>
                 </tr>
             }
@@ -92,10 +117,10 @@
             if (!form) return;
             const token = form.querySelector('input[name="__RequestVerificationToken"]')?.value;
 
-            // Süre hesaplama
             const bas = form.querySelector('input[name="Baslangic"]');
             const bit = form.querySelector('input[name="Bitis"]');
             const infoBox = document.getElementById('timeResult');
+
             bit?.addEventListener('change', () => {
               if (!bas.value || !bit.value) return;
               fetch('/Mudahale/CalculateWorkingTime', {
@@ -105,12 +130,16 @@
               }).then(r=>r.json()).then(res=>{
                 if (!infoBox) return;
                 infoBox.classList.remove('d-none','alert-danger','alert-info');
-                if (res.success) { infoBox.classList.add('alert','alert-info'); infoBox.textContent = `⏱ ${res.saat} saat ${res.dakika} dakika`; }
-                else { infoBox.classList.add('alert','alert-danger'); infoBox.textContent = res.message; }
+                if (res.success) {
+                  infoBox.classList.add('alert','alert-info');
+                  infoBox.textContent = `⏱ ${res.saat} saat ${res.dakika} dakika`;
+                } else {
+                  infoBox.classList.add('alert','alert-danger');
+                  infoBox.textContent = res.message;
+                }
               });
             });
 
-            // Submit
             form.addEventListener('submit', (e) => {
               e.preventDefault();
               fetch(form.action, {
@@ -162,40 +191,72 @@
               .catch(() => Swal.fire({ title: 'Hata', text: 'Düzenleme formu yüklenemedi.', icon: 'error' }));
           });
 
-          // Servisi kapat — açık müdahale uyarısı + SweetAlert
-          document.getElementById('frmCloseServis')?.addEventListener('submit', function(e){
+          // Servisi Kapat (AJAX) -> başarılı olunca PDF aç
+          document.getElementById('frmCloseServis')?.addEventListener('submit', async function(e){
             e.preventDefault();
+
+            const frm = e.target;
+            const token = frm.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+
+            // UI üzerinden açık müdahale tespiti (server zaten kontrol ediyor ama kullanıcıya uyarı için)
             const hasOpen = [...document.querySelectorAll('#mudahaleTbody tr')]
               .some(tr => (tr.cells[3]?.textContent || '').trim() === '');
 
-            Swal.fire({
+            const confirm = await Swal.fire({
               title: 'Servis kapatılsın mı?',
               text: hasOpen ? 'Bitmemiş müdahaleler var. Yine de kapatılsın mı?' : '',
               icon: 'question',
               showCancelButton: true,
               confirmButtonText: 'Kapat',
               cancelButtonText: 'Vazgeç'
-            }).then(r => {
-              if (r.isConfirmed) e.target.submit();
             });
+
+            if (!confirm.isConfirmed) return;
+
+            try {
+              const res = await fetch(frm.action, {
+                method: 'POST',
+                headers: token ? { 'RequestVerificationToken': token } : {},
+                body: new FormData(frm)
+              });
+
+              const data = await res.json();
+
+              if (!data.success) {
+                await Swal.fire({ title: 'Kapatılamadı', text: data.message || 'İşlem başarısız.', icon: 'error' });
+                return;
+              }
+
+              // Başarılı -> PDF aç
+              if (data.pdfUrl) {
+                window.open(data.pdfUrl, '_blank', 'noopener');
+              }
+
+              await Swal.fire({ title: 'Başarılı', text: data.message || 'Servis kapatıldı.', icon: 'success' });
+              location.reload();
+            } catch {
+              Swal.fire({ title: 'Hata', text: 'Servis kapatma işlemi başarısız.', icon: 'error' });
+            }
           });
 
-          // Zorla kapat
-          document.getElementById('btnForceClose')?.addEventListener('click', () => {
-            Swal.fire({
+          // Zorla kapat -> force=true + aynı form submit (AJAX yolu üzerinden gider)
+          document.getElementById('btnForceClose')?.addEventListener('click', async () => {
+            const result = await Swal.fire({
               title: 'Zorla kapat',
               text: 'Tüm kontroller atlanarak servis kapatılacak.',
               icon: 'warning',
               showCancelButton: true,
               confirmButtonText: 'Evet, kapat',
               cancelButtonText: 'Vazgeç'
-            }).then(r => {
-              if (!r.isConfirmed) return;
-              const frm = document.getElementById('frmCloseServis');
-              frm.querySelector('input[name="force"]').value = 'true';
-              frm.submit();
             });
+
+            if (!result.isConfirmed) return;
+
+            const frm = document.getElementById('frmCloseServis');
+            frm.querySelector('input[name="force"]').value = 'true';
+            frm.requestSubmit(); // submit event tetiklenir (AJAX handler çalışır)
           });
+
         })();
     </script>
 }

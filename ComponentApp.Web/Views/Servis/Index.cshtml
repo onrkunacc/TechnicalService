@@ -62,6 +62,7 @@
                 <th>Kurum</th>
                 <th>Cihaz</th>
                 <th>Kapanma Tarihi</th>
+                <th class="text-nowrap">PDF</th>
             </tr>
         </thead>
         <tbody>
@@ -72,6 +73,13 @@
                     <td>@servis.Kurum?.HastaneAdi</td>
                     <td>@servis.Cihaz?.CihazAdi</td>
                     <td>@servis.KapanmaTarih?.ToString("dd.MM.yyyy")</td>
+                    <td class="text-nowrap">
+                        <a class="btn btn-sm btn-outline-primary"
+                           href="@Url.Action("Pdf", "Servis", new { id = servis.Id })"
+                           target="_blank" rel="noopener">
+                            PDF
+                        </a>
+                    </td>
                 </tr>
             }
         </tbody>

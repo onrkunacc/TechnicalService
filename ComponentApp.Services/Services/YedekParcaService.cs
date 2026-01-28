@@ -87,5 +87,11 @@ namespace ComponentApp.Services.Services
                 throw; // NİYE: Üst katmana hata fırlatılarak log/uyarı akışı korunur
             }
         }
+        public IEnumerable<YedekParca> GetByServisId(int servisId)
+        {
+            return _context.YedekParcalar
+                .Where(x => x.ServisId == servisId)
+                .ToList();
+        }
     }
 }

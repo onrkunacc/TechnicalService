@@ -17,5 +17,7 @@ namespace ComponentApp.Services.Interfaces
         Task AddRangeAsync(IEnumerable<YedekParca> items, CancellationToken cancellationToken = default);
         // Yeni eklenen:
         IEnumerable<YedekParca> Search(string keyword);
+        IEnumerable<YedekParca> GetByServisId(int servisId);
+
     }
 }

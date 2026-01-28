@@ -61,7 +61,10 @@ namespace ComponentApp.Services.Services
                 .Include(s => s.Mudahaleler)
                     .ThenInclude(m => m.Personel)   
                 .Include(s => s.Mudahaleler)
-                    .ThenInclude(m => m.Tip)        
+                    .ThenInclude(m => m.Tip)
+                .Include(s => s.KaydiYapan)
+                .Include(s => s.CagriNedeni)
+                .Include(s => s.ProblemAciklama)
                 .FirstOrDefault(s => s.Id == id);
         }
 

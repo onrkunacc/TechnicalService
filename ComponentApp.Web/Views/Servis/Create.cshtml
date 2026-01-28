@@ -10,6 +10,7 @@
     <h4 class="text-danger mb-3">🧾 Servis Kayıt Formu</h4>
 
     <form asp-action="Create" method="post" id="servisForm">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3" role="alert"></div>
         <input type="hidden" name="YedekParcalarJson" id="YedekParcalarJson" value="@Model.YedekParcalarJson" />
 
         <div class="row g-3">
@@ -24,6 +25,7 @@
                                 <option value="@h.HastaneId">@h.HastaneAdi</option>
                             }
                         </select>
+                        <span asp-validation-for="KurumId" class="text-danger small"></span>
                     </div>
 
                     <div class="col-md-6">
@@ -46,6 +48,7 @@
                                 <option value="@c.Id">@c.Ad</option>
                             }
                         </select>
+                        <span asp-validation-for="CagriNedeniId" class="text-danger small"></span>
                     </div>
 
                     <div class="col-md-6">
@@ -57,6 +60,8 @@
                                 <option value="@p.Id">@p.Ad</option>
                             }
                         </select>
+                        <span asp-validation-for="ProblemAciklamaId" class="text-danger small"></span>
+
                     </div>
 
                     <div class="col-md-4">
@@ -125,6 +130,8 @@
                                 <option value="@d.Id">@d.Ad</option>
                             }
                         </select>
+                        <span asp-validation-for="DurumId" class="text-danger small"></span>
+
                     </div>
                 </div>
             </div>
@@ -417,5 +424,8 @@
                 }
             } catch { }
         })();
+
     </script>
+    <partial name="_ValidationScriptsPartial" />
+
 }

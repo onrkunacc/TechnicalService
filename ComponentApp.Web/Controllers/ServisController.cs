@@ -20,6 +20,8 @@ namespace ComponentApp.Web.Controllers
         private readonly IParcaService _parcaService;
         private readonly IYedekParcaService _yedekParcaService;
         private readonly ILogger<ServisController> _logger;
+        private readonly IPdfService _pdfService;
+
 
         public ServisController(
             IServisService servisService,
@@ -31,7 +33,8 @@ namespace ComponentApp.Web.Controllers
             IKullaniciService kullaniciService,
             IParcaService parcaService,
             IYedekParcaService yedekParcaService,
-            ILogger<ServisController> logger)
+            ILogger<ServisController> logger,
+            IPdfService pdfService)
         {
             _servisService = servisService;
             _hastaneService = hastaneService;
@@ -43,6 +46,7 @@ namespace ComponentApp.Web.Controllers
             _parcaService = parcaService;
             _yedekParcaService = yedekParcaService;
             _logger = logger;
+            _pdfService = pdfService;
         }
 
         public IActionResult Index()
@@ -286,32 +290,32 @@ namespace ComponentApp.Web.Controllers
             {
                 var servis = _servisService.GetById(id);
                 if (servis == null)
-                {
-                    TempData["Error"] = "Servis bulunamadı.";
-                    return RedirectToAction("Index");
-                }
+                    return Json(new { success = false, message = "Servis bulunamadı." });
 
-                var sessionUserId = HttpContext.Session.GetInt32("KullaniciId");
-                var finalKapatanId = (kapatanId > 0 ? kapatanId
-                                      : (sessionUserId ?? servis.KaydiYapanId ?? 0));
+                var sessionUserId = HttpContext.Session.GetInt32("KullaniciId") ?? 0;
 
-                var hasOpen = servis.Mudahaleler != null && servis.Mudahaleler.Any(m => m.Bitis == null);
+                // Yetkilendirme: sadece açan kapatsın (sizin hedefiniz)
+                if (servis.KaydiYapanId != sessionUserId)
+                    return Json(new { success = false, message = "Bu servisi kapatma yetkiniz yok." });
+
+                var hasOpen = servis.Mudahaleler?.Any(m => m.Bitis == null) == true;
                 if (hasOpen && !force)
-                {
-                    TempData["Error"] = "Açık (bitmemiş) müdahaleler var. Lütfen tamamlayın veya ‘Zorla Kapat’ kullanın.";
-                    return RedirectToAction("Details", new { id });
-                }
+                    return Json(new { success = false, message = "Açık müdahale var. Bitirin veya zorla kapatın." });
 
-                _servisService.CloseServis(id, finalKapatanId, DateTime.Now);
-                TempData["Success"] = "Servis başarıyla kapatıldı.";
+                _servisService.CloseServis(id, sessionUserId, DateTime.Now);
+
+                // PDF endpoint
+                var pdfUrl = Url.Action("Pdf", "Servis", new { id }, Request.Scheme);
+
+                return Json(new { success = true, message = "Servis kapatıldı.", pdfUrl });
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, $"Servis kapatma sırasında hata oluştu. ServisId: {id}");
-                TempData["Error"] = "Servis kapatılamadı.";
+                _logger.LogError(ex, "Servis kapatma hata");
+                return Json(new { success = false, message = "Servis kapatılamadı." });
             }
-            return RedirectToAction("Index");
         }
+
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -339,5 +343,24 @@ namespace ComponentApp.Web.Controllers
                 return Json(new { success = false, message = "Kapatma başarısız (loglara bakınız)." });
             }
         }
+
+        [HttpGet]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public IActionResult Pdf(int id)
+        {
+            var servis = _servisService.GetById(id);
+            if (servis == null) return NotFound();
+
+            //var sessionUserId = HttpContext.Session.GetInt32("KullaniciId") ?? 0;
+            //if (servis.KaydiYapanId != sessionUserId)
+            //    return StatusCode(StatusCodes.Status403Forbidden, "Bu servisin PDF çıktısını görüntüleme yetkiniz yok.");
+
+
+            var pdfBytes = _pdfService.GenerateServisRaporu(id);
+
+            Response.Headers["Content-Disposition"] = $"inline; filename=\"{servis.FormNo}.pdf\"";
+            return File(pdfBytes, "application/pdf");
+        }
+
     }
 }
