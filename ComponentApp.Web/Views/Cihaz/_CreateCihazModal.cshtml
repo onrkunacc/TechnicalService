@@ -3,36 +3,88 @@
 <div class="modal fade" id="createCihazModal" tabindex="-1" aria-labelledby="createModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
-            <form id="createCihazForm" method="post">
-                    @Html.AntiForgeryToken()
+            <form id="createCihazForm" method="post" novalidate>
+                @Html.AntiForgeryToken()
+
                 <div class="modal-header">
-                    <h5 class="modal-title">➕ Yeni Cihaz Ekle</h5>
+                    <h5 class="modal-title" id="createModalLabel">➕ Yeni Cihaz Ekle</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
-                <div class="modal-body row g-3">
-                    <div class="col-md-6">
-                        <label asp-for="CihazAdi" class="form-label"></label>
-                        <input asp-for="CihazAdi" class="form-control" />
-                    </div>
-                    <div class="col-md-6">
-                        <label asp-for="SeriNo" class="form-label"></label>
-                        <input asp-for="SeriNo" class="form-control" />
-                    </div>
-                    <div class="col-md-6">
-                        <label asp-for="HastaneId" class="form-label"></label>
-                        <select asp-for="HastaneId" asp-items="Model.Hastaneler" class="form-select">
-                            <option value="">Seçiniz</option>
-                        </select>
-                    </div>
-                    <div class="col-md-6">
-                        <label asp-for="Konum" class="form-label"></label>
-                        <input asp-for="Konum" class="form-control" />
-                    </div>
-                    <div class="col-md-6">
-                        <label asp-for="Durum" class="form-label"></label>
-                        <input asp-for="Durum" class="form-control" placeholder="Aktif / Serviste / Arızalı" />
+
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="CihazAdi" class="form-label"></label>
+                            <input asp-for="CihazAdi" class="form-control" />
+                            <span asp-validation-for="CihazAdi" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="SeriNo" class="form-label"></label>
+                            <input asp-for="SeriNo" class="form-control" />
+                            <span asp-validation-for="SeriNo" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="HastaneId" class="form-label"></label>
+                            <select asp-for="HastaneId" asp-items="Model.Hastaneler" class="form-select">
+                                <option value="">Seçiniz</option>
+                            </select>
+                            <span asp-validation-for="HastaneId" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Konum" class="form-label"></label>
+                            <input asp-for="Konum" class="form-control" />
+                            <span asp-validation-for="Konum" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Durum" class="form-label"></label>
+                            <input asp-for="Durum" class="form-control" placeholder="Aktif / Serviste / Arızalı" />
+                            <span asp-validation-for="Durum" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="City" class="form-label">Şehir</label>
+                            <input asp-for="City" class="form-control" />
+                            <span asp-validation-for="City" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Employment" class="form-label">Employment (Alan)</label>
+                            <input asp-for="Employment" class="form-control" placeholder="Klinik Kimya, Hormon, Hepatit..." />
+                            <span asp-validation-for="Employment" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="ModuleType" class="form-label">Module Type</label>
+                            <input asp-for="ModuleType" class="form-control" placeholder="C8000, i2, cd ruby..." />
+                            <span asp-validation-for="ModuleType" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="InstallDate" class="form-label">Install Date</label>
+                            <input asp-for="InstallDate" type="date" class="form-control" />
+                            <span asp-validation-for="InstallDate" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="ManufactureDate" class="form-label">Man. Date</label>
+                            <input asp-for="ManufactureDate" type="date" class="form-control" />
+                            <span asp-validation-for="ManufactureDate" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="ImportDate" class="form-label">Import Date</label>
+                            <input asp-for="ImportDate" type="date" class="form-control" />
+                            <span asp-validation-for="ImportDate" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-check mt-4">
+                                <input asp-for="IsRefurb" class="form-check-input" type="checkbox" />
+                                <label asp-for="IsRefurb" class="form-check-label">Refurb (yenilenmiş cihaz)</label>
+                            </div>
+                            <span asp-validation-for="IsRefurb" class="text-danger small"></span>
+                        </div>
                     </div>
                 </div>
+
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
                     <button type="submit" class="btn btn-success">Kaydet</button>
@@ -43,28 +95,27 @@
 </div>
 
 <script>
-    $('#createCihazForm').submit(function (e) {
-        e.preventDefault();
+    $(function () {
+        $(document).off('submit', '#createCihazForm').on('submit', '#createCihazForm', function (e) {
+            e.preventDefault();
 
-        var token = $('input[name="__RequestVerificationToken"]').val();
+            const $form = $(this);
+            const token = $form.find('input[name="__RequestVerificationToken"]').val();
 
-        $.ajax({
-            type: "POST",
-            url: '/Cihaz/Create',
-            data: $(this).serialize(),
-            headers: {
-                'RequestVerificationToken': token
-            },
-            success: function (response) {
-                if (response.success) {
+            $.ajax({
+                type: "POST",
+                url: "/Cihaz/Create",
+                data: $form.serialize(),
+                headers: { "RequestVerificationToken": token }
+            }).done(function (response) {
+                if (response?.success) {
                     Swal.fire("Başarılı", response.message, "success").then(() => location.reload());
                 } else {
-                    Swal.fire("Hata", response.message, "error");
+                    Swal.fire("Hata", response?.message ?? "Kayıt başarısız.", "error");
                 }
-            },
-            error: function (xhr) {
+            }).fail(function (xhr) {
                 Swal.fire("Hata", "Sunucuya istek gönderilemedi: " + xhr.status, "error");
-            }
+            });
         });
     });
 </script>

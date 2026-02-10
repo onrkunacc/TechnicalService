@@ -1,0 +1,144 @@
+﻿@model ComponentApp.Web.ViewModels.YardimciBirimServisFormVm
+
+<div class="modal fade" id="ybServisCreateModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <form id="frmYbServisCreate" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="modal-header">
+                    <h5 class="modal-title">➕ Yeni Yardımcı Birim Servis</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Kurum (Hastane) *</label>
+                        <select asp-for="KurumId" asp-items="Model.Hastaneler" class="form-select" id="ybKurum">
+                            <option value="">Seçiniz</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Yardımcı Birim *</label>
+                        <select asp-for="YardimciBirimId" asp-items="Model.YardimciBirimler" class="form-select" id="ybBirim">
+                            <option value="">Önce kurum seçiniz</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Çağrı Nedeni</label>
+                        <select asp-for="CagriNedeniId" asp-items="Model.CagriNedenleri" class="form-select">
+                            <option value="">Seçiniz</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Durum</label>
+                        <select asp-for="DurumId" asp-items="Model.Durumlar" class="form-select">
+                            <option value="">Seçiniz</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Personel</label>
+                        <select asp-for="PersonelId" asp-items="Model.Personeller" class="form-select">
+                            <option value="">Seçiniz</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Çağrı Alınma</label>
+                        <input asp-for="CagriAlinmaTarih"
+                               asp-format="{0:yyyy-MM-ddTHH:mm}"
+                               type="datetime-local"
+                               step="60"
+                               class="form-control" />
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label fw-bold">Problem (manuel)</label>
+                        <input asp-for="Problem" class="form-control" maxlength="500" placeholder="Örn: Güç kaynağı arızası / Sensör hatası" />
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label fw-bold">Detay</label>
+                        <textarea asp-for="Detay" class="form-control" rows="2"></textarea>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label fw-bold">Yapılan İşler</label>
+                        <textarea asp-for="YapilanIsler" class="form-control" rows="2"></textarea>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label fw-bold">Açıklama</label>
+                        <textarea asp-for="Aciklama" class="form-control" rows="2"></textarea>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                    <button type="submit" class="btn btn-success">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const $kurum = $('#ybKurum');
+        const $birim = $('#ybBirim');
+
+        function resetBirim(msg) {
+            $birim.empty().append(`<option value="">${msg}</option>`);
+        }
+
+        async function loadBirimler(hastaneId) {
+            if (!hastaneId) { resetBirim('Önce kurum seçiniz'); return; }
+
+            resetBirim('Yükleniyor...');
+            try {
+                const res = await fetch(`/YardimciBirimServis/GetYardimciBirimlerByHastane?hastaneId=${encodeURIComponent(hastaneId)}`, { credentials: 'same-origin' });
+                if (!res.ok) throw new Error('Liste alınamadı');
+                const data = await res.json();
+
+                $birim.empty();
+                $birim.append('<option value="">Seçiniz</option>');
+                (data || []).forEach(x => $birim.append(`<option value="${x.value}">${x.text}</option>`));
+
+                if ((data || []).length === 0) resetBirim('Bu kurumda yardımcı birim yok');
+            } catch (e) {
+                resetBirim('Hata: Birimler alınamadı');
+            }
+        }
+
+        $kurum.on('change', function () {
+            loadBirimler($(this).val());
+        });
+
+        $('#frmYbServisCreate').on('submit', function (e) {
+            e.preventDefault();
+            const token = $('#frmYbServisCreate input[name="__RequestVerificationToken"]').val();
+
+            $.ajax({
+                type: 'POST',
+                url: '/YardimciBirimServis/Create',
+                data: $(this).serialize(),
+                headers: { 'RequestVerificationToken': token },
+                success: function (res) {
+                    if (res?.success) Swal.fire('Başarılı', res.message, 'success').then(() => location.reload());
+                    else Swal.fire('Hata', res?.message ?? 'Kaydedilemedi', 'error');
+                },
+                error: function (xhr) {
+                    Swal.fire('Hata', 'Sunucu hatası: ' + xhr.status, 'error');
+                }
+            });
+        });
+
+        // modal ilk açıldığında kurum zaten seçiliyse (opsiyonel)
+        const initialKurum = $kurum.val();
+        if (initialKurum) loadBirimler(initialKurum);
+    })();
+</script>

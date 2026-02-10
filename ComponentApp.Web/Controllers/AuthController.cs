@@ -1,7 +1,6 @@
 ﻿using ComponentApp.Services.Interfaces;
 using ComponentApp.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
-using System.Threading.Tasks;
 
 namespace ComponentApp.Web.Controllers
 {
@@ -21,31 +20,37 @@ namespace ComponentApp.Web.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Login(LoginViewModel model)
+        public IActionResult Login(LoginViewModel model)
         {
-            if (ModelState.IsValid)
-            {
-                var user = _kullaniciService.ValidateUser(model.Username, model.Password);
-                if (user != null)
-                {
-                    HttpContext.Session.SetString("UserId", user.KullaniciId.ToString());
-                    HttpContext.Session.SetString("KullaniciAdi", $"{user.Isim} {user.Soyisim}");
-                    HttpContext.Session.SetString("Rol", user.Rol?.RolAdi ?? "");
+            if (!ModelState.IsValid) return View(model);
 
-                    return RedirectToAction("Index", "Home");
-                }
+            var user = _kullaniciService.ValidateUser(model.Username, model.Password);
+            if (user == null)
+            {
                 ViewBag.Message = "Geçersiz kullanıcı adı veya şifre";
+                return View(model);
             }
-            return View(model);
+
+            // ✅ FIX: Int olarak yaz (GetInt32 ile okunacak)
+            HttpContext.Session.SetInt32("UserId", user.KullaniciId);
+
+            // ✅ Projede bazı yerler KullaniciId okuyor olabilir: uyumluluk için set et
+            HttpContext.Session.SetInt32("KullaniciId", user.KullaniciId);
+
+            HttpContext.Session.SetString("KullaniciAdi", $"{user.Isim} {user.Soyisim}");
+            HttpContext.Session.SetString("Rol", user.Rol?.RolAdi ?? "");
+
+            return RedirectToAction("Index", "Dashboard");
         }
 
         public IActionResult AccessDenied()
         {
             return View();
         }
+
         public IActionResult Logout()
         {
-            HttpContext.Session.Clear(); 
+            HttpContext.Session.Clear();
             return RedirectToAction("Login");
         }
     }

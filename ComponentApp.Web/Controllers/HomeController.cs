@@ -56,6 +56,7 @@ namespace ComponentApp.Web.Controllers
                         AksiyonTanimi = i.Aksiyon != null ? i.Aksiyon.AksiyonTanimi : "Bilinmiyor",
                         FseKullaniciAdi = i.FseKullanici != null ? i.FseKullanici.AdSoyad : "—", // ✅ düzeltildi
                         CmsTicketNo = i.CmsTicketNo,
+                        ParcaDurumu = i.ParcaDurumu,
                         Aciklama = i.Aciklama,
                         TarihSaat = i.TarihSaat.HasValue ? i.TarihSaat.Value.ToString("dd.MM.yyyy HH:mm") : "Belirtilmemiş",
                         Cost = i.Cost,
@@ -73,6 +74,8 @@ namespace ComponentApp.Web.Controllers
 
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
+
         public IActionResult UpdateParcaGeldi(int id, DateTime GeldiTarih, string GeldiSaat, bool StoğaEkle, string? StokDurumu)
         {
             using var transaction = _context.Database.BeginTransaction();
@@ -188,6 +191,27 @@ namespace ComponentApp.Web.Controllers
                 Console.WriteLine($"Hata Mesajı: {error.Error.Message}");
             }
             return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult UpdateParcaDurumu(int id, ParcaDurumu parcaDurumu)
+        {
+            try
+            {
+                var istek = _istekService.GetAllIstekler().FirstOrDefault(x => x.IstekId == id);
+                if (istek == null)
+                    return Json(new { success = false, message = "İstek bulunamadı." });
+
+                istek.ParcaDurumu = parcaDurumu;
+                _istekService.UpdateIstek(istek);
+
+                return Json(new { success = true });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "Parça durumu güncellenemedi: " + ex.Message });
+            }
         }
     }
 }

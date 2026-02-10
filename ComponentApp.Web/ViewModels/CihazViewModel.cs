@@ -79,5 +79,17 @@ namespace ComponentApp.Web.ViewModels
                 };
             }
         }
+
+        public string? Employment { get; set; }
+        public string? ModuleType { get; set; }
+        public DateTime? InstallDate { get; set; }
+        public DateTime? ManufactureDate { get; set; }
+        public DateTime? ImportDate { get; set; }
+        public bool IsRefurb { get; set; }
+        public string? City { get; set; }
+
+        // İstersen view'da göstermek için:
+        public int? ProductionAgeYears { get; set; }
+        public int? ImportAgeYears { get; set; }
     }
 }

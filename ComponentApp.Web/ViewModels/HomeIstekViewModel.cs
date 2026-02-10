@@ -1,4 +1,6 @@
-﻿namespace ComponentApp.Web.ViewModels
+﻿using ComponentApp.Data.Models;
+
+namespace ComponentApp.Web.ViewModels
 {
     public class HomeIstekViewModel
     {
@@ -16,5 +18,7 @@
         public decimal Cost { get; set; }
         public bool GeldiMi { get; set; }
         public string? Aciklama { get; set; }  // ✔️ Ekle
+        public ParcaDurumu ParcaDurumu { get; set; }
+
     }
 }

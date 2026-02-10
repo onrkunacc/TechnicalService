@@ -10,9 +10,7 @@
 <div class="container py-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="fw-bold text-primary">💻 Cihaz Yönetimi</h4>
-        <button class="btn btn-success btn-sm" id="btnYeniCihaz">
-            ➕ Yeni Cihaz Ekle
-        </button>
+        <button class="btn btn-success btn-sm" id="btnYeniCihaz">➕ Yeni Cihaz Ekle</button>
     </div>
 
     <div class="table-responsive">
@@ -21,8 +19,17 @@
                 <tr>
                     <th>Cihaz Adı</th>
                     <th>Seri No</th>
+                    <th class="d-none d-lg-table-cell">Modül</th>
+                    <th class="d-none d-lg-table-cell">Alan</th>
                     <th>Hastane</th>
+                    <th class="d-none d-xl-table-cell">Şehir</th>
                     <th>Durum</th>
+                    <th class="d-none d-xl-table-cell">Kurulum</th>
+                    <th class="d-none d-xl-table-cell">Prod. Yaş</th>
+
+                    <th class="d-none d-xl-table-cell">Import</th>
+                    <th class="d-none d-xl-table-cell">Import Yaş</th>
+
                     <th>Son Bakım</th>
                     <th>İşlemler</th>
                 </tr>
@@ -33,13 +40,23 @@
                     <tr>
                         <td>@c.CihazAdi</td>
                         <td>@c.SeriNo</td>
+                        <td class="d-none d-lg-table-cell">@(!string.IsNullOrWhiteSpace(c.ModuleType) ? c.ModuleType : "-")</td>
+                        <td class="d-none d-lg-table-cell">@(!string.IsNullOrWhiteSpace(c.Employment) ? c.Employment : "-")</td>
                         <td>@c.HastaneAdi</td>
+                        <td class="d-none d-xl-table-cell">@(!string.IsNullOrWhiteSpace(c.City) ? c.City : "-")</td>
                         <td><span class="@c.DurumBadgeClass">@c.DurumIkon @c.Durum</span></td>
+                        <td class="d-none d-xl-table-cell">@((c.InstallDate?.ToString("dd.MM.yyyy")) ?? "-")</td>
+                        <td class="d-none d-xl-table-cell">@((c.ProductionAgeYears?.ToString()) ?? "-")</td>
+
+                        @* ✅ NEW *@
+                        <td class="d-none d-xl-table-cell">@((c.ImportDate?.ToString("dd.MM.yyyy")) ?? "-")</td>
+                        <td class="d-none d-xl-table-cell">@((c.ImportAgeYears?.ToString()) ?? "-")</td>
+
                         <td>@(c.SonBakimTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
                         <td>
-                            <button class="btn btn-sm btn-info text-white me-1 detay-btn" data-id="@c.CihazId">🔍</button>
-                            <button class="btn btn-sm btn-warning me-1 edit-btn" data-id="@c.CihazId">✏️</button>
-                            <button class="btn btn-sm btn-danger delete-btn" data-id="@c.CihazId" data-name="@c.CihazAdi">🗑️</button>
+                            <button class="btn btn-sm btn-info text-white me-1 detay-btn" data-id="@c.CihazId" title="Detay">🔍</button>
+                            <button class="btn btn-sm btn-warning me-1 edit-btn" data-id="@c.CihazId" title="Düzenle">✏️</button>
+                            <button class="btn btn-sm btn-danger delete-btn" data-id="@c.CihazId" data-name="@c.CihazAdi" title="Sil">🗑️</button>
                         </td>
                     </tr>
                 }
@@ -48,7 +65,6 @@
     </div>
 </div>
 
-<!-- 📦 Modal Alanı -->
 <div id="modalContainer"></div>
 
 @section Scripts {
@@ -59,50 +75,45 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <script>
-        $(document).ready(function () {
+        $(function () {
             $('#cihazTable').DataTable({
                 pageLength: 25,
                 lengthChange: false,
+                order: [],
+                deferRender: true,
                 language: { url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/tr.json" }
             });
 
-            // Yeni cihaz ekleme modal
-            $('#btnYeniCihaz').click(function () {
+            $('#btnYeniCihaz').on('click', function () {
                 $.get('/Cihaz/Create', function (html) {
                     $('#modalContainer').html(html);
-                    var modal = new bootstrap.Modal(document.getElementById('createCihazModal'));
-                    modal.show();
+                    new bootstrap.Modal(document.getElementById('createCihazModal')).show();
                 });
             });
 
-            // Cihaz düzenleme modal
             $(document).on('click', '.edit-btn', function () {
-                var id = $(this).data('id');
-                $.get('/Cihaz/Edit', { id: id }, function (html) {
+                const id = $(this).data('id');
+                $.get('/Cihaz/Edit', { id }, function (html) {
                     $('#modalContainer').html(html);
-                    var modal = new bootstrap.Modal(document.getElementById('editCihazModal'));
-                    modal.show();
+                    new bootstrap.Modal(document.getElementById('editCihazModal')).show();
                 });
             });
 
-            // Cihaz detay modal
             $(document).on('click', '.detay-btn', function () {
-                var id = $(this).data('id');
-                $.get('/Cihaz/Details', { id: id }, function (html) {
+                const id = $(this).data('id');
+                $.get('/Cihaz/Details', { id }, function (html) {
                     $('#modalContainer').html(html);
-                    var modal = new bootstrap.Modal(document.getElementById('cihazDetailsModal'));
-                    modal.show();
+                    new bootstrap.Modal(document.getElementById('cihazDetailsModal')).show();
                 });
             });
 
-            // Cihaz silme işlemi
             $(document).on('click', '.delete-btn', function () {
-                var id = $(this).data('id');
-                var name = $(this).data('name');
+                const id = $(this).data('id');
+                const name = $(this).data('name');
 
                 Swal.fire({
                     title: "Emin misiniz?",
-                    html: "<b>" + name + "</b> adlı cihazı silmek üzeresiniz.",
+                    html: "<b>" + (name ?? "") + "</b> adlı cihazı silmek üzeresiniz.",
                     icon: "warning",
                     showCancelButton: true,
                     confirmButtonText: "Evet, sil!",
@@ -110,15 +121,17 @@
                     confirmButtonColor: "#d33",
                     cancelButtonColor: "#6c757d"
                 }).then((result) => {
-                    if (result.isConfirmed) {
-                        $.post('/Cihaz/Delete', { id: id }, function (response) {
-                            if (response.success) {
-                                Swal.fire("Silindi!", response.message, "success").then(() => location.reload());
-                            } else {
-                                Swal.fire("Hata!", response.message, "error");
-                            }
-                        });
-                    }
+                    if (!result.isConfirmed) return;
+
+                    $.post('/Cihaz/Delete', { id }, function (response) {
+                        if (response?.success) {
+                            Swal.fire("Silindi!", response.message, "success").then(() => location.reload());
+                        } else {
+                            Swal.fire("Hata!", response?.message ?? "Cihaz silinemedi.", "error");
+                        }
+                    }).fail(function (xhr) {
+                        Swal.fire("Hata!", "Sunucu hatası: " + xhr.status, "error");
+                    });
                 });
             });
         });

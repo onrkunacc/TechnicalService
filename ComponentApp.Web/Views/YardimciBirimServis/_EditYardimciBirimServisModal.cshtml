@@ -1,0 +1,113 @@
+﻿@model ComponentApp.Web.ViewModels.YardimciBirimServisFormVm
+
+<div class="modal fade" id="ybServisEditModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <form id="ybServisEditForm" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title">✏️ Servis Düzenle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <input type="hidden" asp-for="Id" />
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Kurum</label>
+                            <select class="form-select" asp-for="KurumId" asp-items="Model.Hastaneler">
+                                <option value="">Seçiniz</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Yardımcı Birim</label>
+                            <select class="form-select" asp-for="YardimciBirimId" asp-items="Model.YardimciBirimler">
+                                <option value="">Seçiniz</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Durum</label>
+                            <select class="form-select" asp-for="DurumId" asp-items="Model.Durumlar"></select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Çağrı Nedeni</label>
+                            <select class="form-select" asp-for="CagriNedeniId" asp-items="Model.CagriNedenleri">
+                                <option value="">Seçiniz</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Personel</label>
+                            <select class="form-select" asp-for="PersonelId" asp-items="Model.Personeller">
+                                <option value="">Seçiniz</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Çağrı Alınma</label>
+                            <input asp-for="CagriAlinmaTarih"
+                                   asp-format="{0:yyyy-MM-ddTHH:mm}"
+                                   type="datetime-local"
+                                   step="60"
+                                   class="form-control" />
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Problem</label>
+                            <input asp-for="Problem" class="form-control" />
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Detay</label>
+                            <textarea asp-for="Detay" class="form-control" rows="2"></textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Yapılan İşler</label>
+                            <textarea asp-for="YapilanIsler" class="form-control" rows="2"></textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Açıklama</label>
+                            <textarea asp-for="Aciklama" class="form-control" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                    <button type="submit" class="btn btn-warning">Güncelle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+      const form = document.getElementById('ybServisEditForm');
+      if (!form) return;
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const token = form.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+
+        fetch('/YardimciBirimServis/Edit', {
+          method: 'POST',
+          headers: token ? { 'RequestVerificationToken': token } : {},
+          body: new FormData(form)
+        })
+        .then(r => r.json())
+        .then(res => {
+          if (res?.success) location.reload();
+          else Swal.fire('Hata', res?.message ?? 'Güncelleme başarısız', 'error');
+        })
+        .catch(() => Swal.fire('Hata', 'Sunucu hatası', 'error'));
+      });
+    })();
+</script>

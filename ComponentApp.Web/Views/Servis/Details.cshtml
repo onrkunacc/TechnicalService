@@ -35,14 +35,10 @@
     </dl>
 
     <div class="d-flex justify-content-between align-items-center mb-2">
-        <h5 class="text-secondary mb-0">🧰 Müdahaleler</h5>
+        <h5 class="text-secondary mb-0">🧾 Servis İşlemleri</h5>
 
         <div class="d-flex gap-2">
-            <button id="btnOpenCreateMudahale" type="button" class="btn btn-success">
-                Yeni Müdahale
-            </button>
-
-            <!-- Close: artık ajax kullanacağız -->
+            <!-- Close: ajax kullanıyoruz -->
             <form id="frmCloseServis" method="post" action="@Url.Action("Close","Servis")" class="d-inline">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="id" value="@Model.Id" />
@@ -59,137 +55,13 @@
             </button>
         </div>
     </div>
-
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th>Personel</th>
-                <th>Tip</th>
-                <th>Başlangıç</th>
-                <th>Bitiş</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody id="mudahaleTbody">
-            @foreach (var m in Model.Mudahaleler ?? Enumerable.Empty<ComponentApp.Data.Models.ServisMudahale>())
-            {
-                <tr>
-                    <td>@m.Personel?.Isim @m.Personel?.Soyisim</td>
-                    <td>@m.Tip?.Ad</td>
-                    <td>@m.Baslangic</td>
-                    <td>@m.Bitis</td>
-                    <td>
-                        <button type="button" class="btn btn-sm btn-outline-primary btn-edit" data-id="@m.Id">
-                            Düzenle
-                        </button>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
 </div>
-
-<!-- Modal host -->
-<div id="createMudahaleModalHost"></div>
-<div id="editMudahaleModalHost"></div>
 
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <script>
         (() => {
-          const createHost = document.getElementById('createMudahaleModalHost');
-          const editHost   = document.getElementById('editMudahaleModalHost');
-          const loadCreateUrl = '@Url.Action("Create", "Mudahale", new { servisId = Model.Id })';
-
-          const openModal = (id) => {
-            const el = document.getElementById(id);
-            if (!el || !window.bootstrap?.Modal) {
-              Swal.fire({ title: 'Uyarı', text: 'Bootstrap JS gerekli.', icon: 'warning' });
-              return;
-            }
-            const M = window.bootstrap.Modal;
-            (M.getOrCreateInstance ? M.getOrCreateInstance(el) : (M.getInstance(el) || new M(el))).show();
-          };
-
-          const bindCreateForm = () => {
-            const form  = document.getElementById('createMudahaleForm');
-            if (!form) return;
-            const token = form.querySelector('input[name="__RequestVerificationToken"]')?.value;
-
-            const bas = form.querySelector('input[name="Baslangic"]');
-            const bit = form.querySelector('input[name="Bitis"]');
-            const infoBox = document.getElementById('timeResult');
-
-            bit?.addEventListener('change', () => {
-              if (!bas.value || !bit.value) return;
-              fetch('/Mudahale/CalculateWorkingTime', {
-                method: 'POST',
-                headers: { 'Content-Type':'application/x-www-form-urlencoded' },
-                body: new URLSearchParams({ baslangic: bas.value, bitis: bit.value })
-              }).then(r=>r.json()).then(res=>{
-                if (!infoBox) return;
-                infoBox.classList.remove('d-none','alert-danger','alert-info');
-                if (res.success) {
-                  infoBox.classList.add('alert','alert-info');
-                  infoBox.textContent = `⏱ ${res.saat} saat ${res.dakika} dakika`;
-                } else {
-                  infoBox.classList.add('alert','alert-danger');
-                  infoBox.textContent = res.message;
-                }
-              });
-            });
-
-            form.addEventListener('submit', (e) => {
-              e.preventDefault();
-              fetch(form.action, {
-                method: 'POST',
-                headers: token ? { 'RequestVerificationToken': token } : {},
-                body: new FormData(form)
-              }).then(r=>r.json()).then(res=>{
-                if (res.success) location.reload();
-                else Swal.fire({ title: 'Hata', text: res.message || 'Müdahale kaydı başarısız.', icon: 'error' });
-              }).catch(()=> Swal.fire({ title: 'Hata', text: 'Müdahale kaydedilemedi.', icon: 'error' }));
-            });
-          };
-
-          const bindEditForm = () => {
-            const form  = document.getElementById('editMudahaleForm');
-            if (!form) return;
-            const token = form.querySelector('input[name="__RequestVerificationToken"]')?.value;
-
-            form.addEventListener('submit', (e) => {
-              e.preventDefault();
-              fetch(form.action, {
-                method: 'POST',
-                headers: token ? { 'RequestVerificationToken': token } : {},
-                body: new FormData(form)
-              }).then(r=>r.json()).then(res=>{
-                if (res.success) location.reload();
-                else Swal.fire({ title: 'Hata', text: res.message || 'Güncelleme başarısız.', icon: 'error' });
-              }).catch(()=> Swal.fire({ title: 'Hata', text: 'Güncelleme hatası.', icon: 'error' }));
-            });
-          };
-
-          // Yeni Müdahale
-          document.getElementById('btnOpenCreateMudahale')?.addEventListener('click', () => {
-            if (document.getElementById('createMudahaleModal')) { openModal('createMudahaleModal'); return; }
-            fetch(loadCreateUrl, { headers: { 'X-Requested-With':'XMLHttpRequest' }})
-              .then(r => r.text())
-              .then(html => { createHost.innerHTML = html; bindCreateForm(); openModal('createMudahaleModal'); })
-              .catch(() => Swal.fire({ title: 'Hata', text: 'Müdahale formu yüklenemedi.', icon: 'error' }));
-          });
-
-          // Düzenle
-          document.getElementById('mudahaleTbody')?.addEventListener('click', (e) => {
-            const btn = e.target.closest('.btn-edit');
-            if (!btn) return;
-            const url = `/Mudahale/Edit?id=${encodeURIComponent(btn.dataset.id)}`;
-            fetch(url, { headers: { 'X-Requested-With':'XMLHttpRequest' }})
-              .then(r => r.text())
-              .then(html => { editHost.innerHTML = html; bindEditForm(); openModal('editMudahaleModal'); })
-              .catch(() => Swal.fire({ title: 'Hata', text: 'Düzenleme formu yüklenemedi.', icon: 'error' }));
-          });
 
           // Servisi Kapat (AJAX) -> başarılı olunca PDF aç
           document.getElementById('frmCloseServis')?.addEventListener('submit', async function(e){
@@ -198,13 +70,8 @@
             const frm = e.target;
             const token = frm.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
 
-            // UI üzerinden açık müdahale tespiti (server zaten kontrol ediyor ama kullanıcıya uyarı için)
-            const hasOpen = [...document.querySelectorAll('#mudahaleTbody tr')]
-              .some(tr => (tr.cells[3]?.textContent || '').trim() === '');
-
             const confirm = await Swal.fire({
               title: 'Servis kapatılsın mı?',
-              text: hasOpen ? 'Bitmemiş müdahaleler var. Yine de kapatılsın mı?' : '',
               icon: 'question',
               showCancelButton: true,
               confirmButtonText: 'Kapat',
@@ -254,7 +121,7 @@
 
             const frm = document.getElementById('frmCloseServis');
             frm.querySelector('input[name="force"]').value = 'true';
-            frm.requestSubmit(); // submit event tetiklenir (AJAX handler çalışır)
+            frm.requestSubmit();
           });
 
         })();

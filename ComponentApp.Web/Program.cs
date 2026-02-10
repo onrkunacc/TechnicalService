@@ -1,4 +1,4 @@
-using ComponentApp.Data.Models;
+ï»¿using ComponentApp.Data.Models;
 using ComponentApp.Services.Interfaces;
 using ComponentApp.Services.Services;
 using DinkToPdf;
@@ -10,7 +10,7 @@ using System.Runtime.Loader;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Veritabaný iþlemleri için gerekli servisleri ekleme
+// VeritabanÄ± iÅŸlemleri iÃ§in gerekli servisleri ekleme
 builder.Services.AddDbContext<ComponentApp.Data.Context.ComponentAppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
@@ -35,12 +35,15 @@ builder.Services.AddScoped<IMudahaleService, MudahaleService>();
 builder.Services.AddScoped<IMudahaleTipiService, MudahaleTipiService>();
 builder.Services.AddScoped<IYardimciBirimService, YardimciBirimService>();
 builder.Services.AddScoped<IPdfService, PdfService>();
+builder.Services.AddScoped<IIsTakvimService, IsTakvimService>();
+builder.Services.AddScoped<IYardimciBirimServisService, YardimciBirimServisService>();
 
+builder.Services.AddDistributedMemoryCache();
 
-// Oturum yönetimi için servisleri ekleme
+// Oturum yÃ¶netimi iÃ§in servisleri ekleme
 builder.Services.AddSession(options =>
 {
-    options.IdleTimeout = TimeSpan.FromMinutes(30); // Oturum süresi
+    options.IdleTimeout = TimeSpan.FromMinutes(30); // Oturum sÃ¼resi
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
 });
@@ -50,18 +53,18 @@ builder.Services.AddSession(options =>
 // MVC servisi
 builder.Services.AddControllersWithViews();
 
-// PDF iþlemleri için gerekli kütüphaneyi yükleme
+// PDF iÅŸlemleri iÃ§in gerekli kÃ¼tÃ¼phaneyi yÃ¼kleme
 var context = new CustomAssemblyLoadContext();
 context.LoadUnmanagedLibrary(Path.Combine(Directory.GetCurrentDirectory(), "libwkhtmltox.dll"));
 builder.Services.AddSingleton(typeof(IConverter), new SynchronizedConverter(new PdfTools()));
 
-// Loglama ayarlarý
+// Loglama ayarlarÄ±
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
 
 var app = builder.Build();
 
-// Hata yönetimi için middleware
+// Hata yÃ¶netimi iÃ§in middleware
 if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();
@@ -77,7 +80,7 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
-// Oturum iþlemleri için middleware
+// Oturum iÅŸlemleri iÃ§in middleware
 app.UseSession();
 
 app.Use(async (context, next) =>
@@ -91,17 +94,17 @@ app.Use(async (context, next) =>
     await next.Invoke();
 });
 
-// Kimlik doðrulama ve yetkilendirme için middleware
+// Kimlik doÄŸrulama ve yetkilendirme iÃ§in middleware
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Oturum kontrolü için middleware ekleme
+// Oturum kontrolÃ¼ iÃ§in middleware ekleme
 
 
-// Route iþlemleri
+// Route iÅŸlemleri
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+    pattern: "{controller=Dashboard}/{action=Index}/{id?}");
 
 app.Run();
 

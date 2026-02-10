@@ -125,6 +125,15 @@ namespace ComponentApp.Web.Controllers
 
             try
             {
+                var sessionUserId =
+                    HttpContext.Session.GetInt32("KullaniciId")
+                    ?? (int.TryParse(HttpContext.Session.GetString("UserId"), out var uid) ? uid : 0);
+
+                if (sessionUserId <= 0)
+                {
+                    TempData["Error"] = "Oturum bilgisi bulunamadı. Lütfen tekrar giriş yapın.";
+                    return RedirectToAction("Login", "Auth");
+                }
                 var servis = new Servis
                 {
                     KurumId = model.KurumId,
@@ -132,11 +141,12 @@ namespace ComponentApp.Web.Controllers
                     CagriNedeniId = model.CagriNedeniId,
                     ProblemAciklamaId = model.ProblemAciklamaId,
                     DurumId = model.DurumId,
-                    KaydiYapanId = model.KaydiYapanId,
+                    PersonelId = model.PersonelId,     // dropdown’dan
+                    KaydiYapanId = sessionUserId,
+                    //KaydiYapanId = model.KaydiYapanId
                     Detay = model.Detay,
                     YapilanIsler = model.YapilanIsler,
                     Aciklama = model.Aciklama,
-                    DigerPersoneller = model.DigerPersoneller,
                     LabPersonelAdi = model.LabPersonelAdi,
                     CagriAlinmaTarih = model.CagriAlinmaTarih ?? DateTime.Now,
                     CalismaBaslangic = model.CalismaBaslangic,
@@ -360,6 +370,39 @@ namespace ComponentApp.Web.Controllers
 
             Response.Headers["Content-Disposition"] = $"inline; filename=\"{servis.FormNo}.pdf\"";
             return File(pdfBytes, "application/pdf");
+        }
+
+        [HttpGet]
+        public IActionResult GetOpenServislerByKurum([FromQuery] int kurumId)
+        {
+            if (kurumId <= 0)
+                return Ok(new { success = false, message = "Kurum seçiniz.", items = Array.Empty<object>() });
+
+            try
+            {
+                var list = _servisService.GetActive()
+                    .Where(s => s.KurumId == kurumId)
+                    .OrderByDescending(s => s.KayitTarihi)
+                    .Select(s => new
+                    {
+                        id = s.Id,
+                        formNo = s.FormNo,
+                        cihaz = s.Cihaz != null ? (s.Cihaz.CihazAdi ?? "Cihaz") : "Cihaz",
+                        seriNo = s.Cihaz != null ? (s.Cihaz.SeriNo ?? "-") : "-",
+                        durum = s.Durum != null ? (s.Durum.Ad ?? "-") : "-",
+                        kayitTarihi = s.KayitTarihi.HasValue
+                            ? s.KayitTarihi.Value.ToString("dd.MM.yyyy HH:mm")
+                            : "-"
+                    })
+                    .ToList();
+
+                return Ok(new { success = true, items = list });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "GetOpenServislerByKurum hata. KurumId: {KurumId}", kurumId);
+                return StatusCode(500, new { success = false, message = "Açık servisler alınamadı.", items = Array.Empty<object>() });
+            }
         }
 
     }

@@ -2,11 +2,6 @@
 using ComponentApp.Data.Models;
 using ComponentApp.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ComponentApp.Services.Services
 {
@@ -22,20 +17,28 @@ namespace ComponentApp.Services.Services
         public IEnumerable<Servis> GetAll()
         {
             return _context.Servisler
-                .Include(s => s.Cihaz)
+                .AsNoTracking()
                 .Include(s => s.Kurum)
+                .Include(s => s.Cihaz)
+                .Include(s => s.Durum)
                 .Include(s => s.CagriNedeni)
                 .Include(s => s.ProblemAciklama)
-                .Include(s => s.Durum)
+                .Include(s => s.Personel)      // ✅ listede personel adı için
+                .Include(s => s.Kapatan)       // ✅ kapalı listede kapatan için
                 .ToList();
         }
 
         public IEnumerable<Servis> GetActive()
         {
             return _context.Servisler
+                .AsNoTracking()
                 .Include(s => s.Kurum)
                 .Include(s => s.Cihaz)
                 .Include(s => s.Durum)
+                .Include(s => s.CagriNedeni)     
+                .Include(s => s.ProblemAciklama) 
+                .Include(s => s.Personel)         
+                .Include(s => s.KaydiYapan)
                 .Where(s => !s.KapandiMi)
                 .OrderByDescending(s => s.KayitTarihi)
                 .ToList();
@@ -47,6 +50,11 @@ namespace ComponentApp.Services.Services
                 .Include(s => s.Kurum)
                 .Include(s => s.Cihaz)
                 .Include(s => s.Durum)
+                .Include(s => s.CagriNedeni)
+                .Include(s => s.ProblemAciklama)
+                .Include(s => s.Personel)
+                .Include(s => s.KaydiYapan)   // ✅ açan
+                .Include(s => s.Kapatan)      // ✅ kapatan
                 .Where(s => s.KapandiMi)
                 .OrderByDescending(s => s.KapanmaTarih)
                 .ToList();
@@ -58,24 +66,33 @@ namespace ComponentApp.Services.Services
                 .Include(s => s.Kurum)
                 .Include(s => s.Cihaz)
                 .Include(s => s.Durum)
-                .Include(s => s.Mudahaleler)
-                    .ThenInclude(m => m.Personel)   
-                .Include(s => s.Mudahaleler)
-                    .ThenInclude(m => m.Tip)
-                .Include(s => s.KaydiYapan)
                 .Include(s => s.CagriNedeni)
                 .Include(s => s.ProblemAciklama)
+                .Include(s => s.Personel)
+                .Include(s => s.Kapatan)
+                .Include(s => s.KaydiYapan)
+                .Include(s => s.Mudahaleler)
+                    .ThenInclude(m => m.Personel)
+                .Include(s => s.Mudahaleler)
+                    .ThenInclude(m => m.Tip)
+                .Include(s => s.ParcaHareketleri)
                 .FirstOrDefault(s => s.Id == id);
         }
 
         public void Add(Servis servis)
         {
-            servis.KayitTarihi = DateTime.Now;
+            // ✅ Create ekranında bu alanlar set edilmemişse boş kalmasın
+            servis.KayitTarihi = servis.KayitTarihi ?? DateTime.Now;
+            servis.AcmaTarihi = servis.AcmaTarihi ?? DateTime.Now;   // ✅ view’de "Açma" alanı
             servis.KapandiMi = false;
+
+            servis.Islem = string.IsNullOrWhiteSpace(servis.Islem) ? "Açıldı" : servis.Islem;
+            servis.IslemTarih = servis.IslemTarih ?? DateTime.Now;
 
             _context.Servisler.Add(servis);
             _context.SaveChanges();
 
+            // FormNo üretimi
             servis.FormNo = $"SRV-{servis.KayitTarihi:yyyyMMdd}-K{servis.KurumId}-S{servis.Id:D6}";
             _context.SaveChanges();
         }
@@ -101,15 +118,18 @@ namespace ComponentApp.Services.Services
             var servis = _context.Servisler.Find(id);
             if (servis == null) return;
 
-            // KapatanId zorunluysa:
-            if (kapatanId <= 0) throw new InvalidOperationException("Kapatan kullanıcı belirlenemedi.");
+            if (kapatanId <= 0)
+                throw new InvalidOperationException("Kapatan kullanıcı belirlenemedi.");
 
             servis.KapandiMi = true;
             servis.KapanmaTarih = tarih ?? DateTime.Now;
             servis.KapatanId = kapatanId;
+
+            servis.Islem = "Kapandı";
+            servis.IslemTarih = DateTime.Now;
+
             _context.SaveChanges();
         }
-
 
         public void UpdateDurum(int servisId, string durumAdi)
         {
@@ -128,6 +148,7 @@ namespace ComponentApp.Services.Services
         public IEnumerable<Servis> GetByPersonel(int kullaniciId)
         {
             return _context.Servisler
+                .AsNoTracking()
                 .Include(s => s.Mudahaleler)
                 .Where(s => s.Mudahaleler.Any(m => m.PersonelId == kullaniciId))
                 .ToList();
@@ -136,6 +157,7 @@ namespace ComponentApp.Services.Services
         public IEnumerable<Servis> GetByDateRange(DateTime start, DateTime end)
         {
             return _context.Servisler
+                .AsNoTracking()
                 .Where(s => s.KayitTarihi >= start && s.KayitTarihi <= end)
                 .ToList();
         }
@@ -143,6 +165,7 @@ namespace ComponentApp.Services.Services
         public async Task<IEnumerable<Servis>> GetByHastaneIdAsync(int hastaneId)
         {
             return await _context.Servisler
+                .AsNoTracking()
                 .Where(s => s.KurumId == hastaneId)
                 .Include(s => s.Cihaz)
                 .Include(s => s.Kurum)

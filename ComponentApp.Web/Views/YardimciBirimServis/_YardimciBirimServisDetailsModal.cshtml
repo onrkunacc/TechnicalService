@@ -1,0 +1,77 @@
+﻿@model ComponentApp.Data.Models.YardimciBirimServis
+
+<div class="modal fade" id="ybServisDetailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title">🔍 YB Servis Detay</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Form No</dt>
+                    <dd class="col-sm-8">@(!string.IsNullOrWhiteSpace(Model.FormNo) ? Model.FormNo : "-")</dd>
+
+                    <dt class="col-sm-4">Kurum</dt>
+                    <dd class="col-sm-8">@((Model.Kurum?.HastaneAdi) ?? "-")</dd>
+
+                    <dt class="col-sm-4">Yardımcı Birim</dt>
+                    <dd class="col-sm-8">@((Model.YardimciBirim?.BirimAdi) ?? "-")</dd>
+
+                    <dt class="col-sm-4">Problem</dt>
+                    <dd class="col-sm-8">@(!string.IsNullOrWhiteSpace(Model.Problem) ? Model.Problem : "-")</dd>
+
+                    <dt class="col-sm-4">Çağrı Nedeni</dt>
+                    <dd class="col-sm-8">@((Model.CagriNedeni?.Ad) ?? "-")</dd>
+
+                    <dt class="col-sm-4">Durum</dt>
+                    <dd class="col-sm-8">@((Model.Durum?.Ad) ?? "-")</dd>
+
+                    <dt class="col-sm-4">Personel</dt>
+                    <dd class="col-sm-8">@((Model.Personel != null) ? $"{Model.Personel.Isim} {Model.Personel.Soyisim}" : "-")</dd>
+
+                    <dt class="col-sm-4">Açan</dt>
+                    <dd class="col-sm-8">@((Model.KaydiYapan != null) ? $"{Model.KaydiYapan.Isim} {Model.KaydiYapan.Soyisim}" : "-")</dd>
+
+                    <dt class="col-sm-4">Çağrı Alınma</dt>
+                    <dd class="col-sm-8">@((Model.CagriAlinmaTarih?.ToString("dd.MM.yyyy HH:mm")) ?? "-")</dd>
+
+                    <dt class="col-sm-4">Kayıt Tarihi</dt>
+                    <dd class="col-sm-8">@((Model.KayitTarihi?.ToString("dd.MM.yyyy HH:mm")) ?? "-")</dd>
+
+                    <dt class="col-sm-4">Kapanma</dt>
+                    <dd class="col-sm-8">@((Model.KapanmaTarih?.ToString("dd.MM.yyyy HH:mm")) ?? "-")</dd>
+
+                    <dt class="col-sm-4">Detay</dt>
+                    <dd class="col-sm-8">@(!string.IsNullOrWhiteSpace(Model.Detay) ? Model.Detay : "-")</dd>
+
+                    <dt class="col-sm-4">Yapılan İşler</dt>
+                    <dd class="col-sm-8">@(!string.IsNullOrWhiteSpace(Model.YapilanIsler) ? Model.YapilanIsler : "-")</dd>
+
+                    <dt class="col-sm-4">Açıklama</dt>
+                    <dd class="col-sm-8">@(!string.IsNullOrWhiteSpace(Model.Aciklama) ? Model.Aciklama : "-")</dd>
+
+                    <dt class="col-sm-4">Lab Personel</dt>
+                    <dd class="col-sm-8">@(!string.IsNullOrWhiteSpace(Model.LabPersonelAdi) ? Model.LabPersonelAdi : "-")</dd>
+
+                    <dt class="col-sm-4">Durum</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.KapandiMi)
+                        {
+                            <span class="badge bg-success">Kapandı</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark">Devam</span>
+                        }
+                    </dd>
+                </dl>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+            </div>
+        </div>
+    </div>
+</div>

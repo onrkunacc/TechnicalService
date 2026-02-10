@@ -4,24 +4,64 @@
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-info text-white">
-                <h5 class="modal-title">🔍 Cihaz Detayları</h5>
+                <h5 class="modal-title" id="detailsModalLabel">🔍 Cihaz Detayları</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
+
             <div class="modal-body">
-                <dl class="row">
+                <dl class="row mb-0">
                     <dt class="col-sm-4">Cihaz Adı</dt>
                     <dd class="col-sm-8">@Model.CihazAdi</dd>
+
                     <dt class="col-sm-4">Seri No</dt>
                     <dd class="col-sm-8">@Model.SeriNo</dd>
-                    <dt class="col-sm-4">Durum</dt>
-                    <dd class="col-sm-8">@Model.Durum</dd>
-                    <dt class="col-sm-4">Konum</dt>
-                    <dd class="col-sm-8">@Model.Konum</dd>
+
                     <dt class="col-sm-4">Hastane</dt>
                     <dd class="col-sm-8">@Model.HastaneAdi</dd>
+
+                    <dt class="col-sm-4">Şehir</dt>
+                    <dd class="col-sm-8">@(!string.IsNullOrWhiteSpace(Model.City) ? Model.City : "-")</dd>
+
+                    <dt class="col-sm-4">Konum</dt>
+                    <dd class="col-sm-8">@(!string.IsNullOrWhiteSpace(Model.Konum) ? Model.Konum : "-")</dd>
+
+                    <dt class="col-sm-4">Durum</dt>
+                    <dd class="col-sm-8">@Model.Durum</dd>
+
+                    <dt class="col-sm-4">Employment (Alan)</dt>
+                    <dd class="col-sm-8">@(!string.IsNullOrWhiteSpace(Model.Employment) ? Model.Employment : "-")</dd>
+
+                    <dt class="col-sm-4">Module Type</dt>
+                    <dd class="col-sm-8">@(!string.IsNullOrWhiteSpace(Model.ModuleType) ? Model.ModuleType : "-")</dd>
+
+                    <dt class="col-sm-4">Install Date</dt>
+                    <dd class="col-sm-8">@((Model.InstallDate?.ToString("dd.MM.yyyy")) ?? "-")</dd>
+
+                    <dt class="col-sm-4">Production Age (yıl)</dt>
+                    <dd class="col-sm-8">@((Model.ProductionAgeYears?.ToString()) ?? "-")</dd>
+
+                    <dt class="col-sm-4">Man. Date</dt>
+                    <dd class="col-sm-8">@((Model.ManufactureDate?.ToString("dd.MM.yyyy")) ?? "-")</dd>
+
+                    <dt class="col-sm-4">Import Date</dt>
+                    <dd class="col-sm-8">@((Model.ImportDate?.ToString("dd.MM.yyyy")) ?? "-")</dd>
+
+                    <dt class="col-sm-4">Import Age (yıl)</dt>
+                    <dd class="col-sm-8">@((Model.ImportAgeYears?.ToString()) ?? "-")</dd>
+
+                    <dt class="col-sm-4">Refurb</dt>
+                    <dd class="col-sm-8">@(Model.IsRefurb ? "Evet" : "Hayır")</dd>
+
                     <dt class="col-sm-4">Son Bakım</dt>
-                    <dd class="col-sm-8">@Model.SonBakimTarihi?.ToString("dd.MM.yyyy") ?? "-"</dd>
+                    <dd class="col-sm-8">@((Model.SonBakimTarihi?.ToString("dd.MM.yyyy")) ?? "-")</dd>
+
+                    <dt class="col-sm-4">Aktif İşlem</dt>
+                    <dd class="col-sm-8">@(!string.IsNullOrWhiteSpace(Model.AktifIslem) ? Model.AktifIslem : "-")</dd>
                 </dl>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
             </div>
         </div>
     </div>

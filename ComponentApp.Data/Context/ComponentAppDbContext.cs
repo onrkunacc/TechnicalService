@@ -39,6 +39,9 @@ namespace ComponentApp.Data.Context
         public DbSet<ParcaHareket> ParcaHareketleri { get; set; }
         public DbSet<YedekParca> YedekParcalar { get; set; }
         public DbSet<YardimciBirim> YardimciBirimler { get; set; }
+        public DbSet<IsTakvimGorev> IsTakvimGorevleri { get; set; } = null!;
+        public DbSet<YardimciBirimServis> YardimciBirimServisler { get; set; } = default!;
+
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -118,6 +121,56 @@ namespace ComponentApp.Data.Context
             {
                 Id = 1,
                 LastNumber = 1206
+            });
+
+            
+            modelBuilder.Entity<IsTakvimGorev>()
+                .HasOne(x => x.OlusturanKullanici)
+                .WithMany()
+                .HasForeignKey(x => x.OlusturanKullaniciId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<YardimciBirimServis>(e =>
+            {
+                e.HasKey(x => x.Id);
+
+                // Kurum (Hastane)
+                e.HasOne(x => x.Kurum)
+                    .WithMany()
+                    .HasForeignKey(x => x.KurumId)
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                // Yardımcı Birim
+                e.HasOne(x => x.YardimciBirim)
+                    .WithMany()
+                    .HasForeignKey(x => x.YardimciBirimId)
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                // Opsiyonel FK'ler (hepsi NoAction: zincir cascade oluşmasın)
+                e.HasOne(x => x.CagriNedeni)
+                    .WithMany()
+                    .HasForeignKey(x => x.CagriNedeniId)
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                e.HasOne(x => x.Durum)
+                    .WithMany()
+                    .HasForeignKey(x => x.DurumId)
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                e.HasOne(x => x.Personel)
+                    .WithMany()
+                    .HasForeignKey(x => x.PersonelId)
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                e.HasOne(x => x.KaydiYapan)
+                    .WithMany()
+                    .HasForeignKey(x => x.KaydiYapanId)
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                e.HasOne(x => x.Kapatan)
+                    .WithMany()
+                    .HasForeignKey(x => x.KapatanId)
+                    .OnDelete(DeleteBehavior.NoAction);
             });
 
             base.OnModelCreating(modelBuilder);

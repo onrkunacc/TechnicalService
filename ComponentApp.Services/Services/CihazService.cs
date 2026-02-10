@@ -15,6 +15,7 @@ namespace ComponentApp.Services.Services
     {
         private readonly IRepository<Cihaz> _cihazRepository;
         private readonly ComponentAppDbContext _context;
+        
 
         public CihazService(IRepository<Cihaz> cihazRepository,ComponentAppDbContext context)
         {
@@ -30,7 +31,7 @@ namespace ComponentApp.Services.Services
         public Cihaz GetCihazById(int id)
         {
             return _context.Cihazlar
-                .Include(c => c.Hastane) // 🔹 ilişkiyi getiriyoruz
+                .Include(c => c.Hastane) 
                 .FirstOrDefault(c => c.CihazId == id);
         }
 
@@ -66,5 +67,43 @@ namespace ComponentApp.Services.Services
                 .ToList();
         }
 
+        public Task<List<CihazIndexRow>> GetCihazIndexRowsAsync(CancellationToken ct = default)
+        {
+            return _context.Cihazlar
+                .AsNoTracking()
+                .Select(c => new CihazIndexRow
+                {
+                    CihazId = c.CihazId,
+                    CihazAdi = c.CihazAdi,
+                    SeriNo = c.SeriNo,
+                    Konum = c.Konum,
+                    Durum = c.Durum,
+                    HastaneId = c.HastaneId,
+                    HastaneAdi = c.Hastane != null ? c.Hastane.HastaneAdi : "Bilinmiyor",
+
+                    Employment = c.Employment,
+                    ModuleType = c.ModuleType,
+                    InstallDate = c.InstallDate,
+                    ImportDate = c.ImportDate,
+                    IsRefurb = c.IsRefurb,
+                    City = c.City,
+
+                    ProductionAgeYears = c.ProductionAgeYears,
+                    ImportAgeYears = c.ImportAgeYears,
+                    AktifIslem = c.AktifIslem,
+
+                    // ✅ Son Bakım: Servis tarihleri içinde en güncel olan
+                    LastServiceDate = _context.Servisler
+                        .AsNoTracking()
+                        .Where(s => s.CihazId == c.CihazId)
+                        .Select(s => s.KapanmaTarih
+                                     ?? s.CozumTarihi
+                                     ?? s.IslemTarih
+                                     ?? s.DuzenlemeTarih
+                                     ?? s.KayitTarihi)
+                        .Max()
+                })
+                .ToListAsync(ct);
+        }
     }
 }

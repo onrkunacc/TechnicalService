@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc.ModelBinding;
+﻿using ComponentApp.Data.Models;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System.ComponentModel.DataAnnotations;
 
@@ -47,5 +48,7 @@ namespace ComponentApp.Web.ViewModels
         public List<SelectListItem> Kullanicilar { get; set; }
 
         public List<SelectListItem> FseStoklar { get; set; } = new();  // Dropdown için liste
+        public ParcaDurumu ParcaDurumu { get; set; } = ParcaDurumu.OnayBekliyor;
+        public List<SelectListItem>? ParcaDurumlari { get; set; }
     }
 }

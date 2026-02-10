@@ -1,10 +1,47 @@
-﻿@model IEnumerable<ComponentApp.Web.ViewModels.HomeIstekViewModel>
+﻿@using ComponentApp.Data.Models
+@model IEnumerable<ComponentApp.Web.ViewModels.HomeIstekViewModel>
 @{
     ViewBag.Title = "Ana Sayfa";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+
+<style>
+    /* Parça Durumu select renklendirme */
+    .durum-onaybekliyor {
+        background-color: #fff3cd !important;
+        border-color: #ffe69c !important;
+        color: #664d03 !important;
+        font-weight: 600;
+    }
+
+    .durum-onaylandi {
+        background-color: #d1e7dd !important;
+        border-color: #a3cfbb !important;
+        color: #0f5132 !important;
+        font-weight: 600;
+    }
+
+    .durum-yurtdisi {
+        background-color: #cff4fc !important;
+        border-color: #9eeaf9 !important;
+        color: #055160 !important;
+        font-weight: 600;
+    }
+
+    /* Dropdown içinde yazı tam görünsün */
+    .js-parca-durumu {
+        max-width: 220px !important; /* okunabilirlik için büyüttük */
+        min-width: 200px;
+        white-space: normal; /* satır kırılmasına izin */
+        line-height: 1.2;
+    }
+</style>
+
 <div class="container py-4">
+    @Html.AntiForgeryToken()
+
     <h2 class="mb-4 text-center">Kargosu Gelmeyen Parçalar</h2>
 
     <div class="mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
@@ -30,16 +67,19 @@
                     <th>İsteyen</th>
                     <th>Aksiyon</th>
                     <th>FSE Kullanıcı</th>
-                    <th>CMS Ticket</th>
+                    <th>Parça Durumu</th>
                     <th>Tarih/Saat</th>
                     <th class="no-export">Maliyet</th>
                     <th class="no-export">Geldi Mi?</th>
                     <th class="no-export">İşlemler</th>
                 </tr>
             </thead>
+
             <tbody>
                 @foreach (var istek in Model)
                 {
+                    var currentVal = istek.ParcaDurumu.ToString();
+
                     <tr data-aciklama="@istek.Aciklama">
                         <td class="d-none select-mode-col">
                             <input type="checkbox" class="row-check form-check-input" />
@@ -52,14 +92,41 @@
                         <td>@istek.IsteyenKullaniciAdi</td>
                         <td>@istek.AksiyonTanimi</td>
                         <td>@istek.FseKullaniciAdi</td>
-                        <td>@istek.CmsTicketNo</td>
-                        <td>@istek.TarihSaat</td>
-                        <td class="no-export">@istek.Cost $</td>
-                        <td class="no-export">
-                            <input type="checkbox" class="geldigeldiCheckbox form-check-input" data-id="@istek.IstekId" @(istek.GeldiMi ? "checked" : "") />
+
+                        <!-- ✅ Sadece Dropdown -->
+                        <td>
+                            <select class="form-select form-select-sm js-parca-durumu"
+                                    data-id="@istek.IstekId"
+                                    data-prev="@currentVal"
+                                    style="margin: 0 auto;">
+                                <option value="@ParcaDurumu.OnayBekliyor" selected="@(istek.ParcaDurumu == ParcaDurumu.OnayBekliyor)">
+                                    Onay Bekliyor
+                                </option>
+                                <option value="@ParcaDurumu.Onaylandi" selected="@(istek.ParcaDurumu == ParcaDurumu.Onaylandi)">
+                                    Onaylandı
+                                </option>
+                                <option value="@ParcaDurumu.YurtDisi" selected="@(istek.ParcaDurumu == ParcaDurumu.YurtDisi)">
+                                    Yurt Dışı
+                                </option>
+                            </select>
+
+                            <div class="small text-muted d-none js-durum-saving" data-id="@istek.IstekId">Kaydediliyor...</div>
                         </td>
+
+                        <td>@istek.TarihSaat</td>
+
+                        <td class="no-export">@istek.Cost $</td>
+
                         <td class="no-export">
-                            <a href="#" class="btn btn-sm btn-danger"
+                            <input type="checkbox"
+                                   class="geldigeldiCheckbox form-check-input"
+                                   data-id="@istek.IstekId"
+                                   @(istek.GeldiMi ? "checked" : "") />
+                        </td>
+
+                        <td class="no-export">
+                            <a href="#"
+                               class="btn btn-sm btn-danger"
                                data-bs-toggle="modal"
                                data-bs-target="#deleteModal"
                                data-id="@istek.IstekId"
@@ -68,9 +135,11 @@
                     </tr>
                 }
             </tbody>
+
         </table>
     </div>
 </div>
+
 <!-- Silme Onayı Modal -->
 <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -92,16 +161,21 @@
         </div>
     </div>
 </div>
+
 <!-- Geldi Mi Modal -->
 <div class="modal fade" id="parcaGeldiModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
         <div class="modal-content">
-            <form id="geldiMiForm" method="post" action="@Url.Action("UpdateParcaGeldi")">
+            <form id="geldiMiForm" method="post" action="@Url.Action("UpdateParcaGeldi", "Home")">
+                @Html.AntiForgeryToken()
+
                 <input type="hidden" id="IstekId" name="id" />
+
                 <div class="modal-header">
                     <h5 class="modal-title">Parça Geldi Bilgisi</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
                 </div>
+
                 <div class="modal-body">
                     <div class="row">
                         <div class="col-6 mb-3">
@@ -133,6 +207,7 @@
                         </select>
                     </div>
                 </div>
+
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
                     <button type="submit" class="btn btn-primary">Kaydet</button>
@@ -141,20 +216,120 @@
         </div>
     </div>
 </div>
+
 @section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
 
     <script>
         document.addEventListener("DOMContentLoaded", () => {
+
+            // ✅ DataTables
+            try {
+                $('#istekTable').DataTable({
+                    pageLength: 25,
+                    lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, "Tümü"]],
+                    order: [],
+                    language: { url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/tr.json" }
+                });
+            } catch (e) {
+                console.error("DataTables init error:", e);
+            }
+
+            // ✅ AntiForgery token (AJAX için)
+            const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+
+            function applyDurumClass(selectEl, val) {
+                selectEl.classList.remove("durum-onaybekliyor", "durum-onaylandi", "durum-yurtdisi");
+                switch (val) {
+                    case "OnayBekliyor":
+                        selectEl.classList.add("durum-onaybekliyor"); break;
+                    case "Onaylandi":
+                        selectEl.classList.add("durum-onaylandi"); break;
+                    case "YurtDisi":
+                        selectEl.classList.add("durum-yurtdisi"); break;
+                }
+            }
+
+            // ✅ İlk yüklemede renklendir
+            document.querySelectorAll(".js-parca-durumu").forEach(sel => {
+                applyDurumClass(sel, sel.value);
+            });
+
+            // ✅ Parça Durumu değişince kaydet (DataTables redraw için event delegation)
+            $('#istekTable').on('change', '.js-parca-durumu', async function () {
+                const id = this.dataset.id;
+                const val = this.value;
+                const prev = this.dataset.prev;
+
+                const saving = document.querySelector(`.js-durum-saving[data-id="${id}"]`);
+                saving?.classList.remove("d-none");
+
+                applyDurumClass(this, val);
+
+                try {
+                    const form = new URLSearchParams();
+                    form.append("id", id);
+                    form.append("parcaDurumu", val);
+
+                    const res = await fetch("@Url.Action("UpdateParcaDurumu", "Home")", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+                            "RequestVerificationToken": token
+                        },
+                        body: form.toString()
+                    });
+
+                    const json = await res.json();
+                    if (!json?.success) {
+                        this.value = prev;
+                        applyDurumClass(this, prev);
+                        alert(json?.message || "Parça durumu güncellenemedi.");
+                        return;
+                    }
+
+                    this.dataset.prev = val;
+                } catch (e) {
+                    console.error(e);
+                    this.value = prev;
+                    applyDurumClass(this, prev);
+                    alert("Parça durumu güncellenemedi.");
+                } finally {
+                    saving?.classList.add("d-none");
+                }
+            });
+
+            // ✅ GeldiMi checkbox
+                    // ✅ GeldiMi checkbox
+            let lastGeldiCheckbox = null;
+
             document.querySelectorAll(".geldigeldiCheckbox").forEach(chk => {
                 chk.addEventListener("change", function () {
+                    lastGeldiCheckbox = this;
                     document.getElementById("IstekId").value = this.dataset.id;
+
                     new bootstrap.Modal(document.getElementById("parcaGeldiModal")).show();
                 });
             });
 
+            // Modal kapanırsa ve form submit edilmediyse checkbox eski haline dönsün
+            document.getElementById("parcaGeldiModal").addEventListener("hidden.bs.modal", () => {
+                // Eğer kullanıcı modalı kapattıysa checkbox işaretli kalmasın
+                // (submit olunca zaten sayfa reload olacak)
+                if (lastGeldiCheckbox) {
+                    lastGeldiCheckbox.checked = false;
+                    lastGeldiCheckbox = null;
+                }
+            });
+
+            // ✅ Seç modu
             const secModuBtn = document.getElementById("secModuBtn");
             const exportButtons = document.getElementById("exportButtons");
 
@@ -171,6 +346,7 @@
                 return [...row.children].filter(td => !td.classList.contains("no-export"));
             }
 
+            // ✅ Excel export
             document.getElementById("exportExcel").addEventListener("click", () => {
                 const wb = XLSX.utils.book_new();
                 const headers = [...document.querySelectorAll("thead tr th")]
@@ -187,6 +363,7 @@
                 XLSX.writeFile(wb, "istekler.xlsx");
             });
 
+            // ✅ PDF export
             document.getElementById("exportPDF").addEventListener("click", () => {
                 html2canvas(document.querySelector("#istekTable")).then(canvas => {
                     const pdf = new jspdf.jsPDF();
@@ -196,6 +373,7 @@
                 });
             });
 
+            // ✅ PNG export
             document.getElementById("exportPNG").addEventListener("click", () => {
                 html2canvas(document.querySelector("#istekTable")).then(canvas => {
                     const link = document.createElement("a");
@@ -205,6 +383,7 @@
                 });
             });
 
+            // ✅ HTML kopyala (MAIL) — Parça Durumu sütunu hariç
             document.getElementById("copyTableHTML").addEventListener("click", () => {
                 const rows = getSelectedRows();
                 if (rows.length === 0) {
@@ -212,17 +391,39 @@
                     return;
                 }
 
-                const headers = [...document.querySelectorAll("thead tr th")]
-                    .filter(th => !th.classList.contains("no-export"))
-                    .slice(1)
+                const PARCA_DURUMU_TH_TEXT = "Parça Durumu";
+
+                // Header indexlerini bul (no-export olmayanlar içinde)
+                const ths = [...document.querySelectorAll("#istekTable thead tr th")]
+                    .filter(th => !th.classList.contains("no-export"));
+
+                // select checkbox kolonu dahil geliyor, sen zaten slice(1) yapıyordun
+                const visibleThs = ths.slice(1);
+
+                // "Parça Durumu" kolonunun indexi (görünür kolonlar içinde)
+                const parcaDurumuIdx = visibleThs.findIndex(th => th.innerText.trim() === PARCA_DURUMU_TH_TEXT);
+
+                // headers: Parça Durumu hariç
+                const headers = visibleThs
+                    .filter((_, idx) => idx !== parcaDurumuIdx)
                     .map(th => th.innerText);
 
                 let html = `<table border="1" cellpadding="5" style="border-collapse: collapse; font-family: Arial; font-size: 14px;">`;
                 html += `<tr style="background-color:#cce6ff;">${headers.map(th => `<th>${th}</th>`).join("")}</tr>`;
+
                 rows.forEach(tr => {
-                    const cells = getExportableColumns(tr).slice(1);
-                    html += `<tr>${cells.map(td => `<td>${td.innerText}</td>`).join("")}</tr>`;
+                    // no-export olmayan td'ler
+                    const tds = [...tr.children].filter(td => !td.classList.contains("no-export"));
+
+                    // select checkbox td'si dahil, yine slice(1)
+                    const visibleTds = tds.slice(1);
+
+                    // Parça Durumu td'sini çıkar
+                    const filtered = visibleTds.filter((_, idx) => idx !== parcaDurumuIdx);
+
+                    html += `<tr>${filtered.map(td => `<td>${td.innerText}</td>`).join("")}</tr>`;
                 });
+
                 html += `</table>`;
 
                 const aciklamalar = rows.map(r => r.dataset.aciklama).filter(x => x && x.trim() !== "");
@@ -243,7 +444,9 @@
             });
         });
     </script>
+
     <script>
+        // ✅ Silme modal
         const deleteModal = document.getElementById('deleteModal');
         deleteModal.addEventListener('show.bs.modal', event => {
             const button = event.relatedTarget;

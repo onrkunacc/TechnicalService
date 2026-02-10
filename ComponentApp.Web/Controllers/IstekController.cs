@@ -77,7 +77,20 @@ namespace ComponentApp.Web.Controllers
                 {
                     Value = f.Id.ToString(),
                     Text = f.AdSoyad
-                }).ToList()
+                }).ToList(),
+                ParcaDurumlari = Enum.GetValues(typeof(ParcaDurumu))
+                    .Cast<ParcaDurumu>()
+                    .Select(d => new SelectListItem
+                    {
+                        Value = ((int)d).ToString(),
+                        Text = d switch
+                        {
+                            ParcaDurumu.OnayBekliyor => "Onay Bekliyor",
+                            ParcaDurumu.Onaylandi => "Onaylandı",
+                            ParcaDurumu.YurtDisi => "Yurt Dışı",
+                            _ => d.ToString()
+                        }
+                    }).ToList()
             };
 
             return View(model);
@@ -110,6 +123,7 @@ namespace ComponentApp.Web.Controllers
                 Adet = model.Adet,
                 Aciklama = model.Aciklama,
                 CmsTicketNo = model.CmsTicketNo,
+                ParcaDurumu = model.ParcaDurumu,
                 FseKullaniciId = model.FseKullaniciId,
                 Cost = model.Cost,
                 IsteyenKullaniciId = model.IsteyenKullaniciId,
@@ -171,6 +185,20 @@ namespace ComponentApp.Web.Controllers
                     Value = f.Id.ToString(),
                     Text = f.AdSoyad
                 }).ToList();
+
+            model.ParcaDurumlari = Enum.GetValues(typeof(ParcaDurumu))
+                   .Cast<ParcaDurumu>()
+                   .Select(d => new SelectListItem
+                   {
+                       Value = ((int)d).ToString(),
+                       Text = d switch
+                       {
+                           ParcaDurumu.OnayBekliyor => "Onay Bekliyor",
+                           ParcaDurumu.Onaylandi => "Onaylandı",
+                           ParcaDurumu.YurtDisi => "Yurt Dışı",
+                           _ => d.ToString()
+                       }
+                   }).ToList();
         }
 
         [HttpGet]

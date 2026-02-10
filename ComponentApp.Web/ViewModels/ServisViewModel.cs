@@ -36,6 +36,7 @@ namespace ComponentApp.Web.ViewModels
         public DateTime? CozumTarihi { get; set; }
         public int? CalismaDakika { get; set; }
         public int? SeyahatDakika { get; set; }
+        public int? PersonelId { get; set; }   // ✅ dropdown
 
         // 🔹 Gösterim adları
         public string? KurumAdi { get; set; }

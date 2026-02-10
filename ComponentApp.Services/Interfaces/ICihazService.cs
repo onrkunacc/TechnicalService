@@ -15,6 +15,30 @@ namespace ComponentApp.Services.Interfaces
         void UpdateCihaz(Cihaz Cihaz);  
         void DeleteCihaz(int id);
         IEnumerable<(int Id, string Text)> GetCihazSelectItemsByHastane(int hastaneId);
+        Task<List<CihazIndexRow>> GetCihazIndexRowsAsync(CancellationToken ct = default);
 
+    }
+    public sealed class CihazIndexRow
+    {
+        public int CihazId { get; set; }
+        public string CihazAdi { get; set; } = "";
+        public string SeriNo { get; set; } = "";
+        public string? Konum { get; set; }
+        public string? Durum { get; set; }
+        public int? HastaneId { get; set; }
+        public string HastaneAdi { get; set; } = "Bilinmiyor";
+
+        public string? Employment { get; set; }
+        public string? ModuleType { get; set; }
+        public DateTime? InstallDate { get; set; }
+        public DateTime? ImportDate { get; set; }
+        public bool IsRefurb { get; set; }
+        public string? City { get; set; }
+
+        public int? ProductionAgeYears { get; set; }
+        public int? ImportAgeYears { get; set; }
+
+        public DateTime? LastServiceDate { get; set; }
+        public string? AktifIslem { get; set; }
     }
 }

@@ -1,0 +1,187 @@
+﻿@model ComponentApp.Web.ViewModels.YardimciBirimServisListVm
+@{
+    ViewData["Title"] = "Yardımcı Birim Servisleri";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var rol = Context.Session.GetString("Rol");
+}
+
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" />
+
+<div class="container py-4">
+    @Html.AntiForgeryToken()
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold text-primary">🧩 Yardımcı Birim Servisleri</h4>
+        <button class="btn btn-success btn-sm" id="btnNew">➕ Yeni Servis</button>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header fw-bold">📂 Devam Eden</div>
+                <div class="card-body table-responsive">
+                    <table class="table table-striped table-bordered align-middle text-center" id="tblActive">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Form No</th>
+                                <th>Kurum</th>
+                                <th>Yardımcı Birim</th>
+                                <th>Problem</th>
+                                <th>Durum</th>
+                                <th>Personel</th>
+                                <th>Açan</th>
+                                <th>Çağrı</th>
+                                <th>Kayıt</th>
+                                <th>İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var s in Model.Active)
+                            {
+                                <tr>
+                                    <td>@(s.FormNo ?? "-")</td>
+                                    <td>@(s.Kurum?.HastaneAdi ?? "-")</td>
+                                    <td>@(s.YardimciBirim?.BirimAdi ?? "-")</td>
+                                    <td>@(!string.IsNullOrWhiteSpace(s.Problem) ? s.Problem : "-")</td>
+                                    <td>@(s.Durum?.Ad ?? "-")</td>
+                                    <td>@(s.Personel != null ? $"{s.Personel.Isim} {s.Personel.Soyisim}" : "-")</td>
+                                    <td>@(s.KaydiYapan != null ? $"{s.KaydiYapan.Isim} {s.KaydiYapan.Soyisim}" : "-")</td>
+                                    <td>@(s.CagriAlinmaTarih?.ToString("dd.MM.yyyy HH:mm") ?? "-")</td>
+                                    <td>@(s.KayitTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                                    <td class="text-nowrap">
+                                        <button class="btn btn-sm btn-info text-white detay-btn" data-id="@s.Id" title="Detay">🔍</button>
+
+                                        @* ✅ NEW: Edit *@
+                                        <button class="btn btn-sm btn-warning edit-btn" data-id="@s.Id" title="Düzenle">✏️</button>
+
+                                        <button class="btn btn-sm btn-outline-danger close-btn" data-id="@s.Id" title="Kapat">Kapat</button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header fw-bold">✅ Kapanmış</div>
+                <div class="card-body table-responsive">
+                    <table class="table table-bordered table-hover align-middle text-center" id="tblClosed">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Form No</th>
+                                <th>Kurum</th>
+                                <th>Yardımcı Birim</th>
+                                <th>Problem</th>
+                                <th>Açan</th>
+                                <th>Kapanma</th>
+                                <th>Detay</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var s in Model.Closed)
+                            {
+                                <tr>
+                                    <td>@(s.FormNo ?? "-")</td>
+                                    <td>@(s.Kurum?.HastaneAdi ?? "-")</td>
+                                    <td>@(s.YardimciBirim?.BirimAdi ?? "-")</td>
+                                    <td>@(!string.IsNullOrWhiteSpace(s.Problem) ? s.Problem : "-")</td>
+                                    <td>@(s.KaydiYapan != null ? $"{s.KaydiYapan.Isim} {s.KaydiYapan.Soyisim}" : "-")</td>
+                                    <td>@(s.KapanmaTarih?.ToString("dd.MM.yyyy") ?? "-")</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-info text-white detay-btn" data-id="@s.Id" title="Detay">🔍</button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div id="modalContainer"></div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        $(function () {
+            const trLang = { url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/tr.json" };
+            const dtOpts = {
+                pageLength: 25,
+                lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, "Tümü"]],
+                language: trLang,
+                order: [],
+                deferRender: true
+            };
+
+            $('#tblActive').DataTable(dtOpts);
+            $('#tblClosed').DataTable(dtOpts);
+
+            $('#btnNew').on('click', function () {
+                $.get('/YardimciBirimServis/Create', function (html) {
+                    $('#modalContainer').html(html);
+                    new bootstrap.Modal(document.getElementById('ybServisCreateModal')).show();
+                });
+            });
+
+            $(document).on('click', '.detay-btn', function () {
+                const id = $(this).data('id');
+                $.get('/YardimciBirimServis/Details', { id }, function (html) {
+                    $('#modalContainer').html(html);
+                    new bootstrap.Modal(document.getElementById('ybServisDetailsModal')).show();
+                });
+            });
+
+            // ✅ NEW: Edit modal
+            $(document).on('click', '.edit-btn', function () {
+                const id = $(this).data('id');
+                $.get('/YardimciBirimServis/Edit', { id }, function (html) {
+                    $('#modalContainer').html(html);
+                    new bootstrap.Modal(document.getElementById('ybServisEditModal')).show();
+                }).fail(function (xhr) {
+                    Swal.fire('Hata', xhr.responseText || ('Sunucu hatası: ' + xhr.status), 'error');
+                });
+            });
+
+            $(document).on('click', '.close-btn', function () {
+                const id = $(this).data('id');
+                const token = $('input[name="__RequestVerificationToken"]').first().val();
+
+                Swal.fire({
+                    title: 'Servis kapatılsın mı?',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Kapat',
+                    cancelButtonText: 'Vazgeç'
+                }).then(r => {
+                    if (!r.isConfirmed) return;
+
+                    $.ajax({
+                        type: "POST",
+                        url: '/YardimciBirimServis/QuickClose',
+                        data: { id },
+                        headers: token ? { 'RequestVerificationToken': token } : {},
+                        success: function (res) {
+                            if (res?.success) location.reload();
+                            else Swal.fire('Hata', res?.message ?? 'Kapatılamadı', 'error');
+                        },
+                        error: function (xhr) {
+                            Swal.fire('Hata', 'Sunucu hatası: ' + xhr.status, 'error');
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+}

@@ -1,4 +1,5 @@
-﻿using ComponentApp.Data.Models;
+﻿// File: ComponentApp.Web/Controllers/CihazController.cs
+using ComponentApp.Data.Models;
 using ComponentApp.Services.Interfaces;
 using ComponentApp.Web.Filters;
 using ComponentApp.Web.ViewModels;
@@ -13,30 +14,44 @@ namespace ComponentApp.Web.Controllers
         private readonly IHastaneService _hastaneService;
         private readonly ILogger<CihazController> _logger;
 
-        public CihazController(ICihazService cihazService, IHastaneService hastaneService, ILogger<CihazController> logger)
+        public CihazController(
+            ICihazService cihazService,
+            IHastaneService hastaneService,
+            ILogger<CihazController> logger)
         {
             _cihazService = cihazService;
             _hastaneService = hastaneService;
             _logger = logger;
         }
 
-        // Cihaz Listesi
-        public IActionResult Index()
+        public async Task<IActionResult> Index(CancellationToken ct)
         {
             try
             {
-                var cihazlar = _cihazService.GetAllCihazlar();
+                var rows = await _cihazService.GetCihazIndexRowsAsync(ct);
 
-                var viewModels = cihazlar.Select(c => new CihazViewModel
+                var viewModels = rows.Select(c => new CihazViewModel
                 {
                     CihazId = c.CihazId,
                     CihazAdi = c.CihazAdi,
                     SeriNo = c.SeriNo,
                     Konum = c.Konum,
                     Durum = c.Durum,
-                    HastaneAdi = c.Hastane?.HastaneAdi ?? "Bilinmiyor",
-                    SonBakimTarihi = c.SonBakimTarihi,
-                    AktifIslem = c.AktifIslem
+                    HastaneId = c.HastaneId,
+                    HastaneAdi = c.HastaneAdi,
+                    AktifIslem = c.AktifIslem,
+
+                    Employment = c.Employment,
+                    ModuleType = c.ModuleType,
+                    InstallDate = c.InstallDate,
+                    ImportDate = c.ImportDate,
+                    IsRefurb = c.IsRefurb,
+                    City = c.City,
+                    ProductionAgeYears = c.ProductionAgeYears,
+                    ImportAgeYears = c.ImportAgeYears,
+
+                    // ✅ artık servis'ten geliyor
+                    SonBakimTarihi = c.LastServiceDate
                 }).ToList();
 
                 return View(viewModels);
@@ -49,7 +64,6 @@ namespace ComponentApp.Web.Controllers
             }
         }
 
-        // Yeni Cihaz Ekleme Modal (GET)
         [HttpGet]
         [RoleCheck("admin")]
         public IActionResult Create()
@@ -58,12 +72,14 @@ namespace ComponentApp.Web.Controllers
             {
                 var model = new CihazViewModel
                 {
+                    Durum = "Aktif",
                     Hastaneler = _hastaneService.GetAllHastaneler()
                         .Select(h => new SelectListItem
                         {
                             Value = h.HastaneId.ToString(),
                             Text = h.HastaneAdi
-                        }).ToList()
+                        })
+                        .ToList()
                 };
 
                 return PartialView("_CreateCihazModal", model);
@@ -75,7 +91,6 @@ namespace ComponentApp.Web.Controllers
             }
         }
 
-        // Yeni Cihaz Ekleme Modal (POST)
         [HttpPost]
         [RoleCheck("admin")]
         [ValidateAntiForgeryToken]
@@ -83,11 +98,7 @@ namespace ComponentApp.Web.Controllers
         {
             if (!ModelState.IsValid)
             {
-                return Json(new
-                {
-                    success = false,
-                    message = "Lütfen gerekli alanları doldurunuz."
-                });
+                return Json(new { success = false, message = "Lütfen gerekli alanları doldurunuz." });
             }
 
             try
@@ -98,30 +109,32 @@ namespace ComponentApp.Web.Controllers
                     SeriNo = model.SeriNo,
                     HastaneId = model.HastaneId,
                     Konum = model.Konum,
-                    Durum = string.IsNullOrEmpty(model.Durum) ? "Aktif" : model.Durum,
+                    Durum = string.IsNullOrWhiteSpace(model.Durum) ? "Aktif" : model.Durum,
+
+                    Employment = model.Employment,
+                    ModuleType = model.ModuleType,
+                    InstallDate = model.InstallDate,
+                    ManufactureDate = model.ManufactureDate,
+                    ImportDate = model.ImportDate,
+                    IsRefurb = model.IsRefurb,
+                    City = model.City,
+
                     AktifIslem = "Kayıt",
                     KayitTarihi = DateTime.Now
                 };
 
                 _cihazService.AddCihaz(cihaz);
 
-                return Json(new
-                {
-                    success = true,
-                    message = "Cihaz başarıyla kaydedildi."
-                });
+                return Json(new { success = true, message = "Cihaz başarıyla kaydedildi." });
             }
             catch (Exception ex)
             {
-                return Json(new
-                {
-                    success = false,
-                    message = "Kayıt sırasında hata oluştu: " + ex.Message
-                });
+                _logger.LogError(ex, "Cihaz ekleme sırasında hata oluştu.");
+                return Json(new { success = false, message = "Kayıt sırasında hata oluştu: " + ex.Message });
             }
         }
 
-        // Cihaz Düzenleme Modal (GET)
+        // ✅ FIX: Edit(GET) artık tüm alanları dolduruyor
         [HttpGet]
         [RoleCheck("admin")]
         public IActionResult Edit(int id)
@@ -141,26 +154,39 @@ namespace ComponentApp.Web.Controllers
                     Durum = cihaz.Durum,
                     HastaneId = cihaz.HastaneId,
                     AktifIslem = cihaz.AktifIslem,
+
+                    Employment = cihaz.Employment,
+                    ModuleType = cihaz.ModuleType,
+                    InstallDate = cihaz.InstallDate,
+                    ManufactureDate = cihaz.ManufactureDate,
+                    ImportDate = cihaz.ImportDate,
+                    IsRefurb = cihaz.IsRefurb,
+                    City = cihaz.City,
+                    ProductionAgeYears = cihaz.ProductionAgeYears,
+                    ImportAgeYears = cihaz.ImportAgeYears,
+
                     Hastaneler = _hastaneService.GetAllHastaneler()
                         .Select(h => new SelectListItem
                         {
                             Value = h.HastaneId.ToString(),
-                            Text = h.HastaneAdi
-                        }).ToList()
+                            Text = h.HastaneAdi,
+                            Selected = cihaz.HastaneId.HasValue && h.HastaneId == cihaz.HastaneId.Value
+                        })
+                        .ToList()
                 };
 
                 return PartialView("_EditCihazModal", model);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, $"Cihaz düzenleme formu yüklenemedi. Id: {id}");
+                _logger.LogError(ex, "Cihaz düzenleme formu yüklenemedi. Id: {Id}", id);
                 return StatusCode(500, "Form yüklenemedi.");
             }
         }
 
-        // Cihaz Düzenleme Modal (POST)
         [HttpPost]
         [RoleCheck("admin")]
+        [ValidateAntiForgeryToken]
         public IActionResult Edit(CihazViewModel model)
         {
             if (!ModelState.IsValid)
@@ -177,22 +203,32 @@ namespace ComponentApp.Web.Controllers
                 cihaz.Konum = model.Konum;
                 cihaz.Durum = model.Durum;
                 cihaz.HastaneId = model.HastaneId;
+
+                cihaz.Employment = model.Employment;
+                cihaz.ModuleType = model.ModuleType;
+                cihaz.InstallDate = model.InstallDate;
+                cihaz.ManufactureDate = model.ManufactureDate;
+                cihaz.ImportDate = model.ImportDate;
+                cihaz.IsRefurb = model.IsRefurb;
+                cihaz.City = model.City;
+
                 cihaz.GuncellemeTarihi = DateTime.Now;
                 cihaz.AktifIslem = "Bilgiler güncellendi";
 
                 _cihazService.UpdateCihaz(cihaz);
+
                 return Json(new { success = true, message = "Cihaz başarıyla güncellendi." });
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, $"Cihaz güncellenirken hata oluştu. Id: {model.CihazId}");
+                _logger.LogError(ex, "Cihaz güncellenirken hata oluştu. Id: {Id}", model.CihazId);
                 return Json(new { success = false, message = "Güncelleme başarısız." });
             }
         }
 
-        // Cihaz Silme Modal
         [HttpPost]
         [RoleCheck("admin")]
+        [ValidateAntiForgeryToken]
         public IActionResult Delete(int id)
         {
             try
@@ -202,12 +238,11 @@ namespace ComponentApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, $"Cihaz silinirken hata oluştu. Id: {id}");
+                _logger.LogError(ex, "Cihaz silinirken hata oluştu. Id: {Id}", id);
                 return Json(new { success = false, message = "Cihaz silinemedi." });
             }
         }
 
-        // Cihaz Detay Modal
         [HttpGet]
         public IActionResult Details(int id)
         {
@@ -224,16 +259,27 @@ namespace ComponentApp.Web.Controllers
                     SeriNo = cihaz.SeriNo,
                     Konum = cihaz.Konum,
                     Durum = cihaz.Durum,
-                    AktifIslem = cihaz.AktifIslem,
+                    HastaneId = cihaz.HastaneId,
+                    HastaneAdi = cihaz.Hastane?.HastaneAdi ?? "Bilinmiyor",
                     SonBakimTarihi = cihaz.SonBakimTarihi,
-                    HastaneAdi = cihaz.Hastane?.HastaneAdi ?? "Bilinmiyor"
+                    AktifIslem = cihaz.AktifIslem,
+
+                    Employment = cihaz.Employment,
+                    ModuleType = cihaz.ModuleType,
+                    InstallDate = cihaz.InstallDate,
+                    ManufactureDate = cihaz.ManufactureDate,
+                    ImportDate = cihaz.ImportDate,
+                    IsRefurb = cihaz.IsRefurb,
+                    City = cihaz.City,
+                    ProductionAgeYears = cihaz.ProductionAgeYears,
+                    ImportAgeYears = cihaz.ImportAgeYears
                 };
 
                 return PartialView("_CihazDetailsModal", model);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, $"Cihaz detayları yüklenirken hata oluştu. Id: {id}");
+                _logger.LogError(ex, "Cihaz detayları yüklenirken hata oluştu. Id: {Id}", id);
                 return StatusCode(500, "Detay yüklenemedi.");
             }
         }

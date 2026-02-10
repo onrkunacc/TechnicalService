@@ -95,7 +95,7 @@
 <body>
     <nav class="navbar navbar-expand-lg navbar-custom navbar-dark sticky-top py-2">
         <div class="container-fluid">
-            <a class="navbar-brand d-flex align-items-center" href="~/Home/Index" aria-label="Anasayfa">
+            <a class="navbar-brand d-flex align-items-center" href="~/Dashboard/Index" aria-label="Anasayfa">
                 <img src="~/mazer-1.0.0/dist/assets/images/logo/logo_icon.png" alt="Logo" width="30" class="me-2" />
             </a>
 
@@ -116,7 +116,6 @@
                             <li><a class="dropdown-item" href="~/Servis/Create">Servis Oluştur</a></li>
                         </ul>
                     </li>
-
                     <li class="nav-item dropdown">
                         <button class="nav-link dropdown-toggle btn btn-link px-0 text-decoration-none" id="menuParcaDropdown"
                                 data-bs-toggle="dropdown" aria-expanded="false" type="button">
@@ -124,6 +123,7 @@
                         </button>
                         <ul class="dropdown-menu" aria-labelledby="menuParcaDropdown">
                             <li><a class="dropdown-item" href="~/Istek/Create">Parça İstek</a></li>
+                            <li><a class="dropdown-item" href="~/Home/Index">Kargosu Gelmeyen Parçalar</a></li>
                             <li><a class="dropdown-item" href="~/GecmisIstek/Index">Geçmiş İstekler</a></li>
                             <li><a class="dropdown-item" href="~/Parca/Index">Parça Listesi</a></li>
                         </ul>
@@ -146,6 +146,7 @@
                         </button>
                         <ul class="dropdown-menu" aria-labelledby="yardimciBirimDropdown">
                             <li><a class="dropdown-item" href="~/YardimciBirim/Index">Yardımcı Birim Listesi</a></li>
+                            <li><a class="dropdown-item" href="~/YardimciBirimServis/Index">Yardımcı Birim Servis Formu</a></li>
                         </ul>
                     </li>
 
@@ -201,7 +202,7 @@
     </main>
 
     <footer class="text-center py-3 mt-5 border-top">
-        <p class="mb-0 small">&copy; 2025 ÖZ-EM Tıbbi Cihazlar</p>
+        <p class="mb-0 small">&copy; 2025 ÖZEM </p>
     </footer>
 
     <script src="~/mazer-1.0.0/dist/assets/js/bootstrap.bundle.min.js"></script>
@@ -211,7 +212,7 @@
         (function () {
           if (!window.bootstrap) return;
 
-          // Dropdown güvenli init
+          
           document.querySelectorAll('.dropdown-toggle').forEach(function (el) {
             try {
               const inst = bootstrap.Dropdown.getInstance(el);
@@ -220,7 +221,7 @@
             } catch (e) { console.error('[NAV] dropdown init', e); }
           });
 
-          // DEBUG OFF by default; ihtiyaçta konsoldan NAV_UNBLOCK()
+          
           function unblock() {
             const pts = [[20, 10], [200, 10], [400, 10], [600, 10]];
             pts.forEach(([x, y]) => {

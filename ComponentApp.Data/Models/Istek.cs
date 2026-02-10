@@ -58,6 +58,9 @@ namespace ComponentApp.Data.Models
         public int? FseKullaniciId { get; set; }  
 
         [ForeignKey(nameof(FseKullaniciId))]
-        public FseKullanici? FseKullanici { get; set; }  
+        public FseKullanici? FseKullanici { get; set; }
+
+        public ParcaDurumu ParcaDurumu { get; set; } = ParcaDurumu.OnayBekliyor;
+
     }
 }
