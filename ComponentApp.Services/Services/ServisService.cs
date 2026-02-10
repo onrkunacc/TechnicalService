@@ -83,7 +83,7 @@ namespace ComponentApp.Services.Services
         {
             // ✅ Create ekranında bu alanlar set edilmemişse boş kalmasın
             servis.KayitTarihi = servis.KayitTarihi ?? DateTime.Now;
-            servis.AcmaTarihi = servis.AcmaTarihi ?? DateTime.Now;   // ✅ view’de "Açma" alanı
+            servis.AcmaTarihi = servis.AcmaTarihi ?? DateTime.Now;   
             servis.KapandiMi = false;
 
             servis.Islem = string.IsNullOrWhiteSpace(servis.Islem) ? "Açıldı" : servis.Islem;
@@ -93,7 +93,7 @@ namespace ComponentApp.Services.Services
             _context.SaveChanges();
 
             // FormNo üretimi
-            servis.FormNo = $"SRV-{servis.KayitTarihi:yyyyMMdd}-K{servis.KurumId}-S{servis.Id:D6}";
+            servis.FormNo = $"OZEM-{servis.KayitTarihi:yyyyMMdd}-S{servis.Id:D6}";
             _context.SaveChanges();
         }
 

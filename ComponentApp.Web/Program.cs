@@ -37,6 +37,7 @@ builder.Services.AddScoped<IYardimciBirimService, YardimciBirimService>();
 builder.Services.AddScoped<IPdfService, PdfService>();
 builder.Services.AddScoped<IIsTakvimService, IsTakvimService>();
 builder.Services.AddScoped<IYardimciBirimServisService, YardimciBirimServisService>();
+builder.Services.AddScoped<IRaporPdfService, RaporPdfService>();
 
 builder.Services.AddDistributedMemoryCache();
 

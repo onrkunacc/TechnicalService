@@ -1,0 +1,259 @@
+﻿@model ComponentApp.Web.ViewModels.RaporViewModel
+@{
+    ViewData["Title"] = "Raporlama";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h4 class="text-primary fw-bold mb-0">Raporlama</h4>
+            <div class="text-muted small">Kayıt tarihine göre gelişmiş servis analizleri</div>
+        </div>
+
+        <a class="btn btn-outline-danger"
+           href="@Url.Action("Pdf","Rapor", new {
+                Baslangic = Model.Baslangic,
+                Bitis = Model.Bitis,
+                KurumId = Model.KurumId,
+                CihazId = Model.CihazId,
+                PersonelId = Model.PersonelId,
+                CagriNedeniId = Model.CagriNedeniId,
+                ProblemAciklamaId = Model.ProblemAciklamaId,
+                DurumId = Model.DurumId
+           })" target="_blank" rel="noopener">
+            <i class="bi bi-file-earmark-pdf"></i> PDF Al
+        </a>
+    </div>
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-body">
+            <form method="get" action="@Url.Action("Index","Rapor")">
+                <div class="row g-2">
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">Başlangıç</label>
+                        <input type="date" class="form-control" name="Baslangic" value="@(Model.Baslangic?.ToString("yyyy-MM-dd"))" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">Bitiş</label>
+                        <input type="date" class="form-control" name="Bitis" value="@(Model.Bitis?.ToString("yyyy-MM-dd"))" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">Kurum</label>
+                        <select class="form-select" name="KurumId">
+                            <option value="">Tümü</option>
+                            @foreach (var x in Model.Hastaneler)
+                            {
+                                <option value="@x.Value" selected="@(Model.KurumId?.ToString()==x.Value)">@x.Text</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">Cihaz</label>
+                        <select class="form-select" name="CihazId">
+                            <option value="">Tümü</option>
+                            @foreach (var x in Model.Cihazlar)
+                            {
+                                <option value="@x.Value" selected="@(Model.CihazId?.ToString()==x.Value)">@x.Text</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">Personel (Kaydı Yapan)</label>
+                        <select class="form-select" name="PersonelId">
+                            <option value="">Tümü</option>
+                            @foreach (var x in Model.Personeller)
+                            {
+                                <option value="@x.Value" selected="@(Model.PersonelId?.ToString()==x.Value)">@x.Text</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">Çağrı Nedeni</label>
+                        <select class="form-select" name="CagriNedeniId">
+                            <option value="">Tümü</option>
+                            @foreach (var x in Model.CagriNedenleri)
+                            {
+                                <option value="@x.Value" selected="@(Model.CagriNedeniId?.ToString()==x.Value)">@x.Text</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">Problem</label>
+                        <select class="form-select" name="ProblemAciklamaId">
+                            <option value="">Tümü</option>
+                            @foreach (var x in Model.ProblemAciklamalari)
+                            {
+                                <option value="@x.Value" selected="@(Model.ProblemAciklamaId?.ToString()==x.Value)">@x.Text</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">Durum</label>
+                        <select class="form-select" name="DurumId">
+                            <option value="">Tümü</option>
+                            @foreach (var x in Model.Durumlar)
+                            {
+                                <option value="@x.Value" selected="@(Model.DurumId?.ToString()==x.Value)">@x.Text</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-12 d-flex justify-content-end gap-2 mt-2">
+                        <a class="btn btn-outline-secondary" href="@Url.Action("Index","Rapor")">Sıfırla</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-funnel"></i> Filtrele
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- KPI -->
+    <div class="row g-3 mb-3">
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">Toplam Servis</div>
+                    <div class="display-6 fw-bold">@Model.ToplamServis</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">Devam Eden</div>
+                    <div class="display-6 fw-bold">@Model.DevamEden</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">Kapanmış</div>
+                    <div class="display-6 fw-bold">@Model.Kapanmis</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header fw-bold">Personel Bazlı</div>
+                <div class="card-body">
+                    <canvas id="chPersonel"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header fw-bold">Cihaz Bazlı</div>
+                <div class="card-body">
+                    <canvas id="chCihaz"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header fw-bold">Hastane Bazlı</div>
+                <div class="card-body">
+                    <canvas id="chHastane"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header fw-bold">Problem Bazlı</div>
+                <div class="card-body">
+                    <canvas id="chProblem"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card shadow-sm mt-3">
+        <div class="card-header fw-bold">Detay (Son 200)</div>
+        <div class="card-body table-responsive">
+            <table class="table table-sm table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th>Form</th>
+                        <th>Kurum</th>
+                        <th>Cihaz</th>
+                        <th>Durum</th>
+                        <th>Çağrı</th>
+                        <th>Problem</th>
+                        <th>Personel</th>
+                        <th>Kayıt</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.Rows)
+                    {
+                        <tr>
+                            <td>@r.FormNo</td>
+                            <td>@r.Kurum</td>
+                            <td>@r.Cihaz</td>
+                            <td>@r.Durum</td>
+                            <td>@r.CagriNedeni</td>
+                            <td>@r.Problem</td>
+                            <td>@r.Personel</td>
+                            <td>@(r.KayitTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                        </tr>
+                    }
+                    @if (Model.Rows.Count == 0)
+                    {
+                        <tr><td colspan="8" class="text-muted">Kayıt bulunamadı.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    const mkBar = (id, labels, values) => {
+        const ctx = document.getElementById(id);
+        if (!ctx) return;
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{ label: 'Adet', data: values }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    };
+
+    mkBar('chPersonel', @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.PersonelLabels)),
+                     @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.PersonelValues)));
+
+    mkBar('chCihaz', @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CihazLabels)),
+                  @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CihazValues)));
+
+    mkBar('chHastane', @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.HastaneLabels)),
+                    @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.HastaneValues)));
+
+    mkBar('chProblem', @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ProblemLabels)),
+                    @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ProblemValues)));
+</script>
