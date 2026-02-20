@@ -1,0 +1,256 @@
+﻿@model ComponentApp.Web.ViewModels.ServisEditViewModel
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+<div class="modal-header">
+    <h5 class="modal-title">Servis Düzenle (@Model.FormNo)</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+</div>
+
+<form id="servisEditForm" asp-controller="Servis" asp-action="Edit" method="post">
+    @Html.AntiForgeryToken()
+
+    <div class="modal-body">
+        <input type="hidden" name="Id" value="@Model.Id" />
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Kurum</label>
+                <select name="KurumId" class="form-select" id="editKurumSelect" required>
+                    <option value="">Kurum Seçiniz</option>
+                    @foreach (var h in Model.Hastaneler)
+                    {
+                        <option value="@h.HastaneId" selected="@(h.HastaneId == Model.KurumId)">
+                            @h.HastaneAdi
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Cihaz</label>
+                <select name="CihazId" class="form-select" id="editCihazSelect">
+                    <option value="">Cihaz Seçiniz</option>
+                    @foreach (var cihaz in Model.Cihazlar ?? Enumerable.Empty<SelectListItem>())
+                    {
+                        <option value="@cihaz.Value" selected="@(cihaz.Selected)">
+                            @cihaz.Text
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Çağrı Nedeni</label>
+                <select name="CagriNedeniId" class="form-select" required>
+                    <option value="">Seçiniz</option>
+                    @foreach (var c in Model.CagriNedenleri)
+                    {
+                        <option value="@c.Id" selected="@(c.Id == Model.CagriNedeniId)">
+                            @c.Ad
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Problem Açıklaması</label>
+                <select name="ProblemAciklamaId" class="form-select" required>
+                    <option value="">Seçiniz</option>
+                    @foreach (var p in Model.ProblemAciklamalari)
+                    {
+                        <option value="@p.Id" selected="@(p.Id == Model.ProblemAciklamaId)">
+                            @p.Ad
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Durum</label>
+                <select name="DurumId" class="form-select" required>
+                    <option value="">Seçiniz</option>
+                    @foreach (var d in Model.Durumlar)
+                    {
+                        <option value="@d.Id" selected="@(d.Id == Model.DurumId)">
+                            @d.Ad
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Servis Personeli</label>
+                <select name="PersonelId" class="form-select" required>
+                    <option value="">Seçiniz</option>
+                    @foreach (var u in Model.Personeller)
+                    {
+                        <option value="@u.KullaniciId" selected="@(u.KullaniciId == Model.PersonelId)">
+                            @u.Isim @u.Soyisim
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-12">
+                <label class="form-label fw-bold">Detay</label>
+                <textarea name="Detay" class="form-control" rows="2">@Model.Detay</textarea>
+            </div>
+
+            <div class="col-12">
+                <label class="form-label fw-bold">Yapılan İşler</label>
+                <textarea name="YapilanIsler" class="form-control" rows="2">@Model.YapilanIsler</textarea>
+            </div>
+
+            <div class="col-12">
+                <label class="form-label fw-bold">Açıklama</label>
+                <textarea name="Aciklama" class="form-control" rows="2">@Model.Aciklama</textarea>
+            </div>
+        </div>
+
+        <div class="text-danger mt-2" id="editFormError" style="display:none;"></div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+        <button type="submit" class="btn btn-primary" id="btnEditSave">Kaydet</button>
+    </div>
+</form>
+
+<script>
+    (function () {
+        const kurumSel = document.getElementById("editKurumSelect");
+        const cihazSel = document.getElementById("editCihazSelect");
+        const form = document.getElementById("servisEditForm");
+        const err = document.getElementById("editFormError");
+        const btnSave = document.getElementById("btnEditSave");
+
+        function showErr(msg) {
+            if (!err) return;
+            err.style.display = "block";
+            err.textContent = msg || "İşlem başarısız.";
+        }
+
+        function clearErr() {
+            if (!err) return;
+            err.style.display = "none";
+            err.textContent = "";
+        }
+
+        async function refreshCihazlar(hastaneId) {
+            if (!cihazSel) return;
+
+            if (!hastaneId) {
+                cihazSel.innerHTML = `<option value="">Cihaz Seçiniz</option>`;
+                return;
+            }
+
+            cihazSel.disabled = true;
+            cihazSel.innerHTML = `<option value="">Yükleniyor...</option>`;
+
+            try {
+                const res = await fetch(`/Servis/GetCihazlarByHastane?hastaneId=${encodeURIComponent(hastaneId)}&_=${Date.now()}`, {
+                    headers: { "Accept": "application/json" },
+                    cache: "no-store"
+                });
+
+                if (!res.ok) throw new Error("HTTP " + res.status);
+
+                const items = await res.json();
+                cihazSel.innerHTML = `<option value="">Cihaz Seçiniz</option>`;
+
+                (items || []).forEach(i => {
+                    const opt = document.createElement("option");
+                    opt.value = i.value;
+                    opt.textContent = i.text;
+                    cihazSel.appendChild(opt);
+                });
+            } catch (e) {
+                cihazSel.innerHTML = `<option value="">Cihazlar yüklenemedi</option>`;
+            } finally {
+                cihazSel.disabled = false;
+            }
+        }
+
+        kurumSel?.addEventListener("change", (e) => {
+            clearErr();
+            refreshCihazlar(e.target.value);
+        });
+
+        form?.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            clearErr();
+
+            const fd = new FormData(form);
+
+            if (btnSave) {
+                btnSave.disabled = true;
+                btnSave.textContent = "Kaydediliyor...";
+            }
+
+            try {
+                const res = await fetch(form.action, {
+                    method: "POST",
+                    body: fd
+                });
+
+                const contentType = res.headers.get("content-type") || "";
+
+                // Eğer backend yanlışlıkla HTML dönerse (ModelState vs), modal içeriğini güncelle
+                if (contentType.includes("text/html")) {
+                    const html = await res.text();
+                    const modalContent = document.getElementById("servisModalContent");
+                    if (modalContent) modalContent.innerHTML = html;
+                    return;
+                }
+
+                const data = await res.json();
+
+                if (data?.success) {
+                    // modal kapat
+                    bootstrap.Modal.getInstance(document.getElementById("servisModal"))?.hide();
+
+                    // SweetAlert yoksa fallback
+                    if (window.Swal) {
+                        Swal.fire({
+                            title: "Güncellendi",
+                            text: data.message || "Servis güncellendi.",
+                            icon: "success",
+                            confirmButtonText: "Tamam"
+                        }).then(() => location.reload());
+                    } else {
+                        alert(data.message || "Servis güncellendi.");
+                        location.reload();
+                    }
+
+                    return;
+                }
+
+                // başarısız
+                if (window.Swal) {
+                    Swal.fire({
+                        title: "Güncellenemedi",
+                        text: data?.message || "Güncelleme başarısız.",
+                        icon: "error"
+                    });
+                } else {
+                    showErr(data?.message || "Güncelleme başarısız.");
+                }
+            } catch (ex) {
+                if (window.Swal) {
+                    Swal.fire({
+                        title: "Hata",
+                        text: "Güncelleme işlemi başarısız.",
+                        icon: "error"
+                    });
+                } else {
+                    showErr("Güncelleme işlemi başarısız.");
+                }
+            } finally {
+                if (btnSave) {
+                    btnSave.disabled = false;
+                    btnSave.textContent = "Kaydet";
+                }
+            }
+        });
+    })();
+</script>

@@ -405,5 +405,142 @@ namespace ComponentApp.Web.Controllers
             }
         }
 
+        [HttpGet]
+        public IActionResult EditModal(int id)
+        {
+            var servis = _servisService.GetById(id);
+            if (servis == null) return NotFound();
+
+            var vm = new ServisEditViewModel
+            {
+                Id = servis.Id,
+                FormNo = servis.FormNo,
+
+                KurumId = servis.KurumId,
+                CihazId = servis.CihazId,
+                CagriNedeniId = servis.CagriNedeniId,
+                ProblemAciklamaId = servis.ProblemAciklamaId,
+                DurumId = servis.DurumId,
+                PersonelId = servis.PersonelId,
+
+                Detay = servis.Detay,
+                YapilanIsler = servis.YapilanIsler,
+                Aciklama = servis.Aciklama,
+                LabPersonelAdi = servis.LabPersonelAdi,
+
+                CagriAlinmaTarih = servis.CagriAlinmaTarih,
+                CalismaBaslangic = servis.CalismaBaslangic,
+                CozumTarihi = servis.CozumTarihi,
+                CalismaDakika = servis.CalismaDakika,
+                SeyahatDakika = servis.SeyahatDakika,
+
+                Hastaneler = _hastaneService.GetAllHastaneler(),
+                CagriNedenleri = _cagriNedeniService.GetAll(),
+                ProblemAciklamalari = _problemAciklamaService.GetAll(),
+                Durumlar = _durumService.GetAll(),
+                Personeller = _kullaniciService.GetAllKullanicilar(),
+            };
+
+            // cihaz selectlist (kuruma göre)
+            var cihazQuery = _cihazService.GetAllCihazlar().AsQueryable();
+            if (vm.KurumId > 0)
+                cihazQuery = cihazQuery.Where(c => c.HastaneId == vm.KurumId);
+
+            vm.Cihazlar = cihazQuery.Select(c => new SelectListItem
+            {
+                Value = c.CihazId.ToString(),
+                Text = $"{(c.CihazAdi ?? "Cihaz")} - {(c.SeriNo ?? "Seri No Yok")}",
+                Selected = (c.CihazId == vm.CihazId)
+            }).ToList();
+
+            return PartialView("_ServisEditModal", vm);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Edit(ServisEditPostModel model)
+        {
+            // (istersen ModelState validate ekleyeceğiz; Detay zorunlu vs için DataAnnotations koyabilirsin)
+            if (model.Id <= 0)
+                return Json(new { success = false, message = "Geçersiz servis." });
+
+            try
+            {
+                var servis = _servisService.GetById(model.Id);
+                if (servis == null)
+                    return Json(new { success = false, message = "Servis bulunamadı." });
+
+                
+                var sessionUserId = HttpContext.Session.GetInt32("KullaniciId") ?? 0;
+                if (servis.KaydiYapanId != sessionUserId) return Json(new { success = false, message = "Yetkiniz yok." });
+
+                servis.KurumId = model.KurumId;
+                servis.CihazId = model.CihazId;
+                servis.CagriNedeniId = model.CagriNedeniId;
+                servis.ProblemAciklamaId = model.ProblemAciklamaId;
+                servis.DurumId = model.DurumId;
+                servis.PersonelId = model.PersonelId;
+
+                servis.Detay = model.Detay;
+                servis.YapilanIsler = model.YapilanIsler;
+                servis.Aciklama = model.Aciklama;
+                servis.LabPersonelAdi = model.LabPersonelAdi;
+
+                servis.CagriAlinmaTarih = model.CagriAlinmaTarih;
+                servis.CalismaBaslangic = model.CalismaBaslangic;
+                servis.CozumTarihi = model.CozumTarihi;
+                servis.CalismaDakika = model.CalismaDakika;
+                servis.SeyahatDakika = model.SeyahatDakika;
+
+                servis.Islem = "Güncellendi";
+                servis.IslemTarih = DateTime.Now;
+
+                _servisService.Update(servis);
+
+                return Json(new { success = true, message = "Servis güncellendi." });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Edit hata. ServisId: {Id}", model.Id);
+                return Json(new { success = false, message = "Güncelleme başarısız." });
+            }
+        }
+
+        // GET: /Servis/DeleteConfirmModal?id=5 (opsiyonel ayrı confirm modal)
+        [HttpGet]
+        public IActionResult DeleteConfirmModal(int id)
+        {
+            var servis = _servisService.GetById(id);
+            if (servis == null) return NotFound();
+
+            return PartialView("_ServisDeleteConfirmModal", servis);
+        }
+
+        // POST: /Servis/Delete
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Delete(int id)
+        {
+            try
+            {
+                var servis = _servisService.GetById(id);
+                if (servis == null)
+                    return Json(new { success = false, message = "Servis bulunamadı." });
+
+                // Açık müdahale varsa silmeyi engellemek isterseniz:
+                var hasOpen = servis.Mudahaleler?.Any(m => m.Bitis == null) == true;
+                if (hasOpen)
+                    return Json(new { success = false, message = "Açık müdahale varken servis silinemez." });
+
+                _servisService.Delete(id);
+                return Json(new { success = true, message = "Servis silindi." });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Delete hata. ServisId: {Id}", id);
+                return Json(new { success = false, message = "Silme işlemi başarısız." });
+            }
+        }
+
     }
 }

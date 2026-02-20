@@ -53,8 +53,8 @@ namespace ComponentApp.Services.Services
                 .Include(s => s.CagriNedeni)
                 .Include(s => s.ProblemAciklama)
                 .Include(s => s.Personel)
-                .Include(s => s.KaydiYapan)   // ✅ açan
-                .Include(s => s.Kapatan)      // ✅ kapatan
+                .Include(s => s.KaydiYapan)   
+                .Include(s => s.Kapatan)      
                 .Where(s => s.KapandiMi)
                 .OrderByDescending(s => s.KapanmaTarih)
                 .ToList();
@@ -81,7 +81,6 @@ namespace ComponentApp.Services.Services
 
         public void Add(Servis servis)
         {
-            // ✅ Create ekranında bu alanlar set edilmemişse boş kalmasın
             servis.KayitTarihi = servis.KayitTarihi ?? DateTime.Now;
             servis.AcmaTarihi = servis.AcmaTarihi ?? DateTime.Now;   
             servis.KapandiMi = false;
@@ -171,5 +170,6 @@ namespace ComponentApp.Services.Services
                 .Include(s => s.Kurum)
                 .ToListAsync();
         }
+
     }
 }

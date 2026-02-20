@@ -33,11 +33,9 @@
                     <th>Cihaz</th>
                     <th>Durum</th>
 
-                    
                     <th class="d-none d-lg-table-cell">Çağrı Nedeni</th>
                     <th class="d-none d-lg-table-cell">Problem</th>
                     <th class="d-none d-xl-table-cell">Personel</th>
-                    <th class="d-none d-xl-table-cell">İşlem</th>
 
                     <th>Kayıt</th>
                     <th class="d-none d-xl-table-cell">Açan</th>
@@ -62,7 +60,6 @@
                             }
                             @pn
                         </td>
-                        <td class="d-none d-xl-table-cell">@((servis.Islem) ?? "-")</td>
 
                         <td>@(servis.KayitTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
                         <td class="d-none d-xl-table-cell">
@@ -73,11 +70,28 @@
                             @an
                         </td>
 
-
                         <td class="text-nowrap">
-                            <a href="@Url.Action("Details", "Servis", new { id = servis.Id })" class="btn btn-sm btn-info text-white me-1">Detay</a>
+                            <a href="@Url.Action("Details", "Servis", new { id = servis.Id })"
+                               class="btn btn-sm btn-info text-white me-1">
+                                Detay
+                            </a>
 
-                            <form class="d-inline frm-quick-close" data-id="@servis.Id" method="post" action="@Url.Action("QuickClose","Servis")">
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-primary me-1 btn-servis-edit"
+                                    data-id="@servis.Id">
+                                Düzenle
+                            </button>
+
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-danger me-1 btn-servis-delete"
+                                    data-id="@servis.Id">
+                                Sil
+                            </button>
+
+                            <form class="d-inline frm-quick-close"
+                                  data-id="@servis.Id"
+                                  method="post"
+                                  action="@Url.Action("QuickClose","Servis")">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="id" value="@servis.Id" />
                                 <button type="submit" class="btn btn-sm btn-outline-danger">Servisi Kapat</button>
@@ -99,13 +113,12 @@
                     <th>Cihaz</th>
                     <th>Kapanma</th>
 
-                    
                     <th class="d-none d-lg-table-cell">Çağrı Nedeni</th>
                     <th class="d-none d-lg-table-cell">Problem</th>
                     <th class="d-none d-xl-table-cell">Kapatan</th>
                     <th class="d-none d-xl-table-cell">Çözüm</th>
 
-                    <th class="text-nowrap">PDF</th>
+                    <th class="text-nowrap">İşlemler</th>
                 </tr>
             </thead>
             <tbody>
@@ -130,16 +143,39 @@
                         <td class="d-none d-xl-table-cell">@(servis.CozumTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
 
                         <td class="text-nowrap">
-                            <a class="btn btn-sm btn-outline-primary"
+                            <a class="btn btn-sm btn-outline-primary me-1"
                                href="@Url.Action("Pdf", "Servis", new { id = servis.Id })"
                                target="_blank" rel="noopener">
                                 PDF
                             </a>
+
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-primary me-1 btn-servis-edit"
+                                    data-id="@servis.Id">
+                                Düzenle
+                            </button>
+
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-danger btn-servis-delete"
+                                    data-id="@servis.Id">
+                                Sil
+                            </button>
                         </td>
                     </tr>
                 }
             </tbody>
         </table>
+    </div>
+</div>
+
+<!-- Ortak Modal -->
+<div class="modal fade" id="servisModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content" id="servisModalContent">
+            <div class="modal-body">
+                <div class="text-muted">Yükleniyor...</div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -172,12 +208,14 @@
                 });
             }
 
-            
-            initTable('#tblActive', 8);
+            // Active default sort "Kayıt" col idx: 7 (senin tabloda artık 7. sütun)
+            // Sütun indexleri: 0 FormNo,1 Kurum,2 Cihaz,3 Durum,4 Cagri,5 Problem,6 Personel,7 Kayit,8 Açan,9 İşlemler
+            initTable('#tblActive', 7);
 
-            
+            // Closed default sort "Kapanma" col idx: 3
             initTable('#tblClosed', 3);
 
+            // ---------- QUICK CLOSE ----------
             document.querySelectorAll('.frm-quick-close').forEach(frm => {
                 frm.addEventListener('submit', (e) => {
                     e.preventDefault();
@@ -212,6 +250,207 @@
                     });
                 });
             });
+
+            // ---------- MODAL (EDIT) ----------
+            const modalEl = document.getElementById("servisModal");
+            const modalContentEl = document.getElementById("servisModalContent");
+            const bsModal = modalEl ? new bootstrap.Modal(modalEl) : null;
+
+            async function openModal(url) {
+                if (!modalContentEl || !bsModal) return;
+
+                modalContentEl.innerHTML = `
+                    <div class="modal-body">
+                        <div class="text-muted">Yükleniyor...</div>
+                    </div>`;
+
+                bsModal.show();
+
+                const html = await fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" } }).then(r => r.text());
+                modalContentEl.innerHTML = html;
+
+                // ✅ Partial yüklendikten sonra edit modal eventlerini bağla
+                wireServisEditModal();
+            }
+
+            // ✅ Edit Modal event bağlama (Partial içindeki script'i kaldırmanız gerekiyor)
+            function wireServisEditModal() {
+                const form = document.getElementById("servisEditForm");
+                if (!form) return; // başka modal olabilir
+
+                // Aynı modal tekrar açılırsa double bind olmasın
+                if (form.dataset.wired === "1") return;
+                form.dataset.wired = "1";
+
+                const kurumSel = document.getElementById("editKurumSelect");
+                const cihazSel = document.getElementById("editCihazSelect");
+                const err = document.getElementById("editFormError");
+                const btnSave = document.getElementById("btnEditSave"); // partial'da olmalı
+
+                const showErr = (msg) => {
+                    if (!err) return;
+                    err.style.display = "block";
+                    err.textContent = msg || "İşlem başarısız.";
+                };
+
+                const clearErr = () => {
+                    if (!err) return;
+                    err.style.display = "none";
+                    err.textContent = "";
+                };
+
+                async function refreshCihazlar(hastaneId) {
+                    if (!cihazSel) return;
+
+                    if (!hastaneId) {
+                        cihazSel.innerHTML = `<option value="">Cihaz Seçiniz</option>`;
+                        return;
+                    }
+
+                    cihazSel.disabled = true;
+                    cihazSel.innerHTML = `<option value="">Yükleniyor...</option>`;
+
+                    try {
+                        const res = await fetch(`/Servis/GetCihazlarByHastane?hastaneId=${encodeURIComponent(hastaneId)}&_=${Date.now()}`, {
+                            headers: { "Accept": "application/json" },
+                            cache: "no-store"
+                        });
+
+                        if (!res.ok) throw new Error("HTTP " + res.status);
+
+                        const items = await res.json();
+                        cihazSel.innerHTML = `<option value="">Cihaz Seçiniz</option>`;
+
+                        (items || []).forEach(i => {
+                            const opt = document.createElement("option");
+                            opt.value = i.value;
+                            opt.textContent = i.text;
+                            cihazSel.appendChild(opt);
+                        });
+                    } catch {
+                        cihazSel.innerHTML = `<option value="">Cihazlar yüklenemedi</option>`;
+                    } finally {
+                        cihazSel.disabled = false;
+                    }
+                }
+
+                // Kurum değişince cihazları yenile
+                if (kurumSel && !kurumSel.dataset.wired) {
+                    kurumSel.dataset.wired = "1";
+                    kurumSel.addEventListener("change", (e) => {
+                        clearErr();
+                        refreshCihazlar(e.target.value);
+                    });
+                }
+
+                // ✅ Submit yakala -> JSON'u SweetAlert'e çevir
+                form.addEventListener("submit", async (e) => {
+                    e.preventDefault();
+                    clearErr();
+
+                    const fd = new FormData(form);
+
+                    if (btnSave) {
+                        btnSave.disabled = true;
+                        btnSave.textContent = "Kaydediliyor...";
+                    }
+
+                    try {
+                        const res = await fetch(form.action, { method: "POST", body: fd });
+
+                        // Beklenen: JSON
+                        const data = await res.json();
+
+                        if (data?.success) {
+                            bootstrap.Modal.getInstance(document.getElementById("servisModal"))?.hide();
+
+                            Swal.fire({
+                                title: "Güncellendi",
+                                text: data.message || "Servis güncellendi.",
+                                icon: "success",
+                                confirmButtonText: "Tamam"
+                            }).then(() => location.reload());
+
+                            return;
+                        }
+
+                        Swal.fire({
+                            title: "Güncellenemedi",
+                            text: data?.message || "Güncelleme başarısız.",
+                            icon: "error"
+                        });
+
+                    } catch {
+                        Swal.fire({
+                            title: "Hata",
+                            text: "Güncelleme işlemi başarısız.",
+                            icon: "error"
+                        });
+                    } finally {
+                        if (btnSave) {
+                            btnSave.disabled = false;
+                            btnSave.textContent = "Kaydet";
+                        }
+                    }
+                });
+            }
+
+            // DataTables redraw için event delegation
+            document.addEventListener("click", (e) => {
+                const btn = e.target.closest(".btn-servis-edit");
+                if (!btn) return;
+
+                const id = btn.getAttribute("data-id");
+                openModal(`/Servis/EditModal?id=${encodeURIComponent(id)}`);
+            });
+
+            // ---------- DELETE ----------
+            function getAntiForgeryTokenFromPage() {
+                const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+                return tokenInput ? tokenInput.value : '';
+            }
+
+            document.addEventListener("click", (e) => {
+                const btn = e.target.closest(".btn-servis-delete");
+                if (!btn) return;
+
+                const id = btn.getAttribute("data-id");
+                const token = getAntiForgeryTokenFromPage();
+
+                Swal.fire({
+                    title: 'Servis silinsin mi?',
+                    text: 'Bu işlem geri alınamaz.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Sil',
+                    cancelButtonText: 'Vazgeç',
+                    confirmButtonColor: '#d33'
+                }).then(async (res) => {
+                    if (!res.isConfirmed) return;
+
+                    const fd = new FormData();
+                    fd.append("id", id);
+
+                    try {
+                        const resp = await fetch('/Servis/Delete', {
+                            method: 'POST',
+                            headers: { 'RequestVerificationToken': token },
+                            body: fd
+                        });
+
+                        const json = await resp.json();
+                        if (json.success) {
+                            Swal.fire({ title: 'Silindi', text: json.message, icon: 'success' })
+                                .then(() => location.reload());
+                        } else {
+                            Swal.fire({ title: 'Silinemedi', text: json.message || 'İşlem başarısız.', icon: 'error' });
+                        }
+                    } catch {
+                        Swal.fire({ title: 'Hata', text: 'Silme işlemi başarısız.', icon: 'error' });
+                    }
+                });
+            });
+
         })();
     </script>
 }

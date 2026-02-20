@@ -8,7 +8,6 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.css" />
 
 <style>
-    
     #upcomingPanel {
         max-height: 640px;
         overflow: auto;
@@ -23,8 +22,24 @@
         font-variant-numeric: tabular-nums;
     }
 
-    .quick-actions .btn{
+    .quick-actions .btn {
         border-radius: 999px;
+    }
+
+    /* ✅ Yaklaşan işler paneli: daha kompakt + küçük font */
+    #upcomingPanel .list-group-item {
+        padding: .45rem .6rem;
+    }
+
+    #upcomingPanel .up-title {
+        font-size: .90rem;
+        line-height: 1.2;
+    }
+
+    #upcomingPanel .up-meta,
+    #upcomingPanel .up-date,
+    #upcomingPanel .badge {
+        font-size: .75rem;
     }
 </style>
 
@@ -35,12 +50,11 @@
             <div class="text-muted small">Genel durum ve iş takvimi</div>
         </div>
     </div>
+
     <div class="card shadow-sm mb-3 quick-actions">
         <div class="card-body py-2">
             <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
-                <div class="fw-bold text-secondary">
-                    ⚡ Hızlı Erişim
-                </div>
+                <div class="fw-bold text-secondary">⚡ Hızlı Erişim</div>
 
                 <div class="d-flex flex-wrap gap-2">
                     <a class="btn btn-sm btn-outline-light text-dark border"
@@ -81,6 +95,7 @@
             </div>
         </div>
     </div>
+
     <div class="row g-3">
         <!-- SOL -->
         <div class="col-lg-4">
@@ -132,6 +147,7 @@
                                 <li>Göreve tıklayın: düzenle / sil.</li>
                                 <li>Başlık + oluşturan kullanıcı zorunlu.</li>
                                 <li>Sağ panel: yaklaşan işler listesi.</li>
+                                <li>History: geçmiş tarihli işleri gör.</li>
                             </ul>
                         </div>
                     </div>
@@ -145,7 +161,6 @@
             <div class="card shadow-sm">
                 <div class="card-header fw-bold d-flex justify-content-between align-items-center">
                     <span>İş Takvimi</span>
-                    <small class="text-muted">Tarihe tıklayarak görev ekleyin</small>
                 </div>
 
                 <div class="card-body">
@@ -162,9 +177,10 @@
                             <div class="border rounded p-2">
                                 <div class="d-flex align-items-center justify-content-between mb-2">
                                     <div class="fw-bold">Yaklaşan İşler</div>
-                                    <button class="btn btn-sm btn-outline-secondary" type="button" id="btnRefreshUpcoming">
-                                        Yenile
-                                    </button>
+                                    <div class="d-flex gap-2">
+                                        <button class="btn btn-sm btn-outline-secondary" type="button" id="btnRefreshUpcoming">Yenile</button>
+                                        <button class="btn btn-sm btn-outline-primary" type="button" id="btnOpenHistory">History</button>
+                                    </div>
                                 </div>
 
                                 <div class="small text-muted mb-2" id="upcomingRangeText">-</div>
@@ -258,6 +274,53 @@
     </div>
 </div>
 
+<!-- ✅ History Modal -->
+<div class="modal fade" id="historyModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Geçmiş İşler</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+                    <div class="text-muted small" id="historyInfo">-</div>
+                    <div class="ms-auto d-flex gap-2">
+                        <select class="form-select form-select-sm" id="historyFilter" style="width:220px">
+                            <option value="all">Tümü</option>
+                            <option value="done">Sadece tamamlanan</option>
+                            <option value="open">Sadece devam eden</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Başlık</th>
+                                <th>Başlangıç</th>
+                                <th>Deadline</th>
+                                <th>Durum</th>
+                                <th>Oluşturan</th>
+                                <th class="text-end">İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTbody">
+                            <tr><td colspan="6" class="text-muted small">Yükleniyor...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/locales-all.global.min.js"></script>
@@ -271,6 +334,12 @@
                 const upcomingPanel = document.getElementById('upcomingPanel');
                 const upcomingRangeText = document.getElementById('upcomingRangeText');
                 const btnRefreshUpcoming = document.getElementById('btnRefreshUpcoming');
+
+                const btnOpenHistory = document.getElementById('btnOpenHistory');
+                const historyModalEl = document.getElementById('historyModal');
+                const historyTbody = document.getElementById('historyTbody');
+                const historyInfo = document.getElementById('historyInfo');
+                const historyFilter = document.getElementById('historyFilter');
 
                 const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
 
@@ -306,6 +375,20 @@
                     }
                     modalEl.classList.remove('show');
                     modalEl.style.display = 'none';
+                }
+
+                function showHistoryModal() {
+                    if (!historyModalEl) return;
+                    if (window.bootstrap && bootstrap.Modal) {
+                        (bootstrap.Modal.getOrCreateInstance ? bootstrap.Modal.getOrCreateInstance(historyModalEl) : new bootstrap.Modal(historyModalEl)).show();
+                        return;
+                    }
+                    if (window.jQuery && window.jQuery(historyModalEl).modal) {
+                        window.jQuery(historyModalEl).modal('show');
+                        return;
+                    }
+                    historyModalEl.classList.add('show');
+                    historyModalEl.style.display = 'block';
                 }
 
                 const ui = {
@@ -414,9 +497,10 @@
                     return await res.json();
                 }
 
-                
+                // ✅ Yaklaşan işler render (son eklenen üstte: ID DESC, değilse tarih DESC)
                 function renderUpcomingFromRaw(rawEvents) {
                     const now = new Date();
+                    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
                     const items = (rawEvents || [])
                         .map(e => {
@@ -434,8 +518,13 @@
                                 olusturanAd: e.extendedProps?.olusturanAd ?? ''
                             };
                         })
-                        .filter(x => x.start && x.start >= new Date(now.getFullYear(), now.getMonth(), now.getDate())) // bugünden itibaren
-                        .sort((a, b) => (a.start - b.start));
+                        .filter(x => x.start && x.start >= todayStart) // bugünden itibaren
+                        .sort((a, b) => {
+                            const ai = parseInt(a.id || "0", 10);
+                            const bi = parseInt(b.id || "0", 10);
+                            if (!isNaN(ai) && !isNaN(bi) && ai !== 0 && bi !== 0) return bi - ai; // son eklenen üstte
+                            return (b.start - a.start); // fallback
+                        });
 
                     const top = items.slice(0, 12);
 
@@ -450,14 +539,14 @@
                                 const badge = x.done
                                     ? `<span class="badge bg-success ms-2">Tamam</span>`
                                     : `<span class="badge bg-warning text-dark ms-2">Devam</span>`;
-                                const who = x.olusturanAd ? `<div class="small text-muted">Oluşturan: ${x.olusturanAd}</div>` : '';
-                                const due = x.sonTarih ? `<div class="small text-muted">Deadline: ${fmtTr(x.sonTarih)}</div>` : '';
+                                const who = x.olusturanAd ? `<div class="up-meta text-muted">Oluşturan: ${x.olusturanAd}</div>` : '';
+                                const due = x.sonTarih ? `<div class="up-meta text-muted">Deadline: ${fmtTr(x.sonTarih)}</div>` : '';
 
                                 return `
                                     <div class="list-group-item list-group-item-action up-item" data-event-id="${x.id}">
                                         <div class="d-flex justify-content-between align-items-start gap-2">
-                                            <div class="fw-bold">${x.title || '-'}</div>
-                                            <div class="up-date text-muted small">${fmtTr(x.start)}</div>
+                                            <div class="fw-bold up-title">${x.title || '-'}</div>
+                                            <div class="up-date text-muted">${fmtTr(x.start)}</div>
                                         </div>
                                         <div class="d-flex align-items-center mt-1">
                                             ${badge}
@@ -471,7 +560,6 @@
                     `;
                 }
 
-                
                 function wireUpcomingClicks(calendar) {
                     upcomingPanel.addEventListener('click', (ev) => {
                         const item = ev.target.closest('.up-item');
@@ -485,7 +573,55 @@
                     });
                 }
 
-                
+                // ✅ History render
+                function renderHistoryFromRaw(rawEvents) {
+                    const now = new Date();
+                    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+                    let items = (rawEvents || [])
+                        .map(e => {
+                            const start = e.start ? new Date(e.start) : null;
+                            const sonTarih = e.extendedProps?.sonTarih ? new Date(e.extendedProps.sonTarih) : null;
+                            return {
+                                id: String(e.id ?? ''),
+                                title: e.title ?? '',
+                                start,
+                                sonTarih,
+                                done: !!e.extendedProps?.tamamlandi,
+                                olusturanAd: e.extendedProps?.olusturanAd ?? ''
+                            };
+                        })
+                        .filter(x => x.start && x.start < todayStart) // geçmiş
+                        .sort((a, b) => b.start - a.start);
+
+                    const f = historyFilter?.value || "all";
+                    if (f === "done") items = items.filter(x => x.done);
+                    if (f === "open") items = items.filter(x => !x.done);
+
+                    if (historyInfo) historyInfo.textContent = `Toplam: ${items.length} kayıt (Geçmiş tarihli işler)`;
+
+                    if (!historyTbody) return;
+
+                    if (items.length === 0) {
+                        historyTbody.innerHTML = `<tr><td colspan="6" class="text-muted small">Geçmiş iş bulunamadı.</td></tr>`;
+                        return;
+                    }
+
+                    historyTbody.innerHTML = items.map(x => `
+                        <tr>
+                            <td class="fw-semibold">${x.title || '-'}</td>
+                            <td class="text-muted small">${fmtTr(x.start)}</td>
+                            <td class="text-muted small">${x.sonTarih ? fmtTr(x.sonTarih) : '-'}</td>
+                            <td>${x.done ? `<span class="badge bg-success">Tamam</span>` : `<span class="badge bg-warning text-dark">Devam</span>`}</td>
+                            <td class="text-muted small">${x.olusturanAd || '-'}</td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-outline-primary btn-history-open" data-event-id="${x.id}">Aç</button>
+                            </td>
+                        </tr>
+                    `).join("");
+                }
+
+                // SAVE
                 ui.btnSave.addEventListener('click', async () => {
                     try {
                         clearError();
@@ -518,6 +654,7 @@
                     }
                 });
 
+                // DELETE
                 ui.btnDelete.addEventListener('click', async () => {
                     try {
                         clearError();
@@ -550,7 +687,6 @@
                     selectable: true,
                     selectMirror: true,
 
-                    
                     datesSet: (info) => {
                         const from = fmtTr(info.start).split(' ')[0];
                         const to = fmtTr(new Date(info.end.getTime() - 1)).split(' ')[0];
@@ -588,8 +724,33 @@
                     calendar.refetchEvents();
                 });
 
+                // ✅ History
+                btnOpenHistory?.addEventListener('click', () => {
+                    renderHistoryFromRaw(lastRawEvents);
+                    showHistoryModal();
+                });
+
+                historyFilter?.addEventListener('change', () => {
+                    renderHistoryFromRaw(lastRawEvents);
+                });
+
+                historyTbody?.addEventListener('click', (ev) => {
+                    const btn = ev.target.closest('.btn-history-open');
+                    if (!btn) return;
+
+                    const id = btn.getAttribute('data-event-id');
+                    if (!id) return;
+
+                    const found = calendar.getEvents().find(x => String(x.id) === String(id));
+                    if (found) {
+                        // history modalı kapatıp edit aç
+                        if (window.bootstrap && bootstrap.Modal) bootstrap.Modal.getInstance(historyModalEl)?.hide();
+                        openEdit(found);
+                    }
+                });
+
                 calendar.render();
-                renderUpcomingFromRaw([]); 
+                renderUpcomingFromRaw([]);
             } catch (err) {
                 console.error('Dashboard init error:', err);
             }
