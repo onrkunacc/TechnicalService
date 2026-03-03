@@ -14,19 +14,21 @@ namespace ComponentApp.Web.Controllers
         private readonly IYardimciBirimService _yardimciBirimService;
         private readonly IIsTakvimService _isTakvimService;
         private readonly IKullaniciService _kullaniciService;
-
+        private readonly INotificationService _notificationService;
         public DashboardController(
             IServisService servisService,
             IParcaService parcaService,
             IYardimciBirimService yardimciBirimService,
             IIsTakvimService isTakvimService,
-            IKullaniciService kullaniciService)
+            IKullaniciService kullaniciService,
+            INotificationService notificationService)
         {
             _servisService = servisService;
             _parcaService = parcaService;
             _yardimciBirimService = yardimciBirimService;
             _isTakvimService = isTakvimService;
             _kullaniciService = kullaniciService;
+            _notificationService = notificationService;
         }
 
         [HttpGet]
@@ -94,9 +96,12 @@ namespace ComponentApp.Web.Controllers
             if (!dto.OlusturanKullaniciId.HasValue || dto.OlusturanKullaniciId.Value <= 0)
                 return BadRequest("Oluşturan kullanıcı zorunlu.");
 
+            var title = (dto.Baslik ?? "").Trim();
+            if (string.IsNullOrWhiteSpace(title)) return BadRequest("Başlık zorunlu.");
+
             var e = new IsTakvimGorev
             {
-                Baslik = dto.Baslik.Trim(),
+                Baslik = title,
                 Aciklama = dto.Aciklama,
                 Baslangic = dto.Baslangic.Value,
                 Bitis = dto.Bitis,
@@ -107,9 +112,41 @@ namespace ComponentApp.Web.Controllers
             };
 
             var id = await _isTakvimService.CreateAsync(e);
+
+            // ✅ Mentions + Notifications
+            var mentionedIds = (dto.MentionedUserIds ?? new List<int>())
+                .Where(x => x > 0)
+                .Distinct()
+                .ToList();
+
+            if (mentionedIds.Count > 0)
+            {
+                // Not: TaskMention ekleme işlemini IsTakvimService içine de taşıyabilirsiniz.
+                await _isTakvimService.SetMentionsAsync(taskId: id, mentionedUserIds: mentionedIds, mentionedByUserId: dto.OlusturanKullaniciId.Value);
+
+                var creator = await _kullaniciService.GetByIdAsync(dto.OlusturanKullaniciId.Value);
+                var creatorName = creator != null ? $"{creator.Isim} {creator.Soyisim}" : "Bir kullanıcı";
+
+                foreach (var uid in mentionedIds)
+                {
+                    // kişi kendini etiketlediyse spam olmasın (tercih)
+                    if (uid == dto.OlusturanKullaniciId.Value) continue;
+
+                    await _notificationService.CreateAsync(new ComponentApp.Data.Models.Notification
+                    {
+                        UserId = uid,
+                        Title = "Görevde etiketlendiniz",
+                        Body = $"{creatorName} sizi \"{title}\" görevinde etiketledi.",
+                        EntityType = "Task",
+                        EntityId = id,
+                        Severity = ComponentApp.Data.Models.NotificationSeverity.Info,
+                        CreatedAt = DateTime.Now
+                    });
+                }
+            }
+
             return Json(new { success = true, id });
         }
-
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> UpdateCalendarEvent([FromBody] CalendarTaskDto dto)
@@ -124,7 +161,12 @@ namespace ComponentApp.Web.Controllers
             var e = await _isTakvimService.GetByIdAsync(dto.Id.Value);
             if (e == null) return NotFound();
 
-            e.Baslik = dto.Baslik.Trim();
+            var title = (dto.Baslik ?? "").Trim();
+            if (string.IsNullOrWhiteSpace(title)) return BadRequest("Başlık zorunlu.");
+
+            var oldMentionIds = await _isTakvimService.GetMentionedUserIdsAsync(e.Id);
+
+            e.Baslik = title;
             e.Aciklama = dto.Aciklama;
             e.Baslangic = dto.Baslangic.Value;
             e.Bitis = dto.Bitis;
@@ -133,6 +175,39 @@ namespace ComponentApp.Web.Controllers
             e.OlusturanKullaniciId = dto.OlusturanKullaniciId.Value;
 
             await _isTakvimService.UpdateAsync(e);
+
+    
+            var newMentionIds = (dto.MentionedUserIds ?? new List<int>())
+                .Where(x => x > 0)
+                .Distinct()
+                .ToList();
+
+            await _isTakvimService.SetMentionsAsync(e.Id, newMentionIds, dto.OlusturanKullaniciId.Value);
+
+    
+            var added = newMentionIds.Except(oldMentionIds).ToList();
+            if (added.Count > 0)
+            {
+                var creator = await _kullaniciService.GetByIdAsync(dto.OlusturanKullaniciId.Value);
+                var creatorName = creator != null ? $"{creator.Isim} {creator.Soyisim}" : "Bir kullanıcı";
+
+                foreach (var uid in added)
+                {
+                    if (uid == dto.OlusturanKullaniciId.Value) continue;
+
+                    await _notificationService.CreateAsync(new ComponentApp.Data.Models.Notification
+                    {
+                        UserId = uid,
+                        Title = "Görevde etiketlendiniz",
+                        Body = $"{creatorName} sizi \"{title}\" görevinde etiketledi.",
+                        EntityType = "Task",
+                        EntityId = e.Id,
+                        Severity = ComponentApp.Data.Models.NotificationSeverity.Info,
+                        CreatedAt = DateTime.Now
+                    });
+                }
+            }
+
             return Json(new { success = true });
         }
 
@@ -143,6 +218,85 @@ namespace ComponentApp.Web.Controllers
             if (id <= 0) return BadRequest("Id geçersiz.");
             await _isTakvimService.DeleteAsync(id);
             return Json(new { success = true });
+        }
+
+
+        [HttpGet]
+        public async Task<IActionResult> GetNotifications(int take = 10)
+        {
+            var userId = _kullaniciService.GetCurrentUserId();
+            var list = await _notificationService.GetLatestAsync(userId, take);
+            var unread = await _notificationService.GetUnreadCountAsync(userId);
+
+            var res = list.Select(n => new
+            {
+                id = n.Id,
+                title = n.Title,
+                body = n.Body,
+                entityType = n.EntityType,
+                entityId = n.EntityId,
+                severity = n.Severity.ToString(),
+                isRead = n.IsRead,
+                createdAt = n.CreatedAt
+            });
+
+            return Json(new { unreadCount = unread, items = res });
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetUnreadNotificationCount()
+        {
+            var userId = _kullaniciService.GetCurrentUserId();
+            var unread = await _notificationService.GetUnreadCountAsync(userId);
+            return Json(new { unread });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> MarkNotificationRead([FromBody] int id)
+        {
+            var userId = _kullaniciService.GetCurrentUserId();
+            await _notificationService.MarkAsReadAsync(userId, id);
+            return Json(new { success = true });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> MarkAllNotificationsRead()
+        {
+            var userId = _kullaniciService.GetCurrentUserId();
+            await _notificationService.MarkAllAsReadAsync(userId);
+            return Json(new { success = true });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CompleteTaskFromNotification([FromBody] int notificationId)
+        {
+            var userId = _kullaniciService.GetCurrentUserId();
+            var ok = await _notificationService.TryCompleteTaskFromNotificationAsync(userId, notificationId);
+            return Json(new { success = ok });
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetTaskById(int id)
+        {
+            var task = await _isTakvimService.GetByIdAsync(id);
+            if (task == null) return NotFound();
+            var mentionIds = await _isTakvimService.GetMentionedUserIdsAsync(id);
+
+            return Json(new
+            {
+                id = task.Id,
+                baslik = task.Baslik,
+                aciklama = task.Aciklama,
+                baslangic = task.Baslangic,
+                bitis = task.Bitis,
+                sonTarih = task.SonTarih,
+                tamamlandiMi = task.TamamlandiMi,
+                olusturanKullaniciId = task.OlusturanKullaniciId,
+                mentionedUserIds = mentionIds
+            });
         }
     }
 }

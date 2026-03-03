@@ -1,7 +1,7 @@
 ﻿@using ComponentApp.Data.Models
 @model IEnumerable<ComponentApp.Web.ViewModels.HomeIstekViewModel>
 @{
-    ViewBag.Title = "Ana Sayfa";
+    ViewBag.Title = "Kargosu Gelmeyen Parçalar";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
@@ -32,9 +32,9 @@
 
     /* Dropdown içinde yazı tam görünsün */
     .js-parca-durumu {
-        max-width: 220px !important; /* okunabilirlik için büyüttük */
+        max-width: 220px !important;
         min-width: 200px;
-        white-space: normal; /* satır kırılmasına izin */
+        white-space: normal;
         line-height: 1.2;
     }
 </style>
@@ -80,7 +80,7 @@
                 {
                     var currentVal = istek.ParcaDurumu.ToString();
 
-                    <tr data-aciklama="@istek.Aciklama">
+                    <tr data-aciklama="@istek.Aciklama" data-istek-id="@istek.IstekId">
                         <td class="d-none select-mode-col">
                             <input type="checkbox" class="row-check form-check-input" />
                         </td>
@@ -122,6 +122,7 @@
                                    class="geldigeldiCheckbox form-check-input"
                                    data-id="@istek.IstekId"
                                    @(istek.GeldiMi ? "checked" : "") />
+                            <div class="small text-success d-none mt-1 js-geldi-ok" data-id="@istek.IstekId">✅ Kaydedildi</div>
                         </td>
 
                         <td class="no-export">
@@ -177,6 +178,8 @@
                 </div>
 
                 <div class="modal-body">
+                    <div class="alert alert-danger d-none" id="geldiMiError"></div>
+
                     <div class="row">
                         <div class="col-6 mb-3">
                             <label class="form-label">Geldiği Tarih</label>
@@ -210,7 +213,7 @@
 
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
-                    <button type="submit" class="btn btn-primary">Kaydet</button>
+                    <button type="submit" class="btn btn-primary" id="btnGeldiSave">Kaydet</button>
                 </div>
             </form>
         </div>
@@ -230,12 +233,14 @@
     <script>
         document.addEventListener("DOMContentLoaded", () => {
 
-            // ✅ DataTables
+            // ✅ DataTables (kaldığın yer korunsun diye stateSave)
+            let dt = null;
             try {
-                $('#istekTable').DataTable({
+                dt = $('#istekTable').DataTable({
                     pageLength: 25,
                     lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, "Tümü"]],
                     order: [],
+                    stateSave: true,
                     language: { url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/tr.json" }
                 });
             } catch (e) {
@@ -248,12 +253,9 @@
             function applyDurumClass(selectEl, val) {
                 selectEl.classList.remove("durum-onaybekliyor", "durum-onaylandi", "durum-yurtdisi");
                 switch (val) {
-                    case "OnayBekliyor":
-                        selectEl.classList.add("durum-onaybekliyor"); break;
-                    case "Onaylandi":
-                        selectEl.classList.add("durum-onaylandi"); break;
-                    case "YurtDisi":
-                        selectEl.classList.add("durum-yurtdisi"); break;
+                    case "OnayBekliyor": selectEl.classList.add("durum-onaybekliyor"); break;
+                    case "Onaylandi": selectEl.classList.add("durum-onaylandi"); break;
+                    case "YurtDisi": selectEl.classList.add("durum-yurtdisi"); break;
                 }
             }
 
@@ -306,26 +308,131 @@
                 }
             });
 
-            // ✅ GeldiMi checkbox
-                    // ✅ GeldiMi checkbox
-            let lastGeldiCheckbox = null;
+            // ==========================
+            // ✅ GeldiMi: Sayfa yenilemeden kayıt
+            // ==========================
+            const geldiModalEl = document.getElementById("parcaGeldiModal");
+            const geldiForm = document.getElementById("geldiMiForm");
+            const geldiErr = document.getElementById("geldiMiError");
+            const btnGeldiSave = document.getElementById("btnGeldiSave");
 
+            let lastGeldiCheckbox = null;
+            let lastGeldiPrevChecked = false;
+            let geldiSubmitted = false;
+
+            function showGeldiError(msg) {
+                if (!geldiErr) return;
+                geldiErr.textContent = msg || "İşlem başarısız.";
+                geldiErr.classList.remove("d-none");
+            }
+            function clearGeldiError() {
+                if (!geldiErr) return;
+                geldiErr.textContent = "";
+                geldiErr.classList.add("d-none");
+            }
+
+            // checkbox -> modal aç
             document.querySelectorAll(".geldigeldiCheckbox").forEach(chk => {
                 chk.addEventListener("change", function () {
+                    geldiSubmitted = false;
+                    clearGeldiError();
+
                     lastGeldiCheckbox = this;
+                    lastGeldiPrevChecked = !this.checked ? false : true; // change sonrası true olur; biz önceki için dataset gerekirse tutulabilir
+
+                    // burada kullanıcı check ettiyse modal açıyoruz
+                    // kullanıcı uncheck yaparsa da istersen modal açma; şu an mevcut davranış: modal aç.
                     document.getElementById("IstekId").value = this.dataset.id;
 
-                    new bootstrap.Modal(document.getElementById("parcaGeldiModal")).show();
+                    // date/time default doldur (opsiyonel ama UX iyi)
+                    const now = new Date();
+                    const pad = (n) => String(n).padStart(2, '0');
+                    const yyyy = now.getFullYear();
+                    const mm = pad(now.getMonth() + 1);
+                    const dd = pad(now.getDate());
+                    const hh = pad(now.getHours());
+                    const mi = pad(now.getMinutes());
+                    document.getElementById("GeldiTarih").value = `${yyyy}-${mm}-${dd}`;
+                    document.getElementById("GeldiSaat").value = `${hh}:${mi}`;
+
+                    new bootstrap.Modal(geldiModalEl).show();
                 });
             });
 
-            // Modal kapanırsa ve form submit edilmediyse checkbox eski haline dönsün
-            document.getElementById("parcaGeldiModal").addEventListener("hidden.bs.modal", () => {
-                // Eğer kullanıcı modalı kapattıysa checkbox işaretli kalmasın
-                // (submit olunca zaten sayfa reload olacak)
-                if (lastGeldiCheckbox) {
+            // Modal kapanırsa ve submit edilmediyse checkbox eski haline dönsün
+            geldiModalEl.addEventListener("hidden.bs.modal", () => {
+                clearGeldiError();
+
+                if (lastGeldiCheckbox && !geldiSubmitted) {
+                    // kayıt yapılmadı -> eski haline dön
                     lastGeldiCheckbox.checked = false;
-                    lastGeldiCheckbox = null;
+                }
+
+                lastGeldiCheckbox = null;
+                lastGeldiPrevChecked = false;
+                geldiSubmitted = false;
+            });
+
+            // ✅ Form submit -> AJAX
+            geldiForm.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                clearGeldiError();
+
+                if (!lastGeldiCheckbox) {
+                    showGeldiError("Seçili istek bulunamadı.");
+                    return;
+                }
+
+                if (btnGeldiSave) {
+                    btnGeldiSave.disabled = true;
+                    btnGeldiSave.textContent = "Kaydediliyor...";
+                }
+
+                try {
+                    const fd = new FormData(geldiForm);
+
+                    const res = await fetch(geldiForm.action, {
+                        method: "POST",
+                        headers: { "RequestVerificationToken": token },
+                        body: fd
+                    });
+
+                    // Backend JSON döndürüyorsa:
+                    // { success:true/false, message:"..." }
+                    let json = null;
+                    const ct = res.headers.get("content-type") || "";
+                    if (ct.includes("application/json")) {
+                        json = await res.json();
+                    } else {
+                        // Eğer backend redirect/HTML dönüyorsa bu aksiyon JSON'a çevrilmeli.
+                        // Şimdilik başarılı sayıp devam edelim.
+                        json = { success: res.ok };
+                    }
+
+                    if (!json?.success) {
+                        showGeldiError(json?.message || "Kaydedilemedi.");
+                        return;
+                    }
+
+                    // ✅ başarılı -> checkbox true kalsın + satırda küçük bilgi göster
+                    geldiSubmitted = true;
+                    lastGeldiCheckbox.checked = true;
+
+                    const okLbl = document.querySelector(`.js-geldi-ok[data-id="${lastGeldiCheckbox.dataset.id}"]`);
+                    okLbl?.classList.remove("d-none");
+                    setTimeout(() => okLbl?.classList.add("d-none"), 2000);
+
+                    // modal kapat
+                    bootstrap.Modal.getInstance(geldiModalEl)?.hide();
+
+                } catch (err) {
+                    console.error(err);
+                    showGeldiError("Kaydetme sırasında hata oluştu.");
+                } finally {
+                    if (btnGeldiSave) {
+                        btnGeldiSave.disabled = false;
+                        btnGeldiSave.textContent = "Kaydet";
+                    }
                 }
             });
 
@@ -393,17 +500,13 @@
 
                 const PARCA_DURUMU_TH_TEXT = "Parça Durumu";
 
-                // Header indexlerini bul (no-export olmayanlar içinde)
                 const ths = [...document.querySelectorAll("#istekTable thead tr th")]
                     .filter(th => !th.classList.contains("no-export"));
 
-                // select checkbox kolonu dahil geliyor, sen zaten slice(1) yapıyordun
                 const visibleThs = ths.slice(1);
 
-                // "Parça Durumu" kolonunun indexi (görünür kolonlar içinde)
                 const parcaDurumuIdx = visibleThs.findIndex(th => th.innerText.trim() === PARCA_DURUMU_TH_TEXT);
 
-                // headers: Parça Durumu hariç
                 const headers = visibleThs
                     .filter((_, idx) => idx !== parcaDurumuIdx)
                     .map(th => th.innerText);
@@ -412,13 +515,8 @@
                 html += `<tr style="background-color:#cce6ff;">${headers.map(th => `<th>${th}</th>`).join("")}</tr>`;
 
                 rows.forEach(tr => {
-                    // no-export olmayan td'ler
                     const tds = [...tr.children].filter(td => !td.classList.contains("no-export"));
-
-                    // select checkbox td'si dahil, yine slice(1)
                     const visibleTds = tds.slice(1);
-
-                    // Parça Durumu td'sini çıkar
                     const filtered = visibleTds.filter((_, idx) => idx !== parcaDurumuIdx);
 
                     html += `<tr>${filtered.map(td => `<td>${td.innerText}</td>`).join("")}</tr>`;
@@ -442,6 +540,7 @@
                         alert("Kopyalama başarısız oldu.");
                     });
             });
+
         });
     </script>
 

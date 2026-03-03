@@ -28,9 +28,9 @@ namespace ComponentApp.Web.Controllers
                 return View(new List<Hastane>());
             }
         }
-        [RoleCheck("admin")]
+       
         public IActionResult Create() => View(new HastaneViewModel());
-        [RoleCheck("admin")]
+        
         [HttpPost]
         public IActionResult Create(HastaneViewModel model)
         {
@@ -56,7 +56,7 @@ namespace ComponentApp.Web.Controllers
             }
         }
 
-        [RoleCheck("admin")]
+       
         public IActionResult Edit(int id)
         {
             try
@@ -81,7 +81,7 @@ namespace ComponentApp.Web.Controllers
                 return RedirectToAction("Index");
             }
         }
-        [RoleCheck("admin")]
+        
         [HttpPost]
         public IActionResult Edit(HastaneViewModel model)
         {
@@ -107,7 +107,7 @@ namespace ComponentApp.Web.Controllers
                 return View(model);
             }
         }
-        [RoleCheck("admin")]
+       
         [HttpPost]
         public IActionResult Delete(int id)
         {
@@ -122,7 +122,7 @@ namespace ComponentApp.Web.Controllers
                 return RedirectToAction("Index");
             }
         }
-        [RoleCheck("admin")]
+        
         [HttpPost]
         public IActionResult DeleteConfirmed(int id)
         {

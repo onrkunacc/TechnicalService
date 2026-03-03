@@ -486,6 +486,51 @@ namespace ComponentApp.Data.Migrations
                     b.ToTable("MudahaleTipleri");
                 });
 
+            modelBuilder.Entity("ComponentApp.Data.Models.Notification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("EntityId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EntityType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ReadAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Severity")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "IsRead", "CreatedAt");
+
+                    b.ToTable("Notifications");
+                });
+
             modelBuilder.Entity("ComponentApp.Data.Models.Parca", b =>
                 {
                     b.Property<int>("ParcaId")
@@ -786,6 +831,38 @@ namespace ComponentApp.Data.Migrations
                     b.ToTable("Stok_Parcalar");
                 });
 
+            modelBuilder.Entity("ComponentApp.Data.Models.TaskMention", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("MentionedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MentionedUserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TaskId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MentionedByUserId");
+
+                    b.HasIndex("MentionedUserId");
+
+                    b.HasIndex("TaskId", "MentionedUserId")
+                        .IsUnique();
+
+                    b.ToTable("TaskMentions");
+                });
+
             modelBuilder.Entity("ComponentApp.Data.Models.YardimciBirim", b =>
                 {
                     b.Property<int>("Id")
@@ -1066,6 +1143,17 @@ namespace ComponentApp.Data.Migrations
                     b.Navigation("Rol");
                 });
 
+            modelBuilder.Entity("ComponentApp.Data.Models.Notification", b =>
+                {
+                    b.HasOne("ComponentApp.Data.Models.Kullanicilar", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("ComponentApp.Data.Models.Parca", b =>
                 {
                     b.HasOne("ComponentApp.Data.Models.Hastane", "Hastane")
@@ -1180,6 +1268,33 @@ namespace ComponentApp.Data.Migrations
                     b.Navigation("Tip");
                 });
 
+            modelBuilder.Entity("ComponentApp.Data.Models.TaskMention", b =>
+                {
+                    b.HasOne("ComponentApp.Data.Models.Kullanicilar", "MentionedByUser")
+                        .WithMany()
+                        .HasForeignKey("MentionedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ComponentApp.Data.Models.Kullanicilar", "MentionedUser")
+                        .WithMany()
+                        .HasForeignKey("MentionedUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ComponentApp.Data.Models.IsTakvimGorev", "Task")
+                        .WithMany("Mentions")
+                        .HasForeignKey("TaskId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("MentionedByUser");
+
+                    b.Navigation("MentionedUser");
+
+                    b.Navigation("Task");
+                });
+
             modelBuilder.Entity("ComponentApp.Data.Models.YardimciBirim", b =>
                 {
                     b.HasOne("ComponentApp.Data.Models.Hastane", "Hastane")
@@ -1279,6 +1394,11 @@ namespace ComponentApp.Data.Migrations
             modelBuilder.Entity("ComponentApp.Data.Models.Hastane", b =>
                 {
                     b.Navigation("Cihazlar");
+                });
+
+            modelBuilder.Entity("ComponentApp.Data.Models.IsTakvimGorev", b =>
+                {
+                    b.Navigation("Mentions");
                 });
 
             modelBuilder.Entity("ComponentApp.Data.Models.MudahaleTipi", b =>

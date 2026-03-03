@@ -91,19 +91,63 @@
                 </select>
             </div>
 
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Çağrı Alınma Tarihi</label>
+                <input name="CagriAlinmaTarih"
+                       type="datetime-local"
+                       class="form-control"
+                       value="@(Model.CagriAlinmaTarih.HasValue? Model.CagriAlinmaTarih.Value.ToString("yyyy-MM-ddTHH:mm") : "")" />
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Müdahale Başlangıcı</label>
+                <input name="CalismaBaslangic"
+                       type="datetime-local"
+                       class="form-control"
+                       value="@(Model.CalismaBaslangic.HasValue? Model.CalismaBaslangic.Value.ToString("yyyy-MM-ddTHH:mm") : "")" />
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Problem Çözüm Tarihi</label>
+                <input name="CozumTarihi"
+                       type="datetime-local"
+                       class="form-control"
+                       value="@(Model.CozumTarihi.HasValue? Model.CozumTarihi.Value.ToString("yyyy-MM-ddTHH:mm") : "")" />
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label fw-bold">Çalışma Süresi (dk)</label>
+                <input name="CalismaDakika"
+                       type="number"
+                       min="0"
+                       class="form-control"
+                       value="@(Model.CalismaDakika.HasValue? Model.CalismaDakika.Value.ToString() : "")" />
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label fw-bold">Seyahat Süresi (dk)</label>
+                <input name="SeyahatDakika"
+                       type="number"
+                       min="0"
+                       class="form-control"
+                       value="@(Model.SeyahatDakika.HasValue? Model.SeyahatDakika.Value.ToString() : "")" />
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Laboratuvar Personeli</label>
+                <input name="LabPersonelAdi"
+                       class="form-control"
+                       value="@(Model.LabPersonelAdi ?? "")" />
+            </div>
+
             <div class="col-12">
                 <label class="form-label fw-bold">Detay</label>
-                <textarea name="Detay" class="form-control" rows="2">@Model.Detay</textarea>
+                <textarea name="Detay" class="form-control" rows="2" required>@Model.Detay</textarea>
             </div>
 
             <div class="col-12">
                 <label class="form-label fw-bold">Yapılan İşler</label>
                 <textarea name="YapilanIsler" class="form-control" rows="2">@Model.YapilanIsler</textarea>
-            </div>
-
-            <div class="col-12">
-                <label class="form-label fw-bold">Açıklama</label>
-                <textarea name="Aciklama" class="form-control" rows="2">@Model.Aciklama</textarea>
             </div>
         </div>
 
@@ -115,142 +159,3 @@
         <button type="submit" class="btn btn-primary" id="btnEditSave">Kaydet</button>
     </div>
 </form>
-
-<script>
-    (function () {
-        const kurumSel = document.getElementById("editKurumSelect");
-        const cihazSel = document.getElementById("editCihazSelect");
-        const form = document.getElementById("servisEditForm");
-        const err = document.getElementById("editFormError");
-        const btnSave = document.getElementById("btnEditSave");
-
-        function showErr(msg) {
-            if (!err) return;
-            err.style.display = "block";
-            err.textContent = msg || "İşlem başarısız.";
-        }
-
-        function clearErr() {
-            if (!err) return;
-            err.style.display = "none";
-            err.textContent = "";
-        }
-
-        async function refreshCihazlar(hastaneId) {
-            if (!cihazSel) return;
-
-            if (!hastaneId) {
-                cihazSel.innerHTML = `<option value="">Cihaz Seçiniz</option>`;
-                return;
-            }
-
-            cihazSel.disabled = true;
-            cihazSel.innerHTML = `<option value="">Yükleniyor...</option>`;
-
-            try {
-                const res = await fetch(`/Servis/GetCihazlarByHastane?hastaneId=${encodeURIComponent(hastaneId)}&_=${Date.now()}`, {
-                    headers: { "Accept": "application/json" },
-                    cache: "no-store"
-                });
-
-                if (!res.ok) throw new Error("HTTP " + res.status);
-
-                const items = await res.json();
-                cihazSel.innerHTML = `<option value="">Cihaz Seçiniz</option>`;
-
-                (items || []).forEach(i => {
-                    const opt = document.createElement("option");
-                    opt.value = i.value;
-                    opt.textContent = i.text;
-                    cihazSel.appendChild(opt);
-                });
-            } catch (e) {
-                cihazSel.innerHTML = `<option value="">Cihazlar yüklenemedi</option>`;
-            } finally {
-                cihazSel.disabled = false;
-            }
-        }
-
-        kurumSel?.addEventListener("change", (e) => {
-            clearErr();
-            refreshCihazlar(e.target.value);
-        });
-
-        form?.addEventListener("submit", async (e) => {
-            e.preventDefault();
-            clearErr();
-
-            const fd = new FormData(form);
-
-            if (btnSave) {
-                btnSave.disabled = true;
-                btnSave.textContent = "Kaydediliyor...";
-            }
-
-            try {
-                const res = await fetch(form.action, {
-                    method: "POST",
-                    body: fd
-                });
-
-                const contentType = res.headers.get("content-type") || "";
-
-                // Eğer backend yanlışlıkla HTML dönerse (ModelState vs), modal içeriğini güncelle
-                if (contentType.includes("text/html")) {
-                    const html = await res.text();
-                    const modalContent = document.getElementById("servisModalContent");
-                    if (modalContent) modalContent.innerHTML = html;
-                    return;
-                }
-
-                const data = await res.json();
-
-                if (data?.success) {
-                    // modal kapat
-                    bootstrap.Modal.getInstance(document.getElementById("servisModal"))?.hide();
-
-                    // SweetAlert yoksa fallback
-                    if (window.Swal) {
-                        Swal.fire({
-                            title: "Güncellendi",
-                            text: data.message || "Servis güncellendi.",
-                            icon: "success",
-                            confirmButtonText: "Tamam"
-                        }).then(() => location.reload());
-                    } else {
-                        alert(data.message || "Servis güncellendi.");
-                        location.reload();
-                    }
-
-                    return;
-                }
-
-                // başarısız
-                if (window.Swal) {
-                    Swal.fire({
-                        title: "Güncellenemedi",
-                        text: data?.message || "Güncelleme başarısız.",
-                        icon: "error"
-                    });
-                } else {
-                    showErr(data?.message || "Güncelleme başarısız.");
-                }
-            } catch (ex) {
-                if (window.Swal) {
-                    Swal.fire({
-                        title: "Hata",
-                        text: "Güncelleme işlemi başarısız.",
-                        icon: "error"
-                    });
-                } else {
-                    showErr("Güncelleme işlemi başarısız.");
-                }
-            } finally {
-                if (btnSave) {
-                    btnSave.disabled = false;
-                    btnSave.textContent = "Kaydet";
-                }
-            }
-        });
-    })();
-</script>

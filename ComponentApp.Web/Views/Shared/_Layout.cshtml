@@ -1,4 +1,4 @@
-﻿<!-- /Views/Shared/_Layout.cshtml  (TAM DOSYA: güncellenmiş CSS + küçük JS) -->
+﻿
 @{
     var rol = Context.Session.GetString("Rol");
 }
@@ -23,7 +23,7 @@
             font-family: 'Nunito', sans-serif;
         }
 
-        /* --------- Navbar (Bootstrap hiyerarşisine uygun) --------- */
+        /* --------- Navbar --------- */
         .navbar-custom {
             background: linear-gradient(90deg, #5a6fe0, #6c83ec);
             box-shadow: 0 2px 10px rgba(0,0,0,.1);
@@ -48,15 +48,14 @@
                 color: #ffecb3 !important;
             }
 
-        /* NİYE: Modal(backdrop 1050 / modal 1055) üstte kalabilsin diye. */
+        /* Modal(backdrop 1050 / modal 1055) üstte kalabilsin diye. */
         .navbar.sticky-top {
             z-index: 1030;
         }
-        /* < 1050 */
+
         .navbar .dropdown-menu {
             z-index: 1040;
         }
-        /* < 1050 */
 
         /* Dropdown görünümü */
         .dropdown-menu {
@@ -81,18 +80,64 @@
             color: #444;
         }
 
-        /* --------- AŞIRI z-index KALDIRILDI ---------
-                   NOT: DataTables gibi plugin'lerde ihtiyaç varsa ilgili view'da yerel verin. */
-        /* .dataTables_wrapper, .dataTables_scroll, ...  (TAMAMINI KALDIRDIK) */
-
-        /* --------- Opsiyonel: sticky table header boşluğu --------- */
         .table-header-sticky {
             top: 56px;
         }
-        /* navbar yüksekliği referans */
+
+        /* --------- Bildirim Merkezi --------- */
+        .notif-menu {
+            width: 380px;
+            max-width: 92vw;
+            padding: .5rem;
+        }
+
+        .notif-list {
+            max-height: 420px;
+            overflow: auto;
+        }
+
+        .notif-item {
+            border-radius: 12px;
+            border: 1px solid rgba(0,0,0,.06);
+            padding: .6rem;
+            margin-bottom: .5rem;
+            background: #fff;
+        }
+
+            .notif-item.unread {
+                border-color: rgba(13,110,253,.35);
+                box-shadow: 0 .35rem .9rem rgba(13,110,253,.10);
+            }
+
+        .notif-title {
+            font-weight: 800;
+            font-size: .95rem;
+            margin-bottom: .15rem;
+        }
+
+        .notif-body {
+            font-size: .82rem;
+            color: #6c757d;
+            line-height: 1.2;
+        }
+
+        .notif-time {
+            font-size: .72rem;
+            color: #8a93a0;
+            margin-top: .25rem;
+        }
+
+        .notif-actions .btn {
+            border-radius: 999px;
+        }
     </style>
 </head>
 <body>
+    <!-- ✅ Layout seviyesinde AntiForgeryToken (Bildirim aksiyon POST’ları için) -->
+    <div style="display:none">
+        @Html.AntiForgeryToken()
+    </div>
+
     <nav class="navbar navbar-expand-lg navbar-custom navbar-dark sticky-top py-2">
         <div class="container-fluid">
             <a class="navbar-brand d-flex align-items-center" href="~/Dashboard/Index" aria-label="Anasayfa">
@@ -116,6 +161,7 @@
                             <li><a class="dropdown-item" href="~/Servis/Create">Servis Oluştur</a></li>
                         </ul>
                     </li>
+
                     <li class="nav-item dropdown">
                         <button class="nav-link dropdown-toggle btn btn-link px-0 text-decoration-none" id="menuParcaDropdown"
                                 data-bs-toggle="dropdown" aria-expanded="false" type="button">
@@ -157,10 +203,7 @@
                         </button>
                         <ul class="dropdown-menu" aria-labelledby="hastaneDropdown">
                             <li><a class="dropdown-item" href="~/Hastane/Index">Hastane Listesi</a></li>
-                            @if (rol == "admin")
-                            {
-                                <li><a class="dropdown-item" href="~/Hastane/Create">Hastane Ekle</a></li>
-                            }
+                            <li><a class="dropdown-item" href="~/Hastane/Create">Hastane Ekle</a></li>
                         </ul>
                     </li>
 
@@ -187,15 +230,53 @@
                             <i class="bi bi-body-text"></i> Raporlar
                         </a>
                     </li>
+
                     @if (rol == "admin")
                     {
-                        <li class="nav-item"><a class="nav-link" href="~/Admin/Index"><i class="bi bi-lock-fill"></i> Admin Paneli</a></li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="~/Admin/Index">
+                                <i class="bi bi-lock-fill"></i> Admin Paneli
+                            </a>
+                        </li>
                     }
 
-                    <li class="nav-item"><a class="nav-link" href="~/Auth/Logout"><i class="bi bi-box-arrow-right"></i> Çıkış</a></li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="~/Auth/Logout">
+                            <i class="bi bi-box-arrow-right"></i> Çıkış
+                        </a>
+                    </li>
                 </ul>
 
-                <button id="installPwaBtn" class="btn btn-sm btn-outline-light d-none">📲 Uygulamayı İndir</button>
+                <!-- ✅ Sağ taraf: Bildirim Merkezi + PWA -->
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+                    <li class="nav-item dropdown">
+                        <button class="nav-link btn btn-link px-0 position-relative text-decoration-none"
+                                id="notifDropdownBtn" data-bs-toggle="dropdown" aria-expanded="false" type="button"
+                                title="Bildirimler">
+                            <i class="bi bi-bell fs-5"></i>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none"
+                                  id="notifBadge">0</span>
+                        </button>
+
+                        <div class="dropdown-menu dropdown-menu-end notif-menu" aria-labelledby="notifDropdownBtn">
+                            <div class="d-flex align-items-center justify-content-between px-2">
+                                <div class="fw-bold">Bildirim Merkezi</div>
+                                <button class="btn btn-sm btn-outline-secondary" type="button" id="btnNotifMarkAll">
+                                    Tümünü okundu
+                                </button>
+                            </div>
+                            <div class="px-2 mt-1 text-muted small" id="notifInfo">-</div>
+                            <hr class="my-2" />
+                            <div id="notifList" class="notif-list">
+                                <div class="text-muted small px-2">Yükleniyor...</div>
+                            </div>
+                        </div>
+                    </li>
+
+                    <li class="nav-item">
+                        <button id="installPwaBtn" class="btn btn-sm btn-outline-light d-none">📲 Uygulamayı İndir</button>
+                    </li>
+                </ul>
             </div>
         </div>
     </nav>
@@ -215,41 +296,233 @@
 
     <script>
         (function () {
-          if (!window.bootstrap) return;
+            if (!window.bootstrap) return;
 
-          
-          document.querySelectorAll('.dropdown-toggle').forEach(function (el) {
-            try {
-              const inst = bootstrap.Dropdown.getInstance(el);
-              if (inst) inst.dispose();
-              bootstrap.Dropdown.getOrCreateInstance(el);
-            } catch (e) { console.error('[NAV] dropdown init', e); }
-          });
-
-          
-          function unblock() {
-            const pts = [[20, 10], [200, 10], [400, 10], [600, 10]];
-            pts.forEach(([x, y]) => {
-              const el = document.elementFromPoint(x, y);
-              if (el && !el.closest('.navbar')) {
-                try { el.style.pointerEvents = 'none'; } catch (_) {}
-              }
+            // dropdown init
+            document.querySelectorAll('.dropdown-toggle').forEach(function (el) {
+                try {
+                    const inst = bootstrap.Dropdown.getInstance(el);
+                    if (inst) inst.dispose();
+                    bootstrap.Dropown?.getOrCreateInstance?.(el); 
+                    bootstrap.Dropdown.getOrCreateInstance(el);
+                } catch (e) { console.error('[NAV] dropdown init', e); }
             });
-          }
-          window.NAV_UNBLOCK = unblock;
+
+            function unblock() {
+                const pts = [[20, 10], [200, 10], [400, 10], [600, 10]];
+                pts.forEach(([x, y]) => {
+                    const el = document.elementFromPoint(x, y);
+                    if (el && !el.closest('.navbar')) {
+                        try { el.style.pointerEvents = 'none'; } catch (_) { }
+                    }
+                });
+            }
+            window.NAV_UNBLOCK = unblock;
         })();
 
         // PWA
         let deferredPrompt;
         const installBtn = document.getElementById('installPwaBtn');
         window.addEventListener('beforeinstallprompt', (e) => {
-          e.preventDefault(); deferredPrompt = e; installBtn.classList.remove('d-none');
+            e.preventDefault(); deferredPrompt = e; installBtn.classList.remove('d-none');
         });
         installBtn?.addEventListener('click', () => {
-          if (!deferredPrompt) return;
-          deferredPrompt.prompt();
-          deferredPrompt.userChoice.finally(() => { deferredPrompt = null; installBtn.classList.add('d-none'); });
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.finally(() => { deferredPrompt = null; installBtn.classList.add('d-none'); });
         });
+
+       
+        (function () {
+            const badgeEl = document.getElementById('notifBadge');
+            const listEl = document.getElementById('notifList');
+            const infoEl = document.getElementById('notifInfo');
+            const btnOpen = document.getElementById('notifDropdownBtn');
+            const btnAll = document.getElementById('btnNotifMarkAll');
+
+            if (!btnOpen || !listEl) return;
+
+            const dropdownRoot = btnOpen.closest('.dropdown'); 
+            const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+
+            const urls = {
+                get: '@Url.Action("GetNotifications", "Dashboard")',
+                unread: '@Url.Action("GetUnreadNotificationCount", "Dashboard")',
+                markRead: '@Url.Action("MarkNotificationRead", "Dashboard")',
+                markAll: '@Url.Action("MarkAllNotificationsRead", "Dashboard")',
+                complete: '@Url.Action("CompleteTaskFromNotification", "Dashboard")'
+            };
+
+            try {
+                if (window.bootstrap?.Dropdown) bootstrap.Dropdown.getOrCreateInstance(btnOpen);
+            } catch (e) { console.error('Notif dropdown init error:', e); }
+
+            function fmtDt(dt) {
+                try { return new Date(dt).toLocaleString('tr-TR'); } catch { return ''; }
+            }
+
+            function sevBadge(sev) {
+                if (sev === 'Success') return 'bg-success';
+                if (sev === 'Warning') return 'bg-warning text-dark';
+                if (sev === 'Danger') return 'bg-danger';
+                return 'bg-primary';
+            }
+
+            async function postJson(url, body) {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': token
+                    },
+                    body: JSON.stringify(body)
+                });
+                if (!res.ok) throw new Error(await res.text());
+                return await res.json();
+            }
+
+            function setUnreadBadge(n) {
+                if (!badgeEl) return;
+                const unread = parseInt(n || 0, 10);
+                if (unread > 0) {
+                    badgeEl.textContent = unread;
+                    badgeEl.classList.remove('d-none');
+                } else {
+                    badgeEl.classList.add('d-none');
+                }
+            }
+
+            async function loadUnreadCount() {
+                try {
+                    const res = await fetch(urls.unread, { credentials: 'same-origin' });
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    setUnreadBadge(data.unread);
+                } catch { /* sessiz */ }
+            }
+
+            // ✅ Race condition engeli
+            let notifLoading = false;
+
+            async function loadNotifications() {
+                if (notifLoading) return;
+                notifLoading = true;
+
+                try {
+                    listEl.innerHTML = `<div class="text-muted small px-2">Yükleniyor...</div>`;
+
+                    const res = await fetch(urls.get, { credentials: 'same-origin' });
+                    if (!res.ok) throw new Error('Bildirimler alınamadı.');
+                    const data = await res.json();
+
+                    setUnreadBadge(data.unreadCount);
+                    if (infoEl) infoEl.textContent = `Okunmamış: ${data.unreadCount ?? 0}`;
+
+                    const items = data.items || [];
+                    if (items.length === 0) {
+                        listEl.innerHTML = `<div class="text-muted small px-2">Bildirim yok.</div>`;
+                        return;
+                    }
+
+                    listEl.innerHTML = items.map(n => {
+                        const unreadCls = n.isRead ? '' : 'unread';
+                        const bcls = sevBadge(n.severity);
+
+                        return `
+                            <div class="notif-item ${unreadCls}" data-id="${n.id}" data-etype="${n.entityType}" data-eid="${n.entityId}">
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <div>
+                                        <div class="notif-title">${n.title ?? ''}</div>
+                                        <div class="notif-body">${n.body ?? ''}</div>
+                                        <div class="notif-time">${fmtDt(n.createdAt)}</div>
+                                    </div>
+                                    <span class="badge ${bcls}">${n.severity ?? 'Info'}</span>
+                                </div>
+
+                                <div class="d-flex gap-2 mt-2 notif-actions">
+                                    <button type="button" class="btn btn-sm btn-outline-primary btn-notif-open">Görevi Aç</button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary btn-notif-read">Okundu</button>
+                                    <button type="button" class="btn btn-sm btn-outline-success btn-notif-complete">Tamamla</button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } catch (e) {
+                    listEl.innerHTML = `<div class="text-danger small px-2">${e.message || 'Hata oluştu.'}</div>`;
+                } finally {
+                    notifLoading = false;
+                }
+            }
+
+            // ✅ Dropdown gerçekten açılınca yükle (eventi ROOT üzerinden dinliyoruz)
+            dropdownRoot?.addEventListener('shown.bs.dropdown', () => {
+                loadNotifications();
+            });
+
+            // ✅ Ek yedek: bazı edge durumlarda show da yeterli
+            dropdownRoot?.addEventListener('show.bs.dropdown', () => {
+                loadNotifications();
+            });
+
+            // Tümünü okundu
+            btnAll?.addEventListener('click', async () => {
+                try {
+                    await postJson(urls.markAll, {});
+                    await loadNotifications();
+                    await loadUnreadCount();
+                } catch (e) {
+                    alert(e.message || 'İşlem başarısız.');
+                }
+            });
+
+            // Liste aksiyonları
+            listEl?.addEventListener('click', async (ev) => {
+                const wrap = ev.target.closest('.notif-item');
+                if (!wrap) return;
+
+                const notifId = parseInt(wrap.getAttribute('data-id') || '0', 10);
+                const etype = wrap.getAttribute('data-etype');
+                const eid = wrap.getAttribute('data-eid');
+
+                // Okundu
+                if (ev.target.closest('.btn-notif-read')) {
+                    try {
+                        await postJson(urls.markRead, notifId);
+                        await loadNotifications();
+                        await loadUnreadCount();
+                    } catch (e) {
+                        alert(e.message || 'İşlem başarısız.');
+                    }
+                    return;
+                }
+
+                // Tamamla
+                if (ev.target.closest('.btn-notif-complete')) {
+                    try {
+                        await postJson(urls.complete, notifId);
+                        await loadNotifications();
+                        await loadUnreadCount();
+                        window.dispatchEvent(new CustomEvent('task-updated'));
+                    } catch (e) {
+                        alert(e.message || 'İşlem başarısız.');
+                    }
+                    return;
+                }
+
+                // Görevi Aç
+                if (ev.target.closest('.btn-notif-open')) {
+                    if (etype === 'Task' && eid) {
+                        window.location.href = `@Url.Action("Index", "Dashboard")?openTaskId=${encodeURIComponent(eid)}`;
+                    }
+                    return;
+                }
+            });
+
+            // 60 sn’de bir badge güncelle
+            setInterval(loadUnreadCount, 60000);
+            loadUnreadCount();
+        })();
     </script>
 </body>
 </html>

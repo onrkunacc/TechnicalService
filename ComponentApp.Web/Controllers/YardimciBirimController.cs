@@ -43,7 +43,6 @@ namespace ComponentApp.Web.Controllers
 
         // CREATE (GET)
         [HttpGet]
-        [RoleCheck("admin")]
         public IActionResult Create()
         {
             var model = new YardimciBirimViewModel
@@ -60,7 +59,6 @@ namespace ComponentApp.Web.Controllers
 
         // CREATE (POST)
         [HttpPost]
-        [RoleCheck("admin")]
         [ValidateAntiForgeryToken]
         public IActionResult Create([Bind(Prefix = "")] YardimciBirimViewModel model)
         {
@@ -101,7 +99,6 @@ namespace ComponentApp.Web.Controllers
 
         // EDIT (GET)
         [HttpGet]
-        [RoleCheck("admin")]
         public IActionResult Edit(int id)
         {
             var b = _yardimciBirimService.GetBirimById(id);
@@ -132,7 +129,6 @@ namespace ComponentApp.Web.Controllers
 
         // EDIT (POST)
         [HttpPost]
-        [RoleCheck("admin")]
         [ValidateAntiForgeryToken]
         public IActionResult Edit([Bind(Prefix = "")] YardimciBirimViewModel model)
         {
@@ -174,7 +170,6 @@ namespace ComponentApp.Web.Controllers
 
         // DELETE
         [HttpPost]
-        [RoleCheck("admin")]
         public IActionResult Delete(int id)
         {
             try

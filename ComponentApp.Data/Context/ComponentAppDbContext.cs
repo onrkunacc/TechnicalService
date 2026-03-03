@@ -41,7 +41,8 @@ namespace ComponentApp.Data.Context
         public DbSet<YardimciBirim> YardimciBirimler { get; set; }
         public DbSet<IsTakvimGorev> IsTakvimGorevleri { get; set; } = null!;
         public DbSet<YardimciBirimServis> YardimciBirimServisler { get; set; } = default!;
-
+        public DbSet<Notification> Notifications => Set<Notification>();
+        public DbSet<TaskMention> TaskMentions => Set<TaskMention>();
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -173,6 +174,36 @@ namespace ComponentApp.Data.Context
                     .OnDelete(DeleteBehavior.NoAction);
             });
 
+            modelBuilder.Entity<TaskMention>()
+                .HasIndex(x => new { x.TaskId, x.MentionedUserId })
+                .IsUnique();
+
+            modelBuilder.Entity<Notification>()
+                .HasIndex(x => new { x.UserId, x.IsRead, x.CreatedAt });
+
+            modelBuilder.Entity<TaskMention>()
+                .HasOne(x => x.Task)
+                .WithMany(x => x.Mentions)
+                .HasForeignKey(x => x.TaskId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<TaskMention>()
+                .HasOne(x => x.MentionedUser)
+                .WithMany()
+                .HasForeignKey(x => x.MentionedUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<TaskMention>()
+                .HasOne(x => x.MentionedByUser)
+                .WithMany()
+                .HasForeignKey(x => x.MentionedByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Notification>()
+                .HasOne(x => x.User)
+                .WithMany()
+                .HasForeignKey(x => x.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
             base.OnModelCreating(modelBuilder);
         }
 

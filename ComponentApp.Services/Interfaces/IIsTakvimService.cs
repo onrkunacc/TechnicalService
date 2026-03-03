@@ -16,5 +16,7 @@ namespace ComponentApp.Services.Interfaces
         Task UpdateAsync(IsTakvimGorev gorev);
         Task DeleteAsync(int id);
         Task<List<IsTakvimGorev>> GetRangeAsync(DateTime start, DateTime end);
+        Task<List<int>> GetMentionedUserIdsAsync(int taskId);
+        Task SetMentionsAsync(int taskId, List<int> mentionedUserIds, int mentionedByUserId);
     }
 }

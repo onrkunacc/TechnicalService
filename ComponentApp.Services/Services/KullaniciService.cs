@@ -1,18 +1,25 @@
-﻿using ComponentApp.Data.Interfaces;
+﻿using ComponentApp.Data.Context;
+using ComponentApp.Data.Interfaces;
 using ComponentApp.Data.Models;
 using ComponentApp.Services.Interfaces;
+using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Linq;
+using static System.Net.WebRequestMethods;
 
 namespace ComponentApp.Services.Services
 {
     public class KullaniciService : IKullaniciService
     {
+        private readonly IHttpContextAccessor _http;
         private readonly IRepository<Kullanicilar> _kullaniciRepository;
-
-        public KullaniciService(IRepository<Kullanicilar> kullaniciRepository)
+        private readonly ComponentAppDbContext _db;
+        public KullaniciService(IRepository<Kullanicilar> kullaniciRepository,ComponentAppDbContext db, IHttpContextAccessor http)
         {
             _kullaniciRepository = kullaniciRepository;
+            _db = db;
+            _http = http;
         }
 
         public Kullanicilar GetKullaniciById(int id)
@@ -52,5 +59,18 @@ namespace ComponentApp.Services.Services
                 .FirstOrDefault(k => k.KullaniciAdi == username && k.Sifre == password);
         }
 
+        public async Task<Kullanicilar?> GetByIdAsync(int id)
+        {
+            return await _db.Kullanicilar
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.KullaniciId == id);
+        }
+        public int GetCurrentUserId()
+        {
+            var id = _http.HttpContext?.Session?.GetInt32("UserId");
+            if (!id.HasValue || id.Value <= 0)
+                throw new InvalidOperationException("Session UserId bulunamadı.");
+            return id.Value;
+        }
     }
 }

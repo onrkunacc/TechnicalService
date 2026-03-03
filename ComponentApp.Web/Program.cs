@@ -38,6 +38,7 @@ builder.Services.AddScoped<IPdfService, PdfService>();
 builder.Services.AddScoped<IIsTakvimService, IsTakvimService>();
 builder.Services.AddScoped<IYardimciBirimServisService, YardimciBirimServisService>();
 builder.Services.AddScoped<IRaporPdfService, RaporPdfService>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
 
 builder.Services.AddDistributedMemoryCache();
 
@@ -50,7 +51,7 @@ builder.Services.AddSession(options =>
 });
 
 
-
+builder.Services.AddHttpContextAccessor();
 // MVC servisi
 builder.Services.AddControllersWithViews();
 

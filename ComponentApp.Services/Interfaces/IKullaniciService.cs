@@ -15,5 +15,7 @@ namespace ComponentApp.Services.Interfaces
         void DeleteKullanici(int id);
         void UpdateKullanici(Kullanicilar kullanici);
         Kullanicilar ValidateUser(string username, string password);
+        Task<Kullanicilar?> GetByIdAsync(int id);
+        int GetCurrentUserId();
     }
 }

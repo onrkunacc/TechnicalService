@@ -21,5 +21,6 @@ namespace ComponentApp.Web.ViewModels
        
         [Required]
         public int? OlusturanKullaniciId { get; set; }
+        public List<int> MentionedUserIds { get; set; } = new();
     }
 }

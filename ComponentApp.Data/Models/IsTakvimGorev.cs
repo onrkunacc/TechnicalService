@@ -31,5 +31,7 @@ namespace ComponentApp.Data.Models
         public Kullanicilar? OlusturanKullanici { get; set; }
 
         public DateTime OlusturmaTarihi { get; set; } = DateTime.Now;
+        public ICollection<TaskMention> Mentions { get; set; } = new List<TaskMention>();
+
     }
 }

@@ -68,25 +68,15 @@ namespace ComponentApp.Services.Services
 
         public async Task AddRangeAsync(IEnumerable<YedekParca> items, CancellationToken cancellationToken = default)
         {
-            // NİYE: Boş/NULL durumda gereksiz işlem ve DB çağrısını önlemek
             if (items == null) return;
-            var list = items.Where(i => i is not null).ToList();
+
+            var list = items.Where(i => i != null).ToList();
             if (list.Count == 0) return;
 
-            // NİYE: Hepsi ya kaydedilsin ya da hiçbiri (tutarlılık)
-            await using var tx = await _context.Database.BeginTransactionAsync(cancellationToken);
-            try
-            {
-                await _context.YedekParcalar.AddRangeAsync(list, cancellationToken);
-                await _context.SaveChangesAsync(cancellationToken);
-                await tx.CommitAsync(cancellationToken);
-            }
-            catch
-            {
-                await tx.RollbackAsync(cancellationToken);
-                throw; // NİYE: Üst katmana hata fırlatılarak log/uyarı akışı korunur
-            }
+            await _context.YedekParcalar.AddRangeAsync(list, cancellationToken);
+            await _context.SaveChangesAsync(cancellationToken);
         }
+
         public IEnumerable<YedekParca> GetByServisId(int servisId)
         {
             return _context.YedekParcalar

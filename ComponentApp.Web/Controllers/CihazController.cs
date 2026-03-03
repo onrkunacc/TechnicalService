@@ -65,7 +65,6 @@ namespace ComponentApp.Web.Controllers
         }
 
         [HttpGet]
-        [RoleCheck("admin")]
         public IActionResult Create()
         {
             try
@@ -92,7 +91,6 @@ namespace ComponentApp.Web.Controllers
         }
 
         [HttpPost]
-        [RoleCheck("admin")]
         [ValidateAntiForgeryToken]
         public IActionResult Create(CihazViewModel model)
         {
@@ -136,7 +134,6 @@ namespace ComponentApp.Web.Controllers
 
         // ✅ FIX: Edit(GET) artık tüm alanları dolduruyor
         [HttpGet]
-        [RoleCheck("admin")]
         public IActionResult Edit(int id)
         {
             try
@@ -185,7 +182,6 @@ namespace ComponentApp.Web.Controllers
         }
 
         [HttpPost]
-        [RoleCheck("admin")]
         [ValidateAntiForgeryToken]
         public IActionResult Edit(CihazViewModel model)
         {
@@ -227,7 +223,6 @@ namespace ComponentApp.Web.Controllers
         }
 
         [HttpPost]
-        [RoleCheck("admin")]
         [ValidateAntiForgeryToken]
         public IActionResult Delete(int id)
         {

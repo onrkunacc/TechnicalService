@@ -55,5 +55,40 @@ namespace ComponentApp.Services.Services
             _ctx.IsTakvimGorevleri.Remove(e);
             await _ctx.SaveChangesAsync();
         }
+        public async Task<List<int>> GetMentionedUserIdsAsync(int taskId)
+        {
+            return await _ctx.TaskMentions
+                .Where(x => x.TaskId == taskId)
+                .Select(x => x.MentionedUserId)
+                .ToListAsync();
+        }
+
+        public async Task SetMentionsAsync(int taskId, List<int> mentionedUserIds, int mentionedByUserId)
+        {
+            mentionedUserIds = (mentionedUserIds ?? new()).Where(x => x > 0).Distinct().ToList();
+
+            var existing = await _ctx.TaskMentions.Where(x => x.TaskId == taskId).ToListAsync();
+            var existingIds = existing.Select(x => x.MentionedUserId).ToHashSet();
+
+            // remove
+            var toRemove = existing.Where(x => !mentionedUserIds.Contains(x.MentionedUserId)).ToList();
+            if (toRemove.Count > 0) _ctx.TaskMentions.RemoveRange(toRemove);
+
+            // add
+            var toAdd = mentionedUserIds.Where(x => !existingIds.Contains(x)).ToList();
+            foreach (var uid in toAdd)
+            {
+                _ctx.TaskMentions.Add(new TaskMention
+                {
+                    TaskId = taskId,
+                    MentionedUserId = uid,
+                    MentionedByUserId = mentionedByUserId,
+                    CreatedAt = DateTime.Now
+                });
+            }
+
+            await _ctx.SaveChangesAsync();
+        }
+
     }
 }

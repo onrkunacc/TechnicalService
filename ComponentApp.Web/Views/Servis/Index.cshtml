@@ -8,6 +8,51 @@
 <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap5.min.css" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" />
 
+<style>
+    /* Modal container */
+    #servisModal .modal-content {
+        display: flex;
+        flex-direction: column;
+        max-height: calc(100vh - 1rem);
+    }
+
+    /* header sticky */
+    #servisModal .modal-header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: #fff;
+        border-bottom: 1px solid rgba(0,0,0,.1);
+    }
+
+    /* footer sticky -> Kaydet HER ZAMAN görünür */
+    #servisModal .modal-footer {
+        position: sticky;
+        bottom: 0;
+        z-index: 20;
+        background: #fff;
+        border-top: 1px solid rgba(0,0,0,.1);
+    }
+
+    /* body scroll alanı */
+    #servisModal .modal-body {
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* küçük ekranda fullscreen davranışı */
+    @@media (max-width: 576px) {
+        #servisModal .modal-dialog {
+            margin: 0;
+        }
+
+        #servisModal .modal-content {
+            max-height: 100vh;
+            border-radius: 0;
+        }
+    }
+</style>
+
 <div class="container mt-4">
     <div class="d-flex align-items-center justify-content-between mb-3">
         <h4 class="mb-0 text-primary fw-bold">Servis Listesi</h4>
@@ -115,6 +160,7 @@
 
                     <th class="d-none d-lg-table-cell">Çağrı Nedeni</th>
                     <th class="d-none d-lg-table-cell">Problem</th>
+                    <th class="d-none d-xl-table-cell">Açan</th>
                     <th class="d-none d-xl-table-cell">Kapatan</th>
                     <th class="d-none d-xl-table-cell">Çözüm</th>
 
@@ -128,11 +174,19 @@
                         <td>@(servis.FormNo ?? "-")</td>
                         <td>@(servis.Kurum?.HastaneAdi ?? "-")</td>
                         <td>@(servis.Cihaz?.CihazAdi ?? "-")</td>
-                        <td>@(servis.KapanmaTarih?.ToString("dd.MM.yyyy") ?? "-")</td>
+                        <td data-order="@(servis.KapanmaTarih.HasValue? servis.KapanmaTarih.Value.ToString("yyyy-MM-ddTHH:mm:ss") : "")">
+                            @(servis.KapanmaTarih?.ToString("dd.MM.yyyy") ?? "-")
+                        </td>
 
                         <td class="d-none d-lg-table-cell">@((servis.CagriNedeni?.Ad) ?? "-")</td>
                         <td class="d-none d-lg-table-cell">@((servis.ProblemAciklama?.Ad) ?? "-")</td>
-
+                        <td class="d-none d-xl-table-cell">
+                            @{
+                                var acan = servis.KaydiYapan;
+                                var acanAd = acan != null ? $"{acan.Isim} {acan.Soyisim}" : "-";
+                            }
+                            @acanAd
+                        </td>
                         <td class="d-none d-xl-table-cell">
                             @{
                                 var k = servis.Kapatan;
@@ -168,9 +222,9 @@
     </div>
 </div>
 
-<!-- Ortak Modal -->
+<!-- ✅ Ortak Modal: scrollable sınıfı YOK -->
 <div class="modal fade" id="servisModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-dialog modal-xl modal-fullscreen-sm-down">
         <div class="modal-content" id="servisModalContent">
             <div class="modal-body">
                 <div class="text-muted">Yükleniyor...</div>
@@ -181,6 +235,7 @@
 
 @section Scripts {
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
@@ -208,11 +263,7 @@
                 });
             }
 
-            // Active default sort "Kayıt" col idx: 7 (senin tabloda artık 7. sütun)
-            // Sütun indexleri: 0 FormNo,1 Kurum,2 Cihaz,3 Durum,4 Cagri,5 Problem,6 Personel,7 Kayit,8 Açan,9 İşlemler
             initTable('#tblActive', 7);
-
-            // Closed default sort "Kapanma" col idx: 3
             initTable('#tblClosed', 3);
 
             // ---------- QUICK CLOSE ----------
@@ -241,7 +292,7 @@
                         .then(res => {
                             if (res.success) {
                                 Swal.fire({ title: 'Başarılı', text: res.message, icon: 'success' })
-                                  .then(() => location.reload());
+                                    .then(() => location.reload());
                             } else {
                                 Swal.fire({ title: 'Kapatılamadı', text: res.message || 'İşlem başarısız.', icon: 'error' });
                             }
@@ -256,6 +307,28 @@
             const modalContentEl = document.getElementById("servisModalContent");
             const bsModal = modalEl ? new bootstrap.Modal(modalEl) : null;
 
+            function fitServisModalBody() {
+                const content = document.getElementById("servisModalContent");
+                if (!content) return;
+
+                const header = content.querySelector(".modal-header");
+                const body = content.querySelector(".modal-body");
+                const footer = content.querySelector(".modal-footer");
+                if (!body) return;
+
+                const vh = window.innerHeight || document.documentElement.clientHeight;
+
+                const headerH = header ? header.getBoundingClientRect().height : 0;
+                const footerH = footer ? footer.getBoundingClientRect().height : 0;
+
+                // üst-alt boşluk payı
+                const safety = 24;
+
+                const available = Math.max(200, vh - headerH - footerH - safety);
+                body.style.maxHeight = available + "px";
+                body.style.overflowY = "auto";
+            }
+
             async function openModal(url) {
                 if (!modalContentEl || !bsModal) return;
 
@@ -266,26 +339,37 @@
 
                 bsModal.show();
 
-                const html = await fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" } }).then(r => r.text());
+                const html = await fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" } })
+                    .then(r => r.text());
+
                 modalContentEl.innerHTML = html;
 
-                // ✅ Partial yüklendikten sonra edit modal eventlerini bağla
                 wireServisEditModal();
+                fitServisModalBody();
+                setTimeout(fitServisModalBody, 50); // layout otursun
             }
 
-            // ✅ Edit Modal event bağlama (Partial içindeki script'i kaldırmanız gerekiyor)
+            // modal tamamen görünür olunca tekrar ölç
+            modalEl?.addEventListener("shown.bs.modal", () => {
+                fitServisModalBody();
+                setTimeout(fitServisModalBody, 50);
+            });
+
+            window.addEventListener("resize", () => {
+                if (modalEl && modalEl.classList.contains("show")) fitServisModalBody();
+            });
+
             function wireServisEditModal() {
                 const form = document.getElementById("servisEditForm");
-                if (!form) return; // başka modal olabilir
+                if (!form) return;
 
-                // Aynı modal tekrar açılırsa double bind olmasın
                 if (form.dataset.wired === "1") return;
                 form.dataset.wired = "1";
 
                 const kurumSel = document.getElementById("editKurumSelect");
                 const cihazSel = document.getElementById("editCihazSelect");
                 const err = document.getElementById("editFormError");
-                const btnSave = document.getElementById("btnEditSave"); // partial'da olmalı
+                const btnSave = document.getElementById("btnEditSave");
 
                 const showErr = (msg) => {
                     if (!err) return;
@@ -334,16 +418,15 @@
                     }
                 }
 
-                // Kurum değişince cihazları yenile
                 if (kurumSel && !kurumSel.dataset.wired) {
                     kurumSel.dataset.wired = "1";
                     kurumSel.addEventListener("change", (e) => {
                         clearErr();
                         refreshCihazlar(e.target.value);
+                        setTimeout(fitServisModalBody, 30);
                     });
                 }
 
-                // ✅ Submit yakala -> JSON'u SweetAlert'e çevir
                 form.addEventListener("submit", async (e) => {
                     e.preventDefault();
                     clearErr();
@@ -357,12 +440,10 @@
 
                     try {
                         const res = await fetch(form.action, { method: "POST", body: fd });
-
-                        // Beklenen: JSON
                         const data = await res.json();
 
                         if (data?.success) {
-                            bootstrap.Modal.getInstance(document.getElementById("servisModal"))?.hide();
+                            bootstrap.Modal.getInstance(modalEl)?.hide();
 
                             Swal.fire({
                                 title: "Güncellendi",
@@ -379,8 +460,8 @@
                             text: data?.message || "Güncelleme başarısız.",
                             icon: "error"
                         });
-
                     } catch {
+                        showErr("Güncelleme işlemi başarısız. Controller JSON döndürmelidir.");
                         Swal.fire({
                             title: "Hata",
                             text: "Güncelleme işlemi başarısız.",
@@ -395,7 +476,6 @@
                 });
             }
 
-            // DataTables redraw için event delegation
             document.addEventListener("click", (e) => {
                 const btn = e.target.closest(".btn-servis-edit");
                 if (!btn) return;

@@ -6,34 +6,181 @@
 }
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css" />
 
 <style>
-    #upcomingPanel {
-        max-height: 640px;
-        overflow: auto;
+    :root {
+        --dash-radius: 16px;
+        --dash-shadow: 0 .6rem 1.2rem rgba(0,0,0,.08);
+        --dash-shadow-hover: 0 1rem 2rem rgba(0,0,0,.12);
+        --dash-border: 1px solid rgba(0,0,0,.06);
+        /* ✅ Durum renkleri */
+        --ok-bg: rgba(25,135,84,.12);
+        --ok-br: rgba(25,135,84,.30);
+        --ok-strip: #198754;
+        --late-bg: rgba(220,53,69,.10);
+        --late-br: rgba(220,53,69,.28);
+        --late-strip: #dc3545;
     }
 
-    .up-item {
-        cursor: pointer;
+    .dash-title {
+        letter-spacing: .2px;
     }
 
-    .up-date {
-        white-space: nowrap;
-        font-variant-numeric: tabular-nums;
+    /* Üst KPI kartları */
+    .kpi-grid .card {
+        border: var(--dash-border);
+        border-radius: var(--dash-radius);
+        box-shadow: var(--dash-shadow);
+        transition: transform .14s ease, box-shadow .14s ease;
+        height: 100%;
+    }
+
+        .kpi-grid .card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--dash-shadow-hover);
+        }
+
+    .kpi-label {
+        font-size: .85rem;
+        color: #6c757d;
+        font-weight: 700;
+    }
+
+    .kpi-value {
+        font-size: 2.0rem;
+        font-weight: 800;
+        line-height: 1.1;
+    }
+
+    .kpi-meta {
+        font-size: .8rem;
+        color: #6c757d;
+    }
+
+    /* Hızlı erişim */
+    .quick-actions .card {
+        border: var(--dash-border);
+        border-radius: var(--dash-radius);
+        box-shadow: var(--dash-shadow);
     }
 
     .quick-actions .btn {
         border-radius: 999px;
     }
 
-    /* ✅ Yaklaşan işler paneli: daha kompakt + küçük font */
-    #upcomingPanel .list-group-item {
-        padding: .45rem .6rem;
+    /* Board card */
+    .board-card {
+        border: var(--dash-border);
+        border-radius: var(--dash-radius);
+        box-shadow: var(--dash-shadow);
+        overflow: hidden;
     }
 
+        .board-card .card-header {
+            background: #fff;
+            border-bottom: var(--dash-border);
+        }
+
+    /* Takvim */
+    #calendar {
+        border-radius: 14px;
+        background: #fff;
+    }
+
+    .fc .fc-toolbar-title {
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: #0d6efd;
+    }
+
+    .fc .fc-button {
+        border-radius: 10px;
+    }
+
+    .fc .fc-button-primary {
+        background: #0d6efd;
+        border-color: #0d6efd;
+    }
+
+        .fc .fc-button-primary:disabled {
+            background: #0d6efd;
+            border-color: #0d6efd;
+            opacity: .45;
+        }
+
+    .fc .fc-daygrid-day-number {
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+    }
+
+    /* ✅ Takvim event renklendirme */
+    .fc .fc-event {
+        border-radius: 10px;
+        border-width: 1px;
+    }
+
+        .fc .fc-event.ev-done {
+            background: var(--ok-bg) !important;
+            border-color: var(--ok-br) !important;
+        }
+
+            .fc .fc-event.ev-done .fc-event-title,
+            .fc .fc-event.ev-done .fc-event-time {
+                color: #146c43 !important;
+                font-weight: 700;
+            }
+
+        .fc .fc-event.ev-late {
+            background: var(--late-bg) !important;
+            border-color: var(--late-br) !important;
+        }
+
+            .fc .fc-event.ev-late .fc-event-title,
+            .fc .fc-event.ev-late .fc-event-time {
+                color: #b02a37 !important;
+                font-weight: 700;
+            }
+
+    /* Sağ panel */
+    #upcomingPanel {
+        max-height: 620px;
+        overflow: auto;
+        padding-right: 2px;
+    }
+
+    .up-item {
+        cursor: pointer;
+        border-radius: 12px;
+        border: var(--dash-border);
+        margin-bottom: .5rem;
+        transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+        position: relative;
+        border-left: 6px solid transparent;
+    }
+
+        .up-item:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 .6rem 1.2rem rgba(0,0,0,.10);
+            background: rgba(13,110,253,.03);
+        }
+
+        /* ✅ Upcoming/History item durum temaları */
+        .up-item.is-done {
+            background: var(--ok-bg);
+            border-color: var(--ok-br);
+            border-left-color: var(--ok-strip);
+        }
+
+        .up-item.is-late {
+            background: var(--late-bg);
+            border-color: var(--late-br);
+            border-left-color: var(--late-strip);
+        }
+
     #upcomingPanel .up-title {
-        font-size: .90rem;
-        line-height: 1.2;
+        font-size: .92rem;
+        line-height: 1.25;
     }
 
     #upcomingPanel .up-meta,
@@ -41,12 +188,66 @@
     #upcomingPanel .badge {
         font-size: .75rem;
     }
+
+    .upcoming-head {
+        position: sticky;
+        top: 0;
+        background: #fff;
+        z-index: 2;
+        padding-bottom: .4rem;
+        border-bottom: var(--dash-border);
+    }
+
+    /* ✅ Badge sağda */
+    .up-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: .5rem;
+    }
+
+    .up-right {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: .35rem;
+        min-width: 92px;
+    }
+
+    /* Kart link */
+    .card-link {
+        text-decoration: none;
+        color: inherit;
+        display: block;
+    }
+
+    /* Responsive */
+    @@media (max-width: 991.98px) {
+        #upcomingPanel {
+            max-height: 360px;
+        }
+    }
+
+    /* ✅ Choices (Mentions) küçük polish */
+    .choices__inner {
+        border-radius: 12px !important;
+        min-height: 42px;
+    }
+
+    .choices__list--multiple .choices__item {
+        border-radius: 999px !important;
+        padding: 6px 10px !important;
+    }
+
+    .choices__input {
+        margin-bottom: 0 !important;
+    }
 </style>
 
 <div class="container mt-4">
     <div class="d-flex align-items-center justify-content-between mb-3">
         <div>
-            <h4 class="text-primary fw-bold mb-0">Ana Sayfa</h4>
+            <h4 class="text-primary fw-bold mb-0 dash-title">Ana Sayfa</h4>
             <div class="text-muted small">Genel durum ve iş takvimi</div>
         </div>
     </div>
@@ -57,38 +258,31 @@
                 <div class="fw-bold text-secondary">⚡ Hızlı Erişim</div>
 
                 <div class="d-flex flex-wrap gap-2">
-                    <a class="btn btn-sm btn-outline-light text-dark border"
-                       href="@Url.Action("Create", "Istek")">
+                    <a class="btn btn-sm btn-outline-light text-dark border" href="@Url.Action("Create", "Istek")">
                         <i class="bi bi-plus-circle"></i> Parça İstek
                     </a>
 
-                    <a class="btn btn-sm btn-outline-light text-dark border"
-                       href="@Url.Action("Index", "GecmisIstek")">
+                    <a class="btn btn-sm btn-outline-light text-dark border" href="@Url.Action("Index", "GecmisIstek")">
                         <i class="bi bi-clock-history"></i> Geçmiş İstekler
                     </a>
 
-                    <a class="btn btn-sm btn-outline-light text-dark border"
-                       href="@Url.Action("Index", "Servis")">
+                    <a class="btn btn-sm btn-outline-light text-dark border" href="@Url.Action("Index", "Servis")">
                         <i class="bi bi-tools"></i> Servisler
                     </a>
 
-                    <a class="btn btn-sm btn-outline-light text-dark border"
-                       href="@Url.Action("Create", "Servis")">
+                    <a class="btn btn-sm btn-outline-light text-dark border" href="@Url.Action("Create", "Servis")">
                         <i class="bi bi-wrench-adjustable"></i> Servis Oluştur
                     </a>
 
-                    <a class="btn btn-sm btn-outline-primary"
-                       href="@Url.Action("CreateCertificate", "Certificate")">
+                    <a class="btn btn-sm btn-outline-primary" href="@Url.Action("CreateCertificate", "Certificate")">
                         <i class="bi bi-award-fill"></i> Sertifika Oluştur
                     </a>
 
-                    <a class="btn btn-sm btn-outline-light text-dark border"
-                       href="@Url.Action("Index", "Parca")">
+                    <a class="btn btn-sm btn-outline-light text-dark border" href="@Url.Action("Index", "Parca")">
                         <i class="bi bi-puzzle"></i> Parça Listesi
                     </a>
 
-                    <a class="btn btn-sm btn-outline-light text-dark border"
-                       href="@Url.Action("Index", "Cihaz")">
+                    <a class="btn btn-sm btn-outline-light text-dark border" href="@Url.Action("Index", "Cihaz")">
                         <i class="bi bi-cpu"></i> Cihazlar
                     </a>
                 </div>
@@ -96,69 +290,63 @@
         </div>
     </div>
 
+    <!-- KPI ŞERİDİ -->
     <div class="row g-3">
-        <!-- SOL -->
-        <div class="col-lg-4">
-            <div class="row g-3">
-                <div class="col-12">
-                    <div class="card shadow-sm">
-                        <div class="card-body">
-                            <div class="fw-bold text-secondary">Toplam Servis</div>
-                            <div class="display-6 fw-bold">@Model.ServisSayisi</div>
-                            <div class="text-muted small">Sistemde kayıtlı tüm servisler</div>
+        <div class="col-12">
+            <div class="row g-3 kpi-grid">
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <a class="card-link" href="@Url.Action("Index", "Servis")">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="kpi-label">Toplam Servis</div>
+                                <div class="kpi-value">@Model.ServisSayisi</div>
+                                <div class="kpi-meta">Sistemde kayıtlı tüm servisler</div>
+                            </div>
                         </div>
-                    </div>
-                </div>
-                <div class="col-12">
-                    <div class="card shadow-sm">
-                        <div class="card-body">
-                            <div class="fw-bold text-secondary">Devam Eden Servis</div>
-                            <div class="display-6 fw-bold">@Model.DevamEdenServisSayisi</div>
-                            <div class="text-muted small">Kapanmamış servisler</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-12">
-                    <div class="card shadow-sm">
-                        <div class="card-body">
-                            <div class="fw-bold text-secondary">Toplam Parça</div>
-                            <div class="display-6 fw-bold">@Model.ParcaSayisi</div>
-                            <div class="text-muted small">Tanımlı parçalar</div>
-                        </div>
-                    </div>
+                    </a>
                 </div>
 
-                <div class="col-12">
-                    <div class="card shadow-sm">
-                        <div class="card-body">
-                            <div class="fw-bold text-secondary">Yardımcı Birimler</div>
-                            <div class="display-6 fw-bold">@Model.YardimciBirimSayisi</div>
-                            <div class="text-muted small">Sistemde kayıtlı yardımcı birimler</div>
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <a class="card-link" href="@Url.Action("Index", "Servis")">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="kpi-label">Devam Eden Servis</div>
+                                <div class="kpi-value">@Model.DevamEdenServisSayisi</div>
+                                <div class="kpi-meta">Kapanmamış servisler</div>
+                            </div>
                         </div>
-                    </div>
+                    </a>
                 </div>
 
-                <div class="col-12">
-                    <div class="card shadow-sm">
-                        <div class="card-body">
-                            <div class="fw-bold text-secondary">İş Takvimi Kullanımı</div>
-                            <ul class="small text-muted mb-0 mt-2">
-                                <li>Tarihe tıklayın: yeni görev oluştur.</li>
-                                <li>Göreve tıklayın: düzenle / sil.</li>
-                                <li>Başlık + oluşturan kullanıcı zorunlu.</li>
-                                <li>Sağ panel: yaklaşan işler listesi.</li>
-                                <li>History: geçmiş tarihli işleri gör.</li>
-                            </ul>
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <a class="card-link" href="@Url.Action("Index", "Parca")">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="kpi-label">Toplam Parça</div>
+                                <div class="kpi-value">@Model.ParcaSayisi</div>
+                                <div class="kpi-meta">Tanımlı parçalar</div>
+                            </div>
                         </div>
-                    </div>
+                    </a>
                 </div>
 
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <a class="card-link" href="@Url.Action("Index", "YardimciBirim")">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="kpi-label">Yardımcı Birimler</div>
+                                <div class="kpi-value">@Model.YardimciBirimSayisi</div>
+                                <div class="kpi-meta">Sistemde kayıtlı yardımcı birimler</div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
             </div>
         </div>
 
-        <!-- SAĞ -->
-        <div class="col-lg-8">
-            <div class="card shadow-sm">
+        <!-- ALT: Takvim + Sağ Panel -->
+        <div class="col-12">
+            <div class="card board-card">
                 <div class="card-header fw-bold d-flex justify-content-between align-items-center">
                     <span>İş Takvimi</span>
                 </div>
@@ -167,23 +355,25 @@
                     @Html.AntiForgeryToken()
 
                     <div class="row g-3">
-                        <!-- Takvim -->
-                        <div class="col-md-8">
-                            <div id="calendar"></div>
+                        <div class="col-12 col-lg-9">
+                            <div class="p-2 p-md-3 border rounded-3" style="background:#fff; border: var(--dash-border) !important;">
+                                <div id="calendar"></div>
+                            </div>
                         </div>
 
-                        <!-- Sağ Liste -->
-                        <div class="col-md-4">
-                            <div class="border rounded p-2">
-                                <div class="d-flex align-items-center justify-content-between mb-2">
-                                    <div class="fw-bold">Yaklaşan İşler</div>
-                                    <div class="d-flex gap-2">
-                                        <button class="btn btn-sm btn-outline-secondary" type="button" id="btnRefreshUpcoming">Yenile</button>
-                                        <button class="btn btn-sm btn-outline-primary" type="button" id="btnOpenHistory">History</button>
+                        <div class="col-12 col-lg-3">
+                            <div class="border rounded-3 p-2 p-md-3" style="background:#fff; border: var(--dash-border) !important;">
+                                <div class="upcoming-head">
+                                    <div class="d-flex align-items-center justify-content-between mb-2">
+                                        <div class="fw-bold">Yaklaşan İşler</div>
+                                        <div class="d-flex gap-2">
+                                            <button class="btn btn-sm btn-outline-secondary" type="button" id="btnRefreshUpcoming">Yenile</button>
+                                            <button class="btn btn-sm btn-outline-primary" type="button" id="btnOpenHistory">History</button>
+                                        </div>
                                     </div>
-                                </div>
 
-                                <div class="small text-muted mb-2" id="upcomingRangeText">-</div>
+                                    <div class="small text-muted mb-2" id="upcomingRangeText">-</div>
+                                </div>
 
                                 <div id="upcomingPanel">
                                     <div class="text-muted small">Yükleniyor...</div>
@@ -250,6 +440,18 @@
                                 <option value="@u.Value">@u.Text</option>
                             }
                         </select>
+                    </div>
+
+                    <!-- ✅ Etiketleme (Mentions) -->
+                    <div class="col-12">
+                        <label class="form-label fw-bold">Etiketle (@@)</label>
+                        <select class="form-select" id="taskMentions" multiple>
+                            @foreach (var u in (Model.Kullanicilar ?? Enumerable.Empty<SelectListItem>()))
+                            {
+                                <option value="@u.Value">@u.Text</option>
+                            }
+                        </select>
+                        <div class="text-muted small mt-1">Kullanıcı ara, seç; seçilenlere bildirim gider.</div>
                     </div>
 
                     <div class="col-12">
@@ -324,6 +526,7 @@
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/locales-all.global.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
 
     <script>
         (function () {
@@ -347,10 +550,12 @@
                     feed: '@Url.Action("GetCalendarEvents", "Dashboard")',
                     create: '@Url.Action("CreateCalendarEvent", "Dashboard")',
                     update: '@Url.Action("UpdateCalendarEvent", "Dashboard")',
-                    del: '@Url.Action("DeleteCalendarEvent", "Dashboard")'
+                    del: '@Url.Action("DeleteCalendarEvent", "Dashboard")',
+                    taskById: '@Url.Action("GetTaskById", "Dashboard")'
                 };
 
                 const modalEl = document.getElementById('taskModal');
+
                 function showModal() {
                     if (window.bootstrap && bootstrap.Modal) {
                         (bootstrap.Modal.getOrCreateInstance ? bootstrap.Modal.getOrCreateInstance(modalEl) : new bootstrap.Modal(modalEl)).show();
@@ -363,6 +568,7 @@
                     modalEl.classList.add('show');
                     modalEl.style.display = 'block';
                 }
+
                 function hideModal() {
                     if (window.bootstrap && bootstrap.Modal) {
                         const inst = bootstrap.Modal.getInstance ? bootstrap.Modal.getInstance(modalEl) : null;
@@ -401,6 +607,7 @@
                     desc: document.getElementById('taskDesc'),
                     done: document.getElementById('taskDone'),
                     userId: document.getElementById('taskUserId'),
+                    mentions: document.getElementById('taskMentions'),
                     meta: document.getElementById('taskMeta'),
                     btnSave: document.getElementById('btnSaveTask'),
                     btnDelete: document.getElementById('btnDeleteTask'),
@@ -441,6 +648,80 @@
                     return `${dd}.${mm}.${yyyy} ${hh}:${mi}`;
                 }
 
+                function startOfDay(d) {
+                    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+                }
+
+                function isLate(item) {
+                    if (!item) return false;
+                    const now = new Date();
+                    const todayStart = startOfDay(now);
+
+                    const ref = item.sonTarih ? startOfDay(item.sonTarih) : startOfDay(item.start);
+                    return !item.done && ref < todayStart;
+                }
+
+                // ✅ Choices.js (Mentions) init + helpers
+                let mentionsChoices = null;
+
+                function initMentionsPicker() {
+                    const sel = document.getElementById('taskMentions');
+                    if (!sel || !window.Choices) return;
+
+                    if (mentionsChoices) {
+                        try { mentionsChoices.destroy(); } catch { }
+                        mentionsChoices = null;
+                    }
+
+                    mentionsChoices = new Choices(sel, {
+                        removeItemButton: true,
+                        searchEnabled: true,
+                        searchResultLimit: 20,
+                        placeholderValue: 'Kullanıcı ara...',
+                        itemSelectText: '',
+                        shouldSort: false,
+                        position: 'bottom'
+                    });
+                }
+
+                function clearMentionsSelection() {
+                    if (mentionsChoices) {
+                        mentionsChoices.removeActiveItems();
+                        return;
+                    }
+                    if (!ui.mentions) return;
+                    [...ui.mentions.options].forEach(o => o.selected = false);
+                }
+
+                function setMentionsSelection(ids) {
+                    const values = (ids || []).map(x => String(x));
+                    if (mentionsChoices) {
+                        mentionsChoices.removeActiveItems();
+                        values.forEach(v => mentionsChoices.setChoiceByValue(v));
+                        return;
+                    }
+                    if (!ui.mentions) return;
+                    const set = new Set(values);
+                    [...ui.mentions.options].forEach(o => o.selected = set.has(o.value));
+                }
+
+                function getSelectedMentionIds() {
+                    if (mentionsChoices) {
+                        const vals = mentionsChoices.getValue(true); // string[] or string
+                        const arr = Array.isArray(vals) ? vals : [vals];
+                        return arr.map(x => parseInt(x, 10)).filter(x => x > 0);
+                    }
+                    if (!ui.mentions) return [];
+                    return [...ui.mentions.selectedOptions].map(o => parseInt(o.value, 10)).filter(x => x > 0);
+                }
+
+                async function fetchTask(id) {
+                    const url = `${urls.taskById}?id=${encodeURIComponent(id)}`;
+                    const res = await fetch(url, { credentials: 'same-origin' });
+                    if (!res.ok) throw new Error('Görev detayı alınamadı.');
+                    return await res.json();
+                }
+
                 function openCreate(date) {
                     clearError();
                     ui.modalTitle.textContent = 'Yeni Görev';
@@ -449,6 +730,8 @@
                     ui.desc.value = '';
                     ui.done.value = 'false';
                     ui.userId.value = '';
+                    clearMentionsSelection();
+
                     const start = new Date(date);
                     start.setHours(9, 0, 0, 0);
                     ui.start.value = toLocalInput(start);
@@ -456,11 +739,12 @@
                     ui.due.value = toDateInput(date);
                     ui.meta.textContent = '';
                     ui.btnDelete.classList.add('d-none');
+
                     showModal();
                     setTimeout(() => ui.title.focus(), 150);
                 }
 
-                function openEdit(event) {
+                async function openEdit(event) {
                     clearError();
                     ui.modalTitle.textContent = 'Görev Düzenle';
                     ui.id.value = event.id || '';
@@ -474,7 +758,17 @@
 
                     const olusturan = event.extendedProps?.olusturanAd || '';
                     ui.meta.textContent = olusturan ? `Oluşturan: ${olusturan}` : '';
+
                     ui.btnDelete.classList.remove('d-none');
+                    clearMentionsSelection();
+
+                    try {
+                        const t = await fetchTask(event.id);
+                        setMentionsSelection(t.mentionedUserIds || []);
+                    } catch {
+                        clearMentionsSelection();
+                    }
+
                     showModal();
                     setTimeout(() => ui.title.focus(), 150);
                 }
@@ -497,10 +791,9 @@
                     return await res.json();
                 }
 
-                // ✅ Yaklaşan işler render (son eklenen üstte: ID DESC, değilse tarih DESC)
                 function renderUpcomingFromRaw(rawEvents) {
                     const now = new Date();
-                    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                    const todayStart = startOfDay(now);
 
                     const items = (rawEvents || [])
                         .map(e => {
@@ -518,12 +811,12 @@
                                 olusturanAd: e.extendedProps?.olusturanAd ?? ''
                             };
                         })
-                        .filter(x => x.start && x.start >= todayStart) // bugünden itibaren
+                        .filter(x => x.start && x.start >= todayStart)
                         .sort((a, b) => {
                             const ai = parseInt(a.id || "0", 10);
                             const bi = parseInt(b.id || "0", 10);
-                            if (!isNaN(ai) && !isNaN(bi) && ai !== 0 && bi !== 0) return bi - ai; // son eklenen üstte
-                            return (b.start - a.start); // fallback
+                            if (!isNaN(ai) && !isNaN(bi) && ai !== 0 && bi !== 0) return bi - ai;
+                            return (b.start - a.start);
                         });
 
                     const top = items.slice(0, 12);
@@ -534,23 +827,30 @@
                     }
 
                     upcomingPanel.innerHTML = `
-                        <div class="list-group">
+                        <div>
                             ${top.map(x => {
+                                const late = isLate(x);
                                 const badge = x.done
-                                    ? `<span class="badge bg-success ms-2">Tamam</span>`
-                                    : `<span class="badge bg-warning text-dark ms-2">Devam</span>`;
-                                const who = x.olusturanAd ? `<div class="up-meta text-muted">Oluşturan: ${x.olusturanAd}</div>` : '';
+                                    ? `<span class="badge bg-success">Tamam</span>`
+                                    : `<span class="badge bg-warning text-dark">Devam</span>`;
+
+                                const who = x.olusturanAd ? `<div class="up-meta text-muted mt-1">Oluşturan: ${x.olusturanAd}</div>` : '';
                                 const due = x.sonTarih ? `<div class="up-meta text-muted">Deadline: ${fmtTr(x.sonTarih)}</div>` : '';
 
+                                const cls = x.done ? 'is-done' : (late ? 'is-late' : '');
+
                                 return `
-                                    <div class="list-group-item list-group-item-action up-item" data-event-id="${x.id}">
-                                        <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <div class="p-2 up-item ${cls}" data-event-id="${x.id}">
+                                        <div class="up-top">
                                             <div class="fw-bold up-title">${x.title || '-'}</div>
-                                            <div class="up-date text-muted">${fmtTr(x.start)}</div>
+                                            <div class="up-right">${badge}</div>
                                         </div>
-                                        <div class="d-flex align-items-center mt-1">
-                                            ${badge}
+
+                                        <div class="d-flex justify-content-between align-items-center mt-1">
+                                            <div class="up-meta text-muted">${fmtTr(x.start)}</div>
+                                            <div class="up-meta text-muted">${x.sonTarih ? ('Son: ' + fmtTr(x.sonTarih)) : ''}</div>
                                         </div>
+
                                         ${who}
                                         ${due}
                                     </div>
@@ -561,7 +861,7 @@
                 }
 
                 function wireUpcomingClicks(calendar) {
-                    upcomingPanel.addEventListener('click', (ev) => {
+                    upcomingPanel.addEventListener('click', async (ev) => {
                         const item = ev.target.closest('.up-item');
                         if (!item) return;
 
@@ -569,14 +869,13 @@
                         if (!id) return;
 
                         const found = calendar.getEvents().find(x => String(x.id) === String(id));
-                        if (found) openEdit(found);
+                        if (found) await openEdit(found);
                     });
                 }
 
-                // ✅ History render
                 function renderHistoryFromRaw(rawEvents) {
                     const now = new Date();
-                    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                    const todayStart = startOfDay(now);
 
                     let items = (rawEvents || [])
                         .map(e => {
@@ -591,7 +890,7 @@
                                 olusturanAd: e.extendedProps?.olusturanAd ?? ''
                             };
                         })
-                        .filter(x => x.start && x.start < todayStart) // geçmiş
+                        .filter(x => x.start && x.start < todayStart)
                         .sort((a, b) => b.start - a.start);
 
                     const f = historyFilter?.value || "all";
@@ -607,18 +906,26 @@
                         return;
                     }
 
-                    historyTbody.innerHTML = items.map(x => `
-                        <tr>
-                            <td class="fw-semibold">${x.title || '-'}</td>
-                            <td class="text-muted small">${fmtTr(x.start)}</td>
-                            <td class="text-muted small">${x.sonTarih ? fmtTr(x.sonTarih) : '-'}</td>
-                            <td>${x.done ? `<span class="badge bg-success">Tamam</span>` : `<span class="badge bg-warning text-dark">Devam</span>`}</td>
-                            <td class="text-muted small">${x.olusturanAd || '-'}</td>
-                            <td class="text-end">
-                                <button class="btn btn-sm btn-outline-primary btn-history-open" data-event-id="${x.id}">Aç</button>
-                            </td>
-                        </tr>
-                    `).join("");
+                    historyTbody.innerHTML = items.map(x => {
+                        const late = isLate(x);
+                        const rowClass = x.done ? 'table-success' : (late ? 'table-danger' : '');
+                        const badge = x.done
+                            ? `<span class="badge bg-success">Tamam</span>`
+                            : `<span class="badge bg-warning text-dark">Devam</span>`;
+
+                        return `
+                            <tr class="${rowClass}">
+                                <td class="fw-semibold">${x.title || '-'}</td>
+                                <td class="text-muted small">${fmtTr(x.start)}</td>
+                                <td class="text-muted small">${x.sonTarih ? fmtTr(x.sonTarih) : '-'}</td>
+                                <td>${badge}</td>
+                                <td class="text-muted small">${x.olusturanAd || '-'}</td>
+                                <td class="text-end">
+                                    <button class="btn btn-sm btn-outline-primary btn-history-open" data-event-id="${x.id}">Aç</button>
+                                </td>
+                            </tr>
+                        `;
+                    }).join("");
                 }
 
                 // SAVE
@@ -633,6 +940,8 @@
                         if (!ui.start.value) { showError('Başlangıç tarihi zorunludur.'); return; }
                         if (!userId) { showError('Oluşturan kullanıcı seçmelisiniz.'); return; }
 
+                        const mentionIds = getSelectedMentionIds();
+
                         const dto = {
                             id: id > 0 ? id : null,
                             baslik: ui.title.value.trim(),
@@ -641,7 +950,8 @@
                             bitis: ui.end.value || null,
                             sonTarih: ui.due.value || null,
                             tamamlandiMi: ui.done.value === 'true',
-                            olusturanKullaniciId: userId
+                            olusturanKullaniciId: userId,
+                            mentionedUserIds: mentionIds
                         };
 
                         if (id > 0) await postJson(urls.update, dto);
@@ -649,6 +959,7 @@
 
                         hideModal();
                         calendar.refetchEvents();
+                        window.dispatchEvent(new CustomEvent('task-updated'));
                     } catch (e) {
                         showError(e.message || 'Kaydetme hatası.');
                     }
@@ -666,6 +977,7 @@
                         await postJson(urls.del, id);
                         hideModal();
                         calendar.refetchEvents();
+                        window.dispatchEvent(new CustomEvent('task-updated'));
                     } catch (e) {
                         showError(e.message || 'Silme hatası.');
                     }
@@ -693,6 +1005,24 @@
                         upcomingRangeText.textContent = `Görünen aralık: ${from} - ${to}`;
                     },
 
+                    eventClassNames: (arg) => {
+                        const done = !!arg.event.extendedProps?.tamamlandi;
+                        const sonTarihRaw = arg.event.extendedProps?.sonTarih;
+                        const sonTarih = sonTarihRaw ? new Date(sonTarihRaw) : null;
+
+                        const item = {
+                            start: arg.event.start ? new Date(arg.event.start) : null,
+                            sonTarih,
+                            done
+                        };
+
+                        const late = isLate(item);
+
+                        if (done) return ['ev-done'];
+                        if (late) return ['ev-late'];
+                        return [];
+                    },
+
                     events: async (info, success, failure) => {
                         try {
                             const url = `${urls.feed}?start=${encodeURIComponent(info.startStr)}&end=${encodeURIComponent(info.endStr)}`;
@@ -702,7 +1032,6 @@
 
                             lastRawEvents = data || [];
                             renderUpcomingFromRaw(lastRawEvents);
-
                             success(data);
                         } catch (e) {
                             failure(e);
@@ -712,19 +1041,16 @@
                     },
 
                     dateClick: (info) => openCreate(info.date),
-                    eventClick: (info) => {
+                    eventClick: async (info) => {
                         info.jsEvent.preventDefault();
-                        openEdit(info.event);
+                        await openEdit(info.event);
                     }
                 });
 
                 wireUpcomingClicks(calendar);
 
-                btnRefreshUpcoming?.addEventListener('click', () => {
-                    calendar.refetchEvents();
-                });
+                btnRefreshUpcoming?.addEventListener('click', () => calendar.refetchEvents());
 
-                // ✅ History
                 btnOpenHistory?.addEventListener('click', () => {
                     renderHistoryFromRaw(lastRawEvents);
                     showHistoryModal();
@@ -734,7 +1060,7 @@
                     renderHistoryFromRaw(lastRawEvents);
                 });
 
-                historyTbody?.addEventListener('click', (ev) => {
+                historyTbody?.addEventListener('click', async (ev) => {
                     const btn = ev.target.closest('.btn-history-open');
                     if (!btn) return;
 
@@ -743,14 +1069,35 @@
 
                     const found = calendar.getEvents().find(x => String(x.id) === String(id));
                     if (found) {
-                        // history modalı kapatıp edit aç
                         if (window.bootstrap && bootstrap.Modal) bootstrap.Modal.getInstance(historyModalEl)?.hide();
-                        openEdit(found);
+                        await openEdit(found);
                     }
                 });
 
+                window.addEventListener('task-updated', () => {
+                    try { calendar.refetchEvents(); } catch { }
+                });
+
+                // ✅ Render
                 calendar.render();
                 renderUpcomingFromRaw([]);
+
+                // ✅ Mentions picker init (Choices)
+                initMentionsPicker();
+
+                // ✅ Bildirimden gelen openTaskId
+                (async function tryOpenTaskFromQuery() {
+                    const openTaskId = new URLSearchParams(window.location.search).get('openTaskId');
+                    if (!openTaskId) return;
+
+                    const tryCount = 8;
+                    for (let i = 0; i < tryCount; i++) {
+                        const found = calendar.getEvents().find(x => String(x.id) === String(openTaskId));
+                        if (found) { await openEdit(found); break; }
+                        await new Promise(r => setTimeout(r, 250));
+                    }
+                })();
+
             } catch (err) {
                 console.error('Dashboard init error:', err);
             }

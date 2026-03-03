@@ -75,7 +75,9 @@ namespace ComponentApp.Web.Controllers
             {
                 var vm = new ServisViewModel
                 {
-                    Hastaneler = _hastaneService.GetAllHastaneler(),
+                    Hastaneler = _hastaneService.GetAllHastaneler()
+                        .OrderBy(h => h.HastaneAdi)
+                        .ToList(),
                     Cihazlar = Enumerable.Empty<SelectListItem>(),
                     CagriNedenleri = _cagriNedeniService.GetAll(),
                     ProblemAciklamalari = _problemAciklamaService.GetAll(),
@@ -95,11 +97,15 @@ namespace ComponentApp.Web.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(ServisViewModel model)
+        public async Task<IActionResult> Create(ServisViewModel model, bool closeAfterSave = false)
         {
             if (!ModelState.IsValid)
             {
-                model.Hastaneler = _hastaneService.GetAllHastaneler();
+                // dropdownları yeniden doldur
+                model.Hastaneler = _hastaneService.GetAllHastaneler()
+                    .OrderBy(h => h.HastaneAdi)
+                    .ToList();
+
                 model.CagriNedenleri = _cagriNedeniService.GetAll();
                 model.ProblemAciklamalari = _problemAciklamaService.GetAll();
                 model.Durumlar = _durumService.GetAll();
@@ -108,6 +114,7 @@ namespace ComponentApp.Web.Controllers
                 var cihazQuery = _cihazService.GetAllCihazlar().AsQueryable();
                 if (model.KurumId > 0)
                     cihazQuery = cihazQuery.Where(c => c.HastaneId == model.KurumId);
+
                 model.Cihazlar = cihazQuery.Select(c => new SelectListItem
                 {
                     Value = c.CihazId.ToString(),
@@ -125,15 +132,24 @@ namespace ComponentApp.Web.Controllers
 
             try
             {
-                var sessionUserId =
-                    HttpContext.Session.GetInt32("KullaniciId")
-                    ?? (int.TryParse(HttpContext.Session.GetString("UserId"), out var uid) ? uid : 0);
+                // session user (C# eski sürüm uyumlu)
+                var sessionUserId = HttpContext.Session.GetInt32("KullaniciId") ?? 0;
+
+                if (sessionUserId <= 0)
+                {
+                    var uidStr = HttpContext.Session.GetString("UserId");
+                    int uid;
+                    if (!string.IsNullOrWhiteSpace(uidStr) && int.TryParse(uidStr, out uid))
+                        sessionUserId = uid;
+                }
 
                 if (sessionUserId <= 0)
                 {
                     TempData["Error"] = "Oturum bilgisi bulunamadı. Lütfen tekrar giriş yapın.";
                     return RedirectToAction("Login", "Auth");
                 }
+
+                // servis oluştur
                 var servis = new Servis
                 {
                     KurumId = model.KurumId,
@@ -141,13 +157,14 @@ namespace ComponentApp.Web.Controllers
                     CagriNedeniId = model.CagriNedeniId,
                     ProblemAciklamaId = model.ProblemAciklamaId,
                     DurumId = model.DurumId,
-                    PersonelId = model.PersonelId,     // dropdown’dan
+                    PersonelId = model.PersonelId,
                     KaydiYapanId = sessionUserId,
-                    //KaydiYapanId = model.KaydiYapanId
+
                     Detay = model.Detay,
                     YapilanIsler = model.YapilanIsler,
                     Aciklama = model.Aciklama,
                     LabPersonelAdi = model.LabPersonelAdi,
+
                     CagriAlinmaTarih = model.CagriAlinmaTarih ?? DateTime.Now,
                     CalismaBaslangic = model.CalismaBaslangic,
                     CozumTarihi = model.CozumTarihi,
@@ -155,27 +172,38 @@ namespace ComponentApp.Web.Controllers
                     CalismaDakika = model.CalismaDakika
                 };
 
-                _servisService.Add(servis); 
+                // Add() SaveChanges yaptığı için servis.Id burada oluşur
+                _servisService.Add(servis);
 
-              
+                // =========================
+                // ✅ Yedek parçalar (fix)
+                // =========================
                 var yedekParcaInputs = new List<YedekParcaInput>();
+
                 if (!string.IsNullOrWhiteSpace(model.YedekParcalarJson))
                 {
                     try
                     {
-                        yedekParcaInputs = JsonSerializer.Deserialize<List<YedekParcaInput>>(model.YedekParcalarJson!)
-                                           ?? new List<YedekParcaInput>();
+                        var jsonOptions = new JsonSerializerOptions
+                        {
+                            PropertyNameCaseInsensitive = true
+                        };
+
+                        yedekParcaInputs =
+                            JsonSerializer.Deserialize<List<YedekParcaInput>>(model.YedekParcalarJson!, jsonOptions)
+                            ?? new List<YedekParcaInput>();
                     }
                     catch (Exception jex)
                     {
                         _logger.LogWarning(jex, "YedekParcalarJson deserialize edilemedi. Json: {Json}", model.YedekParcalarJson);
+                        yedekParcaInputs = new List<YedekParcaInput>();
                     }
                 }
 
                 if (yedekParcaInputs.Any())
                 {
                     var kayitlar = yedekParcaInputs
-                        .Where(i => i.ParcaId > 0 && i.Adet > 0)
+                        .Where(i => i != null && i.ParcaId > 0 && i.Adet > 0)
                         .Select(i => new YedekParca
                         {
                             ParcaId = i.ParcaId,
@@ -188,9 +216,20 @@ namespace ComponentApp.Web.Controllers
 
                     if (kayitlar.Count > 0)
                         await _yedekParcaService.AddRangeAsync(kayitlar);
+                    else
+                        _logger.LogInformation("Yedek parça JSON geldi ama filtre sonrası kayıt yok. Json: {Json}", model.YedekParcalarJson);
                 }
 
-                TempData["Success"] = "Yeni servis başarıyla kaydedildi.";
+                //  Kaydet ve Kapat
+                if (closeAfterSave)
+                {
+                    _servisService.CloseServis(servis.Id, sessionUserId, DateTime.Now);
+                }
+
+                TempData["Success"] = closeAfterSave
+                    ? "Servis kaydedildi ve kapatıldı."
+                    : "Yeni servis başarıyla kaydedildi.";
+
                 return RedirectToAction("Index");
             }
             catch (Exception ex)
@@ -198,17 +237,30 @@ namespace ComponentApp.Web.Controllers
                 _logger.LogError(ex, "Servis kaydı sırasında hata oluştu.");
                 TempData["Error"] = "Servis kaydedilemedi.";
 
-                model.Hastaneler = _hastaneService.GetAllHastaneler();
+                // ekranı yeniden doldur
+                model.Hastaneler = _hastaneService.GetAllHastaneler()
+                    .OrderBy(h => h.HastaneAdi)
+                    .ToList();
                 model.CagriNedenleri = _cagriNedeniService.GetAll();
                 model.ProblemAciklamalari = _problemAciklamaService.GetAll();
                 model.Durumlar = _durumService.GetAll();
                 model.Personeller = _kullaniciService.GetAllKullanicilar();
                 model.Parcalar = _parcaService.GetAllParcalar().ToList();
+
+                var cihazQuery = _cihazService.GetAllCihazlar().AsQueryable();
+                if (model.KurumId > 0)
+                    cihazQuery = cihazQuery.Where(c => c.HastaneId == model.KurumId);
+
+                model.Cihazlar = cihazQuery.Select(c => new SelectListItem
+                {
+                    Value = c.CihazId.ToString(),
+                    Text = $"{(c.CihazAdi ?? "Cihaz")} - {(c.SeriNo ?? "Seri No Yok")}"
+                }).ToList();
+
                 return View(model);
             }
         }
 
-      
         [HttpGet]
         [ResponseCache(Duration = 60, Location = ResponseCacheLocation.Client, NoStore = false)]
         public IActionResult GetParcalarByHastane([FromQuery] int hastaneId)
@@ -361,11 +413,6 @@ namespace ComponentApp.Web.Controllers
             var servis = _servisService.GetById(id);
             if (servis == null) return NotFound();
 
-            //var sessionUserId = HttpContext.Session.GetInt32("KullaniciId") ?? 0;
-            //if (servis.KaydiYapanId != sessionUserId)
-            //    return StatusCode(StatusCodes.Status403Forbidden, "Bu servisin PDF çıktısını görüntüleme yetkiniz yok.");
-
-
             var pdfBytes = _pdfService.GenerateServisRaporu(id);
 
             Response.Headers["Content-Disposition"] = $"inline; filename=\"{servis.FormNo}.pdf\"";
@@ -434,7 +481,9 @@ namespace ComponentApp.Web.Controllers
                 CalismaDakika = servis.CalismaDakika,
                 SeyahatDakika = servis.SeyahatDakika,
 
-                Hastaneler = _hastaneService.GetAllHastaneler(),
+                Hastaneler = _hastaneService.GetAllHastaneler()
+                    .OrderBy(h => h.HastaneAdi)
+                    .ToList(),
                 CagriNedenleri = _cagriNedeniService.GetAll(),
                 ProblemAciklamalari = _problemAciklamaService.GetAll(),
                 Durumlar = _durumService.GetAll(),
@@ -486,11 +535,11 @@ namespace ComponentApp.Web.Controllers
                 servis.Aciklama = model.Aciklama;
                 servis.LabPersonelAdi = model.LabPersonelAdi;
 
-                servis.CagriAlinmaTarih = model.CagriAlinmaTarih;
-                servis.CalismaBaslangic = model.CalismaBaslangic;
-                servis.CozumTarihi = model.CozumTarihi;
-                servis.CalismaDakika = model.CalismaDakika;
-                servis.SeyahatDakika = model.SeyahatDakika;
+                servis.CagriAlinmaTarih = model.CagriAlinmaTarih ?? servis.CagriAlinmaTarih;
+                servis.CalismaBaslangic = model.CalismaBaslangic ?? servis.CalismaBaslangic;
+                servis.CozumTarihi = model.CozumTarihi ?? servis.CozumTarihi;
+                servis.CalismaDakika = model.CalismaDakika ?? servis.CalismaDakika;
+                servis.SeyahatDakika = model.SeyahatDakika ?? servis.SeyahatDakika;
 
                 servis.Islem = "Güncellendi";
                 servis.IslemTarih = DateTime.Now;
@@ -506,7 +555,7 @@ namespace ComponentApp.Web.Controllers
             }
         }
 
-        // GET: /Servis/DeleteConfirmModal?id=5 (opsiyonel ayrı confirm modal)
+        
         [HttpGet]
         public IActionResult DeleteConfirmModal(int id)
         {

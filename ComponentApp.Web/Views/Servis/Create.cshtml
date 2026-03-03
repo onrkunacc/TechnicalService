@@ -74,14 +74,41 @@
                         <input asp-for="CozumTarihi" type="datetime-local" class="form-control" />
                     </div>
 
+                    <!-- ✅ SÜRE ALANLARI (Saat:Dakika veya Dakika girişi) -->
                     <div class="col-md-6">
-                        <label class="form-label fw-bold">Onarım Çalışma Saati (dk)</label>
-                        <input asp-for="CalismaDakika" class="form-control" type="number" min="0" />
+                        <label class="form-label fw-bold">Onarım Çalışma Süresi</label>
+
+                        <!-- Kullanıcı girişi: "90" veya "1:30" veya "1.5" -->
+                        <input type="text"
+                               class="form-control"
+                               id="CalismaSureInput"
+                               inputmode="numeric"
+                               placeholder="dk veya ss:dd (örn: 90 veya 1:30)"
+                               autocomplete="off" />
+
+                        <!-- Model binding için gerçek dk değeri -->
+                        <input asp-for="CalismaDakika" type="hidden" id="CalismaDakikaHidden" />
+
+                        <div class="form-text" id="CalismaSureHint">Örn: <b>1:30</b> = 90 dk</div>
+                        <span asp-validation-for="CalismaDakika" class="text-danger small"></span>
                     </div>
+
                     <div class="col-md-6">
-                        <label class="form-label fw-bold">Seyahat Süresi (dk)</label>
-                        <input asp-for="SeyahatDakika" class="form-control" type="number" min="0" />
+                        <label class="form-label fw-bold">Seyahat Süresi</label>
+
+                        <input type="text"
+                               class="form-control"
+                               id="SeyahatSureInput"
+                               inputmode="numeric"
+                               placeholder="dk veya ss:dd (örn: 15 veya 0:45)"
+                               autocomplete="off" />
+
+                        <input asp-for="SeyahatDakika" type="hidden" id="SeyahatDakikaHidden" />
+
+                        <div class="form-text" id="SeyahatSureHint">Örn: <b>0:45</b> = 45 dk</div>
+                        <span asp-validation-for="SeyahatDakika" class="text-danger small"></span>
                     </div>
+                    <!-- ✅ SÜRE ALANLARI BİTTİ -->
 
                     <div class="col-md-6">
                         <label class="form-label fw-bold">Servis Personeli</label>
@@ -136,7 +163,8 @@
 
         <div class="mt-4 d-flex justify-content-between">
             <div>
-                <button type="submit" class="btn btn-success me-2">💾 Kaydet</button>
+                <button type="submit" class="btn btn-success me-2" name="closeAfterSave" value="false">💾 Kaydet</button>
+                <button type="submit" class="btn btn-outline-danger me-2" name="closeAfterSave" value="true">🗙 Servisi Kapat</button>
                 <a href="@Url.Action("Index", "Servis")" class="btn btn-secondary">🔙 Geri</a>
             </div>
             <div>
@@ -172,7 +200,7 @@
     </div>
 </div>
 
-<!-- ✅ Kurumun Açık Servisleri Modal -->
+<!-- Kurumun Açık Servisleri Modal -->
 <div class="modal fade" id="openServisModal" tabindex="-1" aria-labelledby="openServisModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-fullscreen-sm-down">
         <div class="modal-content">
@@ -215,6 +243,113 @@
 
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+
+    <script>
+        (function () {
+            // ✅ Süre parse yardımcıları
+            function minutesToLabel(totalMinutes) {
+                const m = Math.max(0, parseInt(totalMinutes || 0, 10));
+                const h = Math.floor(m / 60);
+                const r = m % 60;
+                if (h <= 0) return `${m} dk`;
+                return `${m} dk (${h}s ${r}dk)`;
+            }
+
+            // Kabul edilen formatlar:
+            // - "90" => 90 dk
+            // - "1:30" => 90 dk
+            // - "1.5" veya "1,5" => 90 dk (saat)
+            function parseToMinutes(raw) {
+                if (!raw) return null;
+                const s = raw.trim();
+
+                // 1) H:MM
+                if (s.includes(":")) {
+                    const parts = s.split(":");
+                    if (parts.length !== 2) return null;
+
+                    const h = parseInt(parts[0], 10);
+                    const m = parseInt(parts[1], 10);
+
+                    if (isNaN(h) || isNaN(m)) return null;
+                    if (m < 0 || m >= 60 || h < 0) return null;
+
+                    return (h * 60) + m;
+                }
+
+                // 2) Sadece sayı => dakika (tam sayı)
+                // kullanıcı 90 yazarsa 90 dk
+                if (/^\d+$/.test(s)) {
+                    return parseInt(s, 10);
+                }
+
+                // 3) Ondalıklı saat => 1.5 / 1,5 => 90 dk
+                // sadece 0-2 noktalı/virgüllü format kabul
+                if (/^\d+([.,]\d+)?$/.test(s)) {
+                    const normalized = s.replace(",", ".");
+                    const hours = parseFloat(normalized);
+                    if (isNaN(hours) || hours < 0) return null;
+                    return Math.round(hours * 60);
+                }
+
+                return null;
+            }
+
+            function wireDuration(inputEl, hiddenEl, hintEl) {
+                if (!inputEl || !hiddenEl) return;
+
+                function apply() {
+                    const val = inputEl.value;
+                    const minutes = parseToMinutes(val);
+
+                    if (minutes === null) {
+                        // geçersizse hidden'ı boş bırak (model validation isterse yakalar)
+                        hiddenEl.value = "";
+                        if (hintEl) hintEl.innerHTML = `Geçersiz format. Örn: <b>90</b> veya <b>1:30</b>`;
+                        inputEl.classList.add("is-invalid");
+                        return;
+                    }
+
+                    hiddenEl.value = minutes.toString();
+                    if (hintEl) hintEl.textContent = minutesToLabel(minutes);
+                    inputEl.classList.remove("is-invalid");
+                }
+
+                inputEl.addEventListener("blur", apply);
+                inputEl.addEventListener("change", apply);
+                inputEl.addEventListener("keyup", (e) => {
+                    // anlık çok agresif olmasın; Enter’da uygula
+                    if (e.key === "Enter") apply();
+                });
+
+                // ilk açılışta modelde değer varsa inputa bas (edit değil ama geri dönüşlerde işe yarar)
+                if (hiddenEl.value) {
+                    const m = parseInt(hiddenEl.value, 10);
+                    if (!isNaN(m)) {
+                        inputEl.value = m.toString();
+                        if (hintEl) hintEl.textContent = minutesToLabel(m);
+                    }
+                }
+            }
+
+            const calismaInput = document.getElementById("CalismaSureInput");
+            const calismaHidden = document.getElementById("CalismaDakikaHidden");
+            const calismaHint = document.getElementById("CalismaSureHint");
+
+            const seyahatInput = document.getElementById("SeyahatSureInput");
+            const seyahatHidden = document.getElementById("SeyahatDakikaHidden");
+            const seyahatHint = document.getElementById("SeyahatSureHint");
+
+            wireDuration(calismaInput, calismaHidden, calismaHint);
+            wireDuration(seyahatInput, seyahatHidden, seyahatHint);
+
+            // Submit öncesi de bir kez uygula (kullanıcı blur olmadan basabilir)
+            document.getElementById("servisForm")?.addEventListener("submit", () => {
+                if (calismaInput) calismaInput.dispatchEvent(new Event("change"));
+                if (seyahatInput) seyahatInput.dispatchEvent(new Event("change"));
+            });
+        })();
+    </script>
 
     <script>
         (function () {
@@ -437,92 +572,90 @@
             } catch { }
         })();
     </script>
+
     <script>
         (function () {
-          const hastaneDropdown = document.querySelector("select[name='KurumId']");
-          const openServisTbody = document.getElementById("openServisTbody");
-          const openServisAlert = document.getElementById("openServisAlert");
-          const openServisModalEl = document.getElementById("openServisModal");
+            const hastaneDropdown = document.querySelector("select[name='KurumId']");
+            const openServisTbody = document.getElementById("openServisTbody");
+            const openServisAlert = document.getElementById("openServisAlert");
+            const openServisModalEl = document.getElementById("openServisModal");
 
-          const openServisEndpoint = '@Url.Action("GetOpenServislerByKurum", "Servis")';
+            const openServisEndpoint = '@Url.Action("GetOpenServislerByKurum", "Servis")';
 
-          function setAlert(msg, type) {
-            if (!openServisAlert) return;
-            openServisAlert.classList.remove("d-none", "alert-info", "alert-warning", "alert-danger", "alert-success");
-            openServisAlert.classList.add("alert", `alert-${type || "info"}`);
-            openServisAlert.textContent = msg;
-          }
-
-          function hideAlert() {
-            openServisAlert?.classList.add("d-none");
-            if (openServisAlert) openServisAlert.textContent = "";
-          }
-
-          function renderRows(items) {
-            if (!openServisTbody) return;
-
-            if (!items || items.length === 0) {
-              openServisTbody.innerHTML = `<tr><td colspan="6" class="text-muted">Bu kuruma ait açık servis yok.</td></tr>`;
-              return;
+            function setAlert(msg, type) {
+                if (!openServisAlert) return;
+                openServisAlert.classList.remove("d-none", "alert-info", "alert-warning", "alert-danger", "alert-success");
+                openServisAlert.classList.add("alert", `alert-${type || "info"}`);
+                openServisAlert.textContent = msg;
             }
 
-            openServisTbody.innerHTML = items.map(x => `
-              <tr>
-                <td>${x.formNo ?? "-"}</td>
-                <td>${x.cihaz ?? "-"}</td>
-                <td>${x.seriNo ?? "-"}</td>
-                <td>${x.durum ?? "-"}</td>
-                <td>${x.kayitTarihi ?? "-"}</td>
-                <td>
-                  <a class="btn btn-sm btn-outline-primary" href="/Servis/Details?id=${encodeURIComponent(x.id)}" target="_blank">
-                    Aç
-                  </a>
-                </td>
-              </tr>
-            `).join("");
-          }
-
-          async function loadOpenServisler() {
-            const kurumId = hastaneDropdown?.value;
-            hideAlert();
-
-            if (!kurumId) {
-              openServisTbody.innerHTML = `<tr><td colspan="6" class="text-muted">Kurum seçiniz...</td></tr>`;
-              return;
+            function hideAlert() {
+                openServisAlert?.classList.add("d-none");
+                if (openServisAlert) openServisAlert.textContent = "";
             }
 
-            openServisTbody.innerHTML = `<tr><td colspan="6" class="text-muted">Yükleniyor...</td></tr>`;
+            function renderRows(items) {
+                if (!openServisTbody) return;
 
-            try {
-              const url = `${openServisEndpoint}?kurumId=${encodeURIComponent(kurumId)}&_=${Date.now()}`;
-              const res = await fetch(url, { headers: { "Accept": "application/json" }, cache: "no-store" });
-              if (!res.ok) throw new Error("HTTP " + res.status);
-              const json = await res.json();
+                if (!items || items.length === 0) {
+                    openServisTbody.innerHTML = `<tr><td colspan="6" class="text-muted">Bu kuruma ait açık servis yok.</td></tr>`;
+                    return;
+                }
 
-              if (!json?.success) {
-                setAlert(json?.message || "Açık servisler alınamadı.", "warning");
-                renderRows([]);
-                return;
-              }
-
-              renderRows(json.items);
-            } catch (e) {
-              console.error(e);
-              setAlert("Açık servisler alınamadı.", "danger");
-              renderRows([]);
+                openServisTbody.innerHTML = items.map(x => `
+                    <tr>
+                        <td>${x.formNo ?? "-"}</td>
+                        <td>${x.cihaz ?? "-"}</td>
+                        <td>${x.seriNo ?? "-"}</td>
+                        <td>${x.durum ?? "-"}</td>
+                        <td>${x.kayitTarihi ?? "-"}</td>
+                        <td>
+                            <a class="btn btn-sm btn-outline-primary" href="/Servis/Details?id=${encodeURIComponent(x.id)}" target="_blank">
+                                Aç
+                            </a>
+                        </td>
+                    </tr>
+                `).join("");
             }
-          }
 
-          // Kurum değişince (istersen sadece modal açılınca da çekebilir)
-          hastaneDropdown?.addEventListener("change", () => {
-            // modal açılmadan önce de cache gibi hazır dursun
-            loadOpenServisler();
-          });
+            async function loadOpenServisler() {
+                const kurumId = hastaneDropdown?.value;
+                hideAlert();
 
-          // Modal açılınca her zaman güncelle
-          openServisModalEl?.addEventListener("show.bs.modal", () => {
-            loadOpenServisler();
-          });
+                if (!kurumId) {
+                    openServisTbody.innerHTML = `<tr><td colspan="6" class="text-muted">Kurum seçiniz...</td></tr>`;
+                    return;
+                }
+
+                openServisTbody.innerHTML = `<tr><td colspan="6" class="text-muted">Yükleniyor...</td></tr>`;
+
+                try {
+                    const url = `${openServisEndpoint}?kurumId=${encodeURIComponent(kurumId)}&_=${Date.now()}`;
+                    const res = await fetch(url, { headers: { "Accept": "application/json" }, cache: "no-store" });
+                    if (!res.ok) throw new Error("HTTP " + res.status);
+                    const json = await res.json();
+
+                    if (!json?.success) {
+                        setAlert(json?.message || "Açık servisler alınamadı.", "warning");
+                        renderRows([]);
+                        return;
+                    }
+
+                    renderRows(json.items);
+                } catch (e) {
+                    console.error(e);
+                    setAlert("Açık servisler alınamadı.", "danger");
+                    renderRows([]);
+                }
+            }
+
+            hastaneDropdown?.addEventListener("change", () => {
+                loadOpenServisler();
+            });
+
+            openServisModalEl?.addEventListener("show.bs.modal", () => {
+                loadOpenServisler();
+            });
 
         })();
     </script>
