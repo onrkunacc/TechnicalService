@@ -1,101 +1,313 @@
 ﻿@model ComponentApp.Web.ViewModels.CihazViewModel
 
-<div class="modal fade" id="editCihazModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
+<style>
+    /* Shared modal styles — aynı sistemi kullanıyor */
+    .modal-modern .modal-content {
+        border-radius: 22px;
+        border: 1px solid rgba(0,0,0,.07);
+        box-shadow: 0 20px 60px rgba(0,0,0,.15);
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        overflow: hidden;
+    }
+
+    .modal-modern .modal-header {
+        padding: 1.15rem 1.6rem 1rem;
+        border-bottom: 1px solid rgba(0,0,0,.07);
+        background: #fff;
+    }
+
+    .modal-modern .modal-title {
+        font-size: .95rem;
+        font-weight: 800;
+        color: #0f1117;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+        .modal-modern .modal-title i {
+            color: #e67700;
+            font-size: 1rem;
+        }
+
+    .modal-modern .modal-body {
+        padding: 1.4rem 1.6rem;
+        background: #fff;
+    }
+
+    .modal-modern .modal-footer {
+        padding: .9rem 1.6rem;
+        border-top: 1px solid rgba(0,0,0,.07);
+        background: #f7f8fc;
+        display: flex;
+        justify-content: flex-end;
+        gap: .5rem;
+    }
+
+    .modal-modern .form-section-title {
+        font-size: .68rem;
+        font-weight: 800;
+        letter-spacing: .8px;
+        text-transform: uppercase;
+        color: #7c85a0;
+        margin-bottom: .75rem;
+        margin-top: .25rem;
+        display: flex;
+        align-items: center;
+        gap: .35rem;
+    }
+
+        .modal-modern .form-section-title i {
+            color: #3b5bdb;
+            font-size: .72rem;
+        }
+
+    .modal-modern .section-divider {
+        height: 1px;
+        background: rgba(0,0,0,.06);
+        margin: 1rem 0 1.1rem;
+    }
+
+    .modal-modern .form-label {
+        font-size: .74rem;
+        font-weight: 700;
+        color: #3d4354;
+        margin-bottom: .3rem;
+        display: block;
+    }
+
+    .modal-modern .form-control, .modal-modern .form-select {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: .82rem;
+        font-weight: 500;
+        border: 1.5px solid rgba(0,0,0,.10);
+        border-radius: 10px;
+        background: #f0f2f7;
+        color: #0f1117;
+        transition: border-color .15s, box-shadow .15s, background .15s;
+        padding: .5rem .75rem;
+    }
+
+        .modal-modern .form-control:focus, .modal-modern .form-select:focus {
+            border-color: #3b5bdb;
+            box-shadow: 0 0 0 3px rgba(59,91,219,.15);
+            background: #fff;
+            outline: none;
+        }
+
+        .modal-modern .form-control::placeholder {
+            color: #b8bfcc;
+            font-weight: 400;
+        }
+
+    .modal-modern .form-check-input:checked {
+        background-color: #3b5bdb;
+        border-color: #3b5bdb;
+    }
+
+    .modal-modern .form-check-label {
+        font-size: .82rem;
+        font-weight: 600;
+        color: #3d4354;
+    }
+
+    .modal-modern .text-danger {
+        font-size: .72rem;
+        margin-top: 3px;
+        display: block;
+    }
+
+    /* Age info pill */
+    .age-info-row {
+        display: flex;
+        gap: .75rem;
+        flex-wrap: wrap;
+        margin-top: .25rem;
+    }
+
+    .age-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        background: rgba(59,91,219,.07);
+        border: 1px solid rgba(59,91,219,.15);
+        border-radius: 999px;
+        padding: 4px 12px;
+        font-size: .72rem;
+        font-weight: 700;
+        color: #3b5bdb;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+        .age-pill i {
+            font-size: .75rem;
+        }
+
+    .modal-modern .btn-modal-update {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: .82rem;
+        font-weight: 700;
+        padding: .5rem 1.2rem;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #e67700, #fd7e14);
+        border: none;
+        color: #fff;
+        cursor: pointer;
+        box-shadow: 0 2px 10px rgba(230,119,0,.25);
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        transition: all .15s ease;
+    }
+
+        .modal-modern .btn-modal-update:hover {
+            filter: brightness(1.07);
+            transform: translateY(-1px);
+        }
+
+    .modal-modern .btn-modal-cancel {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: .82rem;
+        font-weight: 600;
+        padding: .5rem 1rem;
+        border-radius: 10px;
+        background: transparent;
+        border: 1px solid rgba(0,0,0,.12);
+        color: #3d4354;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        transition: all .15s ease;
+    }
+
+        .modal-modern .btn-modal-cancel:hover {
+            background: #e9ecef;
+        }
+</style>
+
+<div class="modal fade modal-modern" id="editCihazModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
             <form id="editCihazForm" method="post" novalidate>
                 @Html.AntiForgeryToken()
                 <input asp-for="CihazId" type="hidden" />
 
                 <div class="modal-header">
-                    <h5 class="modal-title" id="editModalLabel">✏️ Cihaz Düzenle</h5>
+                    <h5 class="modal-title" id="editModalLabel">
+                        <i class="bi bi-pencil-fill"></i> Cihaz Düzenle
+                    </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
 
                 <div class="modal-body">
+
+                    <!-- Temel Bilgiler -->
+                    <div class="form-section-title"><i class="bi bi-info-circle"></i> Temel Bilgiler</div>
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label asp-for="CihazAdi" class="form-label"></label>
-                            <input asp-for="CihazAdi" class="form-control" />
-                            <span asp-validation-for="CihazAdi" class="text-danger small"></span>
+                            <label asp-for="CihazAdi" class="form-label">Cihaz Adı <span style="color:#e03131">*</span></label>
+                            <input asp-for="CihazAdi" class="form-control" placeholder="Cihaz adını girin" />
+                            <span asp-validation-for="CihazAdi" class="text-danger"></span>
                         </div>
                         <div class="col-md-6">
-                            <label asp-for="SeriNo" class="form-label"></label>
-                            <input asp-for="SeriNo" class="form-control" />
-                            <span asp-validation-for="SeriNo" class="text-danger small"></span>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label asp-for="HastaneId" class="form-label"></label>
-                            <select asp-for="HastaneId" asp-items="Model.Hastaneler" class="form-select">
-                                <option value="">Seçiniz</option>
-                            </select>
-                            <span asp-validation-for="HastaneId" class="text-danger small"></span>
-                        </div>
-                        <div class="col-md-6">
-                            <label asp-for="Konum" class="form-label"></label>
-                            <input asp-for="Konum" class="form-control" />
-                            <span asp-validation-for="Konum" class="text-danger small"></span>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label asp-for="Durum" class="form-label"></label>
-                            <input asp-for="Durum" class="form-control" placeholder="Aktif / Serviste / Arızalı" />
-                            <span asp-validation-for="Durum" class="text-danger small"></span>
-                        </div>
-                        <div class="col-md-6">
-                            <label asp-for="City" class="form-label">Şehir</label>
-                            <input asp-for="City" class="form-control" />
-                            <span asp-validation-for="City" class="text-danger small"></span>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label asp-for="Employment" class="form-label">Employment (Alan)</label>
-                            <input asp-for="Employment" class="form-control" placeholder="Klinik Kimya, Hormon, Hepatit..." />
-                            <span asp-validation-for="Employment" class="text-danger small"></span>
+                            <label asp-for="SeriNo" class="form-label">Seri No <span style="color:#e03131">*</span></label>
+                            <input asp-for="SeriNo" class="form-control" placeholder="Seri numarası" />
+                            <span asp-validation-for="SeriNo" class="text-danger"></span>
                         </div>
                         <div class="col-md-6">
                             <label asp-for="ModuleType" class="form-label">Module Type</label>
-                            <input asp-for="ModuleType" class="form-control" placeholder="C8000, i2, cd ruby..." />
-                            <span asp-validation-for="ModuleType" class="text-danger small"></span>
+                            <input asp-for="ModuleType" class="form-control" placeholder="C8000, i2, cd ruby…" />
+                            <span asp-validation-for="ModuleType" class="text-danger"></span>
                         </div>
-
-                        <div class="col-md-4">
-                            <label asp-for="InstallDate" class="form-label">Install Date</label>
-                            <input asp-for="InstallDate" type="date" class="form-control" />
-                            <span asp-validation-for="InstallDate" class="text-danger small"></span>
-                        </div>
-                        <div class="col-md-4">
-                            <label asp-for="ManufactureDate" class="form-label">Man. Date</label>
-                            <input asp-for="ManufactureDate" type="date" class="form-control" />
-                            <span asp-validation-for="ManufactureDate" class="text-danger small"></span>
-                        </div>
-                        <div class="col-md-4">
-                            <label asp-for="ImportDate" class="form-label">Import Date</label>
-                            <input asp-for="ImportDate" type="date" class="form-control" />
-                            <span asp-validation-for="ImportDate" class="text-danger small"></span>
-                        </div>
-
                         <div class="col-md-6">
-                            <div class="form-check mt-4">
-                                <input asp-for="IsRefurb" class="form-check-input" type="checkbox" />
-                                <label asp-for="IsRefurb" class="form-check-label">Refurb (yenilenmiş cihaz)</label>
-                            </div>
-                            <span asp-validation-for="IsRefurb" class="text-danger small"></span>
-                        </div>
-
-                        <div class="col-md-6 mt-3">
-                            <div class="small text-muted text-end">
-                                <div><b>Prod. Yaş (yıl):</b> @(Model.ProductionAgeYears?.ToString() ?? "-")</div>
-                                <div><b>Import Yaş (yıl):</b> @(Model.ImportAgeYears?.ToString() ?? "-")</div>
-                            </div>
+                            <label asp-for="Employment" class="form-label">Employment (Alan)</label>
+                            <input asp-for="Employment" class="form-control" placeholder="Klinik Kimya, Hormon…" />
+                            <span asp-validation-for="Employment" class="text-danger"></span>
                         </div>
                     </div>
+
+                    <div class="section-divider"></div>
+
+                    <!-- Konum -->
+                    <div class="form-section-title"><i class="bi bi-geo-alt"></i> Konum Bilgileri</div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="HastaneId" class="form-label">Hastane</label>
+                            <select asp-for="HastaneId" asp-items="Model.Hastaneler" class="form-select">
+                                <option value="">— Seçiniz —</option>
+                            </select>
+                            <span asp-validation-for="HastaneId" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="City" class="form-label">Şehir</label>
+                            <input asp-for="City" class="form-control" placeholder="İstanbul, Ankara…" />
+                            <span asp-validation-for="City" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Konum" class="form-label">Konum</label>
+                            <input asp-for="Konum" class="form-control" placeholder="Bölüm / kat bilgisi" />
+                            <span asp-validation-for="Konum" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Durum" class="form-label">Durum</label>
+                            <input asp-for="Durum" class="form-control" placeholder="Aktif / Serviste / Arızalı" />
+                            <span asp-validation-for="Durum" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="section-divider"></div>
+
+                    <!-- Tarih Bilgileri -->
+                    <div class="form-section-title"><i class="bi bi-calendar3"></i> Tarih Bilgileri</div>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label asp-for="InstallDate" class="form-label">Kurulum Tarihi</label>
+                            <input asp-for="InstallDate" type="date" class="form-control" />
+                            <span asp-validation-for="InstallDate" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="ManufactureDate" class="form-label">Üretim Tarihi</label>
+                            <input asp-for="ManufactureDate" type="date" class="form-control" />
+                            <span asp-validation-for="ManufactureDate" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="ImportDate" class="form-label">İthalat Tarihi</label>
+                            <input asp-for="ImportDate" type="date" class="form-control" />
+                            <span asp-validation-for="ImportDate" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-center">
+                            <div class="form-check mt-2">
+                                <input asp-for="IsRefurb" class="form-check-input" type="checkbox" />
+                                <label asp-for="IsRefurb" class="form-check-label">Refurb (Yenilenmiş Cihaz)</label>
+                            </div>
+                        </div>
+                        @if (Model.ProductionAgeYears.HasValue || Model.ImportAgeYears.HasValue)
+                        {
+                            <div class="col-12">
+                                <div class="age-info-row">
+                                    @if (Model.ProductionAgeYears.HasValue)
+                                    {
+                                        <span class="age-pill"><i class="bi bi-clock-history"></i> Prod. Yaş: @Model.ProductionAgeYears yıl</span>
+                                    }
+                                    @if (Model.ImportAgeYears.HasValue)
+                                    {
+                                        <span class="age-pill"><i class="bi bi-box-arrow-in-down"></i> Import Yaş: @Model.ImportAgeYears yıl</span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+
                 </div>
 
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
-                    <button type="submit" class="btn btn-warning">Güncelle</button>
+                    <button type="button" class="btn-modal-cancel" data-bs-dismiss="modal">
+                        <i class="bi bi-x-lg"></i> Vazgeç
+                    </button>
+                    <button type="submit" class="btn-modal-update">
+                        <i class="bi bi-check-lg"></i> Güncelle
+                    </button>
                 </div>
             </form>
         </div>
@@ -106,23 +318,20 @@
     $(function () {
         $(document).off('submit', '#editCihazForm').on('submit', '#editCihazForm', function (e) {
             e.preventDefault();
-
             const $form = $(this);
             const token = $form.find('input[name="__RequestVerificationToken"]').val();
-
             $.ajax({
-                type: "POST",
-                url: "/Cihaz/Edit",
-                data: $form.serialize(),
-                headers: { "RequestVerificationToken": token }
+                type: 'POST', url: '/Cihaz/Edit', data: $form.serialize(),
+                headers: { 'RequestVerificationToken': token }
             }).done(function (response) {
                 if (response?.success) {
-                    Swal.fire("Başarılı", response.message, "success").then(() => location.reload());
+                    Swal.fire({ title: 'Başarılı', text: response.message, icon: 'success', confirmButtonColor: '#3b5bdb' })
+                        .then(() => location.reload());
                 } else {
-                    Swal.fire("Hata", response?.message ?? "Güncelleme başarısız.", "error");
+                    Swal.fire({ title: 'Hata', text: response?.message ?? 'Güncelleme başarısız.', icon: 'error', confirmButtonColor: '#3b5bdb' });
                 }
             }).fail(function (xhr) {
-                Swal.fire("Hata", "Sunucuya istek gönderilemedi: " + xhr.status, "error");
+                Swal.fire({ title: 'Hata', text: 'Sunucuya istek gönderilemedi: ' + xhr.status, icon: 'error', confirmButtonColor: '#3b5bdb' });
             });
         });
     });

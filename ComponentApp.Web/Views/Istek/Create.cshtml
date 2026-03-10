@@ -1,157 +1,630 @@
 ﻿@model IstekViewModel
-
 @{
     ViewBag.Title = "Yeni İstek Formu";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<h2 class="mb-4">Yeni İstek Formu</h2>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
 
-<div class="container">
-    <div class="alert alert-success d-none" id="successMessage">İstek başarıyla oluşturuldu!</div>
-    @if (TempData["ErrorMessage"] != null)
-    {
-        <div class="alert alert-danger">
-            @TempData["ErrorMessage"]
-        </div>
+<style>
+    :root {
+        --accent: #3b5bdb;
+        --accent-2: #4c6ef5;
+        --accent-light: rgba(59,91,219,.08);
+        --accent-glow: rgba(59,91,219,.18);
+        --ok: #2f9e44;
+        --ok-bg: rgba(47,158,68,.08);
+        --warn: #e67700;
+        --warn-bg: rgba(230,119,0,.08);
+        --danger: #e03131;
+        --danger-bg: rgba(224,49,49,.07);
+        --info: #0c7bb3;
+        --info-bg: rgba(12,123,179,.08);
+        --ink: #0f1117;
+        --ink-2: #3d4354;
+        --muted: #7c85a0;
+        --border: rgba(0,0,0,.07);
+        --surface: #fff;
+        --bg: #f0f2f7;
+        --radius-sm: 10px;
+        --radius: 16px;
+        --radius-lg: 22px;
+        --shadow-sm: 0 2px 8px rgba(0,0,0,.06);
+        --shadow: 0 4px 20px rgba(0,0,0,.08);
+        --font: 'Plus Jakarta Sans', sans-serif;
     }
 
-    <form asp-controller="Istek" asp-action="Create" method="post" novalidate>
-        <div class="row g-3">
+    body {
+        font-family: var(--font);
+        background: var(--bg);
+    }
 
-            <div class="col-12 col-md-6">
-                <label asp-for="IsteyenKullaniciId" class="form-label">İstek Yapan Kullanıcı</label>
-                <select asp-for="IsteyenKullaniciId" class="form-select">
-                    <option value="">Kullanıcı Seçin</option>
-                    @foreach (var kullanici in Model.Kullanicilar)
-                    {
-                        <option value="@kullanici.Value">@kullanici.Text</option>
-                    }
-                </select>
-            </div>
+    .page-header h4 {
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: var(--ink);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
 
-            <div class="col-12 col-md-6">
-                <label asp-for="ParcaId" class="form-label d-flex justify-content-between align-items-center">
-                    Parça Seçin
-                    <div>
-                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#parcaAramaModal">🔍</button>
-                        <button type="button" class="btn btn-sm btn-outline-info" onclick="stokKontrolAc()">📦</button>
-                    </div>
-                </label>
+        .page-header h4 i {
+            color: var(--accent);
+        }
 
-                <select asp-for="ParcaId" class="form-select" id="parcaDropdown">
-                    <option value="">Parça Seçin</option>
-                    @foreach (var parca in Model.Parcalar)
-                    {
-                        <option value="@parca.Value">@parca.Text</option>
-                    }
-                </select>
-            </div>
+    .page-header .sub {
+        font-size: .82rem;
+        color: var(--muted);
+        margin-top: 4px;
+    }
 
-            <div class="col-12 col-md-6">
-                <label asp-for="HastaneId" class="form-label">Hastane Seçin</label>
-                <select asp-for="HastaneId" class="form-select">
-                    <option value="">Hastane Seçin</option>
-                    @foreach (var hastane in Model.Hastaneler)
-                    {
-                        <option value="@hastane.Value">@hastane.Text</option>
-                    }
-                </select>
-            </div>
+    /* Toast */
+    .toast-oz {
+        position: fixed;
+        top: 1.25rem;
+        right: 1.25rem;
+        z-index: 9999;
+        background: var(--surface);
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        padding: .75rem 1rem .75rem .9rem;
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        font-family: var(--font);
+        font-size: .82rem;
+        font-weight: 600;
+        color: var(--ink-2);
+        min-width: 240px;
+        max-width: 340px;
+        animation: toastIn .25s ease;
+    }
 
-            <div class="col-12 col-md-6">
-                <label asp-for="AksiyonId" class="form-label">Aksiyon Seçin</label>
-                <select asp-for="AksiyonId" class="form-select">
-                    <option value="">Aksiyon Seçin</option>
-                    @foreach (var aksiyon in Model.Aksiyonlar)
-                    {
-                        <option value="@aksiyon.Value">@aksiyon.Text</option>
-                    }
-                </select>
-            </div>
+        .toast-oz.success .t-icon {
+            color: var(--ok);
+        }
 
-            <div class="col-12 col-md-6">
-                <label asp-for="CihazId" class="form-label">Cihaz Seri No</label>
-                <select asp-for="CihazId" class="form-select">
-                    <option value="">Cihaz Seçin</option>
-                    @foreach (var cihaz in Model.Cihazlar)
-                    {
-                        <option value="@cihaz.Value">@cihaz.Text</option>
-                    }
-                </select>
-            </div>
+        .toast-oz.error .t-icon {
+            color: var(--danger);
+        }
 
-            <div class="col-12 col-md-6">
-                <label asp-for="Adet" class="form-label">Adet</label>
-                <input asp-for="Adet" type="number" min="1" class="form-control" />
-            </div>
+    .t-icon {
+        font-size: 1.05rem;
+        flex-shrink: 0;
+    }
 
-            <div class="col-12">
-                <label asp-for="Aciklama" class="form-label">Açıklama</label>
-                <textarea asp-for="Aciklama" class="form-control" rows="3"></textarea>
-            </div>
-            <div class="col-12 col-md-6">
-                <label asp-for="FseKullaniciId" class="form-label">FSE Kullanıcısı</label>
-                <select asp-for="FseKullaniciId" class="form-select">
-                    <option value="">FSE Seçin</option>
-                    @foreach (var fse in Model.FseStoklar)
-                    {
-                        <option value="@fse.Value">@fse.Text</option>
-                    }
-                </select>
-            </div>
-            <div class="mb-3">
-                <label class="form-label fw-bold">Parça Durumu</label>
-                <select asp-for="ParcaDurumu" asp-items="Model.ParcaDurumlari" class="form-select"></select>
-            </div>
+    .t-close {
+        margin-left: auto;
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: var(--muted);
+        font-size: .9rem;
+        padding: 0;
+    }
+    @@keyframes toastIn {
+        from
 
-            <div class="col-12 col-md-6">
-                <label asp-for="Cost" class="form-label">Maliyet</label>
-                <input asp-for="Cost" type="number" step="0.01" class="form-control" />
-            </div>
+    {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
 
-            <div class="col-12 text-end">
-                <button type="submit" class="btn btn-primary">İstek Yap</button>
-            </div>
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    }
+
+    /* Form card */
+    .form-card {
+        background: var(--surface);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+    }
+
+    .form-card-header {
+        padding: .8rem 1.4rem .7rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .hdr-title {
+        font-size: .72rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .55px;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: .35rem;
+    }
+
+        .hdr-title i {
+            color: var(--accent);
+            font-size: .75rem;
+        }
+
+    .form-card-body {
+        padding: 1.35rem 1.4rem;
+    }
+
+    .form-card-footer {
+        padding: .9rem 1.4rem;
+        border-top: 1px solid var(--border);
+        background: #f7f8fc;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: .5rem;
+    }
+
+    /* Fields */
+    .form-label {
+        font-size: .74rem;
+        font-weight: 700;
+        color: var(--ink-2);
+        margin-bottom: .28rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .4rem;
+    }
+
+        .form-label span {
+            font-weight: 400;
+        }
+
+    .form-control, .form-select {
+        font-family: var(--font);
+        font-size: .82rem;
+        font-weight: 500;
+        border: 1.5px solid rgba(0,0,0,.10);
+        border-radius: var(--radius-sm);
+        background: var(--bg);
+        color: var(--ink);
+        padding: .48rem .75rem;
+        width: 100%;
+        transition: border-color .15s, box-shadow .15s, background .15s;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+            background: #fff;
+            outline: none;
+        }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 70px;
+    }
+
+    /* Section divider */
+    .sec-divider {
+        height: 1px;
+        background: var(--border);
+        margin: 1rem 0 .9rem;
+    }
+
+    .sec-label {
+        font-size: .67rem;
+        font-weight: 800;
+        letter-spacing: .6px;
+        text-transform: uppercase;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: .32rem;
+        margin-bottom: .7rem;
+    }
+
+        .sec-label i {
+            color: var(--accent);
+            font-size: .7rem;
+        }
+
+    /* Icon pill buttons (beside labels) */
+    .label-btns {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .label-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 22px;
+        padding: 0 7px;
+        border-radius: 6px;
+        border: 1.5px solid;
+        background: transparent;
+        cursor: pointer;
+        font-size: .7rem;
+        font-weight: 700;
+        gap: 3px;
+        font-family: var(--font);
+        transition: all .13s ease;
+        white-space: nowrap;
+    }
+
+        .label-btn.search {
+            border-color: rgba(59,91,219,.25);
+            color: var(--accent);
+        }
+
+            .label-btn.search:hover {
+                background: var(--accent);
+                color: #fff;
+                border-color: var(--accent);
+            }
+
+        .label-btn.stock {
+            border-color: rgba(12,123,179,.25);
+            color: var(--info);
+        }
+
+            .label-btn.stock:hover {
+                background: var(--info);
+                color: #fff;
+                border-color: var(--info);
+            }
+
+    /* Submit */
+    .btn-oz {
+        font-family: var(--font);
+        font-size: .82rem;
+        font-weight: 700;
+        padding: .5rem 1.4rem;
+        border-radius: var(--radius-sm);
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: .38rem;
+        transition: all .15s ease;
+        line-height: 1;
+        text-decoration: none;
+    }
+
+        .btn-oz.primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: #fff;
+            box-shadow: 0 2px 10px var(--accent-glow);
+        }
+
+            .btn-oz.primary:hover {
+                filter: brightness(1.07);
+                transform: translateY(-1px);
+                color: #fff;
+            }
+
+        .btn-oz.ghost {
+            background: transparent;
+            border: 1.5px solid rgba(0,0,0,.12);
+            color: var(--ink-2);
+        }
+
+            .btn-oz.ghost:hover {
+                background: #e9ecef;
+            }
+
+    /* Modal */
+    .modal-oz .modal-content {
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        box-shadow: 0 20px 60px rgba(0,0,0,.14);
+        font-family: var(--font);
+        overflow: hidden;
+    }
+
+    .modal-oz .modal-header {
+        padding: 1rem 1.4rem .85rem;
+        border-bottom: 1px solid var(--border);
+        background: #fff;
+    }
+
+    .modal-oz .modal-title {
+        font-size: .9rem;
+        font-weight: 800;
+        color: var(--ink);
+        display: flex;
+        align-items: center;
+        gap: .42rem;
+    }
+
+    .modal-oz .modal-body {
+        padding: 1.2rem 1.4rem;
+        background: #fff;
+    }
+
+    .modal-oz .modal-footer {
+        padding: .8rem 1.4rem;
+        border-top: 1px solid var(--border);
+        background: #f7f8fc;
+        display: flex;
+        justify-content: flex-end;
+        gap: .5rem;
+    }
+
+    /* Parça search list */
+    .parca-list {
+        max-height: 340px;
+        overflow-y: auto;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+    }
+
+    .parca-list-item {
+        padding: .55rem .9rem;
+        font-size: .8rem;
+        color: var(--ink-2);
+        cursor: pointer;
+        border-bottom: 1px solid var(--border);
+        transition: background .1s ease;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+        .parca-list-item:last-child {
+            border-bottom: none;
+        }
+
+        .parca-list-item:hover {
+            background: var(--accent-light);
+            color: var(--accent);
+        }
+
+        .parca-list-item i {
+            color: var(--muted);
+            font-size: .75rem;
+            flex-shrink: 0;
+        }
+
+    /* Stok table */
+    .stok-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: .8rem;
+    }
+
+        .stok-table thead th {
+            font-size: .67rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .45px;
+            color: var(--muted);
+            background: #f7f8fc;
+            border-bottom: 2px solid var(--border);
+            padding: .5rem .75rem;
+        }
+
+        .stok-table tbody td {
+            padding: .5rem .75rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--ink-2);
+            vertical-align: middle;
+        }
+
+        .stok-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .stok-table tbody tr:hover td {
+            background: rgba(59,91,219,.022);
+        }
+
+    .adet-pill {
+        display: inline-block;
+        font-size: .7rem;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--ok-bg);
+        color: var(--ok);
+        border: 1px solid rgba(47,158,68,.22);
+    }
+
+    @@keyframes spin {
+        to
+
+    {
+        transform: rotate(360deg);
+    }
+
+    }
+
+    .spin-icon {
+        display: inline-block;
+        animation: spin .6s linear infinite;
+    }
+</style>
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="toast-oz error" id="toastEl">
+        <i class="bi bi-exclamation-circle-fill t-icon"></i>
+        <span>@TempData["ErrorMessage"]</span>
+        <button class="t-close" onclick="this.closest('.toast-oz').remove()"><i class="bi bi-x-lg"></i></button>
+    </div>
+}
+
+<div class="container" style="padding-top:1.5rem; padding-bottom:3rem; max-width:900px">
+
+    <div class="page-header mb-3">
+        <h4><i class="bi bi-send-plus"></i> Yeni İstek Formu</h4>
+        <div class="sub">Parça isteği oluştur</div>
+    </div>
+
+    <div class="form-card">
+        <div class="form-card-header">
+            <div class="hdr-title"><i class="bi bi-person-fill"></i> Kullanıcı & Parça</div>
         </div>
-    </form>
+        <form asp-controller="Istek" asp-action="Create" method="post" novalidate id="istekForm">
+            <div class="form-card-body">
+
+                <div class="row g-3">
+                    <!-- Kullanıcı -->
+                    <div class="col-md-6">
+                        <label class="form-label">İstek Yapan Kullanıcı</label>
+                        <select asp-for="IsteyenKullaniciId" class="form-select">
+                            <option value="">— Seçiniz —</option>
+                            @foreach (var k in Model.Kullanicilar)
+                            {
+                                <option value="@k.Value">@k.Text</option>
+                            }
+                        </select>
+                    </div>
+
+                    <!-- Parça -->
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Parça Seçin
+                            <div class="label-btns">
+                                <button type="button" class="label-btn search" data-bs-toggle="modal" data-bs-target="#parcaAramaModal">
+                                    <i class="bi bi-search"></i> Ara
+                                </button>
+                                <button type="button" class="label-btn stock" onclick="stokKontrolAc()">
+                                    <i class="bi bi-box-seam"></i> Stok
+                                </button>
+                            </div>
+                        </label>
+                        <select asp-for="ParcaId" class="form-select" id="parcaDropdown">
+                            <option value="">— Seçiniz —</option>
+                            @foreach (var p in Model.Parcalar)
+                            {
+                                <option value="@p.Value">@p.Text</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="sec-divider"></div>
+                <div class="sec-label"><i class="bi bi-building"></i> Kurum & Cihaz</div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Hastane Seçin</label>
+                        <select asp-for="HastaneId" class="form-select">
+                            <option value="">— Seçiniz —</option>
+                            @foreach (var h in Model.Hastaneler)
+                            {
+                                <option value="@h.Value">@h.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Cihaz Seri No</label>
+                        <select asp-for="CihazId" class="form-select">
+                            <option value="">— Seçiniz —</option>
+                            @foreach (var c in Model.Cihazlar)
+                            {
+                                <option value="@c.Value">@c.Text</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="sec-divider"></div>
+                <div class="sec-label"><i class="bi bi-card-checklist"></i> İstek Detayları</div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Aksiyon Seçin</label>
+                        <select asp-for="AksiyonId" class="form-select">
+                            <option value="">— Seçiniz —</option>
+                            @foreach (var a in Model.Aksiyonlar)
+                            {
+                                <option value="@a.Value">@a.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">FSE Kullanıcısı</label>
+                        <select asp-for="FseKullaniciId" class="form-select">
+                            <option value="">— Seçiniz —</option>
+                            @foreach (var f in Model.FseStoklar)
+                            {
+                                <option value="@f.Value">@f.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Adet</label>
+                        <input asp-for="Adet" type="number" min="1" class="form-control" placeholder="1" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Parça Durumu</label>
+                        <select asp-for="ParcaDurumu" asp-items="Model.ParcaDurumlari" class="form-select"></select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Maliyet</label>
+                        <input asp-for="Cost" type="number" step="0.01" class="form-control" placeholder="0.00" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Açıklama</label>
+                        <textarea asp-for="Aciklama" class="form-control" rows="3" placeholder="İstek hakkında açıklama giriniz…"></textarea>
+                    </div>
+                </div>
+
+            </div>
+            <div class="form-card-footer">
+                <button type="submit" class="btn-oz primary">
+                    <i class="bi bi-send"></i> İstek Yap
+                </button>
+            </div>
+        </form>
+    </div>
 </div>
 
 <!-- Stok Kontrol Modal -->
-<div class="modal fade" id="stokModal" tabindex="-1" aria-labelledby="stokModalLabel" aria-hidden="true">
+<div class="modal fade modal-oz" id="stokModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Stok Durumu</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                <h5 class="modal-title"><i class="bi bi-box-seam" style="color:var(--info)"></i> Stok Durumu</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body" id="stokModalBody">
-                <div class="text-center">
-                    <div class="spinner-border" role="status">
-                        <span class="visually-hidden">Yükleniyor...</span>
-                    </div>
+                <div style="text-align:center; padding:2rem; color:var(--muted)">
+                    <i class="bi bi-arrow-repeat spin-icon" style="font-size:1.5rem; color:var(--accent)"></i>
                 </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-oz ghost" data-bs-dismiss="modal"><i class="bi bi-x-lg"></i> Kapat</button>
             </div>
         </div>
     </div>
 </div>
 
 <!-- Parça Arama Modal -->
-<div class="modal fade" id="parcaAramaModal" tabindex="-1" aria-labelledby="parcaAramaLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
+<div class="modal fade modal-oz" id="parcaAramaModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Parça Ara</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                <h5 class="modal-title"><i class="bi bi-search" style="color:var(--accent)"></i> Parça Ara</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <input type="text" id="modalParcaSearchInput" class="form-control mb-3" placeholder="Parça adı veya numarası ile arayın..." />
-                <ul class="list-group" id="modalParcaList">
+                <div class="mb-3">
+                    <input type="text" id="modalParcaSearchInput" class="form-control"
+                           placeholder="Parça adı veya numarası…" autocomplete="off" />
+                </div>
+                <div class="parca-list" id="modalParcaList">
                     @foreach (var parca in Model.Parcalar)
                     {
-                        <li class="list-group-item list-group-item-action" data-value="@parca.Value">@parca.Text</li>
+                        <div class="parca-list-item" data-value="@parca.Value">
+                            <i class="bi bi-box-seam"></i>
+                            @parca.Text
+                        </div>
                     }
-                </ul>
+                </div>
             </div>
         </div>
     </div>
@@ -159,89 +632,100 @@
 
 @section Scripts {
     <script>
+        // Toast auto-dismiss
+        const toast = document.getElementById('toastEl');
+        if (toast) setTimeout(() => toast.remove(), 4000);
+
+        // Stok kontrol
         function stokKontrolAc() {
-            const parcaId = document.getElementById("parcaDropdown").value;
-            const modalBody = document.getElementById("stokModalBody");
-            modalBody.innerHTML = `<div class="text-center"><div class="spinner-border" role="status"><span class="visually-hidden">Yükleniyor...</span></div></div>`;
+            const parcaId  = document.getElementById("parcaDropdown").value;
+            const body     = document.getElementById("stokModalBody");
+            const loadHtml = `<div style="text-align:center; padding:2rem; color:var(--muted)"><i class="bi bi-arrow-repeat spin-icon" style="font-size:1.5rem; color:var(--accent)"></i></div>`;
+            body.innerHTML = loadHtml;
+
+            const modal = new bootstrap.Modal(document.getElementById('stokModal'));
+            modal.show();
 
             if (!parcaId) {
-                modalBody.innerHTML = `<div class="alert alert-warning mt-2">Lütfen önce bir parça seçin.</div>`;
-                new bootstrap.Modal(document.getElementById('stokModal')).show();
+                body.innerHTML = `<div style="background:var(--warn-bg); border:1px solid rgba(230,119,0,.22); border-radius:var(--radius-sm); padding:.85rem 1rem; font-size:.82rem; color:#7d4700; display:flex; align-items:center; gap:.5rem"><i class="bi bi-exclamation-triangle-fill"></i> Lütfen önce bir parça seçin.</div>`;
                 return;
             }
 
-            fetch(`/Istek/GetStokDurumu?parcaId=${parcaId}`)
-                .then(res => res.json())
+            fetch(`/Istek/GetStokDurumu?parcaId=${encodeURIComponent(parcaId)}`)
+                .then(r => r.json())
                 .then(data => {
-                    if (!data.success || !data.stoklar.length) {
-                        modalBody.innerHTML = `<div class="alert alert-danger">Bu parçaya ait stok bilgisi bulunamadı.</div>`;
-                    } else {
-                        let html = `<table class="table table-striped"><thead><tr><th>Parça Adı</th><th>Seri No</th><th>Adet</th></tr></thead><tbody>`;
-                        data.stoklar.forEach(p => {
-                            html += `<tr><td>${p.parcaAdi}</td><td>${p.parcaSeriNo}</td><td>${p.adet}</td></tr>`;
-                        });
-                        html += `</tbody></table>`;
-                        modalBody.innerHTML = html;
+                    if (!data.success || !data.stoklar?.length) {
+                        body.innerHTML = `<div style="background:var(--danger-bg); border:1px solid rgba(224,49,49,.2); border-radius:var(--radius-sm); padding:.85rem 1rem; font-size:.82rem; color:var(--danger); display:flex; align-items:center; gap:.5rem"><i class="bi bi-x-circle-fill"></i> Bu parçaya ait stok bilgisi bulunamadı.</div>`;
+                        return;
                     }
+                    let rows = data.stoklar.map(p => `
+                        <tr>
+                            <td style="font-weight:700; color:var(--ink)">${p.parcaAdi}</td>
+                            <td style="font-family:'DM Mono',monospace; font-size:.73rem; color:var(--muted)">${p.parcaSeriNo}</td>
+                            <td><span style="display:inline-block; font-size:.7rem; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--ok-bg); color:var(--ok); border:1px solid rgba(47,158,68,.22)">${p.adet}</span></td>
+                        </tr>`).join("");
+                    body.innerHTML = `
+                        <div style="overflow-x:auto">
+                            <table style="width:100%; border-collapse:collapse; font-family:var(--font)">
+                                <thead>
+                                    <tr>
+                                        <th style="font-size:.67rem; font-weight:700; text-transform:uppercase; letter-spacing:.45px; color:var(--muted); background:#f7f8fc; border-bottom:2px solid var(--border); padding:.5rem .75rem">Parça Adı</th>
+                                        <th style="font-size:.67rem; font-weight:700; text-transform:uppercase; letter-spacing:.45px; color:var(--muted); background:#f7f8fc; border-bottom:2px solid var(--border); padding:.5rem .75rem">Seri No</th>
+                                        <th style="font-size:.67rem; font-weight:700; text-transform:uppercase; letter-spacing:.45px; color:var(--muted); background:#f7f8fc; border-bottom:2px solid var(--border); padding:.5rem .75rem">Adet</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${rows}</tbody>
+                            </table>
+                        </div>`;
                 })
                 .catch(() => {
-                    modalBody.innerHTML = `<div class="alert alert-danger">Stok bilgisi alınamadı.</div>`;
+                    body.innerHTML = `<div style="background:var(--danger-bg); border:1px solid rgba(224,49,49,.2); border-radius:var(--radius-sm); padding:.85rem 1rem; font-size:.82rem; color:var(--danger); display:flex; align-items:center; gap:.5rem"><i class="bi bi-x-circle-fill"></i> Stok bilgisi alınamadı.</div>`;
                 });
-
-            new bootstrap.Modal(document.getElementById('stokModal')).show();
         }
 
-        document.getElementById("modalParcaSearchInput").addEventListener("input", function () {
-            const filter = this.value.toLowerCase();
-            document.querySelectorAll("#modalParcaList li").forEach(item => {
-                const text = item.textContent.toLowerCase();
-                item.style.display = text.includes(filter) ? "" : "none";
+        // Parça arama modal filtresi
+        document.getElementById("modalParcaSearchInput")?.addEventListener("input", function () {
+            const val = this.value.toLowerCase();
+            document.querySelectorAll(".parca-list-item").forEach(item => {
+                item.style.display = item.textContent.toLowerCase().includes(val) ? "" : "none";
             });
         });
 
-        document.querySelectorAll("#modalParcaList li").forEach(item => {
+        document.querySelectorAll(".parca-list-item").forEach(item => {
             item.addEventListener("click", function () {
-                const value = this.getAttribute("data-value");
-                document.getElementById("parcaDropdown").value = value;
-                bootstrap.Modal.getInstance(document.getElementById("parcaAramaModal")).hide();
+                document.getElementById("parcaDropdown").value = this.dataset.value;
+                bootstrap.Modal.getInstance(document.getElementById("parcaAramaModal"))?.hide();
             });
         });
 
+        // Hastane → Cihaz cascade
         document.addEventListener("DOMContentLoaded", function () {
-            const hastaneDropdown = document.querySelector("select[name='HastaneId']");
-            const cihazDropdown = document.querySelector("select[name='CihazId']");
+            const hastaneDD = document.querySelector("select[name='HastaneId']");
+            const cihazDD   = document.querySelector("select[name='CihazId']");
+            if (!hastaneDD || !cihazDD) return;
 
-            if (hastaneDropdown && cihazDropdown) {
-                hastaneDropdown.addEventListener("change", function () {
-                    const hastaneId = this.value;
-                    cihazDropdown.innerHTML = `<option value="">Cihaz Seçin</option>`;
+            hastaneDD.addEventListener("change", function () {
+                const hid = this.value;
+                cihazDD.innerHTML = `<option value="">— Seçiniz —</option>`;
+                if (!hid) return;
 
-                    if (!hastaneId) return;
+                cihazDD.disabled = true;
+                cihazDD.innerHTML = `<option value="">Yükleniyor…</option>`;
 
-                    fetch(`/Istek/GetCihazlarByHastane?hastaneId=${hastaneId}`)
-                        .then(res => res.json())
-                        .then(data => {
-                            if (!data.length) {
-                                const opt = document.createElement("option");
-                                opt.text = "Bu hastaneye ait cihaz yok";
-                                opt.disabled = true;
-                                cihazDropdown.appendChild(opt);
-                            } else {
-                                data.forEach(cihaz => {
-                                    const opt = document.createElement("option");
-                                    opt.value = cihaz.value;
-                                    opt.text = cihaz.text;
-                                    cihazDropdown.appendChild(opt);
-                                });
-                            }
-                        })
-                        .catch(error => {
-                            cihazDropdown.innerHTML = `<option value="">Cihaz yüklenemedi</option>`;
-                            console.error("Cihaz fetch hatası:", error);
-                        });
-                });
-            }
+                fetch(`/Istek/GetCihazlarByHastane?hastaneId=${encodeURIComponent(hid)}`)
+                    .then(r => r.json())
+                    .then(data => {
+                        cihazDD.innerHTML = `<option value="">— Seçiniz —</option>`;
+                        if (!data?.length) {
+                            const o = document.createElement("option"); o.text = "Bu hastaneye ait cihaz yok"; o.disabled = true;
+                            cihazDD.appendChild(o);
+                        } else {
+                            data.forEach(c => { const o = document.createElement("option"); o.value = c.value; o.text = c.text; cihazDD.appendChild(o); });
+                        }
+                        cihazDD.disabled = false;
+                    })
+                    .catch(() => { cihazDD.innerHTML = `<option value="">Cihaz yüklenemedi</option>`; cihazDD.disabled = false; });
+            });
         });
-        
     </script>
 }

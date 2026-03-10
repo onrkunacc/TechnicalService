@@ -4,63 +4,461 @@
     ViewBag.Title = "Stok Yönetimi";
 }
 
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
 <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
 
-<div class="container py-4">
-    <h2 class="mb-4 text-center">📦 Teknik Servis Stok Yönetimi</h2>
-
-    @if (TempData["SuccessMessage"] != null)
-    {
-        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+<style>
+    :root {
+        --accent: #3b5bdb;
+        --accent-2: #4c6ef5;
+        --accent-light: rgba(59,91,219,.08);
+        --accent-glow: rgba(59,91,219,.18);
+        --ok: #2f9e44;
+        --ok-bg: rgba(47,158,68,.08);
+        --warn: #e67700;
+        --warn-bg: rgba(230,119,0,.08);
+        --danger: #e03131;
+        --ink: #0f1117;
+        --ink-2: #3d4354;
+        --muted: #7c85a0;
+        --border: rgba(0,0,0,.07);
+        --surface: #fff;
+        --bg: #f0f2f7;
+        --radius-sm: 10px;
+        --radius-lg: 22px;
+        --shadow: 0 4px 20px rgba(0,0,0,.08);
+        --font: 'Plus Jakarta Sans', sans-serif;
     }
-    @if (TempData["ErrorMessage"] != null)
-    {
-        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+
+    body {
+        font-family: var(--font);
+        background: var(--bg);
     }
 
-    <div class="table-responsive">
-        <table id="stokTable" class="table table-striped table-bordered text-center align-middle">
-            <thead class="table-light">
-                <tr>
-                    <th>Parça Adı</th>
-                    <th>Parça Seri No</th>
-                    <th>Adet</th>
-                    <th>Stok Durumu</th>
-                    <th>İşlem</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var item in Model)
-                {
-                    <tr>
-                        <td>@item.ParcaAdi</td>
-                        <td>@item.ParcaSeriNo</td>
-                        <td>@item.Adet</td>
-                        <td>
-                            @item.StokDurumu
-                            (@(item.StokDurumu == "D0" ? "Denizli Sıfır"
-                                                    : item.StokDurumu == "D2" ? "Denizli 2. El"
-                                                    : item.StokDurumu == "A0" ? "Antalya Sıfır"
-                                                    : item.StokDurumu == "A2" ? "Antalya 2. El"
-                                                    : item.StokDurumu == "ILSP" ? "İstanbul LSP"
-                                                    : item.StokDurumu == "DLSP" ? "Denizli LSP"
-                                                    : "Tanımsız"))
-                        </td>
-                        <td>
-                            <form asp-action="GuncelleAdet" method="post" class="d-inline">
-                                <input type="hidden" name="seriNo" value="@item.ParcaSeriNo" />
-                                <button type="submit" name="islem" value="arttir" class="btn btn-sm btn-success">+</button>
-                                <button type="submit" name="islem" value="azalt" class="btn btn-sm btn-danger">-</button>
-                            </form>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+    .page-header h4 {
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: var(--ink);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+        .page-header h4 i {
+            color: var(--accent);
+        }
+
+    .page-header .sub {
+        font-size: .82rem;
+        color: var(--muted);
+        margin-top: 4px;
+    }
+
+    .btn-add {
+        display: inline-flex;
+        align-items: center;
+        gap: .38rem;
+        font-family: var(--font);
+        font-size: .78rem;
+        font-weight: 700;
+        padding: .44rem 1.1rem;
+        border-radius: var(--radius-sm);
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        color: #fff;
+        border: none;
+        cursor: pointer;
+        text-decoration: none;
+        box-shadow: 0 2px 10px var(--accent-glow);
+        transition: all .15s ease;
+    }
+
+        .btn-add:hover {
+            filter: brightness(1.07);
+            transform: translateY(-1px);
+            color: #fff;
+        }
+
+    /* Toast */
+    .toast-oz {
+        position: fixed;
+        top: 1.25rem;
+        right: 1.25rem;
+        z-index: 9999;
+        background: var(--surface);
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        padding: .75rem 1rem .75rem .9rem;
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        font-family: var(--font);
+        font-size: .82rem;
+        font-weight: 600;
+        color: var(--ink-2);
+        min-width: 240px;
+        max-width: 340px;
+        animation: toastIn .25s ease;
+    }
+
+        .toast-oz.success .t-icon {
+            color: var(--ok);
+        }
+
+        .toast-oz.error .t-icon {
+            color: var(--danger);
+        }
+
+    .t-icon {
+        font-size: 1.05rem;
+        flex-shrink: 0;
+    }
+
+    .t-close {
+        margin-left: auto;
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: var(--muted);
+        font-size: .9rem;
+        padding: 0;
+    }
+    @@keyframes toastIn {
+        from
+
+    {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    }
+
+    .table-card {
+        background: var(--surface);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+    }
+
+    .table-card-header {
+        padding: .85rem 1.35rem .75rem;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+    .tc-title {
+        font-size: .82rem;
+        font-weight: 800;
+        color: var(--ink);
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+    }
+
+        .tc-title i {
+            color: var(--accent);
+        }
+
+    .count-badge {
+        background: var(--accent-light);
+        color: var(--accent);
+        font-size: .68rem;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 999px;
+    }
+
+    /* DataTables */
+    div.dataTables_wrapper {
+        padding: .85rem 1.25rem 1rem;
+    }
+
+        div.dataTables_wrapper div.dataTables_filter label,
+        div.dataTables_wrapper div.dataTables_length label,
+        div.dataTables_wrapper div.dataTables_info {
+            font-family: var(--font);
+            font-size: .78rem;
+            color: var(--muted);
+        }
+
+        div.dataTables_wrapper div.dataTables_filter input {
+            font-family: var(--font);
+            font-size: .8rem;
+            border: 1.5px solid rgba(0,0,0,.10);
+            border-radius: var(--radius-sm);
+            padding: .36rem .72rem;
+            background: var(--bg);
+            color: var(--ink);
+            outline: none;
+            transition: border-color .15s, box-shadow .15s;
+            margin-left: .4rem;
+        }
+
+            div.dataTables_wrapper div.dataTables_filter input:focus {
+                border-color: var(--accent);
+                box-shadow: 0 0 0 3px var(--accent-glow);
+                background: #fff;
+            }
+
+        div.dataTables_wrapper div.dataTables_paginate .paginate_button {
+            font-family: var(--font) !important;
+            font-size: .76rem !important;
+            border-radius: var(--radius-sm) !important;
+        }
+
+            div.dataTables_wrapper div.dataTables_paginate .paginate_button.current,
+            div.dataTables_wrapper div.dataTables_paginate .paginate_button.current:hover {
+                background: var(--accent) !important;
+                border-color: var(--accent) !important;
+                color: #fff !important;
+            }
+
+            div.dataTables_wrapper div.dataTables_paginate .paginate_button:hover {
+                background: var(--accent-light) !important;
+                border-color: transparent !important;
+                color: var(--accent) !important;
+            }
+
+    #stokTable {
+        width: 100% !important;
+        border-collapse: collapse;
+    }
+
+        #stokTable thead th {
+            font-family: var(--font);
+            font-size: .68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            color: var(--muted);
+            background: #f7f8fc;
+            border-bottom: 2px solid var(--border) !important;
+            border-top: none !important;
+            padding: .6rem .85rem;
+            white-space: nowrap;
+        }
+
+        #stokTable tbody td {
+            font-family: var(--font);
+            font-size: .81rem;
+            color: var(--ink-2);
+            padding: .58rem .85rem;
+            border-bottom: 1px solid var(--border) !important;
+            vertical-align: middle;
+        }
+
+        #stokTable tbody tr:last-child td {
+            border-bottom: none !important;
+        }
+
+        #stokTable tbody tr:hover td {
+            background: rgba(59,91,219,.022);
+        }
+
+    .td-mono {
+        font-size: .74rem;
+        font-family: 'DM Mono', monospace;
+        color: var(--muted);
+        font-weight: 600;
+    }
+
+    .td-fw {
+        font-weight: 700;
+        color: var(--ink);
+    }
+
+    /* Stok durum pill */
+    .durum-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: .7rem;
+        font-weight: 700;
+        padding: 2px 9px;
+        border-radius: 999px;
+        white-space: nowrap;
+        font-family: var(--font);
+        background: var(--accent-light);
+        color: var(--accent);
+        border: 1px solid rgba(59,91,219,.2);
+    }
+
+        .durum-pill .durum-code {
+            font-family: 'DM Mono', monospace;
+            font-size: .68rem;
+            opacity: .75;
+        }
+
+    /* Adet pill */
+    .adet-pill {
+        display: inline-block;
+        font-size: .72rem;
+        font-weight: 700;
+        padding: 2px 10px;
+        border-radius: 999px;
+        background: var(--ok-bg);
+        color: var(--ok);
+        border: 1px solid rgba(47,158,68,.22);
+    }
+
+        .adet-pill.low {
+            background: var(--warn-bg);
+            color: var(--warn);
+            border-color: rgba(230,119,0,.22);
+        }
+
+        .adet-pill.zero {
+            background: var(--danger-bg, rgba(224,49,49,.07));
+            color: var(--danger);
+            border-color: rgba(224,49,49,.22);
+        }
+
+    /* +/- buttons */
+    .qty-btns {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .qty-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
+        border: 1.5px solid;
+        background: transparent;
+        cursor: pointer;
+        font-size: .8rem;
+        font-weight: 700;
+        transition: all .13s ease;
+        line-height: 1;
+    }
+
+        .qty-btn.plus {
+            border-color: rgba(47,158,68,.3);
+            color: var(--ok);
+        }
+
+            .qty-btn.plus:hover {
+                background: var(--ok);
+                color: #fff;
+                border-color: var(--ok);
+            }
+
+        .qty-btn.minus {
+            border-color: rgba(224,49,49,.25);
+            color: var(--danger);
+        }
+
+            .qty-btn.minus:hover {
+                background: var(--danger);
+                color: #fff;
+                border-color: var(--danger);
+            }
+</style>
+
+@{
+    var successMsg = TempData["SuccessMessage"]?.ToString();
+    var errorMsg = TempData["ErrorMessage"]?.ToString();
+}
+@if (successMsg != null)
+{
+    <div class="toast-oz success" id="toastEl">
+        <i class="bi bi-check-circle-fill t-icon"></i>
+        <span>@successMsg</span>
+        <button class="t-close" onclick="this.closest('.toast-oz').remove()"><i class="bi bi-x-lg"></i></button>
+    </div>
+}
+@if (errorMsg != null)
+{
+    <div class="toast-oz error" id="toastEl">
+        <i class="bi bi-exclamation-circle-fill t-icon"></i>
+        <span>@errorMsg</span>
+        <button class="t-close" onclick="this.closest('.toast-oz').remove()"><i class="bi bi-x-lg"></i></button>
+    </div>
+}
+
+<div class="container" style="padding-top:1.5rem; padding-bottom:3rem">
+
+    <div class="page-header d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
+        <div>
+            <h4><i class="bi bi-boxes"></i> Teknik Servis Stok Yönetimi</h4>
+            <div class="sub">Parça stok takibi ve miktar yönetimi</div>
+        </div>
+        <a href="@Url.Action("YeniParca")" class="btn-add">
+            <i class="bi bi-plus-lg"></i> Parça Ekle / Çıkar
+        </a>
     </div>
 
-    <div class="text-end mt-3">
-        <a href="@Url.Action("YeniParca")" class="btn btn-primary">Yeni Parça Ekle / Çıkar</a>
+    <div class="table-card">
+        <div class="table-card-header">
+            <div class="tc-title">
+                <i class="bi bi-table"></i> Stok Listesi
+                <span class="count-badge ms-1">@Model.Count kayıt</span>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0" id="stokTable">
+                <thead>
+                    <tr>
+                        <th>Parça Adı</th>
+                        <th>Seri No</th>
+                        <th>Adet</th>
+                        <th>Stok Durumu</th>
+                        <th style="width:90px">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var durumAdi = item.StokDurumu switch
+                        {
+                            "D0" => "Denizli Sıfır",
+                            "D2" => "Denizli 2. El",
+                            "A0" => "Antalya Sıfır",
+                            "A2" => "Antalya 2. El",
+                            "ILSP" => "İstanbul LSP",
+                            "DLSP" => "Denizli LSP",
+                            _ => "Tanımsız"
+                        };
+                        var adetClass = item.Adet == 0 ? "zero" : (item.Adet <= 2 ? "low" : "");
+                        <tr>
+                            <td class="td-fw">@item.ParcaAdi</td>
+                            <td class="td-mono">@item.ParcaSeriNo</td>
+                            <td>
+                                <span class="adet-pill @adetClass">@item.Adet</span>
+                            </td>
+                            <td>
+                                <span class="durum-pill">
+                                    <span class="durum-code">@item.StokDurumu</span>
+                                    @durumAdi
+                                </span>
+                            </td>
+                            <td>
+                                <form asp-action="GuncelleAdet" method="post" class="d-inline">
+                                    <input type="hidden" name="seriNo" value="@item.ParcaSeriNo" />
+                                    <div class="qty-btns">
+                                        <button type="submit" name="islem" value="arttir" class="qty-btn plus" title="Artır"><i class="bi bi-plus-lg"></i></button>
+                                        <button type="submit" name="islem" value="azalt" class="qty-btn minus" title="Azalt"><i class="bi bi-dash-lg"></i></button>
+                                    </div>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 
@@ -68,17 +466,14 @@
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
-
     <script>
         $(document).ready(function () {
             $('#stokTable').DataTable({
-                responsive: true,
-                language: {
-                    url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/tr.json"
-                },
-                pageLength: 10,
-                lengthChange: false
+                responsive: true, pageLength: 25, lengthChange: false,
+                language: { url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/tr.json" }
             });
         });
+        const toast = document.getElementById('toastEl');
+        if (toast) setTimeout(() => toast.remove(), 4000);
     </script>
 }

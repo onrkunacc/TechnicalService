@@ -4,238 +4,671 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<div class="container mt-4">
-    <h4 class="text-danger mb-3">🧾 Servis Kayıt Formu</h4>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+<style>
+    :root {
+        --accent: #3b5bdb;
+        --accent-2: #4c6ef5;
+        --accent-light: rgba(59,91,219,.08);
+        --accent-glow: rgba(59,91,219,.18);
+        --ok: #2f9e44;
+        --ok-bg: rgba(47,158,68,.08);
+        --danger: #e03131;
+        --danger-bg: rgba(224,49,49,.07);
+        --warn: #e67700;
+        --warn-bg: rgba(230,119,0,.08);
+        --info: #0c7bb3;
+        --info-bg: rgba(12,123,179,.08);
+        --ink: #0f1117;
+        --ink-2: #3d4354;
+        --muted: #7c85a0;
+        --border: rgba(0,0,0,.07);
+        --surface: #fff;
+        --bg: #f0f2f7;
+        --radius-sm: 10px;
+        --radius: 16px;
+        --radius-lg: 22px;
+        --shadow-sm: 0 2px 8px rgba(0,0,0,.06);
+        --shadow: 0 4px 20px rgba(0,0,0,.08);
+        --font: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+        font-family: var(--font);
+        background: var(--bg);
+    }
+
+    .page-header h4 {
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: var(--ink);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+        .page-header h4 i {
+            color: var(--accent);
+        }
+
+    .page-header .sub {
+        font-size: .82rem;
+        color: var(--muted);
+        margin-top: 4px;
+    }
+
+    /* Form card */
+    .form-card {
+        background: var(--surface);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+    }
+
+    .form-card-header {
+        padding: .8rem 1.35rem .7rem;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+    }
+
+        .form-card-header .hdr-title {
+            font-size: .78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: .35rem;
+        }
+
+            .form-card-header .hdr-title i {
+                color: var(--accent);
+                font-size: .8rem;
+            }
+
+    .form-card-body {
+        padding: 1.25rem 1.35rem;
+    }
+
+    /* Fields */
+    .form-label {
+        font-size: .74rem;
+        font-weight: 700;
+        color: var(--ink-2);
+        margin-bottom: .28rem;
+        display: block;
+    }
+
+    .form-control, .form-select {
+        font-family: var(--font);
+        font-size: .82rem;
+        font-weight: 500;
+        border: 1.5px solid rgba(0,0,0,.10);
+        border-radius: var(--radius-sm);
+        background: var(--bg);
+        color: var(--ink);
+        padding: .46rem .72rem;
+        transition: border-color .15s, box-shadow .15s, background .15s;
+        width: 100%;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+            background: #fff;
+            outline: none;
+        }
+
+        .form-control.is-invalid {
+            border-color: var(--danger);
+        }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 64px;
+    }
+
+    .form-text {
+        font-size: .7rem;
+        color: var(--muted);
+        margin-top: 3px;
+    }
+
+    .text-danger {
+        font-size: .71rem;
+        margin-top: 2px;
+        display: block;
+    }
+
+    /* Section divider */
+    .sec-divider {
+        height: 1px;
+        background: var(--border);
+        margin: 1rem 0 .9rem;
+    }
+
+    .sec-label {
+        font-size: .67rem;
+        font-weight: 800;
+        letter-spacing: .6px;
+        text-transform: uppercase;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: .32rem;
+        margin-bottom: .65rem;
+    }
+
+        .sec-label i {
+            color: var(--accent);
+            font-size: .7rem;
+        }
+
+    /* Parça card (right col) */
+    .parca-card {
+        background: var(--surface);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        position: sticky;
+        top: 1rem;
+    }
+
+    .parca-card-header {
+        padding: .75rem 1.1rem .65rem;
+        border-bottom: 1px solid var(--border);
+        font-size: .72rem;
+        font-weight: 800;
+        letter-spacing: .5px;
+        text-transform: uppercase;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: .35rem;
+    }
+
+        .parca-card-header i {
+            color: var(--accent);
+        }
+
+    .parca-card-body {
+        padding: .9rem 1.1rem;
+        min-height: 80px;
+    }
+
+    /* Parça table inside card */
+    .parca-mini-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: .77rem;
+    }
+
+        .parca-mini-table thead th {
+            font-size: .66rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            color: var(--muted);
+            border-bottom: 1px solid var(--border);
+            padding: 4px 6px;
+        }
+
+        .parca-mini-table tbody td {
+            padding: 5px 6px;
+            border-bottom: 1px solid var(--border);
+            color: var(--ink-2);
+            vertical-align: middle;
+        }
+
+        .parca-mini-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+    .parca-del-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        border: 1.5px solid rgba(224,49,49,.22);
+        color: var(--danger);
+        background: transparent;
+        cursor: pointer;
+        font-size: .72rem;
+        transition: all .13s ease;
+    }
+
+        .parca-del-btn:hover {
+            background: var(--danger);
+            color: #fff;
+            border-color: var(--danger);
+        }
+
+    /* Footer toolbar */
+    .form-footer {
+        background: #f7f8fc;
+        border-top: 1px solid var(--border);
+        padding: .9rem 1.35rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: .5rem;
+    }
+
+    /* Buttons */
+    .btn-oz {
+        font-family: var(--font);
+        font-size: .82rem;
+        font-weight: 700;
+        padding: .46rem 1.1rem;
+        border-radius: var(--radius-sm);
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: .38rem;
+        transition: all .15s ease;
+        text-decoration: none;
+        line-height: 1;
+    }
+
+        .btn-oz.primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: #fff;
+            box-shadow: 0 2px 10px var(--accent-glow);
+        }
+
+            .btn-oz.primary:hover {
+                filter: brightness(1.07);
+                transform: translateY(-1px);
+                color: #fff;
+            }
+
+        .btn-oz.danger {
+            background: var(--danger);
+            color: #fff;
+        }
+
+            .btn-oz.danger:hover {
+                background: #c92a2a;
+                color: #fff;
+            }
+
+        .btn-oz.warn {
+            background: linear-gradient(135deg, var(--warn), #fd7e14);
+            color: #fff;
+        }
+
+            .btn-oz.warn:hover {
+                filter: brightness(1.07);
+                color: #fff;
+            }
+
+        .btn-oz.ghost {
+            background: transparent;
+            border: 1.5px solid rgba(0,0,0,.12);
+            color: var(--ink-2);
+        }
+
+            .btn-oz.ghost:hover {
+                background: #e9ecef;
+            }
+
+        .btn-oz.info {
+            background: var(--info);
+            color: #fff;
+        }
+
+            .btn-oz.info:hover {
+                background: #0a6899;
+                color: #fff;
+            }
+
+    /* Modal */
+    .modal-oz .modal-content {
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        box-shadow: 0 20px 60px rgba(0,0,0,.14);
+        font-family: var(--font);
+        overflow: hidden;
+    }
+
+    .modal-oz .modal-header {
+        padding: 1rem 1.4rem .85rem;
+        border-bottom: 1px solid var(--border);
+        background: #fff;
+    }
+
+    .modal-oz .modal-title {
+        font-size: .9rem;
+        font-weight: 800;
+        color: var(--ink);
+        display: flex;
+        align-items: center;
+        gap: .42rem;
+    }
+
+    .modal-oz .modal-body {
+        padding: 1.2rem 1.4rem;
+        background: #fff;
+    }
+
+    .modal-oz .modal-footer {
+        padding: .8rem 1.4rem;
+        border-top: 1px solid var(--border);
+        background: #f7f8fc;
+        display: flex;
+        justify-content: flex-end;
+        gap: .5rem;
+    }
+
+    /* Open servis table */
+    .open-stbl {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: .79rem;
+    }
+
+        .open-stbl thead th {
+            font-size: .67rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            color: var(--muted);
+            background: #f7f8fc;
+            border-bottom: 2px solid var(--border);
+            padding: .5rem .75rem;
+            white-space: nowrap;
+        }
+
+        .open-stbl tbody td {
+            padding: .5rem .75rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--ink-2);
+            vertical-align: middle;
+        }
+
+        .open-stbl tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .open-stbl tbody tr:hover td {
+            background: rgba(59,91,219,.02);
+        }
+
+    @@keyframes spin {
+        to
+
+    {
+        transform: rotate(360deg);
+    }
+
+    }
+
+    .spin-icon {
+        display: inline-block;
+        animation: spin .6s linear infinite;
+    }
+</style>
+
+<div class="container" style="padding-top:1.5rem; padding-bottom:3rem">
+
+    <div class="page-header mb-3">
+        <h4><i class="bi bi-file-earmark-plus"></i> Servis Kayıt Formu</h4>
+        <div class="sub">Yeni servis kaydı oluştur</div>
+    </div>
 
     <form asp-action="Create" method="post" id="servisForm">
-        <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3" role="alert"></div>
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3" role="alert"
+             style="font-size:.82rem; border-radius:var(--radius-sm); font-family:var(--font)"></div>
         <input type="hidden" name="YedekParcalarJson" id="YedekParcalarJson" value="@Model.YedekParcalarJson" />
 
-        <div class="row g-3">
+        <div class="row g-3 align-items-start">
+
+            <!-- Sol: Form -->
             <div class="col-lg-8">
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold">Kurum</label>
-                        <select asp-for="KurumId" class="form-select" required>
-                            <option value="">Kurum Seçiniz</option>
-                            @foreach (var h in Model.Hastaneler)
-                            {
-                                <option value="@h.HastaneId">@h.HastaneAdi</option>
-                            }
-                        </select>
-                        <span asp-validation-for="KurumId" class="text-danger small"></span>
+                <div class="form-card">
+                    <div class="form-card-header">
+                        <div class="hdr-title"><i class="bi bi-hospital"></i> Kurum & Cihaz</div>
+                    </div>
+                    <div class="form-card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Kurum <span style="color:var(--danger)">*</span></label>
+                                <select asp-for="KurumId" class="form-select" required>
+                                    <option value="">— Seçiniz —</option>
+                                    @foreach (var h in Model.Hastaneler)
+                                    {
+                                        <option value="@h.HastaneId">@h.HastaneAdi</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="KurumId" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Cihaz</label>
+                                <select asp-for="CihazId" class="form-select">
+                                    <option value="">— Seçiniz —</option>
+                                    @foreach (var cihaz in Model.Cihazlar ?? Enumerable.Empty<SelectListItem>())
+                                    {
+                                        <option value="@cihaz.Value">@cihaz.Text</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold">Cihaz</label>
-                        <select asp-for="CihazId" class="form-select">
-                            <option value="">Cihaz Seçiniz</option>
-                            @foreach (var cihaz in Model.Cihazlar ?? Enumerable.Empty<SelectListItem>())
-                            {
-                                <option value="@cihaz.Value">@cihaz.Text</option>
-                            }
-                        </select>
+                    <div class="form-card-header" style="margin-top:0; border-top: 1px solid var(--border)">
+                        <div class="hdr-title"><i class="bi bi-card-checklist"></i> Servis Detayları</div>
+                    </div>
+                    <div class="form-card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Çağrı Nedeni</label>
+                                <select asp-for="CagriNedeniId" class="form-select">
+                                    <option value="">— Seçiniz —</option>
+                                    @foreach (var c in Model.CagriNedenleri!)
+                                    {
+                                        <option value="@c.Id">@c.Ad</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="CagriNedeniId" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Problem Açıklaması</label>
+                                <select asp-for="ProblemAciklamaId" class="form-select">
+                                    <option value="">— Seçiniz —</option>
+                                    @foreach (var p in Model.ProblemAciklamalari!)
+                                    {
+                                        <option value="@p.Id">@p.Ad</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="ProblemAciklamaId" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">Çağrı Alınma Tarihi</label>
+                                <input asp-for="CagriAlinmaTarih" type="datetime-local" class="form-control" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Müdahale Başlangıcı</label>
+                                <input asp-for="CalismaBaslangic" type="datetime-local" class="form-control" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Problem Çözüm Tarihi</label>
+                                <input asp-for="CozumTarihi" type="datetime-local" class="form-control" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Onarım Çalışma Süresi</label>
+                                <input type="text" class="form-control" id="CalismaSureInput" inputmode="numeric"
+                                       placeholder="dk veya ss:dd (örn: 90 veya 1:30)" autocomplete="off" />
+                                <input asp-for="CalismaDakika" type="hidden" id="CalismaDakikaHidden" />
+                                <div class="form-text" id="CalismaSureHint">Örn: <b>1:30</b> = 90 dk</div>
+                                <span asp-validation-for="CalismaDakika" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Seyahat Süresi</label>
+                                <input type="text" class="form-control" id="SeyahatSureInput" inputmode="numeric"
+                                       placeholder="dk veya ss:dd (örn: 15 veya 0:45)" autocomplete="off" />
+                                <input asp-for="SeyahatDakika" type="hidden" id="SeyahatDakikaHidden" />
+                                <div class="form-text" id="SeyahatSureHint">Örn: <b>0:45</b> = 45 dk</div>
+                                <span asp-validation-for="SeyahatDakika" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Servis Personeli <span style="color:var(--danger)">*</span></label>
+                                <select asp-for="PersonelId" class="form-select" required>
+                                    <option value="">— Seçiniz —</option>
+                                    @foreach (var p in Model.Personeller!)
+                                    {
+                                        <option value="@p.KullaniciId">@p.Isim @p.Soyisim</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="PersonelId" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Laboratuvar Personeli</label>
+                                <input asp-for="LabPersonelAdi" class="form-control" placeholder="Ad Soyad" />
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label">Detay</label>
+                                <textarea asp-for="Detay" class="form-control" rows="2" placeholder="Servis detayı…"></textarea>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Yapılan İşler</label>
+                                <textarea asp-for="YapilanIsler" class="form-control" rows="2" placeholder="Yapılan işler…"></textarea>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Durum</label>
+                                <select asp-for="DurumId" class="form-select">
+                                    <option value="">— Seçiniz —</option>
+                                    @foreach (var d in Model.Durumlar!)
+                                    {
+                                        <option value="@d.Id">@d.Ad</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="DurumId" class="text-danger"></span>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold">Çağrı Nedeni</label>
-                        <select asp-for="CagriNedeniId" class="form-select">
-                            <option value="">Seçiniz</option>
-                            @foreach (var c in Model.CagriNedenleri!)
-                            {
-                                <option value="@c.Id">@c.Ad</option>
-                            }
-                        </select>
-                        <span asp-validation-for="CagriNedeniId" class="text-danger small"></span>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold">Problem Açıklaması</label>
-                        <select asp-for="ProblemAciklamaId" class="form-select">
-                            <option value="">Seçiniz</option>
-                            @foreach (var p in Model.ProblemAciklamalari!)
-                            {
-                                <option value="@p.Id">@p.Ad</option>
-                            }
-                        </select>
-                        <span asp-validation-for="ProblemAciklamaId" class="text-danger small"></span>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label fw-bold">Çağrı Alınma Tarihi</label>
-                        <input asp-for="CagriAlinmaTarih" type="datetime-local" class="form-control" />
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label fw-bold">Müdahale Başlangıcı</label>
-                        <input asp-for="CalismaBaslangic" type="datetime-local" class="form-control" />
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label fw-bold">Problem Çözüm Tarihi</label>
-                        <input asp-for="CozumTarihi" type="datetime-local" class="form-control" />
-                    </div>
-
-                    <!-- ✅ SÜRE ALANLARI (Saat:Dakika veya Dakika girişi) -->
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold">Onarım Çalışma Süresi</label>
-
-                        <!-- Kullanıcı girişi: "90" veya "1:30" veya "1.5" -->
-                        <input type="text"
-                               class="form-control"
-                               id="CalismaSureInput"
-                               inputmode="numeric"
-                               placeholder="dk veya ss:dd (örn: 90 veya 1:30)"
-                               autocomplete="off" />
-
-                        <!-- Model binding için gerçek dk değeri -->
-                        <input asp-for="CalismaDakika" type="hidden" id="CalismaDakikaHidden" />
-
-                        <div class="form-text" id="CalismaSureHint">Örn: <b>1:30</b> = 90 dk</div>
-                        <span asp-validation-for="CalismaDakika" class="text-danger small"></span>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold">Seyahat Süresi</label>
-
-                        <input type="text"
-                               class="form-control"
-                               id="SeyahatSureInput"
-                               inputmode="numeric"
-                               placeholder="dk veya ss:dd (örn: 15 veya 0:45)"
-                               autocomplete="off" />
-
-                        <input asp-for="SeyahatDakika" type="hidden" id="SeyahatDakikaHidden" />
-
-                        <div class="form-text" id="SeyahatSureHint">Örn: <b>0:45</b> = 45 dk</div>
-                        <span asp-validation-for="SeyahatDakika" class="text-danger small"></span>
-                    </div>
-                    <!-- ✅ SÜRE ALANLARI BİTTİ -->
-
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold">Servis Personeli</label>
-                        <select asp-for="PersonelId" class="form-select" required>
-                            <option value="">Seçiniz</option>
-                            @foreach (var p in Model.Personeller!)
-                            {
-                                <option value="@p.KullaniciId">@p.Isim @p.Soyisim</option>
-                            }
-                        </select>
-                        <span asp-validation-for="PersonelId" class="text-danger small"></span>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold">Laboratuvar Personeli</label>
-                        <input asp-for="LabPersonelAdi" class="form-control" />
-                    </div>
-
-                    <div class="col-md-12">
-                        <label class="form-label fw-bold">Detay</label>
-                        <textarea asp-for="Detay" class="form-control" rows="2"></textarea>
-                    </div>
-
-                    <div class="col-md-12">
-                        <label class="form-label fw-bold">Yapılan İşler</label>
-                        <textarea asp-for="YapilanIsler" class="form-control" rows="2"></textarea>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold">Durum</label>
-                        <select asp-for="DurumId" class="form-select">
-                            <option value="">Seçiniz</option>
-                            @foreach (var d in Model.Durumlar!)
-                            {
-                                <option value="@d.Id">@d.Ad</option>
-                            }
-                        </select>
-                        <span asp-validation-for="DurumId" class="text-danger small"></span>
+                    <!-- Footer -->
+                    <div class="form-footer">
+                        <div style="display:flex; gap:.45rem; flex-wrap:wrap">
+                            <button type="submit" class="btn-oz primary" name="closeAfterSave" value="false">
+                                <i class="bi bi-floppy"></i> Kaydet
+                            </button>
+                            <button type="submit" class="btn-oz warn" name="closeAfterSave" value="true">
+                                <i class="bi bi-x-circle"></i> Servisi Kapat
+                            </button>
+                            <a href="@Url.Action("Index", "Servis")" class="btn-oz ghost">
+                                <i class="bi bi-arrow-left"></i> Geri
+                            </a>
+                        </div>
+                        <div style="display:flex; gap:.45rem; flex-wrap:wrap">
+                            <button type="button" class="btn-oz danger" data-bs-toggle="modal" data-bs-target="#openServisModal">
+                                <i class="bi bi-list-ul"></i> Açık Servisler
+                            </button>
+                            <button type="button" class="btn-oz info" data-bs-toggle="modal" data-bs-target="#parcaModal">
+                                <i class="bi bi-plus-lg"></i> Parça Ekle
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
 
+            <!-- Sağ: Eklenen parçalar -->
             <div class="col-lg-4">
-                <div class="card shadow-sm h-100">
-                    <div class="card-header fw-bold">Eklenen Parçalar</div>
-                    <div class="card-body" id="eklenenParcalarBody">
-                        <div class="text-muted">Henüz parça eklenmedi.</div>
+                <div class="parca-card">
+                    <div class="parca-card-header">
+                        <i class="bi bi-boxes"></i> Eklenen Parçalar
+                        <span id="parcaCountBadge" style="margin-left:auto; background:var(--accent-light); color:var(--accent); font-size:.67rem; font-weight:700; padding:2px 8px; border-radius:999px">0</span>
+                    </div>
+                    <div class="parca-card-body" id="eklenenParcalarBody">
+                        <div style="color:var(--muted); font-size:.8rem; text-align:center; padding:.5rem 0">
+                            <i class="bi bi-inbox" style="font-size:1.5rem; display:block; margin-bottom:.35rem; opacity:.4"></i>
+                            Henüz parça eklenmedi.
+                        </div>
                     </div>
                 </div>
-            </div>
-        </div>
-
-        <div class="mt-4 d-flex justify-content-between">
-            <div>
-                <button type="submit" class="btn btn-success me-2" name="closeAfterSave" value="false">💾 Kaydet</button>
-                <button type="submit" class="btn btn-outline-danger me-2" name="closeAfterSave" value="true">🗙 Servisi Kapat</button>
-                <a href="@Url.Action("Index", "Servis")" class="btn btn-secondary">🔙 Geri</a>
-            </div>
-            <div>
-                <button type="button" class="btn btn-danger me-2" data-bs-toggle="modal" data-bs-target="#openServisModal">
-                    Kurumun Açık Servisleri
-                </button>
-                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#parcaModal">Parça Ekle</button>
             </div>
         </div>
     </form>
 </div>
 
-
-<div class="modal fade" id="parcaModal" tabindex="-1" aria-labelledby="parcaModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
+<!-- Parça Ekle Modal -->
+<div class="modal fade modal-oz" id="parcaModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title" id="parcaModalLabel">Yedek Parça Ekle</h5>
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-plus-circle-fill" style="color:var(--accent)"></i> Yedek Parça Ekle</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <select class="form-select" id="parcaSelect">
-                    <option value="">Parça Seçiniz</option>
-                    @foreach (var p in Model.Parcalar ?? Enumerable.Empty<ComponentApp.Data.Models.Parca>())
-                    {
-                        <option value="@p.ParcaId" data-no="@p.ParcaNo" data-ad="@p.ParcaTanimi">@p.ParcaTanimi (@p.ParcaNo)</option>
-                    }
-                </select>
-                <input type="number" class="form-control mt-2" id="parcaAdet" placeholder="Adet" min="1" value="1" />
-                <button class="btn btn-success mt-2" id="btnParcaEkle">Ekle</button>
+                <div class="mb-3">
+                    <label class="form-label">Parça Seç</label>
+                    <select class="form-select" id="parcaSelect">
+                        <option value="">— Parça Seçiniz —</option>
+                        @foreach (var p in Model.Parcalar ?? Enumerable.Empty<ComponentApp.Data.Models.Parca>())
+                        {
+                            <option value="@p.ParcaId" data-no="@p.ParcaNo" data-ad="@p.ParcaTanimi">@p.ParcaTanimi (@p.ParcaNo)</option>
+                        }
+                    </select>
+                </div>
+                <div class="mb-1">
+                    <label class="form-label">Adet</label>
+                    <input type="number" class="form-control" id="parcaAdet" placeholder="Adet" min="1" value="1" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-oz ghost" data-bs-dismiss="modal"><i class="bi bi-x-lg"></i> İptal</button>
+                <button class="btn-oz primary" id="btnParcaEkle"><i class="bi bi-plus-lg"></i> Ekle</button>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Kurumun Açık Servisleri Modal -->
-<div class="modal fade" id="openServisModal" tabindex="-1" aria-labelledby="openServisModalLabel" aria-hidden="true">
+<!-- Açık Servisler Modal -->
+<div class="modal fade modal-oz" id="openServisModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-fullscreen-sm-down">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="openServisModalLabel">Kurumun Açık Servisleri</h5>
+                <h5 class="modal-title"><i class="bi bi-list-ul" style="color:var(--danger)"></i> Kurumun Açık Servisleri</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
             </div>
-
             <div class="modal-body">
-                <div id="openServisAlert" class="alert alert-info d-none"></div>
-
+                <div id="openServisAlert" class="d-none alert" style="font-size:.8rem; border-radius:var(--radius-sm); font-family:var(--font)"></div>
                 <div class="table-responsive">
-                    <table class="table table-striped table-bordered align-middle text-center mb-0">
-                        <thead class="table-light">
+                    <table class="open-stbl">
+                        <thead>
                             <tr>
                                 <th>Form No</th>
                                 <th>Cihaz</th>
                                 <th>Seri No</th>
                                 <th>Durum</th>
                                 <th>Kayıt Tarihi</th>
-                                <th>Detay</th>
+                                <th></th>
                             </tr>
                         </thead>
                         <tbody id="openServisTbody">
-                            <tr>
-                                <td colspan="6" class="text-muted">Kurum seçiniz...</td>
-                            </tr>
+                            <tr><td colspan="6" style="color:var(--muted); padding:1rem; text-align:center">Kurum seçiniz…</td></tr>
                         </tbody>
                     </table>
                 </div>
-
             </div>
-
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                <button type="button" class="btn-oz ghost" data-bs-dismiss="modal"><i class="bi bi-x-lg"></i> Kapat</button>
             </div>
         </div>
     </div>
@@ -245,418 +678,209 @@
     <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
 
     <script>
+        // ── Süre alanları ──
         (function () {
-            // ✅ Süre parse yardımcıları
-            function minutesToLabel(totalMinutes) {
-                const m = Math.max(0, parseInt(totalMinutes || 0, 10));
-                const h = Math.floor(m / 60);
-                const r = m % 60;
-                if (h <= 0) return `${m} dk`;
-                return `${m} dk (${h}s ${r}dk)`;
+            function minutesToLabel(m) {
+                m = Math.max(0, parseInt(m || 0, 10));
+                const h = Math.floor(m / 60), r = m % 60;
+                return h <= 0 ? `${m} dk` : `${m} dk (${h}s ${r}dk)`;
             }
-
-            // Kabul edilen formatlar:
-            // - "90" => 90 dk
-            // - "1:30" => 90 dk
-            // - "1.5" veya "1,5" => 90 dk (saat)
             function parseToMinutes(raw) {
                 if (!raw) return null;
                 const s = raw.trim();
-
-                // 1) H:MM
                 if (s.includes(":")) {
-                    const parts = s.split(":");
-                    if (parts.length !== 2) return null;
-
-                    const h = parseInt(parts[0], 10);
-                    const m = parseInt(parts[1], 10);
-
-                    if (isNaN(h) || isNaN(m)) return null;
-                    if (m < 0 || m >= 60 || h < 0) return null;
-
-                    return (h * 60) + m;
+                    const [sh, sm] = s.split(":");
+                    const h = parseInt(sh, 10), m = parseInt(sm, 10);
+                    if (isNaN(h) || isNaN(m) || m < 0 || m >= 60 || h < 0) return null;
+                    return h * 60 + m;
                 }
-
-                // 2) Sadece sayı => dakika (tam sayı)
-                // kullanıcı 90 yazarsa 90 dk
-                if (/^\d+$/.test(s)) {
-                    return parseInt(s, 10);
-                }
-
-                // 3) Ondalıklı saat => 1.5 / 1,5 => 90 dk
-                // sadece 0-2 noktalı/virgüllü format kabul
+                if (/^\d+$/.test(s)) return parseInt(s, 10);
                 if (/^\d+([.,]\d+)?$/.test(s)) {
-                    const normalized = s.replace(",", ".");
-                    const hours = parseFloat(normalized);
-                    if (isNaN(hours) || hours < 0) return null;
-                    return Math.round(hours * 60);
+                    const v = parseFloat(s.replace(",", "."));
+                    return isNaN(v) || v < 0 ? null : Math.round(v * 60);
                 }
-
                 return null;
             }
-
             function wireDuration(inputEl, hiddenEl, hintEl) {
                 if (!inputEl || !hiddenEl) return;
-
                 function apply() {
-                    const val = inputEl.value;
-                    const minutes = parseToMinutes(val);
-
-                    if (minutes === null) {
-                        // geçersizse hidden'ı boş bırak (model validation isterse yakalar)
+                    const mins = parseToMinutes(inputEl.value);
+                    if (mins === null) {
                         hiddenEl.value = "";
                         if (hintEl) hintEl.innerHTML = `Geçersiz format. Örn: <b>90</b> veya <b>1:30</b>`;
-                        inputEl.classList.add("is-invalid");
-                        return;
+                        inputEl.classList.add("is-invalid"); return;
                     }
-
-                    hiddenEl.value = minutes.toString();
-                    if (hintEl) hintEl.textContent = minutesToLabel(minutes);
+                    hiddenEl.value = mins.toString();
+                    if (hintEl) hintEl.textContent = minutesToLabel(mins);
                     inputEl.classList.remove("is-invalid");
                 }
-
                 inputEl.addEventListener("blur", apply);
                 inputEl.addEventListener("change", apply);
-                inputEl.addEventListener("keyup", (e) => {
-                    // anlık çok agresif olmasın; Enter’da uygula
-                    if (e.key === "Enter") apply();
-                });
-
-                // ilk açılışta modelde değer varsa inputa bas (edit değil ama geri dönüşlerde işe yarar)
+                inputEl.addEventListener("keyup", e => { if (e.key === "Enter") apply(); });
                 if (hiddenEl.value) {
                     const m = parseInt(hiddenEl.value, 10);
-                    if (!isNaN(m)) {
-                        inputEl.value = m.toString();
-                        if (hintEl) hintEl.textContent = minutesToLabel(m);
-                    }
+                    if (!isNaN(m)) { inputEl.value = m.toString(); if (hintEl) hintEl.textContent = minutesToLabel(m); }
                 }
             }
-
-            const calismaInput = document.getElementById("CalismaSureInput");
-            const calismaHidden = document.getElementById("CalismaDakikaHidden");
-            const calismaHint = document.getElementById("CalismaSureHint");
-
-            const seyahatInput = document.getElementById("SeyahatSureInput");
-            const seyahatHidden = document.getElementById("SeyahatDakikaHidden");
-            const seyahatHint = document.getElementById("SeyahatSureHint");
-
-            wireDuration(calismaInput, calismaHidden, calismaHint);
-            wireDuration(seyahatInput, seyahatHidden, seyahatHint);
-
-            // Submit öncesi de bir kez uygula (kullanıcı blur olmadan basabilir)
+            wireDuration(document.getElementById("CalismaSureInput"),  document.getElementById("CalismaDakikaHidden"),  document.getElementById("CalismaSureHint"));
+            wireDuration(document.getElementById("SeyahatSureInput"),  document.getElementById("SeyahatDakikaHidden"),  document.getElementById("SeyahatSureHint"));
             document.getElementById("servisForm")?.addEventListener("submit", () => {
-                if (calismaInput) calismaInput.dispatchEvent(new Event("change"));
-                if (seyahatInput) seyahatInput.dispatchEvent(new Event("change"));
+                document.getElementById("CalismaSureInput")?.dispatchEvent(new Event("change"));
+                document.getElementById("SeyahatSureInput")?.dispatchEvent(new Event("change"));
             });
         })();
     </script>
 
     <script>
+        // ── Cihaz / Parça / Sepet ──
         (function () {
-            const hastaneDropdown = document.querySelector("select[name='KurumId']");
-            const cihazDropdown = document.querySelector("select[name='CihazId']");
-            const parcaSelect = document.getElementById("parcaSelect");
-            const parcaAdet = document.getElementById("parcaAdet");
-            const eklenenParcalarBody = document.getElementById("eklenenParcalarBody");
+            const hastaneDD  = document.querySelector("select[name='KurumId']");
+            const cihazDD    = document.querySelector("select[name='CihazId']");
+            const parcaSelect= document.getElementById("parcaSelect");
+            const parcaAdet  = document.getElementById("parcaAdet");
+            const sepetBody  = document.getElementById("eklenenParcalarBody");
             const hiddenJson = document.getElementById("YedekParcalarJson");
+            const countBadge = document.getElementById("parcaCountBadge");
 
-            const cihazEndpoint = '@Url.Action("GetCihazlarByHastane", "Servis")';
-            const parcaEndpoint = '@Url.Action("GetParcalarByHastane", "Servis")';
-
+            const cihazEP = '@Url.Action("GetCihazlarByHastane", "Servis")';
+            const parcaEP = '@Url.Action("GetParcalarByHastane", "Servis")';
             const parcaCache = new Map();
             const sepet = new Map();
+            let cihazAC = null;
 
-            let cihazAbortController = null;
+            function setCihazLoading() { cihazDD.disabled = true; cihazDD.innerHTML = `<option>Yükleniyor…</option>`; }
+            function setCihazError()   { cihazDD.disabled = false; cihazDD.innerHTML = `<option value="">Yüklenemedi</option>`; }
 
-            function cihazDefaultOption() { return `<option value="">Cihaz Seçiniz</option>`; }
-
-            function setCihazLoading() {
-                cihazDropdown.disabled = true;
-                cihazDropdown.innerHTML = `<option value="">Yükleniyor...</option>`;
-            }
-
-            function setCihazError(msg) {
-                cihazDropdown.disabled = false;
-                cihazDropdown.innerHTML = `<option value="">${msg || 'Cihazlar yüklenemedi'}</option>`;
-            }
-
-            function loadCihazlar(hastaneId) {
-                if (cihazAbortController) cihazAbortController.abort();
-                cihazAbortController = new AbortController();
-
-                if (!hastaneId) {
-                    cihazDropdown.disabled = false;
-                    cihazDropdown.innerHTML = cihazDefaultOption();
-                    return;
-                }
-
+            function loadCihazlar(hid) {
+                if (cihazAC) cihazAC.abort();
+                cihazAC = new AbortController();
+                if (!hid) { cihazDD.disabled = false; cihazDD.innerHTML = `<option value="">— Seçiniz —</option>`; return; }
                 setCihazLoading();
-
-                const url = `${cihazEndpoint}?hastaneId=${encodeURIComponent(hastaneId)}&_=${Date.now()}`;
-
-                fetch(url, {
-                    headers: { 'Accept': 'application/json' },
-                    signal: cihazAbortController.signal,
-                    cache: 'no-store'
-                })
-                    .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+                fetch(`${cihazEP}?hastaneId=${encodeURIComponent(hid)}&_=${Date.now()}`, { headers: { Accept: "application/json" }, signal: cihazAC.signal, cache: "no-store" })
+                    .then(r => { if (!r.ok) throw new Error(); return r.json(); })
                     .then(list => {
-                        if (cihazAbortController?.signal?.aborted) return;
-
-                        cihazDropdown.innerHTML = cihazDefaultOption();
-
-                        if (!Array.isArray(list) || list.length === 0) {
-                            const opt = document.createElement("option");
-                            opt.text = "Bu hastaneye ait cihaz yok";
-                            opt.disabled = true;
-                            cihazDropdown.appendChild(opt);
-                            cihazDropdown.disabled = false;
-                            return;
-                        }
-
-                        const frag = document.createDocumentFragment();
-                        list.forEach(cihaz => {
-                            const opt = document.createElement("option");
-                            opt.value = cihaz.value;
-                            opt.text = cihaz.text;
-                            frag.appendChild(opt);
-                        });
-                        cihazDropdown.appendChild(frag);
-                        cihazDropdown.disabled = false;
+                        if (cihazAC?.signal?.aborted) return;
+                        cihazDD.innerHTML = `<option value="">— Seçiniz —</option>`;
+                        (list || []).forEach(c => { const o = document.createElement("option"); o.value = c.value; o.text = c.text; cihazDD.appendChild(o); });
+                        cihazDD.disabled = false;
                     })
-                    .catch(err => {
-                        if (err && err.name === 'AbortError') return;
-                        setCihazError('Cihazlar yüklenemedi');
-                    });
+                    .catch(e => { if (e?.name !== "AbortError") setCihazError(); });
             }
 
-            function loadParcalar(hastaneId) {
-                if (parcaCache.has(hastaneId || 0)) {
-                    renderParcaSelect(parcaCache.get(hastaneId || 0));
-                    return;
-                }
-                fetch(`${parcaEndpoint}?hastaneId=${encodeURIComponent(hastaneId || '')}`, { headers: { 'Accept': 'application/json' } })
-                    .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
-                    .then(list => {
-                        const data = Array.isArray(list) ? list : [];
-                        parcaCache.set(hastaneId || 0, data);
-                        renderParcaSelect(data);
-                    })
+            function loadParcalar(hid) {
+                const key = hid || 0;
+                if (parcaCache.has(key)) { renderParcaSelect(parcaCache.get(key)); return; }
+                fetch(`${parcaEP}?hastaneId=${encodeURIComponent(hid || "")}`, { headers: { Accept: "application/json" } })
+                    .then(r => r.json()).then(list => { parcaCache.set(key, list || []); renderParcaSelect(list || []); })
                     .catch(() => renderParcaSelect([]));
             }
 
             function renderParcaSelect(items) {
                 if (!parcaSelect) return;
-                parcaSelect.innerHTML = `<option value="">Parça Seçiniz</option>`;
-                if (!items || items.length === 0) {
-                    const opt = document.createElement("option");
-                    opt.text = "Uygun parça bulunamadı";
-                    opt.disabled = true;
-                    parcaSelect.appendChild(opt);
-                    return;
-                }
-                const frag = document.createDocumentFragment();
-                items.forEach(p => {
-                    const opt = document.createElement("option");
-                    opt.value = p.value;
-                    opt.text = p.text;
-                    opt.setAttribute('data-no', p.no || '');
-                    opt.setAttribute('data-ad', p.ad || '');
-                    frag.appendChild(opt);
-                });
-                parcaSelect.appendChild(frag);
+                parcaSelect.innerHTML = `<option value="">— Parça Seçiniz —</option>`;
+                (items || []).forEach(p => { const o = document.createElement("option"); o.value = p.value; o.text = p.text; o.dataset.no = p.no || ""; o.dataset.ad = p.ad || ""; parcaSelect.appendChild(o); });
             }
 
-            function syncHidden() {
-                hiddenJson.value = JSON.stringify(Array.from(sepet.values()));
-            }
+            function syncHidden() { if (hiddenJson) hiddenJson.value = JSON.stringify(Array.from(sepet.values())); }
 
             function renderSepet() {
+                if (countBadge) countBadge.textContent = sepet.size;
                 if (sepet.size === 0) {
-                    eklenenParcalarBody.innerHTML = `<div class="text-muted">Henüz parça eklenmedi.</div>`;
-                    syncHidden();
-                    return;
+                    sepetBody.innerHTML = `<div style="color:var(--muted); font-size:.8rem; text-align:center; padding:.5rem 0"><i class="bi bi-inbox" style="font-size:1.5rem; display:block; margin-bottom:.35rem; opacity:.4"></i>Henüz parça eklenmedi.</div>`;
+                    syncHidden(); return;
                 }
-
-                const table = document.createElement('table');
-                table.className = 'table table-sm align-middle';
-                table.innerHTML = `
-                    <thead>
-                        <tr><th>Parça</th><th style="width:90px">Adet</th><th style="width:50px"></th></tr>
-                    </thead>
-                    <tbody></tbody>
-                `;
-                const tbody = table.querySelector('tbody');
-
+                const tbl = document.createElement("table");
+                tbl.className = "parca-mini-table";
+                tbl.innerHTML = `<thead><tr><th>Parça</th><th style="width:70px">Adet</th><th style="width:30px"></th></tr></thead><tbody></tbody>`;
+                const tbody = tbl.querySelector("tbody");
                 sepet.forEach(item => {
-                    const tr = document.createElement('tr');
+                    const tr = document.createElement("tr");
                     tr.innerHTML = `
-                        <td>${item.parcaAd} <small class="text-muted">(${item.parcaNo})</small></td>
-                        <td><input type="number" class="form-control form-control-sm adet-input" data-id="${item.parcaId}" min="1" value="${item.adet}"></td>
-                        <td><button type="button" class="btn btn-outline-danger btn-sm sil-btn" data-id="${item.parcaId}">✕</button></td>
+                        <td style="font-weight:600; color:var(--ink)">${item.parcaAd} <span style="font-size:.68rem; color:var(--muted)">(${item.parcaNo})</span></td>
+                        <td><input type="number" class="form-control adet-inp" style="padding:3px 6px; font-size:.78rem" data-id="${item.parcaId}" min="1" value="${item.adet}"></td>
+                        <td><button type="button" class="parca-del-btn sil-btn" data-id="${item.parcaId}"><i class="bi bi-x"></i></button></td>
                     `;
                     tbody.appendChild(tr);
                 });
-
-                eklenenParcalarBody.innerHTML = '';
-                eklenenParcalarBody.appendChild(table);
-
-                eklenenParcalarBody.querySelectorAll('.adet-input').forEach(inp => {
-                    inp.addEventListener('change', e => {
-                        const id = parseInt(e.target.getAttribute('data-id'), 10);
-                        const val = Math.max(1, parseInt(e.target.value || '1', 10));
+                sepetBody.innerHTML = "";
+                sepetBody.appendChild(tbl);
+                sepetBody.querySelectorAll(".adet-inp").forEach(inp => {
+                    inp.addEventListener("change", e => {
+                        const id = parseInt(e.target.dataset.id, 10);
                         const item = sepet.get(id);
-                        if (item) { item.adet = val; sepet.set(id, item); syncHidden(); }
+                        if (item) { item.adet = Math.max(1, parseInt(e.target.value || 1, 10)); sepet.set(id, item); syncHidden(); }
                     });
                 });
-
-                eklenenParcalarBody.querySelectorAll('.sil-btn').forEach(btn => {
-                    btn.addEventListener('click', e => {
-                        const id = parseInt(e.target.getAttribute('data-id'), 10);
-                        sepet.delete(id);
-                        renderSepet();
-                        syncHidden();
-                    });
+                sepetBody.querySelectorAll(".sil-btn").forEach(btn => {
+                    btn.addEventListener("click", e => { sepet.delete(parseInt(e.currentTarget.dataset.id, 10)); renderSepet(); });
                 });
-
                 syncHidden();
             }
 
-            if (hastaneDropdown && cihazDropdown) {
-                hastaneDropdown.addEventListener("change", function () {
-                    const hastaneId = this.value;
-                    loadCihazlar(hastaneId);
-                    parcaCache.clear();
-                    sepet.clear();
-                    renderSepet();
-                });
-
-                if (hastaneDropdown.value) {
-                    loadCihazlar(hastaneDropdown.value);
-                }
-            }
-
-            const parcaModal = document.getElementById('parcaModal');
-            parcaModal?.addEventListener('show.bs.modal', () => {
-                const hid = hastaneDropdown?.value || '';
-                loadParcalar(hid);
+            hastaneDD?.addEventListener("change", function () {
+                loadCihazlar(this.value); parcaCache.clear(); sepet.clear(); renderSepet();
             });
+            if (hastaneDD?.value) loadCihazlar(hastaneDD.value);
 
-            document.getElementById('btnParcaEkle')?.addEventListener('click', function () {
-                const selected = parcaSelect?.selectedOptions?.[0];
-                const adet = Math.max(1, parseInt(parcaAdet?.value || '1', 10));
-                if (!selected || !selected.value) { alert('Parça seçiniz.'); return; }
+            document.getElementById("parcaModal")?.addEventListener("show.bs.modal", () => loadParcalar(hastaneDD?.value || ""));
 
-                const id = parseInt(selected.value, 10);
-                const no = selected.getAttribute('data-no') || '';
-                const ad = selected.getAttribute('data-ad') || selected.textContent || '';
-
-                if (sepet.has(id)) {
-                    const item = sepet.get(id);
-                    item.adet += adet;
-                    sepet.set(id, item);
-                } else {
-                    sepet.set(id, { parcaId: id, parcaNo: no, parcaAd: ad, adet: adet });
-                }
-
+            document.getElementById("btnParcaEkle")?.addEventListener("click", () => {
+                const sel = parcaSelect?.selectedOptions?.[0];
+                const adet = Math.max(1, parseInt(parcaAdet?.value || 1, 10));
+                if (!sel?.value) { alert("Parça seçiniz."); return; }
+                const id = parseInt(sel.value, 10), no = sel.dataset.no || "", ad = sel.dataset.ad || sel.textContent || "";
+                if (sepet.has(id)) { sepet.get(id).adet += adet; } else { sepet.set(id, { parcaId: id, parcaNo: no, parcaAd: ad, adet }); }
                 renderSepet();
-                parcaAdet.value = '1';
+                if (parcaAdet) parcaAdet.value = "1";
             });
 
             try {
-                if (hiddenJson.value) {
-                    const arr = JSON.parse(hiddenJson.value);
-                    (arr || []).forEach(x => sepet.set(x.parcaId, x));
-                    renderSepet();
-                }
-            } catch { }
+                if (hiddenJson?.value) { (JSON.parse(hiddenJson.value) || []).forEach(x => sepet.set(x.parcaId, x)); renderSepet(); }
+            } catch {}
         })();
     </script>
 
     <script>
+        // ── Açık Servisler ──
         (function () {
-            const hastaneDropdown = document.querySelector("select[name='KurumId']");
-            const openServisTbody = document.getElementById("openServisTbody");
-            const openServisAlert = document.getElementById("openServisAlert");
-            const openServisModalEl = document.getElementById("openServisModal");
+            const hastaneDD       = document.querySelector("select[name='KurumId']");
+            const tbody           = document.getElementById("openServisTbody");
+            const alertEl         = document.getElementById("openServisAlert");
+            const openServisModal = document.getElementById("openServisModal");
+            const endpoint        = '@Url.Action("GetOpenServislerByKurum", "Servis")';
 
-            const openServisEndpoint = '@Url.Action("GetOpenServislerByKurum", "Servis")';
-
-            function setAlert(msg, type) {
-                if (!openServisAlert) return;
-                openServisAlert.classList.remove("d-none", "alert-info", "alert-warning", "alert-danger", "alert-success");
-                openServisAlert.classList.add("alert", `alert-${type || "info"}`);
-                openServisAlert.textContent = msg;
-            }
-
-            function hideAlert() {
-                openServisAlert?.classList.add("d-none");
-                if (openServisAlert) openServisAlert.textContent = "";
-            }
+            const setAlert  = (msg, type) => { alertEl.className = `alert alert-${type||"info"}`; alertEl.textContent = msg; alertEl.classList.remove("d-none"); };
+            const hideAlert = ()           => { alertEl.classList.add("d-none"); alertEl.textContent = ""; };
 
             function renderRows(items) {
-                if (!openServisTbody) return;
-
-                if (!items || items.length === 0) {
-                    openServisTbody.innerHTML = `<tr><td colspan="6" class="text-muted">Bu kuruma ait açık servis yok.</td></tr>`;
-                    return;
-                }
-
-                openServisTbody.innerHTML = items.map(x => `
+                if (!items?.length) { tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted); padding:1rem; text-align:center">Bu kuruma ait açık servis yok.</td></tr>`; return; }
+                tbody.innerHTML = items.map(x => `
                     <tr>
-                        <td>${x.formNo ?? "-"}</td>
+                        <td style="font-family:'DM Mono',monospace; font-size:.73rem; font-weight:700">${x.formNo ?? "-"}</td>
                         <td>${x.cihaz ?? "-"}</td>
-                        <td>${x.seriNo ?? "-"}</td>
+                        <td style="font-family:'DM Mono',monospace; font-size:.73rem">${x.seriNo ?? "-"}</td>
                         <td>${x.durum ?? "-"}</td>
-                        <td>${x.kayitTarihi ?? "-"}</td>
-                        <td>
-                            <a class="btn btn-sm btn-outline-primary" href="/Servis/Details?id=${encodeURIComponent(x.id)}" target="_blank">
-                                Aç
-                            </a>
-                        </td>
-                    </tr>
-                `).join("");
+                        <td style="font-family:'DM Mono',monospace; font-size:.73rem">${x.kayitTarihi ?? "-"}</td>
+                        <td><a style="font-family:'Plus Jakarta Sans',sans-serif; font-size:.75rem; font-weight:700; color:var(--accent); text-decoration:none" href="/Servis/Details?id=${encodeURIComponent(x.id)}" target="_blank"><i class="bi bi-box-arrow-up-right"></i> Aç</a></td>
+                    </tr>`).join("");
             }
 
             async function loadOpenServisler() {
-                const kurumId = hastaneDropdown?.value;
+                const kurumId = hastaneDD?.value;
                 hideAlert();
-
-                if (!kurumId) {
-                    openServisTbody.innerHTML = `<tr><td colspan="6" class="text-muted">Kurum seçiniz...</td></tr>`;
-                    return;
-                }
-
-                openServisTbody.innerHTML = `<tr><td colspan="6" class="text-muted">Yükleniyor...</td></tr>`;
-
+                if (!kurumId) { tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted); padding:1rem; text-align:center">Kurum seçiniz…</td></tr>`; return; }
+                tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted); padding:1rem; text-align:center"><i class="bi bi-arrow-repeat spin-icon"></i> Yükleniyor…</td></tr>`;
                 try {
-                    const url = `${openServisEndpoint}?kurumId=${encodeURIComponent(kurumId)}&_=${Date.now()}`;
-                    const res = await fetch(url, { headers: { "Accept": "application/json" }, cache: "no-store" });
-                    if (!res.ok) throw new Error("HTTP " + res.status);
+                    const res  = await fetch(`${endpoint}?kurumId=${encodeURIComponent(kurumId)}&_=${Date.now()}`, { headers: { Accept: "application/json" }, cache: "no-store" });
+                    if (!res.ok) throw new Error();
                     const json = await res.json();
-
-                    if (!json?.success) {
-                        setAlert(json?.message || "Açık servisler alınamadı.", "warning");
-                        renderRows([]);
-                        return;
-                    }
-
+                    if (!json?.success) { setAlert(json?.message || "Alınamadı.", "warning"); renderRows([]); return; }
                     renderRows(json.items);
-                } catch (e) {
-                    console.error(e);
-                    setAlert("Açık servisler alınamadı.", "danger");
-                    renderRows([]);
-                }
+                } catch { setAlert("Açık servisler alınamadı.", "danger"); renderRows([]); }
             }
 
-            hastaneDropdown?.addEventListener("change", () => {
-                loadOpenServisler();
-            });
-
-            openServisModalEl?.addEventListener("show.bs.modal", () => {
-                loadOpenServisler();
-            });
-
+            hastaneDD?.addEventListener("change", loadOpenServisler);
+            openServisModal?.addEventListener("show.bs.modal", loadOpenServisler);
         })();
     </script>
 

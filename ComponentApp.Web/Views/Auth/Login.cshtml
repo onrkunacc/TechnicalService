@@ -1,58 +1,416 @@
 ﻿@model LoginViewModel
-
 @{
     Layout = null;
 }
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Giriş Yap</title>
-    <!-- Font and Icons -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-    <!-- Bootstrap -->
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
-    <link rel="stylesheet" href="~/css/style.css"/>
-    <link rel="shortcut icon" href="~/mazer-1.0.0/dist/assets/images/logo/logo_icon.png" type="image/x-icon">   
+    <title>Giriş Yap — ÖZEM</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="shortcut icon" href="~/mazer-1.0.0/dist/assets/images/logo/logo_icon.png" type="image/x-icon">
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --accent: #3b5bdb;
+            --accent-2: #4c6ef5;
+            --accent-light: rgba(59,91,219,.10);
+            --accent-glow: rgba(59,91,219,.22);
+            --ink: #0f1117;
+            --ink-2: #3d4354;
+            --muted: #7c85a0;
+            --border: rgba(0,0,0,.08);
+            --border-focus: rgba(59,91,219,.45);
+            --surface: #ffffff;
+            --bg: #f0f2f7;
+            --radius: 16px;
+            --radius-sm: 10px;
+            --font: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: var(--font);
+            background: var(--bg);
+        }
+
+        /* ── Background ── */
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+            /* Decorative blobs */
+            body::before, body::after {
+                content: '';
+                position: fixed;
+                border-radius: 50%;
+                pointer-events: none;
+            }
+
+            body::before {
+                width: 600px;
+                height: 600px;
+                background: radial-gradient(circle, rgba(59,91,219,.12) 0%, transparent 70%);
+                top: -160px;
+                left: -160px;
+            }
+
+            body::after {
+                width: 500px;
+                height: 500px;
+                background: radial-gradient(circle, rgba(76,110,245,.10) 0%, transparent 70%);
+                bottom: -140px;
+                right: -140px;
+            }
+
+        /* Subtle dot grid */
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(rgba(59,91,219,.07) 1px, transparent 1px);
+            background-size: 28px 28px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ── Card ── */
+        .login-card {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 420px;
+            margin: 1.5rem;
+            background: var(--surface);
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            box-shadow: 0 0 0 1px rgba(255,255,255,.7) inset, 0 8px 40px rgba(0,0,0,.10), 0 2px 8px rgba(0,0,0,.06);
+            padding: 2.5rem 2.25rem 2rem;
+            animation: cardIn .45s cubic-bezier(.22,.68,0,1.2) both;
+        }
+
+        @@keyframes cardIn {
+            from
+
+        {
+            opacity: 0;
+            transform: translateY(18px) scale(.97);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        }
+
+        /* ── Logo + header ── */
+        .login-logo {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .login-logo-icon {
+            flex-shrink: 0;
+        }
+
+            .login-logo-icon img {
+                width: 48px;
+                height: 48px;
+                object-fit: contain;
+                display: block;
+            }
+
+        .login-logo-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .login-logo-name {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--ink);
+            letter-spacing: -.2px;
+            line-height: 1.1;
+        }
+
+        .login-logo-sub {
+            font-size: .72rem;
+            color: var(--muted);
+            font-weight: 500;
+            margin-top: 1px;
+        }
+
+        /* ── Heading ── */
+        .login-heading {
+            margin-bottom: 1.5rem;
+        }
+
+            .login-heading h1 {
+                font-size: 1.45rem;
+                font-weight: 800;
+                color: var(--ink);
+                letter-spacing: -.4px;
+                line-height: 1.2;
+                margin-bottom: .35rem;
+            }
+
+            .login-heading p {
+                font-size: .82rem;
+                color: var(--muted);
+                font-weight: 500;
+            }
+
+        /* ── Form fields ── */
+        .field-wrap {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+        .field-icon {
+            position: absolute;
+            left: .9rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: .95rem;
+            pointer-events: none;
+            transition: color .15s;
+        }
+
+        .field-input {
+            width: 100%;
+            padding: .7rem .9rem .7rem 2.6rem;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg);
+            color: var(--ink);
+            font-family: var(--font);
+            font-size: .87rem;
+            font-weight: 500;
+            outline: none;
+            transition: border-color .18s, box-shadow .18s, background .18s;
+            -webkit-appearance: none;
+        }
+
+            .field-input::placeholder {
+                color: #b0b8cc;
+                font-weight: 400;
+            }
+
+            .field-input:focus {
+                border-color: var(--accent);
+                box-shadow: 0 0 0 3.5px var(--accent-glow);
+                background: #fff;
+            }
+
+        .field-wrap:focus-within .field-icon {
+            color: var(--accent);
+        }
+
+        /* Password toggle */
+        .field-toggle {
+            position: absolute;
+            right: .85rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: .95rem;
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+            transition: color .15s;
+        }
+
+            .field-toggle:hover {
+                color: var(--accent);
+            }
+
+        /* ── Submit button ── */
+        .login-btn {
+            width: 100%;
+            padding: .78rem 1rem;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            border: none;
+            border-radius: var(--radius-sm);
+            color: #fff;
+            font-family: var(--font);
+            font-size: .87rem;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: .2px;
+            margin-top: .5rem;
+            box-shadow: 0 4px 16px var(--accent-glow);
+            transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .5rem;
+        }
+
+            .login-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 22px rgba(59,91,219,.35);
+                filter: brightness(1.06);
+            }
+
+            .login-btn:active {
+                transform: translateY(0);
+                box-shadow: 0 2px 10px var(--accent-glow);
+            }
+
+        /* ── Error alert ── */
+        .login-alert {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            margin-top: 1rem;
+            padding: .65rem .85rem;
+            border-radius: var(--radius-sm);
+            background: rgba(224,49,49,.07);
+            border: 1px solid rgba(224,49,49,.20);
+            color: #c92a2a;
+            font-size: .8rem;
+            font-weight: 600;
+            animation: shakeIn .35s ease both;
+        }
+
+        @@keyframes shakeIn {
+            0%
+
+        {
+            transform: translateX(-6px);
+            opacity: 0;
+        }
+
+        40% {
+            transform: translateX(4px);
+        }
+
+        70% {
+            transform: translateX(-3px);
+        }
+
+        100% {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        }
+
+        .login-alert i {
+            font-size: .9rem;
+            flex-shrink: 0;
+        }
+
+        /* ── Footer ── */
+        .login-footer {
+            margin-top: 1.75rem;
+            padding-top: 1.1rem;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            font-size: .72rem;
+            color: var(--muted);
+            font-weight: 500;
+        }
+    </style>
 </head>
 <body>
-    <div id="auth">
-        <div class="login-box">
-            <h1 style="text-align:center">Giriş yap</h1>
-            <p style="text-align:center">Lütfen giriş yapınız.</p>
+    <div class="bg-grid"></div>
 
-            <form method="post" asp-action="Login">
-                <div class="form-group">
-                    <input type="text" name="username" class="form-control" placeholder="Kullanıcı Adı" required>
-                    <div class="form-control-icon">
-                        <i class="fas fa-user"></i>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <input type="password" name="password" class="form-control" placeholder="Şifre" required>
-                    <div class="form-control-icon">
-                        <i class="fas fa-lock"></i>
-                    </div>
-                </div>
-                <button type="submit" class="btn btn-primary">Giriş Yap</button>
-            </form>
+    <div class="login-card">
 
-            @if (ViewBag.Message != null)
-            {
-                <div class="alert alert-danger mt-3">
-                    <p>@ViewBag.Message</p>
-                </div>
-            }
-          
+        <!-- Logo -->
+        <div class="login-logo">
+            <div class="login-logo-icon">
+                <img src="~/mazer-1.0.0/dist/assets/images/logo/ozemLogo2.png" alt="Logo" />
+            </div>
+            <div class="login-logo-text">
+                <span class="login-logo-name">ÖZEM</span>
+                <span class="login-logo-sub">Servis Yönetim Sistemi</span>
+            </div>
+        </div>
+
+        <!-- Heading -->
+        <div class="login-heading">
+            <h1>Hoş Geldiniz</h1>
+            <p>Devam etmek için hesabınıza giriş yapın.</p>
+        </div>
+
+        <!-- Form -->
+        <form method="post" asp-action="Login" autocomplete="off">
+            <div class="field-wrap">
+                <i class="bi bi-person field-icon"></i>
+                <input type="text"
+                       name="username"
+                       class="field-input"
+                       placeholder="Kullanıcı Adı"
+                       autocomplete="username"
+                       required />
+            </div>
+
+            <div class="field-wrap">
+                <i class="bi bi-lock field-icon"></i>
+                <input type="password"
+                       name="password"
+                       id="passwordInput"
+                       class="field-input"
+                       placeholder="Şifre"
+                       autocomplete="current-password"
+                       required />
+                <button type="button" class="field-toggle" id="pwToggle" tabindex="-1" title="Şifreyi göster/gizle">
+                    <i class="bi bi-eye" id="pwToggleIcon"></i>
+                </button>
+            </div>
+
+            <button type="submit" class="login-btn">
+                <i class="bi bi-box-arrow-in-right"></i>
+                Giriş Yap
+            </button>
+        </form>
+
+        @if (ViewBag.Message != null)
+        {
+            <div class="login-alert">
+                <i class="bi bi-exclamation-circle-fill"></i>
+                <span>@ViewBag.Message</span>
+            </div>
+        }
+
+        <div class="login-footer">
+            &copy; 2025 ÖZEM — Tüm hakları saklıdır.
         </div>
     </div>
 
-    <!-- Bootstrap JS and dependencies -->
-    <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
+    <script>
+        // Password visibility toggle
+        const pwInput = document.getElementById('passwordInput');
+        const pwToggle = document.getElementById('pwToggle');
+        const pwIcon = document.getElementById('pwToggleIcon');
+
+        pwToggle?.addEventListener('click', () => {
+            const isHidden = pwInput.type === 'password';
+            pwInput.type = isHidden ? 'text' : 'password';
+            pwIcon.className = isHidden ? 'bi bi-eye-slash' : 'bi bi-eye';
+        });
+    </script>
 </body>
 </html>

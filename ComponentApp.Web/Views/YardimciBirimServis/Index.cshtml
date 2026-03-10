@@ -5,103 +5,216 @@
     var rol = Context.Session.GetString("Rol");
 }
 
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
 <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" />
 
-<div class="container py-4">
+<style>
+    :root {
+        --accent: #3b5bdb; --accent-2: #4c6ef5;
+        --accent-light: rgba(59,91,219,.08); --accent-glow: rgba(59,91,219,.18);
+        --ok: #2f9e44; --ok-bg: rgba(47,158,68,.08);
+        --warn: #e67700; --warn-bg: rgba(230,119,0,.08);
+        --danger: #e03131; --danger-bg: rgba(224,49,49,.07);
+        --info: #0c7bb3;
+        --ink: #0f1117; --ink-2: #3d4354; --muted: #7c85a0;
+        --border: rgba(0,0,0,.07); --surface: #fff; --bg: #f0f2f7;
+        --radius-sm: 10px; --radius: 16px; --radius-lg: 22px;
+        --shadow-sm: 0 2px 8px rgba(0,0,0,.06); --shadow: 0 4px 20px rgba(0,0,0,.08);
+        --font: 'Plus Jakarta Sans', sans-serif;
+    }
+    body { font-family: var(--font); background: var(--bg); }
+
+    .page-header h4 { font-size: 1.35rem; font-weight: 800; color: var(--ink); margin: 0; display: flex; align-items: center; gap: .5rem; }
+    .page-header h4 i { color: var(--accent); }
+    .page-header .sub { font-size: .82rem; color: var(--muted); margin-top: 4px; }
+
+    .btn-add {
+        display: inline-flex; align-items: center; gap: .38rem;
+        font-family: var(--font); font-size: .78rem; font-weight: 700;
+        padding: .44rem 1.1rem; border-radius: var(--radius-sm);
+        background: linear-gradient(135deg, var(--ok), #40c057);
+        color: #fff; border: none; cursor: pointer;
+        box-shadow: 0 2px 10px rgba(47,158,68,.25); transition: all .15s ease;
+    }
+    .btn-add:hover { filter: brightness(1.07); transform: translateY(-1px); }
+
+    /* Section labels */
+    .section-label {
+        font-size: .72rem; font-weight: 800; letter-spacing: .6px;
+        text-transform: uppercase; color: var(--muted);
+        display: flex; align-items: center; gap: .35rem;
+        margin-bottom: .75rem;
+    }
+    .section-label i { font-size: .75rem; }
+    .section-label.active-lbl i { color: var(--warn); }
+    .section-label.closed-lbl i { color: var(--ok); }
+
+    .table-card { background: var(--surface); border-radius: var(--radius-lg); border: 1px solid var(--border); box-shadow: var(--shadow); overflow: hidden; }
+    .count-badge { background: var(--accent-light); color: var(--accent); font-size: .67rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+
+    /* DataTables */
+    div.dataTables_wrapper { padding: .75rem 1.1rem .9rem; }
+    div.dataTables_wrapper div.dataTables_filter label,
+    div.dataTables_wrapper div.dataTables_length label,
+    div.dataTables_wrapper div.dataTables_info { font-family: var(--font); font-size: .77rem; color: var(--muted); }
+    div.dataTables_wrapper div.dataTables_filter input {
+        font-family: var(--font); font-size: .79rem; border: 1.5px solid rgba(0,0,0,.10);
+        border-radius: var(--radius-sm); padding: .34rem .68rem; background: var(--bg); color: var(--ink);
+        outline: none; transition: border-color .15s, box-shadow .15s; margin-left: .4rem;
+    }
+    div.dataTables_wrapper div.dataTables_filter input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); background: #fff; }
+    div.dataTables_wrapper div.dataTables_paginate .paginate_button { font-family: var(--font) !important; font-size: .75rem !important; border-radius: var(--radius-sm) !important; }
+    div.dataTables_wrapper div.dataTables_paginate .paginate_button.current,
+    div.dataTables_wrapper div.dataTables_paginate .paginate_button.current:hover { background: var(--accent) !important; border-color: var(--accent) !important; color: #fff !important; }
+    div.dataTables_wrapper div.dataTables_paginate .paginate_button:hover { background: var(--accent-light) !important; border-color: transparent !important; color: var(--accent) !important; }
+
+    .stbl { width: 100% !important; border-collapse: collapse; }
+    .stbl thead th {
+        font-family: var(--font); font-size: .66rem; font-weight: 700; text-transform: uppercase;
+        letter-spacing: .45px; color: var(--muted); background: #f7f8fc;
+        border-bottom: 2px solid var(--border) !important; border-top: none !important;
+        padding: .55rem .75rem; white-space: nowrap;
+    }
+    .stbl tbody td {
+        font-family: var(--font); font-size: .79rem; color: var(--ink-2);
+        padding: .5rem .75rem; border-bottom: 1px solid var(--border) !important; vertical-align: middle;
+    }
+    .stbl tbody tr:last-child td { border-bottom: none !important; }
+    .stbl tbody tr:hover td { background: rgba(59,91,219,.022); }
+    .td-mono { font-size: .73rem; font-family: 'DM Mono', monospace; color: var(--muted); white-space: nowrap; }
+    .td-fw   { font-weight: 700; color: var(--ink); }
+
+    /* Action buttons */
+    .act-btns { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; }
+    .act-btn {
+        display: inline-flex; align-items: center; justify-content: center;
+        height: 26px; border-radius: 7px; border: 1.5px solid;
+        background: transparent; cursor: pointer; font-size: .73rem; font-weight: 700;
+        transition: all .13s ease; white-space: nowrap; padding: 0 8px; gap: 3px;
+        font-family: var(--font);
+    }
+    .act-btn.detail { border-color: rgba(12,123,179,.25);  color: var(--info);   }
+    .act-btn.detail:hover  { background: var(--info);   color: #fff; border-color: var(--info); }
+    .act-btn.edit   { border-color: rgba(230,119,0,.25);  color: var(--warn);   }
+    .act-btn.edit:hover    { background: var(--warn);   color: #fff; border-color: var(--warn); }
+    .act-btn.close  { border-color: rgba(224,49,49,.25);  color: var(--danger); }
+    .act-btn.close:hover   { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+    /* Swal */
+    .swal2-popup  { font-family: var(--font) !important; border-radius: 20px !important; }
+    .swal2-title  { font-size: 1rem !important; font-weight: 800 !important; }
+    .swal2-confirm, .swal2-cancel { font-family: var(--font) !important; font-weight: 700 !important; border-radius: 10px !important; font-size: .82rem !important; }
+</style>
+
+<div class="container" style="padding-top:1.5rem; padding-bottom:3rem">
     @Html.AntiForgeryToken()
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h4 class="fw-bold text-primary">🧩 Yardımcı Birim Servisleri</h4>
-        <button class="btn btn-success btn-sm" id="btnNew">➕ Yeni Servis</button>
+    <div class="page-header d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
+        <div>
+            <h4><i class="bi bi-tools"></i> Yardımcı Birim Servisleri</h4>
+            <div class="sub">Devam eden ve kapanmış yardımcı birim servis kayıtları</div>
+        </div>
+        <button class="btn-add" id="btnNew">
+            <i class="bi bi-plus-lg"></i> Yeni Servis
+        </button>
     </div>
 
-    <div class="row g-3">
-        <div class="col-12">
-            <div class="card shadow-sm">
-                <div class="card-header fw-bold">📂 Devam Eden</div>
-                <div class="card-body table-responsive">
-                    <table class="table table-striped table-bordered align-middle text-center" id="tblActive">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Form No</th>
-                                <th>Kurum</th>
-                                <th>Yardımcı Birim</th>
-                                <th>Problem</th>
-                                <th>Durum</th>
-                                <th>Personel</th>
-                                <th>Açan</th>
-                                <th>Çağrı</th>
-                                <th>Kayıt</th>
-                                <th>İşlemler</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var s in Model.Active)
-                            {
-                                <tr>
-                                    <td>@(s.FormNo ?? "-")</td>
-                                    <td>@(s.Kurum?.HastaneAdi ?? "-")</td>
-                                    <td>@(s.YardimciBirim?.BirimAdi ?? "-")</td>
-                                    <td>@(!string.IsNullOrWhiteSpace(s.Problem) ? s.Problem : "-")</td>
-                                    <td>@(s.Durum?.Ad ?? "-")</td>
-                                    <td>@(s.Personel != null ? $"{s.Personel.Isim} {s.Personel.Soyisim}" : "-")</td>
-                                    <td>@(s.KaydiYapan != null ? $"{s.KaydiYapan.Isim} {s.KaydiYapan.Soyisim}" : "-")</td>
-                                    <td>@(s.CagriAlinmaTarih?.ToString("dd.MM.yyyy HH:mm") ?? "-")</td>
-                                    <td>@(s.KayitTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
-                                    <td class="text-nowrap">
-                                        <button class="btn btn-sm btn-info text-white detay-btn" data-id="@s.Id" title="Detay">🔍</button>
+    @{
+        var activeCount = Model.Active?.Count() ?? 0;
+        var closedCount = Model.Closed?.Count() ?? 0;
+    }
 
-                                        @* ✅ NEW: Edit *@
-                                        <button class="btn btn-sm btn-warning edit-btn" data-id="@s.Id" title="Düzenle">✏️</button>
+    <!-- Devam Eden -->
+    <div class="section-label active-lbl">
+        <i class="bi bi-hourglass-split"></i> Devam Eden Servisler
+        <span class="count-badge" style="background:var(--warn-bg); color:var(--warn); border:1px solid rgba(230,119,0,.2)">@activeCount</span>
+    </div>
 
-                                        <button class="btn btn-sm btn-outline-danger close-btn" data-id="@s.Id" title="Kapat">Kapat</button>
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+    <div class="table-card mb-4">
+        <div class="table-responsive">
+            <table class="stbl table align-middle mb-0" id="tblActive">
+                <thead>
+                    <tr>
+                        <th>Form No</th>
+                        <th>Kurum</th>
+                        <th>Yardımcı Birim</th>
+                        <th>Problem</th>
+                        <th>Durum</th>
+                        <th>Personel</th>
+                        <th>Açan</th>
+                        <th>Çağrı</th>
+                        <th>Kayıt</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model.Active)
+                    {
+                        <tr>
+                            <td class="td-mono td-fw">@(s.FormNo ?? "-")</td>
+                            <td>@(s.Kurum?.HastaneAdi ?? "-")</td>
+                            <td style="font-weight:600; color:var(--ink)">@(s.YardimciBirim?.BirimAdi ?? "-")</td>
+                            <td>@(!string.IsNullOrWhiteSpace(s.Problem) ? s.Problem : "—")</td>
+                            <td>@(s.Durum?.Ad ?? "-")</td>
+                            <td>@(s.Personel != null ? $"{s.Personel.Isim} {s.Personel.Soyisim}" : "—")</td>
+                            <td>@(s.KaydiYapan != null ? $"{s.KaydiYapan.Isim} {s.KaydiYapan.Soyisim}" : "—")</td>
+                            <td class="td-mono">@(s.CagriAlinmaTarih?.ToString("dd.MM.yyyy HH:mm") ?? "—")</td>
+                            <td class="td-mono">@(s.KayitTarihi?.ToString("dd.MM.yyyy") ?? "—")</td>
+                            <td>
+                                <div class="act-btns">
+                                    <button class="act-btn detail detay-btn" data-id="@s.Id"><i class="bi bi-eye"></i> Detay</button>
+                                    <button class="act-btn edit edit-btn" data-id="@s.Id"><i class="bi bi-pencil"></i> Düzenle</button>
+                                    <button class="act-btn close close-btn" data-id="@s.Id"><i class="bi bi-x-circle"></i> Kapat</button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
         </div>
+    </div>
 
-        <div class="col-12">
-            <div class="card shadow-sm">
-                <div class="card-header fw-bold">✅ Kapanmış</div>
-                <div class="card-body table-responsive">
-                    <table class="table table-bordered table-hover align-middle text-center" id="tblClosed">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Form No</th>
-                                <th>Kurum</th>
-                                <th>Yardımcı Birim</th>
-                                <th>Problem</th>
-                                <th>Açan</th>
-                                <th>Kapanma</th>
-                                <th>Detay</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var s in Model.Closed)
-                            {
-                                <tr>
-                                    <td>@(s.FormNo ?? "-")</td>
-                                    <td>@(s.Kurum?.HastaneAdi ?? "-")</td>
-                                    <td>@(s.YardimciBirim?.BirimAdi ?? "-")</td>
-                                    <td>@(!string.IsNullOrWhiteSpace(s.Problem) ? s.Problem : "-")</td>
-                                    <td>@(s.KaydiYapan != null ? $"{s.KaydiYapan.Isim} {s.KaydiYapan.Soyisim}" : "-")</td>
-                                    <td>@(s.KapanmaTarih?.ToString("dd.MM.yyyy") ?? "-")</td>
-                                    <td>
-                                        <button class="btn btn-sm btn-info text-white detay-btn" data-id="@s.Id" title="Detay">🔍</button>
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+    <!-- Kapanmış -->
+    <div class="section-label closed-lbl">
+        <i class="bi bi-check-circle"></i> Kapanmış Servisler
+        <span class="count-badge" style="background:var(--ok-bg); color:var(--ok); border:1px solid rgba(47,158,68,.2)">@closedCount</span>
+    </div>
+
+    <div class="table-card">
+        <div class="table-responsive">
+            <table class="stbl table align-middle mb-0" id="tblClosed">
+                <thead>
+                    <tr>
+                        <th>Form No</th>
+                        <th>Kurum</th>
+                        <th>Yardımcı Birim</th>
+                        <th>Problem</th>
+                        <th>Açan</th>
+                        <th>Kapanma</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model.Closed)
+                    {
+                        <tr>
+                            <td class="td-mono td-fw">@(s.FormNo ?? "-")</td>
+                            <td>@(s.Kurum?.HastaneAdi ?? "-")</td>
+                            <td style="font-weight:600; color:var(--ink)">@(s.YardimciBirim?.BirimAdi ?? "-")</td>
+                            <td>@(!string.IsNullOrWhiteSpace(s.Problem) ? s.Problem : "—")</td>
+                            <td>@(s.KaydiYapan != null ? $"{s.KaydiYapan.Isim} {s.KaydiYapan.Soyisim}" : "—")</td>
+                            <td class="td-mono">@(s.KapanmaTarih?.ToString("dd.MM.yyyy") ?? "—")</td>
+                            <td>
+                                <div class="act-btns">
+                                    <button class="act-btn detail detay-btn" data-id="@s.Id"><i class="bi bi-eye"></i> Detay</button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
         </div>
-
     </div>
 </div>
 
@@ -111,23 +224,20 @@
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <script>
         $(function () {
-            const trLang = { url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/tr.json" };
             const dtOpts = {
                 pageLength: 25,
-                lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, "Tümü"]],
-                language: trLang,
-                order: [],
-                deferRender: true
+                lengthMenu: [[10,25,50,100,-1],[10,25,50,100,"Tümü"]],
+                language: { url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/tr.json" },
+                order: [], deferRender: true
             };
-
             $('#tblActive').DataTable(dtOpts);
             $('#tblClosed').DataTable(dtOpts);
 
+            // Yeni Servis
             $('#btnNew').on('click', function () {
                 $.get('/YardimciBirimServis/Create', function (html) {
                     $('#modalContainer').html(html);
@@ -135,18 +245,17 @@
                 });
             });
 
+            // Detay
             $(document).on('click', '.detay-btn', function () {
-                const id = $(this).data('id');
-                $.get('/YardimciBirimServis/Details', { id }, function (html) {
+                $.get('/YardimciBirimServis/Details', { id: $(this).data('id') }, function (html) {
                     $('#modalContainer').html(html);
                     new bootstrap.Modal(document.getElementById('ybServisDetailsModal')).show();
                 });
             });
 
-            // ✅ NEW: Edit modal
+            // Edit
             $(document).on('click', '.edit-btn', function () {
-                const id = $(this).data('id');
-                $.get('/YardimciBirimServis/Edit', { id }, function (html) {
+                $.get('/YardimciBirimServis/Edit', { id: $(this).data('id') }, function (html) {
                     $('#modalContainer').html(html);
                     new bootstrap.Modal(document.getElementById('ybServisEditModal')).show();
                 }).fail(function (xhr) {
@@ -154,31 +263,24 @@
                 });
             });
 
+            // Kapat
             $(document).on('click', '.close-btn', function () {
-                const id = $(this).data('id');
+                const id    = $(this).data('id');
                 const token = $('input[name="__RequestVerificationToken"]').first().val();
-
                 Swal.fire({
-                    title: 'Servis kapatılsın mı?',
-                    icon: 'question',
-                    showCancelButton: true,
-                    confirmButtonText: 'Kapat',
-                    cancelButtonText: 'Vazgeç'
+                    title: 'Servis kapatılsın mı?', icon: 'question',
+                    showCancelButton: true, confirmButtonText: 'Kapat', cancelButtonText: 'Vazgeç',
+                    confirmButtonColor: '#e67700'
                 }).then(r => {
                     if (!r.isConfirmed) return;
-
                     $.ajax({
-                        type: "POST",
-                        url: '/YardimciBirimServis/QuickClose',
-                        data: { id },
+                        type: 'POST', url: '/YardimciBirimServis/QuickClose', data: { id },
                         headers: token ? { 'RequestVerificationToken': token } : {},
                         success: function (res) {
                             if (res?.success) location.reload();
                             else Swal.fire('Hata', res?.message ?? 'Kapatılamadı', 'error');
                         },
-                        error: function (xhr) {
-                            Swal.fire('Hata', 'Sunucu hatası: ' + xhr.status, 'error');
-                        }
+                        error: function (xhr) { Swal.fire('Hata', 'Sunucu hatası: ' + xhr.status, 'error'); }
                     });
                 });
             });

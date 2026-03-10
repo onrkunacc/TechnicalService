@@ -7,15 +7,255 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
-<div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <div>
-            <h4 class="text-primary fw-bold mb-0">Raporlama</h4>
-            <div class="text-muted small">Kayıt tarihine göre gelişmiş servis analizleri</div>
-        </div>
+<style>
+    :root {
+        --accent: #3b5bdb;
+        --accent-2: #4c6ef5;
+        --accent-light: rgba(59,91,219,.08);
+        --accent-glow: rgba(59,91,219,.18);
+        --ok: #2f9e44;
+        --ok-bg: rgba(47,158,68,.08);
+        --warn: #e67700;
+        --warn-bg: rgba(230,119,0,.08);
+        --ink: #0f1117;
+        --ink-2: #3d4354;
+        --muted: #7c85a0;
+        --border: rgba(0,0,0,.07);
+        --surface: #ffffff;
+        --bg: #f0f2f7;
+        --radius: 16px;
+        --radius-sm: 10px;
+        --radius-lg: 22px;
+        --shadow-sm: 0 2px 8px rgba(0,0,0,.06), 0 1px 3px rgba(0,0,0,.04);
+        --shadow: 0 4px 20px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.04);
+        --shadow-hover: 0 8px 28px rgba(0,0,0,.12);
+        --font: 'Plus Jakarta Sans', sans-serif;
+    }
 
-        <a class="btn btn-outline-danger"
-           href="@Url.Action("Pdf","Rapor", new {
+    body { font-family: var(--font); }
+
+    /* ── Page header ── */
+    .rap-header { margin-bottom: 1.75rem; }
+    .rap-header h4 {
+        font-size: 1.4rem; font-weight: 800; color: var(--ink);
+        letter-spacing: -.4px; margin: 0;
+    }
+    .rap-header .sub { font-size: .82rem; color: var(--muted); margin-top: 3px; }
+
+    /* ── Filter card ── */
+    .filter-card {
+        background: var(--surface);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-sm);
+        padding: 1.35rem 1.5rem 1.1rem;
+        margin-bottom: 1.5rem;
+    }
+    .filter-title {
+        font-size: .72rem; font-weight: 700; letter-spacing: .7px;
+        text-transform: uppercase; color: var(--muted); margin-bottom: 1rem;
+        display: flex; align-items: center; gap: .4rem;
+    }
+    .filter-card .form-label {
+        font-size: .74rem; font-weight: 700; color: var(--ink-2);
+        margin-bottom: .3rem; letter-spacing: .1px;
+    }
+    .filter-card .form-control,
+    .filter-card .form-select {
+        font-family: var(--font); font-size: .82rem;
+        border-radius: var(--radius-sm); border: 1px solid rgba(0,0,0,.10);
+        background: var(--bg); color: var(--ink);
+        transition: border-color .15s, box-shadow .15s;
+    }
+    .filter-card .form-control:focus,
+    .filter-card .form-select:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-glow);
+        background: #fff;
+    }
+    .btn-filter {
+        font-family: var(--font); font-size: .82rem; font-weight: 700;
+        padding: .5rem 1.1rem; border-radius: var(--radius-sm);
+        background: var(--accent); border: none; color: #fff;
+        display: inline-flex; align-items: center; gap: .4rem;
+        transition: all .15s ease; box-shadow: 0 2px 10px var(--accent-glow);
+    }
+    .btn-filter:hover { background: var(--accent-2); transform: translateY(-1px); box-shadow: 0 4px 16px var(--accent-glow); color: #fff; }
+    .btn-reset {
+        font-family: var(--font); font-size: .82rem; font-weight: 600;
+        padding: .5rem 1rem; border-radius: var(--radius-sm);
+        background: transparent; border: 1px solid rgba(0,0,0,.12); color: var(--ink-2);
+        display: inline-flex; align-items: center; gap: .4rem;
+        transition: all .15s ease;
+    }
+    .btn-reset:hover { background: var(--bg); border-color: rgba(0,0,0,.18); }
+    .btn-pdf {
+        font-family: var(--font); font-size: .82rem; font-weight: 700;
+        padding: .5rem 1.1rem; border-radius: var(--radius-sm);
+        background: transparent; border: 1px solid rgba(224,49,49,.35); color: #c92a2a;
+        display: inline-flex; align-items: center; gap: .4rem;
+        transition: all .15s ease; text-decoration: none;
+    }
+    .btn-pdf:hover { background: rgba(224,49,49,.07); border-color: rgba(224,49,49,.55); color: #c92a2a; transform: translateY(-1px); }
+
+    /* ── KPI cards ── */
+    .kpi-card {
+        background: var(--surface);
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-sm);
+        padding: 1.35rem 1.5rem;
+        position: relative; overflow: hidden;
+        transition: transform .15s ease, box-shadow .15s ease;
+        height: 100%;
+    }
+    .kpi-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+    .kpi-card::after {
+        content: '';
+        position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+        background: linear-gradient(90deg, var(--accent), var(--accent-2));
+        opacity: 0; transition: opacity .2s;
+    }
+    .kpi-card:hover::after { opacity: 1; }
+    .kpi-icon {
+        width: 42px; height: 42px; border-radius: var(--radius-sm);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.15rem; margin-bottom: .9rem;
+    }
+    .kpi-icon.blue { background: var(--accent-light); color: var(--accent); }
+    .kpi-icon.green { background: var(--ok-bg); color: var(--ok); }
+    .kpi-icon.orange { background: var(--warn-bg); color: var(--warn); }
+    .kpi-label { font-size: .73rem; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: var(--muted); margin-bottom: .3rem; }
+    .kpi-value { font-size: 2.35rem; font-weight: 800; color: var(--ink); line-height: 1; letter-spacing: -1.5px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: .73rem; color: var(--muted); margin-top: .4rem; }
+
+    /* ── Progress bar in KPI ── */
+    .kpi-bar-wrap { margin-top: .85rem; }
+    .kpi-bar-label { display: flex; justify-content: space-between; font-size: .7rem; color: var(--muted); margin-bottom: .3rem; }
+    .kpi-bar-track {
+        height: 5px; background: rgba(0,0,0,.07); border-radius: 999px; overflow: hidden;
+    }
+    .kpi-bar-fill {
+        height: 100%; border-radius: 999px;
+        background: linear-gradient(90deg, var(--accent), var(--accent-2));
+        transition: width .6s cubic-bezier(.22,.68,0,1.2);
+    }
+    .kpi-bar-fill.green { background: linear-gradient(90deg, #2f9e44, #40c057); }
+    .kpi-bar-fill.orange { background: linear-gradient(90deg, #e67700, #fd7e14); }
+
+    /* ── Section headings ── */
+    .section-title {
+        font-size: .82rem; font-weight: 800; color: var(--ink);
+        letter-spacing: .1px; display: flex; align-items: center; gap: .45rem;
+        margin-bottom: 1rem;
+    }
+    .section-title i { color: var(--accent); font-size: .9rem; }
+
+    /* ── Chart cards ── */
+    .chart-card {
+        background: var(--surface);
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-sm);
+        padding: 1.25rem 1.35rem;
+        height: 100%;
+    }
+    .chart-card .card-head {
+        display: flex; align-items: center; justify-content: space-between;
+        margin-bottom: 1rem; padding-bottom: .75rem;
+        border-bottom: 1px solid var(--border);
+    }
+    .chart-card .card-title-text {
+        font-size: .82rem; font-weight: 800; color: var(--ink);
+    }
+    .chart-card .card-badge {
+        font-size: .68rem; font-weight: 700; padding: 2px 8px;
+        border-radius: 999px; background: var(--accent-light); color: var(--accent);
+        font-family: var(--font);
+    }
+
+    /* ── Top-list leaderboard ── */
+    .top-list { list-style: none; margin: 0; padding: 0; }
+    .top-list-item {
+        display: flex; align-items: center; gap: .75rem;
+        padding: .5rem 0;
+        border-bottom: 1px solid var(--border);
+    }
+    .top-list-item:last-child { border-bottom: none; }
+    .top-rank {
+        width: 24px; height: 24px; border-radius: 50%;
+        background: var(--accent-light); color: var(--accent);
+        font-size: .7rem; font-weight: 800;
+        display: flex; align-items: center; justify-content: center;
+        flex-shrink: 0;
+    }
+    .top-rank.r1 { background: #fff3bf; color: #e67700; }
+    .top-rank.r2 { background: #e9ecef; color: #495057; }
+    .top-rank.r3 { background: #ffe8d5; color: #c77a36; }
+    .top-name { flex: 1; font-size: .8rem; font-weight: 600; color: var(--ink-2); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-bar-wrap { width: 80px; position: relative; }
+    .top-bar-track { height: 5px; background: rgba(0,0,0,.07); border-radius: 999px; overflow: hidden; }
+    .top-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+    .top-count { font-size: .78rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; width: 28px; text-align: right; flex-shrink: 0; }
+
+    /* ── Stat table ── */
+    .stat-table-card {
+        background: var(--surface);
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+    }
+    .stat-table-head {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 1rem 1.35rem .85rem;
+        border-bottom: 1px solid var(--border);
+    }
+    .stat-table table { width: 100%; border-collapse: collapse; }
+    .stat-table th {
+        font-size: .7rem; font-weight: 700; text-transform: uppercase;
+        letter-spacing: .55px; color: var(--muted);
+        padding: .55rem 1.1rem; background: #f7f8fc;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+    }
+    .stat-table td {
+        font-size: .8rem; color: var(--ink-2);
+        padding: .6rem 1.1rem; border-bottom: 1px solid var(--border);
+        vertical-align: middle;
+    }
+    .stat-table tr:last-child td { border-bottom: none; }
+    .stat-table tr:hover td { background: rgba(59,91,219,.025); }
+    .stat-table td.fw { font-weight: 700; color: var(--ink); }
+    .stat-table td.mono { font-family: 'DM Mono', monospace; font-size: .77rem; }
+
+    /* Durum pill */
+    .durum-pill {
+        display: inline-block; font-size: .68rem; font-weight: 700;
+        padding: 2px 9px; border-radius: 999px; font-family: var(--font);
+        white-space: nowrap;
+    }
+    .durum-pill.open { background: var(--warn-bg); color: var(--warn); border: 1px solid rgba(230,119,0,.2); }
+    .durum-pill.closed { background: var(--ok-bg); color: var(--ok); border: 1px solid rgba(47,158,68,.2); }
+    .durum-pill.other { background: var(--accent-light); color: var(--accent); border: 1px solid rgba(59,91,219,.15); }
+
+    /* Empty state */
+    .empty-state {
+        text-align: center; padding: 3rem 1rem;
+        color: var(--muted); font-size: .82rem;
+    }
+    .empty-state i { font-size: 2rem; display: block; margin-bottom: .75rem; opacity: .4; }
+</style>
+
+<div class="container" style="padding-top:1.5rem; padding-bottom:3rem">
+
+    <!-- Header -->
+    <div class="rap-header d-flex align-items-start justify-content-between flex-wrap gap-2">
+        <div>
+            <h4><i class="bi bi-bar-chart-line me-2" style="color:var(--accent)"></i>Raporlama</h4>
+            <div class="sub">Kayıt tarihine göre gelişmiş servis analizleri</div>
+        </div>
+        <a class="btn-pdf" href="@Url.Action("Pdf","Rapor", new {
                 Baslangic = Model.Baslangic,
                 Bitis = Model.Bitis,
                 KurumId = Model.KurumId,
@@ -29,231 +269,352 @@
         </a>
     </div>
 
-    <div class="card shadow-sm mb-3">
-        <div class="card-body">
-            <form method="get" action="@Url.Action("Index","Rapor")">
-                <div class="row g-2">
-                    <div class="col-md-3">
-                        <label class="form-label small fw-bold">Başlangıç</label>
-                        <input type="date" class="form-control" name="Baslangic" value="@(Model.Baslangic?.ToString("yyyy-MM-dd"))" />
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label small fw-bold">Bitiş</label>
-                        <input type="date" class="form-control" name="Bitis" value="@(Model.Bitis?.ToString("yyyy-MM-dd"))" />
-                    </div>
-
-                    <div class="col-md-3">
-                        <label class="form-label small fw-bold">Kurum</label>
-                        <select class="form-select" name="KurumId">
-                            <option value="">Tümü</option>
-                            @foreach (var x in Model.Hastaneler)
-                            {
-                                <option value="@x.Value" selected="@(Model.KurumId?.ToString()==x.Value)">@x.Text</option>
-                            }
-                        </select>
-                    </div>
-
-                    <div class="col-md-3">
-                        <label class="form-label small fw-bold">Cihaz</label>
-                        <select class="form-select" name="CihazId">
-                            <option value="">Tümü</option>
-                            @foreach (var x in Model.Cihazlar)
-                            {
-                                <option value="@x.Value" selected="@(Model.CihazId?.ToString()==x.Value)">@x.Text</option>
-                            }
-                        </select>
-                    </div>
-
-                    <div class="col-md-3">
-                        <label class="form-label small fw-bold">Personel (Kaydı Yapan)</label>
-                        <select class="form-select" name="PersonelId">
-                            <option value="">Tümü</option>
-                            @foreach (var x in Model.Personeller)
-                            {
-                                <option value="@x.Value" selected="@(Model.PersonelId?.ToString()==x.Value)">@x.Text</option>
-                            }
-                        </select>
-                    </div>
-
-                    <div class="col-md-3">
-                        <label class="form-label small fw-bold">Çağrı Nedeni</label>
-                        <select class="form-select" name="CagriNedeniId">
-                            <option value="">Tümü</option>
-                            @foreach (var x in Model.CagriNedenleri)
-                            {
-                                <option value="@x.Value" selected="@(Model.CagriNedeniId?.ToString()==x.Value)">@x.Text</option>
-                            }
-                        </select>
-                    </div>
-
-                    <div class="col-md-3">
-                        <label class="form-label small fw-bold">Problem</label>
-                        <select class="form-select" name="ProblemAciklamaId">
-                            <option value="">Tümü</option>
-                            @foreach (var x in Model.ProblemAciklamalari)
-                            {
-                                <option value="@x.Value" selected="@(Model.ProblemAciklamaId?.ToString()==x.Value)">@x.Text</option>
-                            }
-                        </select>
-                    </div>
-
-                    <div class="col-md-3">
-                        <label class="form-label small fw-bold">Durum</label>
-                        <select class="form-select" name="DurumId">
-                            <option value="">Tümü</option>
-                            @foreach (var x in Model.Durumlar)
-                            {
-                                <option value="@x.Value" selected="@(Model.DurumId?.ToString()==x.Value)">@x.Text</option>
-                            }
-                        </select>
-                    </div>
-
-                    <div class="col-12 d-flex justify-content-end gap-2 mt-2">
-                        <a class="btn btn-outline-secondary" href="@Url.Action("Index","Rapor")">Sıfırla</a>
-                        <button type="submit" class="btn btn-primary">
-                            <i class="bi bi-funnel"></i> Filtrele
-                        </button>
-                    </div>
+    <!-- Filter -->
+    <div class="filter-card">
+        <div class="filter-title"><i class="bi bi-funnel"></i> Filtreler</div>
+        <form method="get" action="@Url.Action("Index","Rapor")">
+            <div class="row g-2">
+                <div class="col-6 col-md-3">
+                    <label class="form-label">Başlangıç</label>
+                    <input type="date" class="form-control" name="Baslangic" value="@(Model.Baslangic?.ToString("yyyy-MM-dd"))" />
                 </div>
-            </form>
-        </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label">Bitiş</label>
+                    <input type="date" class="form-control" name="Bitis" value="@(Model.Bitis?.ToString("yyyy-MM-dd"))" />
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label">Kurum</label>
+                    <select class="form-select" name="KurumId">
+                        <option value="">Tümü</option>
+                        @foreach (var x in Model.Hastaneler)
+                        {
+                            <option value="@x.Value" selected="@(Model.KurumId?.ToString()==x.Value)">@x.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label">Cihaz</label>
+                    <select class="form-select" name="CihazId">
+                        <option value="">Tümü</option>
+                        @foreach (var x in Model.Cihazlar)
+                        {
+                            <option value="@x.Value" selected="@(Model.CihazId?.ToString()==x.Value)">@x.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label">Personel</label>
+                    <select class="form-select" name="PersonelId">
+                        <option value="">Tümü</option>
+                        @foreach (var x in Model.Personeller)
+                        {
+                            <option value="@x.Value" selected="@(Model.PersonelId?.ToString()==x.Value)">@x.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label">Çağrı Nedeni</label>
+                    <select class="form-select" name="CagriNedeniId">
+                        <option value="">Tümü</option>
+                        @foreach (var x in Model.CagriNedenleri)
+                        {
+                            <option value="@x.Value" selected="@(Model.CagriNedeniId?.ToString()==x.Value)">@x.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label">Problem</label>
+                    <select class="form-select" name="ProblemAciklamaId">
+                        <option value="">Tümü</option>
+                        @foreach (var x in Model.ProblemAciklamalari)
+                        {
+                            <option value="@x.Value" selected="@(Model.ProblemAciklamaId?.ToString()==x.Value)">@x.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label">Durum</label>
+                    <select class="form-select" name="DurumId">
+                        <option value="">Tümü</option>
+                        @foreach (var x in Model.Durumlar)
+                        {
+                            <option value="@x.Value" selected="@(Model.DurumId?.ToString()==x.Value)">@x.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-12 d-flex justify-content-end gap-2 mt-1">
+                    <a class="btn-reset" href="@Url.Action("Index","Rapor")"><i class="bi bi-arrow-counterclockwise"></i> Sıfırla</a>
+                    <button type="submit" class="btn-filter"><i class="bi bi-funnel"></i> Filtrele</button>
+                </div>
+            </div>
+        </form>
     </div>
 
-    <!-- KPI -->
-    <div class="row g-3 mb-3">
-        <div class="col-md-4">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <div class="text-muted small">Toplam Servis</div>
-                    <div class="display-6 fw-bold">@Model.ToplamServis</div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <div class="text-muted small">Devam Eden</div>
-                    <div class="display-6 fw-bold">@Model.DevamEden</div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <div class="text-muted small">Kapanmış</div>
-                    <div class="display-6 fw-bold">@Model.Kapanmis</div>
-                </div>
-            </div>
-        </div>
-    </div>
+    <!-- KPI row -->
+    <div class="row g-3 mb-4">
+        @{
+            var kapanmisPct = Model.ToplamServis > 0 ? (int)Math.Round((double)Model.Kapanmis / Model.ToplamServis * 100) : 0;
+            var devamPct    = Model.ToplamServis > 0 ? (int)Math.Round((double)Model.DevamEden / Model.ToplamServis * 100) : 0;
+        }
 
-    <!-- Charts -->
-    <div class="row g-3">
-        <div class="col-lg-6">
-            <div class="card shadow-sm">
-                <div class="card-header fw-bold">Personel Bazlı</div>
-                <div class="card-body">
-                    <canvas id="chPersonel"></canvas>
+        <div class="col-12 col-md-4">
+            <div class="kpi-card">
+                <div class="kpi-icon blue"><i class="bi bi-clipboard2-data"></i></div>
+                <div class="kpi-label">Toplam Servis</div>
+                <div class="kpi-value">@Model.ToplamServis</div>
+                <div class="kpi-sub">Seçilen dönemdeki toplam kayıt</div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="kpi-card">
+                <div class="kpi-icon green"><i class="bi bi-check2-circle"></i></div>
+                <div class="kpi-label">Kapanmış</div>
+                <div class="kpi-value">@Model.Kapanmis</div>
+                <div class="kpi-sub">Tamamlanan servisler</div>
+                <div class="kpi-bar-wrap">
+                    <div class="kpi-bar-label"><span>Tamamlanma oranı</span><span>%@kapanmisPct</span></div>
+                    <div class="kpi-bar-track"><div class="kpi-bar-fill green" style="width:@kapanmisPct%"></div></div>
                 </div>
             </div>
         </div>
 
-        <div class="col-lg-6">
-            <div class="card shadow-sm">
-                <div class="card-header fw-bold">Cihaz Bazlı</div>
-                <div class="card-body">
-                    <canvas id="chCihaz"></canvas>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg-6">
-            <div class="card shadow-sm">
-                <div class="card-header fw-bold">Hastane Bazlı</div>
-                <div class="card-body">
-                    <canvas id="chHastane"></canvas>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg-6">
-            <div class="card shadow-sm">
-                <div class="card-header fw-bold">Problem Bazlı</div>
-                <div class="card-body">
-                    <canvas id="chProblem"></canvas>
+        <div class="col-12 col-md-4">
+            <div class="kpi-card">
+                <div class="kpi-icon orange"><i class="bi bi-hourglass-split"></i></div>
+                <div class="kpi-label">Devam Eden</div>
+                <div class="kpi-value">@Model.DevamEden</div>
+                <div class="kpi-sub">Açık servisler</div>
+                <div class="kpi-bar-wrap">
+                    <div class="kpi-bar-label"><span>Açık oran</span><span>%@devamPct</span></div>
+                    <div class="kpi-bar-track"><div class="kpi-bar-fill orange" style="width:@devamPct%"></div></div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Table -->
-    <div class="card shadow-sm mt-3">
-        <div class="card-header fw-bold">Detay (Son 200)</div>
-        <div class="card-body table-responsive">
-            <table class="table table-sm table-striped align-middle">
+    <!-- Charts row -->
+    <div class="row g-3 mb-4">
+
+        <!-- Personel chart + leaderboard -->
+        <div class="col-12 col-xl-6">
+            <div class="chart-card">
+                <div class="card-head">
+                    <span class="card-title-text"><i class="bi bi-person-lines-fill" style="color:var(--accent)"></i> Personel Bazlı</span>
+                    <span class="card-badge">Top 10</span>
+                </div>
+                <canvas id="chPersonel" height="180"></canvas>
+            </div>
+        </div>
+
+        <!-- Hastane leaderboard -->
+        <div class="col-12 col-xl-6">
+            <div class="chart-card">
+                <div class="card-head">
+                    <span class="card-title-text"><i class="bi bi-building" style="color:var(--accent)"></i> Hastane Bazlı</span>
+                    <span class="card-badge">Top 10</span>
+                </div>
+                <ul class="top-list" id="topHastane">
+                    @{
+                        var hastaneMax = Model.HastaneValues.Count > 0 ? Model.HastaneValues.Max() : 1;
+                    }
+                    @for (int i = 0; i < Model.HastaneLabels.Count; i++)
+                    {
+                        var rank = i + 1;
+                        var pct2 = hastaneMax > 0 ? (int)Math.Round((double)Model.HastaneValues[i] / hastaneMax * 100) : 0;
+                        var rankCls = rank == 1 ? "r1" : rank == 2 ? "r2" : rank == 3 ? "r3" : "";
+                        <li class="top-list-item">
+                            <span class="top-rank @rankCls">@rank</span>
+                            <span class="top-name" title="@Model.HastaneLabels[i]">@Model.HastaneLabels[i]</span>
+                            <div class="top-bar-wrap">
+                                <div class="top-bar-track"><div class="top-bar-fill" style="width:@pct2%"></div></div>
+                            </div>
+                            <span class="top-count">@Model.HastaneValues[i]</span>
+                        </li>
+                    }
+                    @if (!Model.HastaneLabels.Any())
+                    {
+                        <li class="top-list-item" style="justify-content:center; color:var(--muted); font-size:.8rem">Veri yok</li>
+                    }
+                </ul>
+            </div>
+        </div>
+
+        <!-- Cihaz chart -->
+        <div class="col-12 col-xl-6">
+            <div class="chart-card">
+                <div class="card-head">
+                    <span class="card-title-text"><i class="bi bi-cpu" style="color:var(--accent)"></i> Cihaz Bazlı</span>
+                    <span class="card-badge">Top 10</span>
+                </div>
+                <canvas id="chCihaz" height="180"></canvas>
+            </div>
+        </div>
+
+        <!-- Problem leaderboard -->
+        <div class="col-12 col-xl-6">
+            <div class="chart-card">
+                <div class="card-head">
+                    <span class="card-title-text"><i class="bi bi-exclamation-triangle" style="color:var(--accent)"></i> Problem Bazlı</span>
+                    <span class="card-badge">Top 10</span>
+                </div>
+                <ul class="top-list">
+                    @{
+                        var problemMax = Model.ProblemValues.Count > 0 ? Model.ProblemValues.Max() : 1;
+                    }
+                    @for (int i = 0; i < Model.ProblemLabels.Count; i++)
+                    {
+                        var rank = i + 1;
+                        var pctP = problemMax > 0 ? (int)Math.Round((double)Model.ProblemValues[i] / problemMax * 100) : 0;
+                        var rankCls = rank == 1 ? "r1" : rank == 2 ? "r2" : rank == 3 ? "r3" : "";
+                        <li class="top-list-item">
+                            <span class="top-rank @rankCls">@rank</span>
+                            <span class="top-name" title="@Model.ProblemLabels[i]">@Model.ProblemLabels[i]</span>
+                            <div class="top-bar-wrap">
+                                <div class="top-bar-track"><div class="top-bar-fill" style="width:@pctP%"></div></div>
+                            </div>
+                            <span class="top-count">@Model.ProblemValues[i]</span>
+                        </li>
+                    }
+                    @if (!Model.ProblemLabels.Any())
+                    {
+                        <li class="top-list-item" style="justify-content:center; color:var(--muted); font-size:.8rem">Veri yok</li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detail table -->
+    <div class="stat-table-card">
+        <div class="stat-table-head">
+            <div class="section-title mb-0">
+                <i class="bi bi-table"></i> Son Servisler
+                <span style="font-size:.72rem; font-weight:600; color:var(--muted); margin-left:.25rem">/ Son 200 kayıt</span>
+            </div>
+            <div style="font-size:.75rem; color:var(--muted)">@Model.Rows.Count kayıt</div>
+        </div>
+        <div class="stat-table" style="overflow-x:auto">
+            <table>
                 <thead>
                     <tr>
-                        <th>Form</th>
+                        <th>Form No</th>
                         <th>Kurum</th>
                         <th>Cihaz</th>
                         <th>Durum</th>
-                        <th>Çağrı</th>
+                        <th>Çağrı Nedeni</th>
                         <th>Problem</th>
                         <th>Personel</th>
-                        <th>Kayıt</th>
+                        <th>Kayıt Tarihi</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach (var r in Model.Rows)
                     {
+                        var durumLower = (r.Durum ?? "").ToLower();
+                        var durumCls = durumLower.Contains("kapan") || durumLower.Contains("tamam") || durumLower.Contains("kapat")
+                            ? "closed"
+                            : durumLower.Contains("devam") || durumLower.Contains("açık") || durumLower.Contains("acik")
+                                ? "open"
+                                : "other";
                         <tr>
-                            <td>@r.FormNo</td>
+                            <td class="mono fw">@r.FormNo</td>
                             <td>@r.Kurum</td>
                             <td>@r.Cihaz</td>
-                            <td>@r.Durum</td>
+                            <td><span class="durum-pill @durumCls">@r.Durum</span></td>
                             <td>@r.CagriNedeni</td>
                             <td>@r.Problem</td>
                             <td>@r.Personel</td>
-                            <td>@(r.KayitTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                            <td class="mono">@(r.KayitTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
                         </tr>
                     }
-                    @if (Model.Rows.Count == 0)
+                    @if (!Model.Rows.Any())
                     {
-                        <tr><td colspan="8" class="text-muted">Kayıt bulunamadı.</td></tr>
+                        <tr>
+                            <td colspan="8">
+                                <div class="empty-state">
+                                    <i class="bi bi-inbox"></i>
+                                    Seçilen filtreler için kayıt bulunamadı.
+                                </div>
+                            </td>
+                        </tr>
                     }
                 </tbody>
             </table>
         </div>
     </div>
+
 </div>
 
 <script>
-    const mkBar = (id, labels, values) => {
+(function () {
+    const COLORS = [
+        'rgba(59,91,219,.75)', 'rgba(76,110,245,.65)', 'rgba(47,158,68,.70)',
+        'rgba(230,119,0,.70)', 'rgba(240,62,62,.65)', 'rgba(132,94,247,.70)',
+        'rgba(32,201,151,.70)', 'rgba(255,193,7,.75)', 'rgba(23,162,184,.70)',
+        'rgba(108,117,125,.65)'
+    ];
+
+    const BORDER = COLORS.map(c => c.replace(/[\d.]+\)$/, '1)'));
+
+    Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+    Chart.defaults.font.size = 12;
+
+    function mkBar(id, labels, values) {
         const ctx = document.getElementById(id);
         if (!ctx) return;
         new Chart(ctx, {
             type: 'bar',
             data: {
-                labels: labels,
-                datasets: [{ label: 'Adet', data: values }]
+                labels,
+                datasets: [{
+                    label: 'Adet',
+                    data: values,
+                    backgroundColor: COLORS.slice(0, values.length),
+                    borderColor: BORDER.slice(0, values.length),
+                    borderWidth: 1.5,
+                    borderRadius: 8,
+                    borderSkipped: false
+                }]
             },
             options: {
                 responsive: true,
-                plugins: { legend: { display: false } },
-                scales: { y: { beginAtZero: true } }
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1a1f36',
+                        titleFont: { weight: '700', size: 12 },
+                        bodyFont: { size: 11 },
+                        padding: 10,
+                        cornerRadius: 10,
+                        callbacks: {
+                            label: ctx => ` ${ctx.parsed.y} servis`
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { maxRotation: 35, font: { size: 10, weight: '600' }, color: '#7c85a0' }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(0,0,0,.05)', lineWidth: 1 },
+                        ticks: { font: { size: 10 }, color: '#7c85a0', precision: 0 },
+                        border: { display: false }
+                    }
+                },
+                animation: { duration: 700, easing: 'easeOutQuart' }
             }
         });
-    };
+    }
 
-    mkBar('chPersonel', @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.PersonelLabels)),
-                     @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.PersonelValues)));
+    mkBar('chPersonel',
+        @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.PersonelLabels)),
+        @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.PersonelValues)));
 
-    mkBar('chCihaz', @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CihazLabels)),
-                  @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CihazValues)));
-
-    mkBar('chHastane', @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.HastaneLabels)),
-                    @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.HastaneValues)));
-
-    mkBar('chProblem', @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ProblemLabels)),
-                    @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ProblemValues)));
+    mkBar('chCihaz',
+        @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CihazLabels)),
+        @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CihazValues)));
+})();
 </script>

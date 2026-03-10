@@ -1,5 +1,4 @@
-﻿
-@{
+﻿@{
     var rol = Context.Session.GetString("Rol");
 }
 <!DOCTYPE html>
@@ -9,286 +8,915 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"]</title>
 
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/mazer-1.0.0/dist/assets/css/bootstrap.css" />
     <link rel="stylesheet" href="~/mazer-1.0.0/dist/assets/vendors/bootstrap-icons/bootstrap-icons.css" />
     <link rel="shortcut icon" href="~/mazer-1.0.0/dist/assets/images/logo/logo_icon.png" type="image/x-icon" />
     <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#5a6fe0" />
+    <meta name="theme-color" content="#3b5bdb" />
 
     <style>
-        /* --------- Base --------- */
+        /* ── Variables ── */
+        :root {
+            --nav-bg: #1a1f36;
+            --nav-border: rgba(255,255,255,.06);
+            --nav-accent: #4c6ef5;
+            --nav-accent-glow: rgba(76,110,245,.35);
+            --nav-text: rgba(255,255,255,.80);
+            --nav-text-hover: #ffffff;
+            --nav-dd-bg: #ffffff;
+            --nav-dd-border: rgba(0,0,0,.07);
+            --nav-dd-shadow: 0 8px 32px rgba(0,0,0,.14), 0 2px 8px rgba(0,0,0,.08);
+            --nav-height: 58px;
+            --font: 'Plus Jakarta Sans', sans-serif;
+            --radius-sm: 9px;
+            --radius: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            background-color: #eef2f9;
-            font-family: 'Nunito', sans-serif;
+            background-color: #f0f2f7;
+            font-family: var(--font);
+            margin: 0;
         }
 
-        /* --------- Navbar --------- */
-        .navbar-custom {
-            background: linear-gradient(90deg, #5a6fe0, #6c83ec);
-            box-shadow: 0 2px 10px rgba(0,0,0,.1);
-        }
-
-        .navbar-brand {
-            font-weight: 700;
-            letter-spacing: .5px;
-        }
-
-            .navbar-brand img {
-                border-radius: 8px;
-            }
-
-        .nav-link {
-            color: #f8f9fa !important;
-            font-weight: 500;
-            transition: all .2s;
-        }
-
-            .nav-link:hover {
-                color: #ffecb3 !important;
-            }
-
-        /* Modal(backdrop 1050 / modal 1055) üstte kalabilsin diye. */
-        .navbar.sticky-top {
+        /* ── Navbar shell ── */
+        .navbar-shell {
+            position: sticky;
+            top: 0;
             z-index: 1030;
+            background: var(--nav-bg);
+            border-bottom: 1px solid var(--nav-border);
+            height: var(--nav-height);
+            display: flex;
+            align-items: center;
+            box-shadow: 0 1px 0 var(--nav-border), 0 4px 20px rgba(0,0,0,.18);
         }
 
-        .navbar .dropdown-menu {
-            z-index: 1040;
+        .navbar-inner {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            padding: 0 1.25rem;
+            gap: .75rem;
         }
 
-        /* Dropdown görünümü */
-        .dropdown-menu {
-            border-radius: 10px;
-            border: none;
-            box-shadow: 0 3px 12px rgba(0,0,0,.1);
+        /* ── Logo ── */
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+            text-decoration: none;
+            flex-shrink: 0;
+            padding: .25rem .5rem .25rem 0;
+            border-right: 1px solid var(--nav-border);
+            margin-right: .25rem;
         }
 
-        /* PWA butonu */
-        #installPwaBtn {
-            border: 1px solid #f8f9fa;
-            transition: all .3s;
-        }
-
-            #installPwaBtn:hover {
-                background: #f8f9fa;
-                color: #5a6fe0 !important;
+            .nav-logo img {
+                width: 28px;
+                height: 28px;
+                border-radius: 8px;
+                object-fit: cover;
             }
 
-        footer {
-            background-color: #f9fafc;
-            color: #444;
+        .nav-logo-name {
+            font-size: .82rem;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: .3px;
         }
 
-        .table-header-sticky {
-            top: 56px;
+        /* ── Nav items (desktop) ── */
+        .nav-items {
+            display: flex;
+            align-items: center;
+            gap: .1rem;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            flex: 1;
         }
 
-        /* --------- Bildirim Merkezi --------- */
-        .notif-menu {
-            width: 380px;
+        .nav-item-wrap {
+            position: relative;
+        }
+
+        .nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: .38rem;
+            padding: .4rem .7rem;
+            border-radius: var(--radius-sm);
+            background: transparent;
+            border: none;
+            color: var(--nav-text);
+            font-family: var(--font);
+            font-size: .78rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: background .16s ease, color .16s ease;
+            line-height: 1;
+        }
+
+            .nav-btn:hover, .nav-btn.open {
+                background: rgba(255,255,255,.08);
+                color: var(--nav-text-hover);
+            }
+
+            .nav-btn i {
+                font-size: .85rem;
+                opacity: .75;
+            }
+
+            .nav-btn:hover i, .nav-btn.open i {
+                opacity: 1;
+            }
+
+        .nav-chevron {
+            font-size: .6rem;
+            opacity: .5;
+            transition: transform .2s ease;
+            margin-left: .1rem;
+        }
+
+        .nav-btn.open .nav-chevron {
+            transform: rotate(180deg);
+            opacity: .9;
+        }
+
+        /* ── Dropdown ── */
+        .nav-dropdown {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            min-width: 200px;
+            background: var(--nav-dd-bg);
+            border: 1px solid var(--nav-dd-border);
+            border-radius: var(--radius);
+            box-shadow: var(--nav-dd-shadow);
+            padding: .4rem;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-6px);
+            transition: opacity .18s ease, transform .18s ease, visibility .18s ease;
+            z-index: 1050;
+        }
+
+            .nav-dropdown.show {
+                opacity: 1;
+                visibility: visible;
+                transform: translateY(0);
+            }
+
+        .nav-dd-item {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            padding: .48rem .75rem;
+            border-radius: var(--radius-sm);
+            color: #2d3142;
+            font-size: .8rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background .14s ease, color .14s ease;
+            white-space: nowrap;
+        }
+
+            .nav-dd-item i {
+                font-size: .82rem;
+                color: var(--nav-accent);
+                width: 16px;
+                flex-shrink: 0;
+            }
+
+            .nav-dd-item:hover {
+                background: rgba(76,110,245,.07);
+                color: var(--nav-accent);
+            }
+
+        .nav-dd-divider {
+            height: 1px;
+            background: rgba(0,0,0,.06);
+            margin: .3rem .5rem;
+        }
+
+        /* ── Right side ── */
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            margin-left: auto;
+            flex-shrink: 0;
+        }
+
+        /* ── Notification bell ── */
+        .notif-btn {
+            position: relative;
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-sm);
+            background: rgba(255,255,255,.07);
+            border: 1px solid var(--nav-border);
+            color: var(--nav-text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: .95rem;
+            transition: background .16s, color .16s, border-color .16s;
+        }
+
+            .notif-btn:hover {
+                background: rgba(255,255,255,.13);
+                color: #fff;
+                border-color: rgba(255,255,255,.15);
+            }
+
+            .notif-btn.has-unread {
+                color: #fff;
+                border-color: var(--nav-accent);
+                background: rgba(76,110,245,.15);
+            }
+
+        .notif-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            min-width: 17px;
+            height: 17px;
+            background: #f03e3e;
+            color: #fff;
+            font-size: .6rem;
+            font-weight: 800;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--nav-bg);
+            padding: 0 3px;
+            font-family: var(--font);
+        }
+
+            .notif-badge.hidden {
+                display: none;
+            }
+
+        /* ── Notification dropdown ── */
+        .notif-dropdown {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 360px;
             max-width: 92vw;
-            padding: .5rem;
+            background: #fff;
+            border: 1px solid var(--nav-dd-border);
+            border-radius: var(--radius);
+            box-shadow: var(--nav-dd-shadow);
+            padding: 0;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-6px);
+            transition: opacity .18s ease, transform .18s ease, visibility .18s ease;
+            z-index: 1055;
+        }
+
+            .notif-dropdown.show {
+                opacity: 1;
+                visibility: visible;
+                transform: translateY(0);
+            }
+
+        .notif-dropdown-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: .85rem 1rem .6rem;
+            border-bottom: 1px solid rgba(0,0,0,.06);
+        }
+
+        .notif-dropdown-title {
+            font-size: .85rem;
+            font-weight: 800;
+            color: #1a1f36;
+        }
+
+        .notif-mark-all {
+            font-size: .72rem;
+            font-weight: 700;
+            color: var(--nav-accent);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-family: var(--font);
+            padding: .2rem .5rem;
+            border-radius: 6px;
+            transition: background .14s;
+        }
+
+            .notif-mark-all:hover {
+                background: rgba(76,110,245,.08);
+            }
+
+        .notif-sub {
+            font-size: .72rem;
+            color: #8a93a0;
+            padding: .3rem 1rem .5rem;
         }
 
         .notif-list {
-            max-height: 420px;
-            overflow: auto;
+            max-height: 380px;
+            overflow-y: auto;
+            padding: .4rem .6rem .6rem;
         }
 
+            .notif-list::-webkit-scrollbar {
+                width: 4px;
+            }
+
+            .notif-list::-webkit-scrollbar-track {
+                background: transparent;
+            }
+
+            .notif-list::-webkit-scrollbar-thumb {
+                background: rgba(0,0,0,.12);
+                border-radius: 4px;
+            }
+
         .notif-item {
-            border-radius: 12px;
+            border-radius: 10px;
             border: 1px solid rgba(0,0,0,.06);
-            padding: .6rem;
-            margin-bottom: .5rem;
-            background: #fff;
+            padding: .65rem .75rem;
+            margin-bottom: .4rem;
+            background: #f8f9fc;
+            transition: background .14s;
         }
 
             .notif-item.unread {
-                border-color: rgba(13,110,253,.35);
-                box-shadow: 0 .35rem .9rem rgba(13,110,253,.10);
+                background: #fff;
+                border-color: rgba(76,110,245,.25);
+                box-shadow: 0 2px 8px rgba(76,110,245,.08);
+            }
+
+            .notif-item:hover {
+                background: #fff;
             }
 
         .notif-title {
-            font-weight: 800;
-            font-size: .95rem;
+            font-weight: 700;
+            font-size: .82rem;
+            color: #1a1f36;
             margin-bottom: .15rem;
         }
 
         .notif-body {
-            font-size: .82rem;
-            color: #6c757d;
-            line-height: 1.2;
+            font-size: .76rem;
+            color: #5a6270;
+            line-height: 1.35;
         }
 
         .notif-time {
-            font-size: .72rem;
-            color: #8a93a0;
+            font-size: .68rem;
+            color: #aab0bc;
             margin-top: .25rem;
         }
 
-        .notif-actions .btn {
-            border-radius: 999px;
+        .notif-actions {
+            display: flex;
+            gap: .35rem;
+            margin-top: .5rem;
+            flex-wrap: wrap;
         }
+
+        .notif-act-btn {
+            font-size: .68rem;
+            font-weight: 700;
+            padding: .22rem .6rem;
+            border-radius: 999px;
+            border: 1px solid;
+            background: transparent;
+            cursor: pointer;
+            font-family: var(--font);
+            line-height: 1;
+            transition: all .14s ease;
+        }
+
+            .notif-act-btn.primary {
+                border-color: var(--nav-accent);
+                color: var(--nav-accent);
+            }
+
+                .notif-act-btn.primary:hover {
+                    background: var(--nav-accent);
+                    color: #fff;
+                }
+
+            .notif-act-btn.secondary {
+                border-color: #aab0bc;
+                color: #5a6270;
+            }
+
+                .notif-act-btn.secondary:hover {
+                    background: #eef0f5;
+                }
+
+            .notif-act-btn.success {
+                border-color: #2f9e44;
+                color: #2f9e44;
+            }
+
+                .notif-act-btn.success:hover {
+                    background: #2f9e44;
+                    color: #fff;
+                }
+
+        /* ── Severity badges ── */
+        .sev-badge {
+            display: inline-block;
+            font-size: .62rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-family: var(--font);
+        }
+
+        .sev-info {
+            background: rgba(76,110,245,.1);
+            color: #3b5bdb;
+        }
+
+        .sev-success {
+            background: rgba(47,158,68,.1);
+            color: #2f9e44;
+        }
+
+        .sev-warning {
+            background: rgba(230,119,0,.1);
+            color: #e67700;
+        }
+
+        .sev-danger {
+            background: rgba(224,49,49,.1);
+            color: #e03131;
+        }
+
+        /* ── PWA btn ── */
+        .pwa-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
+            font-size: .72rem;
+            font-weight: 700;
+            padding: .35rem .8rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(255,255,255,.2);
+            background: rgba(255,255,255,.08);
+            color: rgba(255,255,255,.85);
+            cursor: pointer;
+            font-family: var(--font);
+            transition: all .16s ease;
+            white-space: nowrap;
+        }
+
+            .pwa-btn:hover {
+                background: rgba(255,255,255,.15);
+                border-color: rgba(255,255,255,.35);
+                color: #fff;
+            }
+
+            .pwa-btn.hidden {
+                display: none;
+            }
+
+        /* ── Mobile toggle ── */
+        .nav-mobile-toggle {
+            display: none;
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-sm);
+            background: rgba(255,255,255,.07);
+            border: 1px solid var(--nav-border);
+            color: var(--nav-text);
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.1rem;
+            margin-left: .25rem;
+            transition: background .16s;
+        }
+
+            .nav-mobile-toggle:hover {
+                background: rgba(255,255,255,.13);
+                color: #fff;
+            }
+
+        /* ── Mobile drawer ── */
+        .nav-mobile-drawer {
+            display: none;
+            position: fixed;
+            top: var(--nav-height);
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--nav-bg);
+            z-index: 1029;
+            overflow-y: auto;
+            padding: .75rem 1rem 2rem;
+            border-top: 1px solid var(--nav-border);
+        }
+
+            .nav-mobile-drawer.open {
+                display: block;
+            }
+
+        .mob-item {
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            margin-bottom: .2rem;
+        }
+
+        .mob-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: .6rem .85rem;
+            background: transparent;
+            border: none;
+            color: var(--nav-text);
+            font-family: var(--font);
+            font-size: .82rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            border-radius: var(--radius-sm);
+            transition: background .14s;
+            text-align: left;
+        }
+
+            .mob-btn:hover {
+                background: rgba(255,255,255,.07);
+                color: #fff;
+            }
+
+            .mob-btn i {
+                opacity: .7;
+                margin-right: .4rem;
+                font-size: .85rem;
+            }
+
+        .mob-chevron {
+            font-size: .65rem;
+            opacity: .5;
+            transition: transform .2s;
+        }
+
+        .mob-btn.expanded .mob-chevron {
+            transform: rotate(90deg);
+            opacity: .9;
+        }
+
+        .mob-sub {
+            padding: .2rem 0 .2rem .75rem;
+            display: none;
+        }
+
+            .mob-sub.open {
+                display: block;
+            }
+
+        .mob-sub-item {
+            display: flex;
+            align-items: center;
+            gap: .45rem;
+            padding: .45rem .75rem;
+            border-radius: var(--radius-sm);
+            color: rgba(255,255,255,.65);
+            font-size: .78rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: background .14s, color .14s;
+        }
+
+            .mob-sub-item:hover {
+                background: rgba(255,255,255,.08);
+                color: #fff;
+            }
+
+            .mob-sub-item i {
+                color: var(--nav-accent);
+                font-size: .78rem;
+            }
+
+        .mob-divider {
+            height: 1px;
+            background: var(--nav-border);
+            margin: .6rem 0;
+        }
+
+        /* ── Responsive breakpoints ── */
+        @@media (max-width: 1100px) {
+            .nav-items {
+                display: none;
+            }
+
+            .nav-mobile-toggle {
+                display: flex;
+            }
+        }
+
+        @@media (min-width: 1101px) {
+            .nav-mobile-drawer {
+                display: none !important;
+            }
+        }
+
+        /* ── Page ── */
+        .page-body {
+            padding: 1.5rem 0 3rem;
+        }
+
+        footer {
+            background: #f0f2f7;
+            color: #8a93a0;
+            border-top: 1px solid rgba(0,0,0,.06);
+        }
+
+            footer p {
+                font-size: .75rem;
+            }
     </style>
 </head>
 <body>
-    <!-- ✅ Layout seviyesinde AntiForgeryToken (Bildirim aksiyon POST’ları için) -->
-    <div style="display:none">
-        @Html.AntiForgeryToken()
-    </div>
 
-    <nav class="navbar navbar-expand-lg navbar-custom navbar-dark sticky-top py-2">
-        <div class="container-fluid">
-            <a class="navbar-brand d-flex align-items-center" href="~/Dashboard/Index" aria-label="Anasayfa">
-                <img src="~/mazer-1.0.0/dist/assets/images/logo/logo_icon.png" alt="Logo" width="30" class="me-2" />
+    <div style="display:none">@Html.AntiForgeryToken()</div>
+
+    <!-- ═══════════════════════════════ NAVBAR ═══════════════════════════════ -->
+    <header class="navbar-shell">
+        <div class="navbar-inner">
+
+            <!-- Logo -->
+            <a class="nav-logo" href="~/Dashboard/Index">
+                <img src="~/mazer-1.0.0/dist/assets/images/logo/logo_icon.png" alt="Logo" />
+                <span class="nav-logo-name">ÖZEM</span>
             </a>
 
-            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
-                    aria-controls="mainNavbar" aria-expanded="false" aria-label="Menüyü Aç/Kapat">
-                <i class="bi bi-list text-white fs-2"></i>
-            </button>
+            <!-- Desktop nav items -->
+            <ul class="nav-items" id="desktopNav">
 
-            <div class="collapse navbar-collapse" id="mainNavbar">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <li class="nav-item dropdown">
-                        <button class="nav-link dropdown-toggle btn btn-link px-0 text-decoration-none" id="servisDropdown"
-                                data-bs-toggle="dropdown" aria-expanded="false" type="button">
-                            <i class="bi bi-tools"></i> Teknik Servis
-                        </button>
-                        <ul class="dropdown-menu" aria-labelledby="servisDropdown">
-                            <li><a class="dropdown-item" href="~/Servis/Index">Servisler</a></li>
-                            <li><a class="dropdown-item" href="~/Servis/Create">Servis Oluştur</a></li>
-                        </ul>
-                    </li>
+                <!-- Teknik Servis -->
+                <li class="nav-item-wrap">
+                    <button class="nav-btn" data-dd="dd-servis">
+                        <i class="bi bi-tools"></i> Teknik Servis
+                        <i class="bi bi-chevron-down nav-chevron"></i>
+                    </button>
+                    <div class="nav-dropdown" id="dd-servis">
+                        <a class="nav-dd-item" href="~/Servis/Index"><i class="bi bi-list-ul"></i> Servisler</a>
+                        <a class="nav-dd-item" href="~/Servis/Create"><i class="bi bi-plus-circle"></i> Servis Oluştur</a>
+                    </div>
+                </li>
 
-                    <li class="nav-item dropdown">
-                        <button class="nav-link dropdown-toggle btn btn-link px-0 text-decoration-none" id="menuParcaDropdown"
-                                data-bs-toggle="dropdown" aria-expanded="false" type="button">
-                            <i class="bi bi-puzzle"></i> Parça İşlemleri
-                        </button>
-                        <ul class="dropdown-menu" aria-labelledby="menuParcaDropdown">
-                            <li><a class="dropdown-item" href="~/Istek/Create">Parça İstek</a></li>
-                            <li><a class="dropdown-item" href="~/Home/Index">Kargosu Gelmeyen Parçalar</a></li>
-                            <li><a class="dropdown-item" href="~/GecmisIstek/Index">Geçmiş İstekler</a></li>
-                            <li><a class="dropdown-item" href="~/Parca/Index">Parça Listesi</a></li>
-                        </ul>
-                    </li>
+                <!-- Parça İşlemleri -->
+                <li class="nav-item-wrap">
+                    <button class="nav-btn" data-dd="dd-parca">
+                        <i class="bi bi-puzzle"></i> Parça İşlemleri
+                        <i class="bi bi-chevron-down nav-chevron"></i>
+                    </button>
+                    <div class="nav-dropdown" id="dd-parca">
+                        <a class="nav-dd-item" href="~/Istek/Create"><i class="bi bi-plus-circle"></i> Parça İstek</a>
+                        <a class="nav-dd-item" href="~/Home/Index"><i class="bi bi-box-arrow-in-down"></i> Kargosu Gelmeyen Parçalar</a>
+                        <a class="nav-dd-item" href="~/GecmisIstek/Index"><i class="bi bi-clock-history"></i> Geçmiş İstekler</a>
+                        <a class="nav-dd-item" href="~/Parca/Index"><i class="bi bi-grid"></i> Parça Listesi</a>
+                    </div>
+                </li>
 
-                    <li class="nav-item dropdown">
-                        <button class="nav-link dropdown-toggle btn btn-link px-0 text-decoration-none" id="cihazDropdown"
-                                data-bs-toggle="dropdown" aria-expanded="false" type="button">
-                            <i class="bi bi-cpu"></i> Cihaz İşlemleri
-                        </button>
-                        <ul class="dropdown-menu" aria-labelledby="cihazDropdown">
-                            <li><a class="dropdown-item" href="~/Cihaz/Index">Cihaz Listesi</a></li>
-                        </ul>
-                    </li>
+                <!-- Cihaz İşlemleri -->
+                <li class="nav-item-wrap">
+                    <button class="nav-btn" data-dd="dd-cihaz">
+                        <i class="bi bi-cpu"></i> Cihaz İşlemleri
+                        <i class="bi bi-chevron-down nav-chevron"></i>
+                    </button>
+                    <div class="nav-dropdown" id="dd-cihaz">
+                        <a class="nav-dd-item" href="~/Cihaz/Index"><i class="bi bi-grid-1x2"></i> Cihaz Listesi</a>
+                    </div>
+                </li>
 
-                    <li class="nav-item dropdown">
-                        <button class="nav-link dropdown-toggle btn btn-link px-0 text-decoration-none" id="yardimciBirimDropdown"
-                                data-bs-toggle="dropdown" aria-expanded="false" type="button">
-                            <i class="bi bi-cpu"></i> Yardımcı Birimler
-                        </button>
-                        <ul class="dropdown-menu" aria-labelledby="yardimciBirimDropdown">
-                            <li><a class="dropdown-item" href="~/YardimciBirim/Index">Yardımcı Birim Listesi</a></li>
-                            <li><a class="dropdown-item" href="~/YardimciBirimServis/Index">Yardımcı Birim Servis Formu</a></li>
-                        </ul>
-                    </li>
+                <!-- Yardımcı Birimler -->
+                <li class="nav-item-wrap">
+                    <button class="nav-btn" data-dd="dd-yardimci">
+                        <i class="bi bi-building"></i> Yardımcı Birimler
+                        <i class="bi bi-chevron-down nav-chevron"></i>
+                    </button>
+                    <div class="nav-dropdown" id="dd-yardimci">
+                        <a class="nav-dd-item" href="~/YardimciBirim/Index"><i class="bi bi-list-ul"></i> Yardımcı Birim Listesi</a>
+                        <a class="nav-dd-item" href="~/YardimciBirimServis/Index"><i class="bi bi-clipboard2-check"></i> Yardımcı Birim Servis Formu</a>
+                    </div>
+                </li>
 
-                    <li class="nav-item dropdown">
-                        <button class="nav-link dropdown-toggle btn btn-link px-0 text-decoration-none" id="hastaneDropdown"
-                                data-bs-toggle="dropdown" aria-expanded="false" type="button">
-                            <i class="bi bi-building"></i> Hastane İşlemleri
-                        </button>
-                        <ul class="dropdown-menu" aria-labelledby="hastaneDropdown">
-                            <li><a class="dropdown-item" href="~/Hastane/Index">Hastane Listesi</a></li>
-                            <li><a class="dropdown-item" href="~/Hastane/Create">Hastane Ekle</a></li>
-                        </ul>
-                    </li>
+                <!-- Hastane İşlemleri -->
+                <li class="nav-item-wrap">
+                    <button class="nav-btn" data-dd="dd-hastane">
+                        <i class="bi bi-building"></i> Hastane
+                        <i class="bi bi-chevron-down nav-chevron"></i>
+                    </button>
+                    <div class="nav-dropdown" id="dd-hastane">
+                        <a class="nav-dd-item" href="~/Hastane/Index"><i class="bi bi-list-ul"></i> Hastane Listesi</a>
+                        <a class="nav-dd-item" href="~/Hastane/Create"><i class="bi bi-plus-circle"></i> Hastane Ekle</a>
+                    </div>
+                </li>
 
-                    <li class="nav-item dropdown">
-                        <button class="nav-link dropdown-toggle btn btn-link px-0 text-decoration-none" id="depoDropdown"
-                                data-bs-toggle="dropdown" aria-expanded="false" type="button">
-                            <i class="bi bi-box-seam"></i> Depo
-                        </button>
-                        <ul class="dropdown-menu" aria-labelledby="depoDropdown">
-                            <li><a class="dropdown-item" href="~/Stok/Index">Stok Listesi</a></li>
-                            <li><a class="dropdown-item" href="~/Stok/YeniParca">Stok Ekle-Çıkar</a></li>
-                            <li><a class="dropdown-item" href="~/KullaniciStok/Index">Kullanıcılardaki Stok</a></li>
-                        </ul>
-                    </li>
+                <!-- Depo -->
+                <li class="nav-item-wrap">
+                    <button class="nav-btn" data-dd="dd-depo">
+                        <i class="bi bi-box-seam"></i> Depo
+                        <i class="bi bi-chevron-down nav-chevron"></i>
+                    </button>
+                    <div class="nav-dropdown" id="dd-depo">
+                        <a class="nav-dd-item" href="~/Stok/Index"><i class="bi bi-archive"></i> Stok Listesi</a>
+                        <a class="nav-dd-item" href="~/Stok/YeniParca"><i class="bi bi-arrow-left-right"></i> Stok Ekle-Çıkar</a>
+                        <a class="nav-dd-item" href="~/KullaniciStok/Index"><i class="bi bi-person-badge"></i> Kullanıcılardaki Stok</a>
+                    </div>
+                </li>
 
-                    <li class="nav-item">
-                        <a class="nav-link" href="~/Certificate/CreateCertificate">
-                            <i class="bi bi-award-fill"></i> Sertifika Oluştur
+                <!-- Sertifika -->
+                <li class="nav-item-wrap">
+                    <a class="nav-btn" href="~/Certificate/CreateCertificate">
+                        <i class="bi bi-award-fill"></i> Sertifika
+                    </a>
+                </li>
+
+                <!-- Raporlar -->
+                <li class="nav-item-wrap">
+                    <a class="nav-btn" href="~/Rapor/Index">
+                        <i class="bi bi-bar-chart-line"></i> Raporlar
+                    </a>
+                </li>
+
+                @if (rol == "admin")
+                {
+                    <li class="nav-item-wrap">
+                        <a class="nav-btn" href="~/Admin/Index">
+                            <i class="bi bi-lock-fill"></i> Admin
                         </a>
                     </li>
+                }
 
-                    <li class="nav-item">
-                        <a class="nav-link" href="~/Rapor/Index">
-                            <i class="bi bi-body-text"></i> Raporlar
-                        </a>
-                    </li>
+            </ul>
 
-                    @if (rol == "admin")
-                    {
-                        <li class="nav-item">
-                            <a class="nav-link" href="~/Admin/Index">
-                                <i class="bi bi-lock-fill"></i> Admin Paneli
-                            </a>
-                        </li>
-                    }
+            <!-- Right: notif + pwa + logout + mobile toggle -->
+            <div class="nav-right">
 
-                    <li class="nav-item">
-                        <a class="nav-link" href="~/Auth/Logout">
-                            <i class="bi bi-box-arrow-right"></i> Çıkış
-                        </a>
-                    </li>
-                </ul>
-
-                <!-- ✅ Sağ taraf: Bildirim Merkezi + PWA -->
-                <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
-                    <li class="nav-item dropdown">
-                        <button class="nav-link btn btn-link px-0 position-relative text-decoration-none"
-                                id="notifDropdownBtn" data-bs-toggle="dropdown" aria-expanded="false" type="button"
-                                title="Bildirimler">
-                            <i class="bi bi-bell fs-5"></i>
-                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none"
-                                  id="notifBadge">0</span>
-                        </button>
-
-                        <div class="dropdown-menu dropdown-menu-end notif-menu" aria-labelledby="notifDropdownBtn">
-                            <div class="d-flex align-items-center justify-content-between px-2">
-                                <div class="fw-bold">Bildirim Merkezi</div>
-                                <button class="btn btn-sm btn-outline-secondary" type="button" id="btnNotifMarkAll">
-                                    Tümünü okundu
-                                </button>
-                            </div>
-                            <div class="px-2 mt-1 text-muted small" id="notifInfo">-</div>
-                            <hr class="my-2" />
-                            <div id="notifList" class="notif-list">
-                                <div class="text-muted small px-2">Yükleniyor...</div>
-                            </div>
+                <!-- Notification bell -->
+                <div class="nav-item-wrap" id="notifWrap">
+                    <button class="notif-btn" id="notifDropdownBtn" title="Bildirimler">
+                        <i class="bi bi-bell"></i>
+                        <span class="notif-badge hidden" id="notifBadge">0</span>
+                    </button>
+                    <div class="notif-dropdown" id="notifDropdown">
+                        <div class="notif-dropdown-head">
+                            <span class="notif-dropdown-title">🔔 Bildirimler</span>
+                            <button class="notif-mark-all" type="button" id="btnNotifMarkAll">Tümünü okundu işaretle</button>
                         </div>
-                    </li>
+                        <div class="notif-sub" id="notifInfo">Yükleniyor…</div>
+                        <div id="notifList" class="notif-list">
+                            <div style="font-size:.78rem; color:#aab0bc; padding: .5rem">Yükleniyor…</div>
+                        </div>
+                    </div>
+                </div>
 
-                    <li class="nav-item">
-                        <button id="installPwaBtn" class="btn btn-sm btn-outline-light d-none">📲 Uygulamayı İndir</button>
-                    </li>
-                </ul>
+                <!-- PWA -->
+                <button id="installPwaBtn" class="pwa-btn hidden">
+                    <i class="bi bi-phone"></i> Uygulamayı İndir
+                </button>
+
+                <!-- Logout -->
+                <a class="nav-btn" href="~/Auth/Logout" title="Çıkış">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span class="d-none d-xl-inline">Çıkış</span>
+                </a>
+
+                <!-- Mobile toggle -->
+                <button class="nav-mobile-toggle" id="mobileToggle">
+                    <i class="bi bi-list"></i>
+                </button>
             </div>
         </div>
-    </nav>
+    </header>
 
-    <main class="container mt-4">
-        <h3 class="mb-3 fw-bold">@ViewData["PageTitle"]</h3>
-        <p class="text-muted">@ViewData["Subtitle"]</p>
-        <section>@RenderBody()</section>
+    <!-- ══════════════════════════ MOBILE DRAWER ══════════════════════════ -->
+    <div class="nav-mobile-drawer" id="mobileDrawer">
+
+        <div class="mob-item">
+            <button class="mob-btn" data-mob="mob-servis">
+                <span><i class="bi bi-tools"></i> Teknik Servis</span>
+                <i class="bi bi-chevron-right mob-chevron"></i>
+            </button>
+            <div class="mob-sub" id="mob-servis">
+                <a class="mob-sub-item" href="~/Servis/Index"><i class="bi bi-list-ul"></i> Servisler</a>
+                <a class="mob-sub-item" href="~/Servis/Create"><i class="bi bi-plus-circle"></i> Servis Oluştur</a>
+            </div>
+        </div>
+
+        <div class="mob-item">
+            <button class="mob-btn" data-mob="mob-parca">
+                <span><i class="bi bi-puzzle"></i> Parça İşlemleri</span>
+                <i class="bi bi-chevron-right mob-chevron"></i>
+            </button>
+            <div class="mob-sub" id="mob-parca">
+                <a class="mob-sub-item" href="~/Istek/Create"><i class="bi bi-plus-circle"></i> Parça İstek</a>
+                <a class="mob-sub-item" href="~/Home/Index"><i class="bi bi-box-arrow-in-down"></i> Kargosu Gelmeyen Parçalar</a>
+                <a class="mob-sub-item" href="~/GecmisIstek/Index"><i class="bi bi-clock-history"></i> Geçmiş İstekler</a>
+                <a class="mob-sub-item" href="~/Parca/Index"><i class="bi bi-grid"></i> Parça Listesi</a>
+            </div>
+        </div>
+
+        <div class="mob-item">
+            <button class="mob-btn" data-mob="mob-cihaz">
+                <span><i class="bi bi-cpu"></i> Cihaz İşlemleri</span>
+                <i class="bi bi-chevron-right mob-chevron"></i>
+            </button>
+            <div class="mob-sub" id="mob-cihaz">
+                <a class="mob-sub-item" href="~/Cihaz/Index"><i class="bi bi-grid-1x2"></i> Cihaz Listesi</a>
+            </div>
+        </div>
+
+        <div class="mob-item">
+            <button class="mob-btn" data-mob="mob-yardimci">
+                <span><i class="bi bi-building"></i> Yardımcı Birimler</span>
+                <i class="bi bi-chevron-right mob-chevron"></i>
+            </button>
+            <div class="mob-sub" id="mob-yardimci">
+                <a class="mob-sub-item" href="~/YardimciBirim/Index"><i class="bi bi-list-ul"></i> Yardımcı Birim Listesi</a>
+                <a class="mob-sub-item" href="~/YardimciBirimServis/Index"><i class="bi bi-clipboard2-check"></i> Yardımcı Birim Servis Formu</a>
+            </div>
+        </div>
+
+        <div class="mob-item">
+            <button class="mob-btn" data-mob="mob-hastane">
+                <span><i class="bi bi-building"></i> Hastane İşlemleri</span>
+                <i class="bi bi-chevron-right mob-chevron"></i>
+            </button>
+            <div class="mob-sub" id="mob-hastane">
+                <a class="mob-sub-item" href="~/Hastane/Index"><i class="bi bi-list-ul"></i> Hastane Listesi</a>
+                <a class="mob-sub-item" href="~/Hastane/Create"><i class="bi bi-plus-circle"></i> Hastane Ekle</a>
+            </div>
+        </div>
+
+        <div class="mob-item">
+            <button class="mob-btn" data-mob="mob-depo">
+                <span><i class="bi bi-box-seam"></i> Depo</span>
+                <i class="bi bi-chevron-right mob-chevron"></i>
+            </button>
+            <div class="mob-sub" id="mob-depo">
+                <a class="mob-sub-item" href="~/Stok/Index"><i class="bi bi-archive"></i> Stok Listesi</a>
+                <a class="mob-sub-item" href="~/Stok/YeniParca"><i class="bi bi-arrow-left-right"></i> Stok Ekle-Çıkar</a>
+                <a class="mob-sub-item" href="~/KullaniciStok/Index"><i class="bi bi-person-badge"></i> Kullanıcılardaki Stok</a>
+            </div>
+        </div>
+
+        <div class="mob-divider"></div>
+
+        <a class="mob-btn" href="~/Certificate/CreateCertificate" style="display:flex; text-decoration:none">
+            <span><i class="bi bi-award-fill"></i> Sertifika Oluştur</span>
+        </a>
+        <a class="mob-btn" href="~/Rapor/Index" style="display:flex; text-decoration:none">
+            <span><i class="bi bi-bar-chart-line"></i> Raporlar</span>
+        </a>
+
+        @if (rol == "admin")
+        {
+            <a class="mob-btn" href="~/Admin/Index" style="display:flex; text-decoration:none">
+                <span><i class="bi bi-lock-fill"></i> Admin Paneli</span>
+            </a>
+        }
+
+        <div class="mob-divider"></div>
+        <a class="mob-btn" href="~/Auth/Logout" style="display:flex; text-decoration:none; color: #f87171">
+            <span><i class="bi bi-box-arrow-right"></i> Çıkış Yap</span>
+        </a>
+    </div>
+
+    <!-- ═══════════════════════════════ MAIN ═══════════════════════════════ -->
+    <main class="page-body">
+        <div class="container">
+            @if (!string.IsNullOrEmpty(ViewData["PageTitle"] as string))
+            {
+                <h3 class="mb-1 fw-bold" style="color:#1a1f36">@ViewData["PageTitle"]</h3>
+                <p class="text-muted small mb-3">@ViewData["Subtitle"]</p>
+            }
+            <section>@RenderBody()</section>
+        </div>
     </main>
 
-    <footer class="text-center py-3 mt-5 border-top">
-        <p class="mb-0 small">&copy; 2025 ÖZEM </p>
+    <footer class="text-center py-3 mt-4">
+        <p class="mb-0">&copy; 2025 ÖZEM</p>
     </footer>
 
     <script src="~/mazer-1.0.0/dist/assets/js/bootstrap.bundle.min.js"></script>
@@ -296,53 +924,114 @@
 
     <script>
         (function () {
-            if (!window.bootstrap) return;
 
-            // dropdown init
-            document.querySelectorAll('.dropdown-toggle').forEach(function (el) {
-                try {
-                    const inst = bootstrap.Dropdown.getInstance(el);
-                    if (inst) inst.dispose();
-                    bootstrap.Dropown?.getOrCreateInstance?.(el); 
-                    bootstrap.Dropdown.getOrCreateInstance(el);
-                } catch (e) { console.error('[NAV] dropdown init', e); }
-            });
+            // ── Desktop dropdowns ──────────────────────────────
+            const triggers = document.querySelectorAll('[data-dd]');
+            let openDd = null;
 
-            function unblock() {
-                const pts = [[20, 10], [200, 10], [400, 10], [600, 10]];
-                pts.forEach(([x, y]) => {
-                    const el = document.elementFromPoint(x, y);
-                    if (el && !el.closest('.navbar')) {
-                        try { el.style.pointerEvents = 'none'; } catch (_) { }
+            triggers.forEach(btn => {
+                btn.addEventListener('click', e => {
+                    e.stopPropagation();
+                    const id = btn.getAttribute('data-dd');
+                    const dd = document.getElementById(id);
+                    if (!dd) return;
+
+                    const isOpen = dd.classList.contains('show');
+
+                    // close all
+                    document.querySelectorAll('.nav-dropdown.show').forEach(d => d.classList.remove('show'));
+                    document.querySelectorAll('.nav-btn.open').forEach(b => b.classList.remove('open'));
+
+                    if (!isOpen) {
+                        dd.classList.add('show');
+                        btn.classList.add('open');
+                        openDd = dd;
+                    } else {
+                        openDd = null;
                     }
                 });
-            }
-            window.NAV_UNBLOCK = unblock;
-        })();
+            });
 
-        // PWA
-        let deferredPrompt;
-        const installBtn = document.getElementById('installPwaBtn');
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault(); deferredPrompt = e; installBtn.classList.remove('d-none');
-        });
-        installBtn?.addEventListener('click', () => {
-            if (!deferredPrompt) return;
-            deferredPrompt.prompt();
-            deferredPrompt.userChoice.finally(() => { deferredPrompt = null; installBtn.classList.add('d-none'); });
-        });
+            document.addEventListener('click', () => {
+                document.querySelectorAll('.nav-dropdown.show').forEach(d => d.classList.remove('show'));
+                document.querySelectorAll('.nav-btn.open').forEach(b => b.classList.remove('open'));
+                openDd = null;
+            });
 
-       
-        (function () {
+            document.querySelectorAll('.nav-dropdown').forEach(dd => {
+                dd.addEventListener('click', e => e.stopPropagation());
+            });
+
+            // ── Notification dropdown ──────────────────────────
+            const notifBtn = document.getElementById('notifDropdownBtn');
+            const notifDd = document.getElementById('notifDropdown');
+
+            notifBtn?.addEventListener('click', e => {
+                e.stopPropagation();
+                const isOpen = notifDd.classList.contains('show');
+
+                // close desktop dropdowns
+                document.querySelectorAll('.nav-dropdown.show').forEach(d => d.classList.remove('show'));
+                document.querySelectorAll('.nav-btn.open').forEach(b => b.classList.remove('open'));
+
+                if (!isOpen) {
+                    notifDd.classList.add('show');
+                    loadNotifications();
+                } else {
+                    notifDd.classList.remove('show');
+                }
+            });
+
+            notifDd?.addEventListener('click', e => e.stopPropagation());
+
+            document.addEventListener('click', () => {
+                notifDd?.classList.remove('show');
+            });
+
+            // ── Mobile drawer ──────────────────────────────────
+            const mobileToggle = document.getElementById('mobileToggle');
+            const mobileDrawer = document.getElementById('mobileDrawer');
+
+            mobileToggle?.addEventListener('click', () => {
+                mobileDrawer.classList.toggle('open');
+                const icon = mobileToggle.querySelector('i');
+                icon.className = mobileDrawer.classList.contains('open') ? 'bi bi-x-lg' : 'bi bi-list';
+            });
+
+            document.querySelectorAll('[data-mob]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.getAttribute('data-mob');
+                    const sub = document.getElementById(id);
+                    if (!sub) return;
+                    const isOpen = sub.classList.contains('open');
+                    sub.classList.toggle('open', !isOpen);
+                    btn.classList.toggle('expanded', !isOpen);
+                });
+            });
+
+            // ── PWA ────────────────────────────────────────────
+            let deferredPrompt;
+            const installBtn = document.getElementById('installPwaBtn');
+            window.addEventListener('beforeinstallprompt', e => {
+                e.preventDefault();
+                deferredPrompt = e;
+                installBtn?.classList.remove('hidden');
+            });
+            installBtn?.addEventListener('click', () => {
+                if (!deferredPrompt) return;
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.finally(() => {
+                    deferredPrompt = null;
+                    installBtn.classList.add('hidden');
+                });
+            });
+
+            // ── Notifications ──────────────────────────────────
             const badgeEl = document.getElementById('notifBadge');
             const listEl = document.getElementById('notifList');
             const infoEl = document.getElementById('notifInfo');
-            const btnOpen = document.getElementById('notifDropdownBtn');
             const btnAll = document.getElementById('btnNotifMarkAll');
 
-            if (!btnOpen || !listEl) return;
-
-            const dropdownRoot = btnOpen.closest('.dropdown'); 
             const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
 
             const urls = {
@@ -353,44 +1042,38 @@
                 complete: '@Url.Action("CompleteTaskFromNotification", "Dashboard")'
             };
 
-            try {
-                if (window.bootstrap?.Dropdown) bootstrap.Dropdown.getOrCreateInstance(btnOpen);
-            } catch (e) { console.error('Notif dropdown init error:', e); }
+            function setUnreadBadge(n) {
+                const count = parseInt(n || 0, 10);
+                if (!badgeEl) return;
+                if (count > 0) {
+                    badgeEl.textContent = count > 99 ? '99+' : count;
+                    badgeEl.classList.remove('hidden');
+                    notifBtn?.classList.add('has-unread');
+                } else {
+                    badgeEl.classList.add('hidden');
+                    notifBtn?.classList.remove('has-unread');
+                }
+            }
+
+            async function postJson(url, body) {
+                const res = await fetch(url, {
+                    method: 'POST', credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token },
+                    body: JSON.stringify(body)
+                });
+                if (!res.ok) throw new Error(await res.text());
+                return res.json();
+            }
 
             function fmtDt(dt) {
                 try { return new Date(dt).toLocaleString('tr-TR'); } catch { return ''; }
             }
 
-            function sevBadge(sev) {
-                if (sev === 'Success') return 'bg-success';
-                if (sev === 'Warning') return 'bg-warning text-dark';
-                if (sev === 'Danger') return 'bg-danger';
-                return 'bg-primary';
-            }
-
-            async function postJson(url, body) {
-                const res = await fetch(url, {
-                    method: 'POST',
-                    credentials: 'same-origin',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'RequestVerificationToken': token
-                    },
-                    body: JSON.stringify(body)
-                });
-                if (!res.ok) throw new Error(await res.text());
-                return await res.json();
-            }
-
-            function setUnreadBadge(n) {
-                if (!badgeEl) return;
-                const unread = parseInt(n || 0, 10);
-                if (unread > 0) {
-                    badgeEl.textContent = unread;
-                    badgeEl.classList.remove('d-none');
-                } else {
-                    badgeEl.classList.add('d-none');
-                }
+            function sevClass(sev) {
+                if (sev === 'Success') return 'sev-success';
+                if (sev === 'Warning') return 'sev-warning';
+                if (sev === 'Danger') return 'sev-danger';
+                return 'sev-info';
             }
 
             async function loadUnreadCount() {
@@ -399,19 +1082,16 @@
                     if (!res.ok) return;
                     const data = await res.json();
                     setUnreadBadge(data.unread);
-                } catch { /* sessiz */ }
+                } catch { }
             }
 
-            // ✅ Race condition engeli
             let notifLoading = false;
 
             async function loadNotifications() {
                 if (notifLoading) return;
                 notifLoading = true;
-
+                if (listEl) listEl.innerHTML = `<div style="font-size:.78rem;color:#aab0bc;padding:.5rem">Yükleniyor…</div>`;
                 try {
-                    listEl.innerHTML = `<div class="text-muted small px-2">Yükleniyor...</div>`;
-
                     const res = await fetch(urls.get, { credentials: 'same-origin' });
                     if (!res.ok) throw new Error('Bildirimler alınamadı.');
                     const data = await res.json();
@@ -420,108 +1100,70 @@
                     if (infoEl) infoEl.textContent = `Okunmamış: ${data.unreadCount ?? 0}`;
 
                     const items = data.items || [];
-                    if (items.length === 0) {
-                        listEl.innerHTML = `<div class="text-muted small px-2">Bildirim yok.</div>`;
+                    if (!items.length) {
+                        listEl.innerHTML = `<div style="font-size:.78rem;color:#aab0bc;padding:.5rem">Bildirim yok.</div>`;
                         return;
                     }
 
-                    listEl.innerHTML = items.map(n => {
-                        const unreadCls = n.isRead ? '' : 'unread';
-                        const bcls = sevBadge(n.severity);
-
-                        return `
-                            <div class="notif-item ${unreadCls}" data-id="${n.id}" data-etype="${n.entityType}" data-eid="${n.entityId}">
-                                <div class="d-flex justify-content-between align-items-start gap-2">
-                                    <div>
-                                        <div class="notif-title">${n.title ?? ''}</div>
-                                        <div class="notif-body">${n.body ?? ''}</div>
-                                        <div class="notif-time">${fmtDt(n.createdAt)}</div>
-                                    </div>
-                                    <span class="badge ${bcls}">${n.severity ?? 'Info'}</span>
+                    listEl.innerHTML = items.map(n => `
+                        <div class="notif-item ${n.isRead ? '' : 'unread'}" data-id="${n.id}" data-etype="${n.entityType}" data-eid="${n.entityId}">
+                            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem">
+                                <div style="flex:1;min-width:0">
+                                    <div class="notif-title">${n.title ?? ''}</div>
+                                    <div class="notif-body">${n.body ?? ''}</div>
+                                    <div class="notif-time">${fmtDt(n.createdAt)}</div>
                                 </div>
-
-                                <div class="d-flex gap-2 mt-2 notif-actions">
-                                    <button type="button" class="btn btn-sm btn-outline-primary btn-notif-open">Görevi Aç</button>
-                                    <button type="button" class="btn btn-sm btn-outline-secondary btn-notif-read">Okundu</button>
-                                    <button type="button" class="btn btn-sm btn-outline-success btn-notif-complete">Tamamla</button>
-                                </div>
+                                <span class="sev-badge ${sevClass(n.severity)}">${n.severity ?? 'Info'}</span>
                             </div>
-                        `;
-                    }).join('');
+                            <div class="notif-actions">
+                                <button type="button" class="notif-act-btn primary btn-notif-open">Görevi Aç</button>
+                                <button type="button" class="notif-act-btn secondary btn-notif-read">Okundu</button>
+                                <button type="button" class="notif-act-btn success btn-notif-complete">Tamamla</button>
+                            </div>
+                        </div>
+                    `).join('');
                 } catch (e) {
-                    listEl.innerHTML = `<div class="text-danger small px-2">${e.message || 'Hata oluştu.'}</div>`;
+                    if (listEl) listEl.innerHTML = `<div style="font-size:.78rem;color:#e03131;padding:.5rem">${e.message || 'Hata.'}</div>`;
                 } finally {
                     notifLoading = false;
                 }
             }
 
-            // ✅ Dropdown gerçekten açılınca yükle (eventi ROOT üzerinden dinliyoruz)
-            dropdownRoot?.addEventListener('shown.bs.dropdown', () => {
-                loadNotifications();
-            });
-
-            // ✅ Ek yedek: bazı edge durumlarda show da yeterli
-            dropdownRoot?.addEventListener('show.bs.dropdown', () => {
-                loadNotifications();
-            });
-
-            // Tümünü okundu
             btnAll?.addEventListener('click', async () => {
-                try {
-                    await postJson(urls.markAll, {});
-                    await loadNotifications();
-                    await loadUnreadCount();
-                } catch (e) {
-                    alert(e.message || 'İşlem başarısız.');
-                }
+                try { await postJson(urls.markAll, {}); await loadNotifications(); await loadUnreadCount(); }
+                catch (e) { alert(e.message || 'İşlem başarısız.'); }
             });
 
-            // Liste aksiyonları
-            listEl?.addEventListener('click', async (ev) => {
+            listEl?.addEventListener('click', async ev => {
                 const wrap = ev.target.closest('.notif-item');
                 if (!wrap) return;
-
                 const notifId = parseInt(wrap.getAttribute('data-id') || '0', 10);
                 const etype = wrap.getAttribute('data-etype');
                 const eid = wrap.getAttribute('data-eid');
 
-                // Okundu
                 if (ev.target.closest('.btn-notif-read')) {
-                    try {
-                        await postJson(urls.markRead, notifId);
-                        await loadNotifications();
-                        await loadUnreadCount();
-                    } catch (e) {
-                        alert(e.message || 'İşlem başarısız.');
-                    }
+                    try { await postJson(urls.markRead, notifId); await loadNotifications(); await loadUnreadCount(); }
+                    catch (e) { alert(e.message); }
                     return;
                 }
-
-                // Tamamla
                 if (ev.target.closest('.btn-notif-complete')) {
                     try {
                         await postJson(urls.complete, notifId);
-                        await loadNotifications();
-                        await loadUnreadCount();
+                        await loadNotifications(); await loadUnreadCount();
                         window.dispatchEvent(new CustomEvent('task-updated'));
-                    } catch (e) {
-                        alert(e.message || 'İşlem başarısız.');
-                    }
+                    } catch (e) { alert(e.message); }
                     return;
                 }
-
-                // Görevi Aç
                 if (ev.target.closest('.btn-notif-open')) {
-                    if (etype === 'Task' && eid) {
+                    if (etype === 'Task' && eid)
                         window.location.href = `@Url.Action("Index", "Dashboard")?openTaskId=${encodeURIComponent(eid)}`;
-                    }
                     return;
                 }
             });
 
-            // 60 sn’de bir badge güncelle
             setInterval(loadUnreadCount, 60000);
             loadUnreadCount();
+
         })();
     </script>
 </body>

@@ -4,533 +4,847 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
 <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
 <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap5.min.css" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" />
 
 <style>
-    /* Modal container */
+    :root {
+        --accent: #3b5bdb;
+        --accent-2: #4c6ef5;
+        --accent-light: rgba(59,91,219,.08);
+        --accent-glow: rgba(59,91,219,.18);
+        --ok: #2f9e44;
+        --ok-bg: rgba(47,158,68,.08);
+        --warn: #e67700;
+        --warn-bg: rgba(230,119,0,.08);
+        --danger: #e03131;
+        --danger-bg: rgba(224,49,49,.07);
+        --info: #0c7bb3;
+        --info-bg: rgba(12,123,179,.08);
+        --ink: #0f1117;
+        --ink-2: #3d4354;
+        --muted: #7c85a0;
+        --border: rgba(0,0,0,.07);
+        --surface: #fff;
+        --bg: #f0f2f7;
+        --radius-sm: 10px;
+        --radius: 16px;
+        --radius-lg: 22px;
+        --shadow-sm: 0 2px 8px rgba(0,0,0,.06);
+        --shadow: 0 4px 20px rgba(0,0,0,.08);
+        --font: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+        font-family: var(--font);
+        background: var(--bg);
+    }
+
+    /* Header */
+    .page-header h4 {
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: var(--ink);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+        .page-header h4 i {
+            color: var(--accent);
+        }
+
+    .page-header .sub {
+        font-size: .82rem;
+        color: var(--muted);
+        margin-top: 4px;
+    }
+
+    .btn-add {
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        font-family: var(--font);
+        font-size: .78rem;
+        font-weight: 700;
+        padding: .42rem 1rem;
+        border-radius: var(--radius-sm);
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        color: #fff;
+        border: none;
+        cursor: pointer;
+        text-decoration: none;
+        box-shadow: 0 2px 10px var(--accent-glow);
+        transition: all .15s ease;
+    }
+
+        .btn-add:hover {
+            filter: brightness(1.07);
+            transform: translateY(-1px);
+            color: #fff;
+        }
+
+    /* Section label */
+    .section-label {
+        font-size: .72rem;
+        font-weight: 800;
+        letter-spacing: .6px;
+        text-transform: uppercase;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: .35rem;
+        margin-bottom: .75rem;
+        margin-top: 1.75rem;
+    }
+
+        .section-label i {
+            font-size: .75rem;
+        }
+
+        .section-label.active-lbl i {
+            color: var(--warn);
+        }
+
+        .section-label.closed-lbl i {
+            color: var(--ok);
+        }
+
+    /* Table card */
+    .table-card {
+        background: var(--surface);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+    }
+
+    .table-card-header {
+        padding: .8rem 1.25rem .7rem;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: .5rem;
+    }
+
+    .tc-title {
+        font-size: .8rem;
+        font-weight: 800;
+        color: var(--ink);
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+    }
+
+        .tc-title i {
+            color: var(--accent);
+        }
+
+    .count-badge {
+        background: var(--accent-light);
+        color: var(--accent);
+        font-size: .67rem;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 999px;
+    }
+
+    /* DataTables */
+    div.dataTables_wrapper {
+        padding: .75rem 1.1rem .9rem;
+    }
+
+        div.dataTables_wrapper div.dataTables_filter label,
+        div.dataTables_wrapper div.dataTables_length label,
+        div.dataTables_wrapper div.dataTables_info {
+            font-family: var(--font);
+            font-size: .77rem;
+            color: var(--muted);
+        }
+
+        div.dataTables_wrapper div.dataTables_filter input {
+            font-family: var(--font);
+            font-size: .79rem;
+            border: 1.5px solid rgba(0,0,0,.10);
+            border-radius: var(--radius-sm);
+            padding: .34rem .68rem;
+            background: var(--bg);
+            color: var(--ink);
+            outline: none;
+            transition: border-color .15s, box-shadow .15s;
+            margin-left: .4rem;
+        }
+
+            div.dataTables_wrapper div.dataTables_filter input:focus {
+                border-color: var(--accent);
+                box-shadow: 0 0 0 3px var(--accent-glow);
+                background: #fff;
+            }
+
+        div.dataTables_wrapper div.dataTables_paginate .paginate_button {
+            font-family: var(--font) !important;
+            font-size: .75rem !important;
+            border-radius: var(--radius-sm) !important;
+        }
+
+            div.dataTables_wrapper div.dataTables_paginate .paginate_button.current,
+            div.dataTables_wrapper div.dataTables_paginate .paginate_button.current:hover {
+                background: var(--accent) !important;
+                border-color: var(--accent) !important;
+                color: #fff !important;
+            }
+
+            div.dataTables_wrapper div.dataTables_paginate .paginate_button:hover {
+                background: var(--accent-light) !important;
+                border-color: transparent !important;
+                color: var(--accent) !important;
+            }
+
+    /* Table rows */
+    .stbl {
+        width: 100% !important;
+        border-collapse: collapse;
+    }
+
+        .stbl thead th {
+            font-family: var(--font);
+            font-size: .66rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .45px;
+            color: var(--muted);
+            background: #f7f8fc;
+            border-bottom: 2px solid var(--border) !important;
+            border-top: none !important;
+            padding: .55rem .75rem;
+            white-space: nowrap;
+        }
+
+        .stbl tbody td {
+            font-family: var(--font);
+            font-size: .79rem;
+            color: var(--ink-2);
+            padding: .5rem .75rem;
+            border-bottom: 1px solid var(--border) !important;
+            vertical-align: middle;
+        }
+
+        .stbl tbody tr:last-child td {
+            border-bottom: none !important;
+        }
+
+        .stbl tbody tr:hover td {
+            background: rgba(59,91,219,.022);
+        }
+
+    .td-mono {
+        font-size: .73rem;
+        font-family: 'DM Mono', monospace;
+        color: var(--muted);
+        white-space: nowrap;
+    }
+
+    .td-fw {
+        font-weight: 700;
+        color: var(--ink);
+    }
+
+    /* Status pill */
+    .status-pill {
+        display: inline-block;
+        font-size: .7rem;
+        font-weight: 700;
+        padding: 2px 9px;
+        border-radius: 999px;
+        white-space: nowrap;
+        font-family: var(--font);
+    }
+
+        .status-pill.devam {
+            background: var(--warn-bg);
+            color: var(--warn);
+            border: 1px solid rgba(230,119,0,.25);
+        }
+
+        .status-pill.kapali {
+            background: var(--ok-bg);
+            color: var(--ok);
+            border: 1px solid rgba(47,158,68,.25);
+        }
+
+        .status-pill.diger {
+            background: var(--accent-light);
+            color: var(--accent);
+            border: 1px solid rgba(59,91,219,.2);
+        }
+
+    /* Action buttons */
+    .act-btns {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex-wrap: nowrap;
+    }
+
+    .act-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 26px;
+        border-radius: 7px;
+        border: 1.5px solid;
+        background: transparent;
+        cursor: pointer;
+        font-size: .73rem;
+        font-weight: 700;
+        transition: all .13s ease;
+        text-decoration: none;
+        white-space: nowrap;
+        padding: 0 8px;
+        gap: 3px;
+        font-family: var(--font);
+    }
+
+        .act-btn.detail {
+            border-color: rgba(12,123,179,.25);
+            color: var(--info);
+        }
+
+            .act-btn.detail:hover {
+                background: var(--info);
+                color: #fff;
+                border-color: var(--info);
+            }
+
+        .act-btn.edit {
+            border-color: rgba(59,91,219,.25);
+            color: var(--accent);
+        }
+
+            .act-btn.edit:hover {
+                background: var(--accent);
+                color: #fff;
+                border-color: var(--accent);
+            }
+
+        .act-btn.del {
+            border-color: rgba(224,49,49,.25);
+            color: var(--danger);
+        }
+
+            .act-btn.del:hover {
+                background: var(--danger);
+                color: #fff;
+                border-color: var(--danger);
+            }
+
+        .act-btn.close {
+            border-color: rgba(230,119,0,.25);
+            color: var(--warn);
+        }
+
+            .act-btn.close:hover {
+                background: var(--warn);
+                color: #fff;
+                border-color: var(--warn);
+            }
+
+        .act-btn.pdf {
+            border-color: rgba(224,49,49,.22);
+            color: var(--danger);
+        }
+
+            .act-btn.pdf:hover {
+                background: var(--danger);
+                color: #fff;
+                border-color: var(--danger);
+            }
+
+    /* Toast */
+    .toast-oz {
+        position: fixed;
+        top: 1.25rem;
+        right: 1.25rem;
+        z-index: 9999;
+        background: var(--surface);
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        padding: .75rem 1rem .75rem .9rem;
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        font-family: var(--font);
+        font-size: .82rem;
+        font-weight: 600;
+        color: var(--ink-2);
+        min-width: 240px;
+        max-width: 340px;
+        animation: toastIn .25s ease;
+    }
+
+        .toast-oz.success .t-icon {
+            color: var(--ok);
+        }
+
+        .toast-oz.error .t-icon {
+            color: var(--danger);
+        }
+
+    .t-icon {
+        font-size: 1.05rem;
+        flex-shrink: 0;
+    }
+
+    .t-close {
+        margin-left: auto;
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: var(--muted);
+        font-size: .9rem;
+        padding: 0;
+    }
+    @@keyframes toastIn {
+        from
+
+    {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    }
+
+    /* Servis modal */
     #servisModal .modal-content {
         display: flex;
         flex-direction: column;
         max-height: calc(100vh - 1rem);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        box-shadow: 0 20px 60px rgba(0,0,0,.15);
+        font-family: var(--font);
     }
 
-    /* header sticky */
     #servisModal .modal-header {
         position: sticky;
         top: 0;
         z-index: 20;
         background: #fff;
-        border-bottom: 1px solid rgba(0,0,0,.1);
+        border-bottom: 1px solid var(--border);
+        padding: 1rem 1.4rem .9rem;
     }
 
-    /* footer sticky -> Kaydet HER ZAMAN görünür */
     #servisModal .modal-footer {
         position: sticky;
         bottom: 0;
         z-index: 20;
-        background: #fff;
-        border-top: 1px solid rgba(0,0,0,.1);
+        background: #f7f8fc;
+        border-top: 1px solid var(--border);
+        padding: .8rem 1.4rem;
     }
 
-    /* body scroll alanı */
     #servisModal .modal-body {
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
+        padding: 1.25rem 1.4rem;
+    }
+    @@media (max-width: 576px) {
+        #servisModal .modal-dialog
+
+    {
+        margin: 0;
     }
 
-    /* küçük ekranda fullscreen davranışı */
-    @@media (max-width: 576px) {
-        #servisModal .modal-dialog {
-            margin: 0;
-        }
+    #servisModal .modal-content {
+        max-height: 100vh;
+        border-radius: 0;
+    }
 
-        #servisModal .modal-content {
-            max-height: 100vh;
-            border-radius: 0;
-        }
+    }
+
+    /* Swal overrides */
+    .swal2-popup {
+        font-family: var(--font) !important;
+        border-radius: 20px !important;
+    }
+
+    .swal2-title {
+        font-size: 1rem !important;
+        font-weight: 800 !important;
+    }
+
+    .swal2-confirm, .swal2-cancel {
+        font-family: var(--font) !important;
+        font-weight: 700 !important;
+        border-radius: 10px !important;
+        font-size: .82rem !important;
     }
 </style>
 
-<div class="container mt-4">
-    <div class="d-flex align-items-center justify-content-between mb-3">
-        <h4 class="mb-0 text-primary fw-bold">Servis Listesi</h4>
-        <a href="@Url.Action("Create", "Servis")" class="btn btn-success">➕ Yeni Servis</a>
+@{
+    var errMsg = TempData["Error"]?.ToString();
+    var sucMsg = TempData["Success"]?.ToString();
+}
+@if (sucMsg != null)
+{
+    <div class="toast-oz success" id="toastEl"><i class="bi bi-check-circle-fill t-icon"></i><span>@sucMsg</span><button class="t-close" onclick="this.closest('.toast-oz').remove()"><i class="bi bi-x-lg"></i></button></div>
+}
+@if (errMsg != null)
+{
+    <div class="toast-oz error" id="toastEl"><i class="bi bi-exclamation-circle-fill t-icon"></i><span>@errMsg</span><button class="t-close" onclick="this.closest('.toast-oz').remove()"><i class="bi bi-x-lg"></i></button></div>
+}
+
+<div class="container" style="padding-top:1.5rem; padding-bottom:3rem">
+
+    <div class="page-header d-flex align-items-start justify-content-between flex-wrap gap-2 mb-2">
+        <div>
+            <h4><i class="bi bi-tools"></i> Servis Listesi</h4>
+            <div class="sub">Devam eden ve kapanmış servis kayıtları</div>
+        </div>
+        <a href="@Url.Action("Create", "Servis")" class="btn-add">
+            <i class="bi bi-plus-lg"></i> Yeni Servis
+        </a>
     </div>
 
-    @if (TempData["Error"] != null)
-    {
-        <div class="alert alert-danger">@TempData["Error"]</div>
-    }
-    @if (TempData["Success"] != null)
-    {
-        <div class="alert alert-success">@TempData["Success"]</div>
+    @{
+        var devamCount = (Model.DevamEdenServisler ?? Enumerable.Empty<ComponentApp.Data.Models.Servis>()).Count();
+        var kapanisCount = (Model.KapanmisServisler ?? Enumerable.Empty<ComponentApp.Data.Models.Servis>()).Count();
     }
 
-    <h5 class="text-secondary mt-3">📂 Devam Eden Servisler</h5>
-    <div class="table-responsive">
-        <table class="table table-striped table-hover align-middle mt-2 w-100" id="tblActive">
-            <thead class="table-light">
-                <tr>
-                    <th>Form No</th>
-                    <th>Kurum</th>
-                    <th>Cihaz</th>
-                    <th>Durum</th>
-
-                    <th class="d-none d-lg-table-cell">Çağrı Nedeni</th>
-                    <th class="d-none d-lg-table-cell">Problem</th>
-                    <th class="d-none d-xl-table-cell">Personel</th>
-
-                    <th>Kayıt</th>
-                    <th class="d-none d-xl-table-cell">Açan</th>
-                    <th class="text-nowrap">İşlemler</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var servis in (Model.DevamEdenServisler ?? Enumerable.Empty<ComponentApp.Data.Models.Servis>()))
-                {
-                    <tr>
-                        <td>@(servis.FormNo ?? "-")</td>
-                        <td>@(servis.Kurum?.HastaneAdi ?? "-")</td>
-                        <td>@(servis.Cihaz?.CihazAdi ?? "-")</td>
-                        <td>@(servis.Durum?.Ad ?? "-")</td>
-
-                        <td class="d-none d-lg-table-cell">@((servis.CagriNedeni?.Ad) ?? "-")</td>
-                        <td class="d-none d-lg-table-cell">@((servis.ProblemAciklama?.Ad) ?? "-")</td>
-                        <td class="d-none d-xl-table-cell">
-                            @{
-                                var p = servis.Personel;
-                                var pn = p != null ? $"{p.Isim} {p.Soyisim}" : "-";
-                            }
-                            @pn
-                        </td>
-
-                        <td>@(servis.KayitTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
-                        <td class="d-none d-xl-table-cell">
-                            @{
-                                var a = servis.KaydiYapan;
-                                var an = a != null ? $"{a.Isim} {a.Soyisim}" : "-";
-                            }
-                            @an
-                        </td>
-
-                        <td class="text-nowrap">
-                            <a href="@Url.Action("Details", "Servis", new { id = servis.Id })"
-                               class="btn btn-sm btn-info text-white me-1">
-                                Detay
-                            </a>
-
-                            <button type="button"
-                                    class="btn btn-sm btn-outline-primary me-1 btn-servis-edit"
-                                    data-id="@servis.Id">
-                                Düzenle
-                            </button>
-
-                            <button type="button"
-                                    class="btn btn-sm btn-outline-danger me-1 btn-servis-delete"
-                                    data-id="@servis.Id">
-                                Sil
-                            </button>
-
-                            <form class="d-inline frm-quick-close"
-                                  data-id="@servis.Id"
-                                  method="post"
-                                  action="@Url.Action("QuickClose","Servis")">
-                                @Html.AntiForgeryToken()
-                                <input type="hidden" name="id" value="@servis.Id" />
-                                <button type="submit" class="btn btn-sm btn-outline-danger">Servisi Kapat</button>
-                            </form>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+    <!-- Devam Eden -->
+    <div class="section-label active-lbl">
+        <i class="bi bi-hourglass-split"></i> Devam Eden Servisler
+        <span class="count-badge" style="background:var(--warn-bg); color:var(--warn); border:1px solid rgba(230,119,0,.2)">@devamCount</span>
     </div>
 
-    <h5 class="text-secondary mt-5">✅ Kapanmış Servisler</h5>
-    <div class="table-responsive">
-        <table class="table table-bordered table-hover mt-2 w-100" id="tblClosed">
-            <thead class="table-light">
-                <tr>
-                    <th>Form No</th>
-                    <th>Kurum</th>
-                    <th>Cihaz</th>
-                    <th>Kapanma</th>
-
-                    <th class="d-none d-lg-table-cell">Çağrı Nedeni</th>
-                    <th class="d-none d-lg-table-cell">Problem</th>
-                    <th class="d-none d-xl-table-cell">Açan</th>
-                    <th class="d-none d-xl-table-cell">Kapatan</th>
-                    <th class="d-none d-xl-table-cell">Çözüm</th>
-
-                    <th class="text-nowrap">İşlemler</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var servis in (Model.KapanmisServisler ?? Enumerable.Empty<ComponentApp.Data.Models.Servis>()))
-                {
+    <div class="table-card">
+        <div class="table-responsive">
+            <table class="stbl table align-middle mb-0" id="tblActive">
+                <thead>
                     <tr>
-                        <td>@(servis.FormNo ?? "-")</td>
-                        <td>@(servis.Kurum?.HastaneAdi ?? "-")</td>
-                        <td>@(servis.Cihaz?.CihazAdi ?? "-")</td>
-                        <td data-order="@(servis.KapanmaTarih.HasValue? servis.KapanmaTarih.Value.ToString("yyyy-MM-ddTHH:mm:ss") : "")">
-                            @(servis.KapanmaTarih?.ToString("dd.MM.yyyy") ?? "-")
-                        </td>
-
-                        <td class="d-none d-lg-table-cell">@((servis.CagriNedeni?.Ad) ?? "-")</td>
-                        <td class="d-none d-lg-table-cell">@((servis.ProblemAciklama?.Ad) ?? "-")</td>
-                        <td class="d-none d-xl-table-cell">
-                            @{
-                                var acan = servis.KaydiYapan;
-                                var acanAd = acan != null ? $"{acan.Isim} {acan.Soyisim}" : "-";
-                            }
-                            @acanAd
-                        </td>
-                        <td class="d-none d-xl-table-cell">
-                            @{
-                                var k = servis.Kapatan;
-                                var kn = k != null ? $"{k.Isim} {k.Soyisim}" : "-";
-                            }
-                            @kn
-                        </td>
-                        <td class="d-none d-xl-table-cell">@(servis.CozumTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
-
-                        <td class="text-nowrap">
-                            <a class="btn btn-sm btn-outline-primary me-1"
-                               href="@Url.Action("Pdf", "Servis", new { id = servis.Id })"
-                               target="_blank" rel="noopener">
-                                PDF
-                            </a>
-
-                            <button type="button"
-                                    class="btn btn-sm btn-outline-primary me-1 btn-servis-edit"
-                                    data-id="@servis.Id">
-                                Düzenle
-                            </button>
-
-                            <button type="button"
-                                    class="btn btn-sm btn-outline-danger btn-servis-delete"
-                                    data-id="@servis.Id">
-                                Sil
-                            </button>
-                        </td>
+                        <th>Form No</th>
+                        <th>Kurum</th>
+                        <th>Cihaz</th>
+                        <th class="d-none d-lg-table-cell">Seri No</th>
+                        <th>Durum</th>
+                        <th class="d-none d-lg-table-cell">Çağrı Nedeni</th>
+                        <th class="d-none d-lg-table-cell">Problem</th>
+                        <th class="d-none d-xl-table-cell">Personel</th>
+                        <th>Kayıt</th>
+                        <th class="d-none d-xl-table-cell">Açan</th>
+                        <th>İşlemler</th>
                     </tr>
-                }
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @foreach (var servis in (Model.DevamEdenServisler ?? Enumerable.Empty<ComponentApp.Data.Models.Servis>()))
+                    {
+                        var p = servis.Personel;
+                        var pn = p != null ? $"{p.Isim} {p.Soyisim}" : "-";
+                        var a = servis.KaydiYapan;
+                        var an = a != null ? $"{a.Isim} {a.Soyisim}" : "-";
+                        <tr>
+                            <td class="td-mono td-fw">@(servis.FormNo ?? "-")</td>
+                            <td>@(servis.Kurum?.HastaneAdi ?? "-")</td>
+                            <td>@(servis.Cihaz?.CihazAdi ?? "-")</td>
+                            <td class="td-mono d-none d-lg-table-cell">@(servis.Cihaz?.SeriNo ?? "-")</td>
+                            <td>
+                                <span class="status-pill devam">@(servis.Durum?.Ad ?? "-")</span>
+                            </td>
+                            <td class="d-none d-lg-table-cell">@(servis.CagriNedeni?.Ad ?? "-")</td>
+                            <td class="d-none d-lg-table-cell">@(servis.ProblemAciklama?.Ad ?? "-")</td>
+                            <td class="d-none d-xl-table-cell">@pn</td>
+                            <td class="td-mono">@(servis.KayitTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                            <td class="d-none d-xl-table-cell">@an</td>
+                            <td>
+                                <div class="act-btns">
+                                    <a href="@Url.Action("Details", "Servis", new { id = servis.Id })" class="act-btn detail">
+                                        <i class="bi bi-eye"></i> Detay
+                                    </a>
+                                    <button type="button" class="act-btn edit btn-servis-edit" data-id="@servis.Id">
+                                        <i class="bi bi-pencil"></i> Düzenle
+                                    </button>
+                                    <button type="button" class="act-btn del btn-servis-delete" data-id="@servis.Id">
+                                        <i class="bi bi-trash3"></i>
+                                    </button>
+                                    <form class="d-inline frm-quick-close" data-id="@servis.Id" method="post" action="@Url.Action("QuickClose","Servis")">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@servis.Id" />
+                                        <button type="submit" class="act-btn close">
+                                            <i class="bi bi-x-circle"></i> Kapat
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Kapanmış -->
+    <div class="section-label closed-lbl mt-4">
+        <i class="bi bi-check-circle"></i> Kapanmış Servisler
+        <span class="count-badge" style="background:var(--ok-bg); color:var(--ok); border:1px solid rgba(47,158,68,.2)">@kapanisCount</span>
+    </div>
+
+    <div class="table-card">
+        <div class="table-responsive">
+            <table class="stbl table align-middle mb-0" id="tblClosed">
+                <thead>
+                    <tr>
+                        <th>Form No</th>
+                        <th>Kurum</th>
+                        <th>Cihaz</th>
+                        <th class="d-none d-lg-table-cell">Seri No</th>
+                        <th>Kapanma</th>
+                        <th class="d-none d-lg-table-cell">Çağrı Nedeni</th>
+                        <th class="d-none d-lg-table-cell">Problem</th>
+                        <th class="d-none d-xl-table-cell">Açan</th>
+                        <th class="d-none d-xl-table-cell">Kapatan</th>
+                        <th class="d-none d-xl-table-cell">Çözüm</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var servis in (Model.KapanmisServisler ?? Enumerable.Empty<ComponentApp.Data.Models.Servis>()))
+                    {
+                        var acan = servis.KaydiYapan;
+                        var adan = acan != null ? $"{acan.Isim} {acan.Soyisim}" : "-";
+                        var kapat = servis.Kapatan;
+                        var kadn = kapat != null ? $"{kapat.Isim} {kapat.Soyisim}" : "-";
+                        <tr>
+                            <td class="td-mono td-fw">@(servis.FormNo ?? "-")</td>
+                            <td>@(servis.Kurum?.HastaneAdi ?? "-")</td>
+                            <td>@(servis.Cihaz?.CihazAdi ?? "-")</td>
+                            <td class="td-mono d-none d-lg-table-cell">@(servis.Cihaz?.SeriNo ?? "-")</td>
+                            <td class="td-mono" data-order="@(servis.KapanmaTarih.HasValue? servis.KapanmaTarih.Value.ToString("yyyy-MM-ddTHH:mm:ss") : "")">
+                                @(servis.KapanmaTarih?.ToString("dd.MM.yyyy") ?? "-")
+                            </td>
+                            <td class="d-none d-lg-table-cell">@(servis.CagriNedeni?.Ad ?? "-")</td>
+                            <td class="d-none d-lg-table-cell">@(servis.ProblemAciklama?.Ad ?? "-")</td>
+                            <td class="d-none d-xl-table-cell">@adan</td>
+                            <td class="d-none d-xl-table-cell">@kadn</td>
+                            <td class="td-mono d-none d-xl-table-cell">@(servis.CozumTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                            <td>
+                                <div class="act-btns">
+                                    <a class="act-btn pdf" href="@Url.Action("Pdf", "Servis", new { id = servis.Id })" target="_blank" rel="noopener">
+                                        <i class="bi bi-file-earmark-pdf"></i> PDF
+                                    </a>
+                                    <button type="button" class="act-btn edit btn-servis-edit" data-id="@servis.Id">
+                                        <i class="bi bi-pencil"></i> Düzenle
+                                    </button>
+                                    <button type="button" class="act-btn del btn-servis-delete" data-id="@servis.Id">
+                                        <i class="bi bi-trash3"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 
-<!-- ✅ Ortak Modal: scrollable sınıfı YOK -->
+<!-- Servis Edit Modal -->
 <div class="modal fade" id="servisModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-fullscreen-sm-down">
         <div class="modal-content" id="servisModalContent">
-            <div class="modal-body">
-                <div class="text-muted">Yükleniyor...</div>
-            </div>
+            <div class="modal-body"><div class="text-muted">Yükleniyor…</div></div>
         </div>
     </div>
 </div>
 
 @section Scripts {
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
     <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
     <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
     <script src="https://cdn.datatables.net/responsive/2.5.0/js/responsive.bootstrap5.min.js"></script>
-
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <script>
         (() => {
             const dtLang = { url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/tr.json" };
 
-            function initTable(selector, defaultOrderColIdx) {
-                const el = $(selector);
+            function initTable(sel, orderCol) {
+                const el = $(sel);
                 if (!el.length) return;
-
                 el.DataTable({
-                    responsive: true,
-                    pageLength: 25,
-                    lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, "Tümü"]],
-                    lengthChange: true,
-                    order: [[defaultOrderColIdx, "desc"]],
-                    deferRender: true,
-                    language: dtLang
+                    responsive: true, pageLength: 25,
+                    lengthMenu: [[10,25,50,100,-1],[10,25,50,100,"Tümü"]],
+                    order: [[orderCol,"desc"]], deferRender: true, language: dtLang
                 });
             }
 
             initTable('#tblActive', 7);
             initTable('#tblClosed', 3);
 
-            // ---------- QUICK CLOSE ----------
-            document.querySelectorAll('.frm-quick-close').forEach(frm => {
-                frm.addEventListener('submit', (e) => {
-                    e.preventDefault();
+            // Toast auto-dismiss
+            const toast = document.getElementById('toastEl');
+            if (toast) setTimeout(() => toast.remove(), 4000);
 
+            // AntiForgery token
+            const getToken = () => document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+
+            // Quick Close
+            document.querySelectorAll('.frm-quick-close').forEach(frm => {
+                frm.addEventListener('submit', e => {
+                    e.preventDefault();
                     Swal.fire({
-                        title: 'Servis kapatılsın mı?',
-                        icon: 'question',
-                        showCancelButton: true,
-                        confirmButtonText: 'Kapat',
-                        cancelButtonText: 'Vazgeç'
+                        title: 'Servis kapatılsın mı?', icon: 'question',
+                        showCancelButton: true, confirmButtonText: 'Kapat', cancelButtonText: 'Vazgeç',
+                        confirmButtonColor: '#e67700'
                     }).then(res => {
                         if (!res.isConfirmed) return;
-
-                        const formData = new FormData(frm);
                         fetch(frm.action, {
                             method: 'POST',
-                            headers: {
-                                'RequestVerificationToken': frm.querySelector('input[name="__RequestVerificationToken"]').value
-                            },
-                            body: formData
+                            headers: { 'RequestVerificationToken': frm.querySelector('input[name="__RequestVerificationToken"]').value },
+                            body: new FormData(frm)
                         })
                         .then(r => r.json())
                         .then(res => {
-                            if (res.success) {
-                                Swal.fire({ title: 'Başarılı', text: res.message, icon: 'success' })
-                                    .then(() => location.reload());
-                            } else {
-                                Swal.fire({ title: 'Kapatılamadı', text: res.message || 'İşlem başarısız.', icon: 'error' });
-                            }
+                            if (res.success) Swal.fire({ title: 'Başarılı', text: res.message, icon: 'success' }).then(() => location.reload());
+                            else Swal.fire({ title: 'Kapatılamadı', text: res.message || 'İşlem başarısız.', icon: 'error' });
                         })
                         .catch(() => Swal.fire({ title: 'Hata', text: 'İşlem başarısız.', icon: 'error' }));
                     });
                 });
             });
 
-            // ---------- MODAL (EDIT) ----------
-            const modalEl = document.getElementById("servisModal");
-            const modalContentEl = document.getElementById("servisModalContent");
-            const bsModal = modalEl ? new bootstrap.Modal(modalEl) : null;
+            // Edit Modal
+            const modalEl      = document.getElementById("servisModal");
+            const modalContent = document.getElementById("servisModalContent");
+            const bsModal      = modalEl ? new bootstrap.Modal(modalEl) : null;
 
-            function fitServisModalBody() {
+            function fitModalBody() {
                 const content = document.getElementById("servisModalContent");
                 if (!content) return;
-
                 const header = content.querySelector(".modal-header");
-                const body = content.querySelector(".modal-body");
+                const body   = content.querySelector(".modal-body");
                 const footer = content.querySelector(".modal-footer");
                 if (!body) return;
-
-                const vh = window.innerHeight || document.documentElement.clientHeight;
-
-                const headerH = header ? header.getBoundingClientRect().height : 0;
-                const footerH = footer ? footer.getBoundingClientRect().height : 0;
-
-                // üst-alt boşluk payı
-                const safety = 24;
-
-                const available = Math.max(200, vh - headerH - footerH - safety);
-                body.style.maxHeight = available + "px";
+                const hh = header ? header.getBoundingClientRect().height : 0;
+                const fh = footer ? footer.getBoundingClientRect().height : 0;
+                body.style.maxHeight = Math.max(200, window.innerHeight - hh - fh - 24) + "px";
                 body.style.overflowY = "auto";
             }
 
             async function openModal(url) {
-                if (!modalContentEl || !bsModal) return;
-
-                modalContentEl.innerHTML = `
-                    <div class="modal-body">
-                        <div class="text-muted">Yükleniyor...</div>
-                    </div>`;
-
+                if (!modalContent || !bsModal) return;
+                modalContent.innerHTML = `<div class="modal-body"><div class="text-muted" style="padding:2rem; text-align:center"><i class="bi bi-arrow-repeat" style="font-size:1.5rem; color:#3b5bdb; animation:spin .7s linear infinite; display:inline-block"></i></div></div>`;
                 bsModal.show();
-
-                const html = await fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" } })
-                    .then(r => r.text());
-
-                modalContentEl.innerHTML = html;
-
-                wireServisEditModal();
-                fitServisModalBody();
-                setTimeout(fitServisModalBody, 50); // layout otursun
+                const html = await fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" } }).then(r => r.text());
+                modalContent.innerHTML = html;
+                wireEditForm();
+                fitModalBody();
+                setTimeout(fitModalBody, 50);
             }
 
-            // modal tamamen görünür olunca tekrar ölç
-            modalEl?.addEventListener("shown.bs.modal", () => {
-                fitServisModalBody();
-                setTimeout(fitServisModalBody, 50);
-            });
+            modalEl?.addEventListener("shown.bs.modal", () => { fitModalBody(); setTimeout(fitModalBody, 50); });
+            window.addEventListener("resize", () => { if (modalEl?.classList.contains("show")) fitModalBody(); });
 
-            window.addEventListener("resize", () => {
-                if (modalEl && modalEl.classList.contains("show")) fitServisModalBody();
-            });
-
-            function wireServisEditModal() {
+            function wireEditForm() {
                 const form = document.getElementById("servisEditForm");
-                if (!form) return;
-
-                if (form.dataset.wired === "1") return;
+                if (!form || form.dataset.wired === "1") return;
                 form.dataset.wired = "1";
 
                 const kurumSel = document.getElementById("editKurumSelect");
                 const cihazSel = document.getElementById("editCihazSelect");
-                const err = document.getElementById("editFormError");
-                const btnSave = document.getElementById("btnEditSave");
+                const err      = document.getElementById("editFormError");
+                const btnSave  = document.getElementById("btnEditSave");
 
-                const showErr = (msg) => {
-                    if (!err) return;
-                    err.style.display = "block";
-                    err.textContent = msg || "İşlem başarısız.";
-                };
+                const showErr  = msg => { if (err) { err.style.display = "block"; err.textContent = msg || "Hata."; } };
+                const clearErr = ()  => { if (err) { err.style.display = "none"; err.textContent = ""; } };
 
-                const clearErr = () => {
-                    if (!err) return;
-                    err.style.display = "none";
-                    err.textContent = "";
-                };
-
-                async function refreshCihazlar(hastaneId) {
+                async function loadCihazlar(hastaneId) {
                     if (!cihazSel) return;
-
-                    if (!hastaneId) {
-                        cihazSel.innerHTML = `<option value="">Cihaz Seçiniz</option>`;
-                        return;
-                    }
-
+                    if (!hastaneId) { cihazSel.innerHTML = `<option value="">Cihaz Seçiniz</option>`; return; }
                     cihazSel.disabled = true;
-                    cihazSel.innerHTML = `<option value="">Yükleniyor...</option>`;
-
+                    cihazSel.innerHTML = `<option value="">Yükleniyor…</option>`;
                     try {
-                        const res = await fetch(`/Servis/GetCihazlarByHastane?hastaneId=${encodeURIComponent(hastaneId)}&_=${Date.now()}`, {
-                            headers: { "Accept": "application/json" },
-                            cache: "no-store"
-                        });
-
-                        if (!res.ok) throw new Error("HTTP " + res.status);
-
+                        const res   = await fetch(`/Servis/GetCihazlarByHastane?hastaneId=${encodeURIComponent(hastaneId)}&_=${Date.now()}`, { headers: { "Accept": "application/json" }, cache: "no-store" });
+                        if (!res.ok) throw new Error();
                         const items = await res.json();
                         cihazSel.innerHTML = `<option value="">Cihaz Seçiniz</option>`;
-
-                        (items || []).forEach(i => {
-                            const opt = document.createElement("option");
-                            opt.value = i.value;
-                            opt.textContent = i.text;
-                            cihazSel.appendChild(opt);
-                        });
-                    } catch {
-                        cihazSel.innerHTML = `<option value="">Cihazlar yüklenemedi</option>`;
-                    } finally {
-                        cihazSel.disabled = false;
-                    }
+                        (items||[]).forEach(i => { const o = document.createElement("option"); o.value = i.value; o.textContent = i.text; cihazSel.appendChild(o); });
+                    } catch { cihazSel.innerHTML = `<option value="">Yüklenemedi</option>`; }
+                    finally { cihazSel.disabled = false; }
                 }
 
                 if (kurumSel && !kurumSel.dataset.wired) {
                     kurumSel.dataset.wired = "1";
-                    kurumSel.addEventListener("change", (e) => {
-                        clearErr();
-                        refreshCihazlar(e.target.value);
-                        setTimeout(fitServisModalBody, 30);
-                    });
+                    kurumSel.addEventListener("change", e => { clearErr(); loadCihazlar(e.target.value); setTimeout(fitModalBody, 30); });
                 }
 
-                form.addEventListener("submit", async (e) => {
-                    e.preventDefault();
-                    clearErr();
-
-                    const fd = new FormData(form);
-
-                    if (btnSave) {
-                        btnSave.disabled = true;
-                        btnSave.textContent = "Kaydediliyor...";
-                    }
-
+                form.addEventListener("submit", async e => {
+                    e.preventDefault(); clearErr();
+                    if (btnSave) { btnSave.disabled = true; btnSave.innerHTML = '<i class="bi bi-arrow-repeat" style="animation:spin .6s linear infinite;display:inline-block"></i> Kaydediliyor…'; }
                     try {
-                        const res = await fetch(form.action, { method: "POST", body: fd });
+                        const res  = await fetch(form.action, { method: "POST", body: new FormData(form) });
                         const data = await res.json();
-
                         if (data?.success) {
                             bootstrap.Modal.getInstance(modalEl)?.hide();
-
-                            Swal.fire({
-                                title: "Güncellendi",
-                                text: data.message || "Servis güncellendi.",
-                                icon: "success",
-                                confirmButtonText: "Tamam"
-                            }).then(() => location.reload());
-
+                            Swal.fire({ title: "Güncellendi", text: data.message || "Servis güncellendi.", icon: "success", confirmButtonText: "Tamam" }).then(() => location.reload());
                             return;
                         }
-
-                        Swal.fire({
-                            title: "Güncellenemedi",
-                            text: data?.message || "Güncelleme başarısız.",
-                            icon: "error"
-                        });
+                        Swal.fire({ title: "Güncellenemedi", text: data?.message || "Güncelleme başarısız.", icon: "error" });
                     } catch {
-                        showErr("Güncelleme işlemi başarısız. Controller JSON döndürmelidir.");
-                        Swal.fire({
-                            title: "Hata",
-                            text: "Güncelleme işlemi başarısız.",
-                            icon: "error"
-                        });
+                        showErr("Güncelleme başarısız.");
+                        Swal.fire({ title: "Hata", text: "Güncelleme işlemi başarısız.", icon: "error" });
                     } finally {
-                        if (btnSave) {
-                            btnSave.disabled = false;
-                            btnSave.textContent = "Kaydet";
-                        }
+                        if (btnSave) { btnSave.disabled = false; btnSave.innerHTML = '<i class="bi bi-check-lg"></i> Kaydet'; }
                     }
                 });
             }
 
-            document.addEventListener("click", (e) => {
+            document.addEventListener("click", e => {
                 const btn = e.target.closest(".btn-servis-edit");
                 if (!btn) return;
-
-                const id = btn.getAttribute("data-id");
-                openModal(`/Servis/EditModal?id=${encodeURIComponent(id)}`);
+                openModal(`/Servis/EditModal?id=${encodeURIComponent(btn.getAttribute("data-id"))}`);
             });
 
-            // ---------- DELETE ----------
-            function getAntiForgeryTokenFromPage() {
-                const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
-                return tokenInput ? tokenInput.value : '';
-            }
-
-            document.addEventListener("click", (e) => {
+            // Delete
+            document.addEventListener("click", e => {
                 const btn = e.target.closest(".btn-servis-delete");
                 if (!btn) return;
-
                 const id = btn.getAttribute("data-id");
-                const token = getAntiForgeryTokenFromPage();
-
                 Swal.fire({
-                    title: 'Servis silinsin mi?',
-                    text: 'Bu işlem geri alınamaz.',
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonText: 'Sil',
-                    cancelButtonText: 'Vazgeç',
-                    confirmButtonColor: '#d33'
-                }).then(async (res) => {
+                    title: 'Servis silinsin mi?', text: 'Bu işlem geri alınamaz.',
+                    icon: 'warning', showCancelButton: true,
+                    confirmButtonText: 'Sil', cancelButtonText: 'Vazgeç', confirmButtonColor: '#e03131'
+                }).then(async res => {
                     if (!res.isConfirmed) return;
-
-                    const fd = new FormData();
-                    fd.append("id", id);
-
+                    const fd = new FormData(); fd.append("id", id);
                     try {
-                        const resp = await fetch('/Servis/Delete', {
-                            method: 'POST',
-                            headers: { 'RequestVerificationToken': token },
-                            body: fd
-                        });
-
+                        const resp = await fetch('/Servis/Delete', { method: 'POST', headers: { 'RequestVerificationToken': getToken() }, body: fd });
                         const json = await resp.json();
-                        if (json.success) {
-                            Swal.fire({ title: 'Silindi', text: json.message, icon: 'success' })
-                                .then(() => location.reload());
-                        } else {
-                            Swal.fire({ title: 'Silinemedi', text: json.message || 'İşlem başarısız.', icon: 'error' });
-                        }
-                    } catch {
-                        Swal.fire({ title: 'Hata', text: 'Silme işlemi başarısız.', icon: 'error' });
-                    }
+                        if (json.success) Swal.fire({ title: 'Silindi', text: json.message, icon: 'success' }).then(() => location.reload());
+                        else Swal.fire({ title: 'Silinemedi', text: json.message || 'Hata.', icon: 'error' });
+                    } catch { Swal.fire({ title: 'Hata', text: 'Silme başarısız.', icon: 'error' }); }
                 });
             });
 
         })();
     </script>
+
+    <style>
+        @@keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
 }

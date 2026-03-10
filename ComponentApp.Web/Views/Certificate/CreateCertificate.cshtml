@@ -3,54 +3,567 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<div class="container py-4">
-    <h2 class="mb-4 text-center">Eğitim Sertifikası Oluştur</h2>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
 
-    <div class="row justify-content-center">
-        <div class="col-12 col-md-8 col-lg-6">
-            <form asp-action="CreateCertificate" method="post" class="border rounded p-4 shadow-sm bg-light">
-                <div id="loading" class="alert alert-danger d-none text-center mt-3">
-                    Sertifika oluşturuluyor... Lütfen bekleyiniz.
-                </div>
-                <div class="mb-3">
-                    <label for="isim" class="form-label">Ad Soyad</label>
-                    <input type="text" name="isim" class="form-control" required placeholder="Ad ve Soyad" />
-                </div>
-                <div class="mb-3">
-                    <label for="cihaz" class="form-label">Cihaz</label>
-                    <input type="text" name="cihaz" class="form-control" required placeholder="Cihaz Adı" />
-                </div>
-                <div class="mb-3">
-                    <label for="tarih" class="form-label">Tarih</label>
-                    <input type="date" name="tarih" class="form-control" required />
-                </div>
-                <div class="mb-3">
-                    <label for="trainer" class="form-label">Eğitimci (Trainer)</label>
-                    <input type="text" name="trainer" class="form-control" required placeholder="Eğitimci Adı" />
-                </div>
-                <div class="mb-3">
-                    <label for="kurum" class="form-label">Kurum</label>
-                    <input type="text" name="kurum" class="form-control" required placeholder="Kurum Adı" />
-                </div>
+<style>
+    :root {
+        --accent: #3b5bdb;
+        --accent-2: #4c6ef5;
+        --accent-light: rgba(59,91,219,.08);
+        --accent-glow: rgba(59,91,219,.18);
+        --ink: #0f1117;
+        --ink-2: #3d4354;
+        --muted: #7c85a0;
+        --border: rgba(0,0,0,.07);
+        --surface: #ffffff;
+        --bg: #f0f2f7;
+        --radius: 16px;
+        --radius-sm: 10px;
+        --radius-lg: 22px;
+        --shadow-sm: 0 2px 8px rgba(0,0,0,.06), 0 1px 3px rgba(0,0,0,.04);
+        --shadow: 0 4px 24px rgba(0,0,0,.09), 0 2px 6px rgba(0,0,0,.05);
+        --font: 'Plus Jakarta Sans', sans-serif;
+    }
 
-                <div class="mb-3 text-muted small">
-                    <i>Sertifika numarası sistem tarafından otomatik atanacaktır.</i>
-                </div>
+    body {
+        font-family: var(--font);
+    }
 
-                <button type="submit" class="btn btn-success w-100">Sertifika Oluştur</button>
-            </form>
+    /* ── Page header ── */
+    .page-header {
+        margin-bottom: 1.75rem;
+    }
+
+        .page-header h4 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--ink);
+            letter-spacing: -.4px;
+            margin: 0;
+        }
+
+        .page-header .sub {
+            font-size: .82rem;
+            color: var(--muted);
+            margin-top: 3px;
+        }
+
+    /* ── Form card ── */
+    .form-card {
+        background: var(--surface);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+    }
+
+    .form-card-header {
+        padding: 1.25rem 1.75rem 1rem;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+    }
+
+        .form-card-header i {
+            color: var(--accent);
+            font-size: 1.05rem;
+        }
+
+        .form-card-header span {
+            font-size: .9rem;
+            font-weight: 800;
+            color: var(--ink);
+        }
+
+    .form-card-body {
+        padding: 1.6rem 1.75rem 1.75rem;
+    }
+
+    /* ── Form fields ── */
+    .field-group {
+        margin-bottom: 1.15rem;
+    }
+
+        .field-group label {
+            display: block;
+            font-size: .75rem;
+            font-weight: 700;
+            color: var(--ink-2);
+            margin-bottom: .35rem;
+            letter-spacing: .1px;
+        }
+
+            .field-group label span.req {
+                color: #e03131;
+                margin-left: 2px;
+            }
+
+    .field-wrap {
+        position: relative;
+    }
+
+    .field-icon {
+        position: absolute;
+        left: .9rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--muted);
+        font-size: .9rem;
+        pointer-events: none;
+        transition: color .15s;
+    }
+
+    .field-input {
+        width: 100%;
+        padding: .68rem .9rem .68rem 2.55rem;
+        border: 1.5px solid rgba(0,0,0,.10);
+        border-radius: var(--radius-sm);
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font);
+        font-size: .84rem;
+        font-weight: 500;
+        outline: none;
+        transition: border-color .16s, box-shadow .16s, background .16s;
+        -webkit-appearance: none;
+    }
+
+        .field-input::placeholder {
+            color: #b8bfcc;
+            font-weight: 400;
+        }
+
+        .field-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3.5px var(--accent-glow);
+            background: #fff;
+        }
+
+    .field-wrap:focus-within .field-icon {
+        color: var(--accent);
+    }
+
+    /* ── Hint text ── */
+    .field-hint {
+        display: flex;
+        align-items: center;
+        gap: .35rem;
+        font-size: .72rem;
+        color: var(--muted);
+        margin-top: .4rem;
+        padding: .45rem .7rem;
+        background: var(--accent-light);
+        border-radius: 8px;
+        border: 1px solid rgba(59,91,219,.12);
+    }
+
+        .field-hint i {
+            color: var(--accent);
+            flex-shrink: 0;
+            font-size: .78rem;
+        }
+
+    /* ── Divider ── */
+    .form-divider {
+        height: 1px;
+        background: var(--border);
+        margin: 1.25rem 0;
+    }
+
+    /* ── Submit button ── */
+    .btn-submit {
+        width: 100%;
+        padding: .78rem 1rem;
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        border: none;
+        border-radius: var(--radius-sm);
+        color: #fff;
+        font-family: var(--font);
+        font-size: .87rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: .5rem;
+        box-shadow: 0 4px 16px var(--accent-glow);
+        transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+        letter-spacing: .1px;
+    }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 22px rgba(59,91,219,.32);
+            filter: brightness(1.06);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .btn-submit:disabled {
+            opacity: .7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+            filter: none;
+        }
+
+    /* ── Loading state ── */
+    .loading-bar {
+        display: none;
+        align-items: center;
+        gap: .6rem;
+        padding: .65rem .9rem;
+        background: rgba(59,91,219,.07);
+        border: 1px solid rgba(59,91,219,.2);
+        border-radius: var(--radius-sm);
+        margin-bottom: 1rem;
+        font-size: .8rem;
+        font-weight: 600;
+        color: var(--accent);
+    }
+
+        .loading-bar.show {
+            display: flex;
+        }
+
+    .spinner {
+        width: 16px;
+        height: 16px;
+        border: 2px solid rgba(59,91,219,.2);
+        border-top-color: var(--accent);
+        border-radius: 50%;
+        animation: spin .7s linear infinite;
+        flex-shrink: 0;
+    }
+    @@keyframes spin {
+        to
+
+    {
+        transform: rotate(360deg);
+    }
+
+    }
+
+    /* ── Preview card ── */
+    .preview-card {
+        background: var(--surface);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-sm);
+        padding: 1.5rem;
+        position: sticky;
+        top: 80px;
+    }
+
+    .preview-title {
+        font-size: .72rem;
+        font-weight: 700;
+        letter-spacing: .7px;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+    }
+
+        .preview-title i {
+            color: var(--accent);
+        }
+
+    /* Certificate preview mockup */
+    .cert-mockup {
+        border-radius: 12px;
+        border: 2px solid rgba(59,91,219,.2);
+        background: linear-gradient(135deg, #f8f9ff 0%, #eef0ff 100%);
+        padding: 1.5rem 1.25rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .cert-mockup::before {
+            content: '';
+            position: absolute;
+            inset: 8px;
+            border: 1px solid rgba(59,91,219,.12);
+            border-radius: 8px;
+            pointer-events: none;
+        }
+
+    .cert-mockup-top {
+        font-size: .62rem;
+        font-weight: 800;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--accent);
+        opacity: .7;
+        margin-bottom: .5rem;
+    }
+
+    .cert-mockup-title {
+        font-size: 1rem;
+        font-weight: 800;
+        color: var(--ink);
+        margin-bottom: .75rem;
+        letter-spacing: -.2px;
+    }
+
+    .cert-mockup-name {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--accent);
+        border-bottom: 2px solid rgba(59,91,219,.25);
+        display: inline-block;
+        padding-bottom: 4px;
+        margin-bottom: .6rem;
+        min-width: 120px;
+        transition: all .2s ease;
+    }
+
+    .cert-mockup-device {
+        font-size: .78rem;
+        color: var(--ink-2);
+        font-weight: 600;
+        margin-bottom: .4rem;
+    }
+
+    .cert-mockup-info {
+        display: flex;
+        justify-content: center;
+        gap: 1.25rem;
+        margin-top: .75rem;
+        flex-wrap: wrap;
+    }
+
+    .cert-mockup-info-item {
+        font-size: .65rem;
+        color: var(--muted);
+        font-weight: 600;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+    }
+
+        .cert-mockup-info-item span:first-child {
+            font-size: .6rem;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            opacity: .7;
+        }
+
+        .cert-mockup-info-item span:last-child {
+            color: var(--ink-2);
+            font-size: .72rem;
+        }
+
+    .cert-mockup-auto {
+        margin-top: .85rem;
+        font-size: .6rem;
+        color: var(--muted);
+        letter-spacing: .5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: .3rem;
+    }
+
+        .cert-mockup-auto i {
+            font-size: .65rem;
+            color: var(--accent);
+        }
+</style>
+
+<div class="container" style="padding-top:1.5rem; padding-bottom:3rem; max-width:960px">
+
+    <!-- Header -->
+    <div class="page-header">
+        <h4><i class="bi bi-award-fill me-2" style="color:var(--accent)"></i>Eğitim Sertifikası Oluştur</h4>
+        <div class="sub">Bilgileri doldurun, sistem sertifikayı otomatik oluşturup indirecektir.</div>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Form -->
+        <div class="col-12 col-lg-7">
+            <div class="form-card">
+                <div class="form-card-header">
+                    <i class="bi bi-pencil-square"></i>
+                    <span>Sertifika Bilgileri</span>
+                </div>
+                <div class="form-card-body">
+
+                    <div id="loadingBar" class="loading-bar">
+                        <div class="spinner"></div>
+                        Sertifika oluşturuluyor, lütfen bekleyiniz…
+                    </div>
+
+                    <form asp-action="CreateCertificate" method="post" id="certForm">
+
+                        <div class="field-group">
+                            <label>Ad Soyad <span class="req">*</span></label>
+                            <div class="field-wrap">
+                                <i class="bi bi-person field-icon"></i>
+                                <input type="text" name="isim" id="inIsim" class="field-input"
+                                       required placeholder="Örn: Ahmet Yılmaz"
+                                       autocomplete="off" />
+                            </div>
+                        </div>
+
+                        <div class="field-group">
+                            <label>Cihaz <span class="req">*</span></label>
+                            <div class="field-wrap">
+                                <i class="bi bi-cpu field-icon"></i>
+                                <input type="text" name="cihaz" id="inCihaz" class="field-input"
+                                       required placeholder="Örn: Ultrason Cihazı"
+                                       autocomplete="off" />
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <div class="field-group">
+                                    <label>Tarih <span class="req">*</span></label>
+                                    <div class="field-wrap">
+                                        <i class="bi bi-calendar3 field-icon"></i>
+                                        <input type="date" name="tarih" id="inTarih" class="field-input" required />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="field-group">
+                                    <label>Eğitimci (Trainer) <span class="req">*</span></label>
+                                    <div class="field-wrap">
+                                        <i class="bi bi-person-badge field-icon"></i>
+                                        <input type="text" name="trainer" id="inTrainer" class="field-input"
+                                               required placeholder="Eğitimci Adı"
+                                               autocomplete="off" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="field-group">
+                            <label>Kurum <span class="req">*</span></label>
+                            <div class="field-wrap">
+                                <i class="bi bi-building field-icon"></i>
+                                <input type="text" name="kurum" id="inKurum" class="field-input"
+                                       required placeholder="Kurum Adı"
+                                       autocomplete="off" />
+                            </div>
+                        </div>
+
+                        <div class="form-divider"></div>
+
+                        <div class="field-hint">
+                            <i class="bi bi-info-circle"></i>
+                            Sertifika numarası sistem tarafından otomatik olarak atanacaktır.
+                        </div>
+
+                        <div style="margin-top:1.25rem">
+                            <button type="submit" class="btn-submit" id="btnSubmit">
+                                <i class="bi bi-award-fill"></i>
+                                Sertifika Oluştur
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
         </div>
+
+        <!-- Live preview -->
+        <div class="col-12 col-lg-5">
+            <div class="preview-card">
+                <div class="preview-title"><i class="bi bi-eye"></i> Canlı Önizleme</div>
+
+                <div class="cert-mockup">
+                    <div class="cert-mockup-top">Eğitim Sertifikası</div>
+                    <div class="cert-mockup-title">Bu sertifika aşağıdaki kişinin<br>eğitimi başarıyla tamamladığını onaylar.</div>
+                    <div class="cert-mockup-name" id="prevName">Ad Soyad</div>
+                    <div class="cert-mockup-device" id="prevDevice">— Cihaz Adı —</div>
+                    <div class="cert-mockup-info">
+                        <div class="cert-mockup-info-item">
+                            <span>Kurum</span>
+                            <span id="prevKurum">—</span>
+                        </div>
+                        <div class="cert-mockup-info-item">
+                            <span>Tarih</span>
+                            <span id="prevTarih">—</span>
+                        </div>
+                        <div class="cert-mockup-info-item">
+                            <span>Eğitimci</span>
+                            <span id="prevTrainer">—</span>
+                        </div>
+                    </div>
+                    <div class="cert-mockup-auto">
+                        <i class="bi bi-hash"></i> Sertifika No: otomatik atanacak
+                    </div>
+                </div>
+
+                <div style="margin-top:1rem; font-size:.72rem; color:var(--muted); text-align:center; line-height:1.5">
+                    Formu doldurdukça önizleme güncellenir.<br>
+                    PDF olarak indirilebilir formatta oluşturulur.
+                </div>
+            </div>
+        </div>
+
     </div>
 </div>
+
 @section Scripts {
     <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            const form = document.querySelector("form");
-            const loading = document.getElementById("loading");
+        (function () {
+            const form = document.getElementById('certForm');
+            const loadingBar = document.getElementById('loadingBar');
+            const btnSubmit = document.getElementById('btnSubmit');
 
-            form.addEventListener("submit", () => {
-                loading.classList.remove("d-none");
+            // Live preview bindings
+            const bindings = [
+                { input: 'inIsim',    preview: 'prevName',    fallback: 'Ad Soyad' },
+                { input: 'inCihaz',   preview: 'prevDevice',  fallback: '— Cihaz Adı —' },
+                { input: 'inKurum',   preview: 'prevKurum',   fallback: '—' },
+                { input: 'inTrainer', preview: 'prevTrainer', fallback: '—' },
+            ];
+
+            bindings.forEach(({ input, preview, fallback }) => {
+                const el = document.getElementById(input);
+                const pv = document.getElementById(preview);
+                if (!el || !pv) return;
+                el.addEventListener('input', () => {
+                    pv.textContent = el.value.trim() || fallback;
+                });
             });
-        });
+
+            // Date preview
+            const inTarih = document.getElementById('inTarih');
+            const prevTarih = document.getElementById('prevTarih');
+            if (inTarih && prevTarih) {
+                // Set today as default
+                const today = new Date();
+                const dd = String(today.getDate()).padStart(2, '0');
+                const mm = String(today.getMonth() + 1).padStart(2, '0');
+                const yyyy = today.getFullYear();
+                inTarih.value = `${yyyy}-${mm}-${dd}`;
+                prevTarih.textContent = `${dd}.${mm}.${yyyy}`;
+
+                inTarih.addEventListener('change', () => {
+                    if (!inTarih.value) { prevTarih.textContent = '—'; return; }
+                    const [y, mo, d] = inTarih.value.split('-');
+                    prevTarih.textContent = `${d}.${mo}.${y}`;
+                });
+            }
+
+            // Submit loading state
+            form?.addEventListener('submit', () => {
+                loadingBar.classList.add('show');
+                btnSubmit.disabled = true;
+                btnSubmit.innerHTML = '<div class="spinner" style="border-color:rgba(255,255,255,.3);border-top-color:#fff"></div> Oluşturuluyor…';
+            });
+        })();
     </script>
 }

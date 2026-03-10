@@ -1,24 +1,231 @@
 ﻿@model ComponentApp.Data.Models.Parca
-
 @{
     ViewData["Title"] = "Yeni Parça Ekle";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<h2>Yeni Parça Ekle</h2>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
 
-<form asp-action="Create" method="post">
-    <div class="form-group">
-        <label for="ParcaNo">Parça No</label>
-        <input asp-for="ParcaNo" class="form-control"/>
-        <span asp-validation-for="ParcaNo" class="text danger"></span>
+<style>
+    :root {
+        --accent: #3b5bdb;
+        --accent-2: #4c6ef5;
+        --accent-light: rgba(59,91,219,.08);
+        --accent-glow: rgba(59,91,219,.18);
+        --ink: #0f1117;
+        --ink-2: #3d4354;
+        --muted: #7c85a0;
+        --border: rgba(0,0,0,.07);
+        --surface: #fff;
+        --bg: #f0f2f7;
+        --radius-sm: 10px;
+        --radius-lg: 22px;
+        --shadow: 0 4px 20px rgba(0,0,0,.08);
+        --font: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+        font-family: var(--font);
+        background: var(--bg);
+    }
+
+    .page-header h4 {
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: var(--ink);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+        .page-header h4 i {
+            color: var(--accent);
+        }
+
+    .breadcrumb-oz {
+        display: flex;
+        align-items: center;
+        gap: .35rem;
+        font-size: .76rem;
+        color: var(--muted);
+        margin-bottom: .35rem;
+        flex-wrap: wrap;
+    }
+
+        .breadcrumb-oz a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+            .breadcrumb-oz a:hover {
+                text-decoration: underline;
+            }
+
+        .breadcrumb-oz .sep {
+            opacity: .45;
+        }
+
+    .form-card {
+        background: var(--surface);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        max-width: 520px;
+        margin: 0 auto;
+    }
+
+    .form-card-header {
+        padding: 1rem 1.5rem .85rem;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+    }
+
+    .form-card-title {
+        font-size: .85rem;
+        font-weight: 800;
+        color: var(--ink);
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+    }
+
+        .form-card-title i {
+            color: var(--accent);
+        }
+
+    .form-card-body {
+        padding: 1.5rem;
+    }
+
+    .form-card-footer {
+        padding: .9rem 1.5rem;
+        border-top: 1px solid var(--border);
+        background: #f7f8fc;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+    .form-label {
+        font-size: .74rem;
+        font-weight: 700;
+        color: var(--ink-2);
+        margin-bottom: .28rem;
+        display: block;
+    }
+
+    .form-control {
+        font-family: var(--font);
+        font-size: .82rem;
+        font-weight: 500;
+        border: 1.5px solid rgba(0,0,0,.10);
+        border-radius: var(--radius-sm);
+        background: var(--bg);
+        color: var(--ink);
+        padding: .5rem .78rem;
+        width: 100%;
+        transition: border-color .15s, box-shadow .15s, background .15s;
+    }
+
+        .form-control:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+            background: #fff;
+            outline: none;
+        }
+
+    .text-danger {
+        font-size: .71rem;
+        margin-top: 3px;
+        display: block;
+    }
+
+    .btn-oz {
+        font-family: var(--font);
+        font-size: .82rem;
+        font-weight: 700;
+        padding: .48rem 1.2rem;
+        border-radius: var(--radius-sm);
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: .38rem;
+        transition: all .15s ease;
+        line-height: 1;
+        text-decoration: none;
+    }
+
+        .btn-oz.primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: #fff;
+            box-shadow: 0 2px 10px var(--accent-glow);
+        }
+
+            .btn-oz.primary:hover {
+                filter: brightness(1.07);
+                transform: translateY(-1px);
+                color: #fff;
+            }
+
+        .btn-oz.ghost {
+            background: transparent;
+            border: 1.5px solid rgba(0,0,0,.12);
+            color: var(--ink-2);
+        }
+
+            .btn-oz.ghost:hover {
+                background: #e9ecef;
+            }
+</style>
+
+<div class="container" style="padding-top:1.5rem; padding-bottom:3rem">
+
+    <div class="page-header mb-4">
+        <div class="breadcrumb-oz">
+            <a href="@Url.Action("Index", "Parca")"><i class="bi bi-box-seam"></i> Parça Listesi</a>
+            <span class="sep"><i class="bi bi-chevron-right"></i></span>
+            <span>Yeni Parça Ekle</span>
+        </div>
+        <h4><i class="bi bi-plus-circle"></i> Yeni Parça Ekle</h4>
     </div>
-    <div class="form-group">
-        <label for="ParcaTanimi">Parça Tanımı</label>
-        <input asp-for="ParcaTanimi" class="form-control" />
-        <span asp-validation-for="ParcaTanimi" class="text danger"></span>
+
+    <div class="form-card">
+        <div class="form-card-header">
+            <div class="form-card-title"><i class="bi bi-box-seam"></i> Parça Bilgileri</div>
+        </div>
+        <form asp-action="Create" method="post">
+            <div class="form-card-body">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3"
+                     style="font-size:.81rem; border-radius:var(--radius-sm); font-family:var(--font)"></div>
+                <div class="mb-3">
+                    <label class="form-label">Parça No <span style="color:#e03131">*</span></label>
+                    <input asp-for="ParcaNo" class="form-control" placeholder="Parça numarasını giriniz" />
+                    <span asp-validation-for="ParcaNo" class="text-danger"></span>
+                </div>
+                <div class="mb-1">
+                    <label class="form-label">Parça Tanımı <span style="color:#e03131">*</span></label>
+                    <input asp-for="ParcaTanimi" class="form-control" placeholder="Parça tanımını giriniz" />
+                    <span asp-validation-for="ParcaTanimi" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="form-card-footer">
+                <button type="submit" class="btn-oz primary">
+                    <i class="bi bi-floppy"></i> Kaydet
+                </button>
+                <a href="@Url.Action("Index", "Parca")" class="btn-oz ghost">
+                    <i class="bi bi-arrow-left"></i> Geri
+                </a>
+            </div>
+        </form>
     </div>
+</div>
 
-    <button type="submit" class="btn btn-primary">Kaydet</button>
-</form>
-
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -5,120 +5,362 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.css" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css" />
 
 <style>
     :root {
-        --dash-radius: 16px;
-        --dash-shadow: 0 .6rem 1.2rem rgba(0,0,0,.08);
-        --dash-shadow-hover: 0 1rem 2rem rgba(0,0,0,.12);
-        --dash-border: 1px solid rgba(0,0,0,.06);
-        /* ✅ Durum renkleri */
-        --ok-bg: rgba(25,135,84,.12);
-        --ok-br: rgba(25,135,84,.30);
-        --ok-strip: #198754;
-        --late-bg: rgba(220,53,69,.10);
-        --late-br: rgba(220,53,69,.28);
-        --late-strip: #dc3545;
+        --font-main: 'Plus Jakarta Sans', sans-serif;
+        --font-mono: 'DM Mono', monospace;
+        /* Palette */
+        --bg: #f0f2f7;
+        --surface: #ffffff;
+        --surface-2: #f7f8fc;
+        --border: rgba(0,0,0,.07);
+        --border-strong: rgba(0,0,0,.12);
+        --ink: #0f1117;
+        --ink-2: #3d4354;
+        --ink-muted: #7c85a0;
+        --accent: #3b5bdb;
+        --accent-2: #4c6ef5;
+        --accent-light: rgba(59,91,219,.08);
+        --accent-glow: rgba(59,91,219,.18);
+        --ok: #2f9e44;
+        --ok-bg: rgba(47,158,68,.08);
+        --ok-br: rgba(47,158,68,.22);
+        --late: #e03131;
+        --late-bg: rgba(224,49,49,.07);
+        --late-br: rgba(224,49,49,.20);
+        --warn: #e67700;
+        --warn-bg: rgba(230,119,0,.08);
+        --warn-br: rgba(230,119,0,.22);
+        --radius-sm: 10px;
+        --radius: 16px;
+        --radius-lg: 22px;
+        --shadow-xs: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+        --shadow-sm: 0 2px 8px rgba(0,0,0,.07), 0 1px 3px rgba(0,0,0,.04);
+        --shadow: 0 4px 20px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.04);
+        --shadow-hover: 0 8px 28px rgba(0,0,0,.12), 0 3px 8px rgba(0,0,0,.06);
+        --shadow-accent: 0 4px 20px var(--accent-glow);
     }
 
-    .dash-title {
-        letter-spacing: .2px;
+    * {
+        box-sizing: border-box;
     }
 
-    /* Üst KPI kartları */
-    .kpi-grid .card {
-        border: var(--dash-border);
-        border-radius: var(--dash-radius);
-        box-shadow: var(--dash-shadow);
-        transition: transform .14s ease, box-shadow .14s ease;
-        height: 100%;
+    body {
+        background: var(--bg);
+        font-family: var(--font-main);
     }
 
-        .kpi-grid .card:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--dash-shadow-hover);
+    /* ── Page wrapper ── */
+    .dash-page {
+        padding: 1.5rem 0 3rem;
+    }
+
+    /* ── Page header ── */
+    .dash-header {
+        margin-bottom: 1.75rem;
+    }
+
+        .dash-header h4 {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--ink);
+            letter-spacing: -.4px;
+            margin: 0;
         }
 
-    .kpi-label {
-        font-size: .85rem;
-        color: #6c757d;
+        .dash-header .sub {
+            font-size: .82rem;
+            color: var(--ink-muted);
+            margin-top: 2px;
+            letter-spacing: .1px;
+        }
+
+    /* ── Quick actions ── */
+    .qa-card {
+        background: var(--surface);
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-sm);
+        padding: .9rem 1.25rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .qa-label {
+        font-size: .75rem;
         font-weight: 700;
+        letter-spacing: .8px;
+        text-transform: uppercase;
+        color: var(--ink-muted);
+        margin-bottom: .65rem;
+    }
+
+    .qa-btns {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .45rem;
+    }
+
+    .qa-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        padding: .38rem .85rem;
+        border-radius: 999px;
+        font-size: .8rem;
+        font-weight: 600;
+        font-family: var(--font-main);
+        text-decoration: none;
+        border: 1px solid var(--border-strong);
+        background: var(--surface);
+        color: var(--ink-2);
+        transition: all .15s ease;
+        line-height: 1;
+    }
+
+        .qa-btn:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-accent);
+        }
+
+        .qa-btn.primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+            .qa-btn.primary:hover {
+                background: var(--accent-2);
+                border-color: var(--accent-2);
+            }
+
+        .qa-btn i {
+            font-size: .85rem;
+        }
+
+    /* ── KPI grid ── */
+    .kpi-grid {
+        margin-bottom: 1.5rem;
+    }
+
+    .kpi-card {
+        background: var(--surface);
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-sm);
+        padding: 1.35rem 1.5rem;
+        height: 100%;
+        text-decoration: none;
+        display: block;
+        position: relative;
+        overflow: hidden;
+        transition: transform .15s ease, box-shadow .15s ease;
+    }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            opacity: 0;
+            transition: opacity .2s;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+            border-color: rgba(59,91,219,.15);
+        }
+
+            .kpi-card:hover::before {
+                opacity: 1;
+            }
+
+    .kpi-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius-sm);
+        background: var(--accent-light);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        margin-bottom: .85rem;
+    }
+
+    .kpi-label {
+        font-size: .75rem;
+        font-weight: 700;
+        letter-spacing: .5px;
+        text-transform: uppercase;
+        color: var(--ink-muted);
+        margin-bottom: .3rem;
     }
 
     .kpi-value {
-        font-size: 2.0rem;
+        font-size: 2.25rem;
         font-weight: 800;
-        line-height: 1.1;
+        color: var(--ink);
+        line-height: 1;
+        letter-spacing: -1px;
+        font-variant-numeric: tabular-nums;
     }
 
     .kpi-meta {
-        font-size: .8rem;
-        color: #6c757d;
+        font-size: .75rem;
+        color: var(--ink-muted);
+        margin-top: .35rem;
     }
 
-    /* Hızlı erişim */
-    .quick-actions .card {
-        border: var(--dash-border);
-        border-radius: var(--dash-radius);
-        box-shadow: var(--dash-shadow);
-    }
-
-    .quick-actions .btn {
-        border-radius: 999px;
-    }
-
-    /* Board card */
+    /* ── Board card ── */
     .board-card {
-        border: var(--dash-border);
-        border-radius: var(--dash-radius);
-        box-shadow: var(--dash-shadow);
+        background: var(--surface);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
         overflow: hidden;
     }
 
-        .board-card .card-header {
-            background: #fff;
-            border-bottom: var(--dash-border);
+    .board-card-header {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: var(--surface);
+    }
+
+        .board-card-header .title {
+            font-size: .9rem;
+            font-weight: 700;
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            gap: .5rem;
         }
 
-    /* Takvim */
+            .board-card-header .title i {
+                color: var(--accent);
+                font-size: 1rem;
+            }
+
+    .board-card-body {
+        padding: 1.25rem 1.5rem;
+    }
+
+    /* ── Calendar overrides ── */
     #calendar {
-        border-radius: 14px;
-        background: #fff;
+        font-family: var(--font-main) !important;
     }
 
     .fc .fc-toolbar-title {
-        font-size: 1.15rem;
-        font-weight: 800;
-        color: #0d6efd;
+        font-size: 1.05rem !important;
+        font-weight: 800 !important;
+        color: var(--ink) !important;
+        letter-spacing: -.3px;
     }
 
     .fc .fc-button {
-        border-radius: 10px;
+        font-family: var(--font-main) !important;
+        font-size: .78rem !important;
+        font-weight: 600 !important;
+        border-radius: var(--radius-sm) !important;
+        padding: .35rem .7rem !important;
+        transition: all .15s ease !important;
     }
 
     .fc .fc-button-primary {
-        background: #0d6efd;
-        border-color: #0d6efd;
+        background: var(--accent) !important;
+        border-color: var(--accent) !important;
     }
 
-        .fc .fc-button-primary:disabled {
-            background: #0d6efd;
-            border-color: #0d6efd;
-            opacity: .45;
+        .fc .fc-button-primary:not(.fc-button-active):hover {
+            background: var(--accent-2) !important;
+            border-color: var(--accent-2) !important;
         }
 
-    .fc .fc-daygrid-day-number {
-        font-variant-numeric: tabular-nums;
-        font-weight: 600;
+        .fc .fc-button-primary:disabled {
+            background: var(--accent) !important;
+            border-color: var(--accent) !important;
+            opacity: .4 !important;
+        }
+
+        .fc .fc-button-primary.fc-button-active {
+            background: var(--ink) !important;
+            border-color: var(--ink) !important;
+        }
+
+    .fc .fc-col-header-cell-cushion {
+        font-size: .72rem !important;
+        font-weight: 700 !important;
+        text-transform: uppercase !important;
+        letter-spacing: .6px !important;
+        color: var(--ink-muted) !important;
+        text-decoration: none !important;
     }
 
-    /* ✅ Takvim event renklendirme */
-    .fc .fc-event {
-        border-radius: 10px;
-        border-width: 1px;
+    .fc .fc-daygrid-day-number {
+        font-size: .8rem !important;
+        font-weight: 600 !important;
+        color: var(--ink-2) !important;
+        text-decoration: none !important;
+        font-variant-numeric: tabular-nums;
     }
+
+    .fc .fc-day-today {
+        background: var(--accent-light) !important;
+    }
+
+        .fc .fc-day-today .fc-daygrid-day-number {
+            background: var(--accent);
+            color: #fff !important;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+    .fc .fc-daygrid-day-frame {
+        min-height: 72px !important;
+    }
+
+    .fc .fc-scrollgrid {
+        border-radius: var(--radius) !important;
+        border-color: var(--border) !important;
+        overflow: hidden;
+    }
+
+        .fc .fc-scrollgrid td, .fc .fc-scrollgrid th {
+            border-color: var(--border) !important;
+        }
+
+    .fc .fc-event {
+        border-radius: 7px !important;
+        border-width: 1px !important;
+        font-size: .73rem !important;
+        font-weight: 600 !important;
+        padding: 2px 6px !important;
+        cursor: pointer;
+        transition: transform .1s ease, box-shadow .1s ease;
+    }
+
+        .fc .fc-event:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 8px rgba(0,0,0,.15) !important;
+        }
 
         .fc .fc-event.ev-done {
             background: var(--ok-bg) !important;
@@ -127,8 +369,7 @@
 
             .fc .fc-event.ev-done .fc-event-title,
             .fc .fc-event.ev-done .fc-event-time {
-                color: #146c43 !important;
-                font-weight: 700;
+                color: var(--ok) !important;
             }
 
         .fc .fc-event.ev-late {
@@ -138,250 +379,468 @@
 
             .fc .fc-event.ev-late .fc-event-title,
             .fc .fc-event.ev-late .fc-event-time {
-                color: #b02a37 !important;
-                font-weight: 700;
+                color: var(--late) !important;
             }
 
-    /* Sağ panel */
+        .fc .fc-event:not(.ev-done):not(.ev-late) {
+            background: var(--accent-light) !important;
+            border-color: rgba(59,91,219,.25) !important;
+        }
+
+            .fc .fc-event:not(.ev-done):not(.ev-late) .fc-event-title,
+            .fc .fc-event:not(.ev-done):not(.ev-late) .fc-event-time {
+                color: var(--accent) !important;
+            }
+
+    /* ── Right panel ── */
+    .panel-head {
+        padding-bottom: .75rem;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: .75rem;
+    }
+
+        .panel-head .title {
+            font-size: .82rem;
+            font-weight: 700;
+            color: var(--ink);
+            letter-spacing: .1px;
+        }
+
+    .panel-range {
+        font-size: .72rem;
+        color: var(--ink-muted);
+        margin-top: 2px;
+    }
+
+    .panel-actions {
+        display: flex;
+        gap: .4rem;
+    }
+
+    .panel-btn {
+        display: inline-flex;
+        align-items: center;
+        font-size: .72rem;
+        font-weight: 600;
+        padding: .28rem .65rem;
+        border-radius: 7px;
+        border: 1px solid var(--border-strong);
+        background: var(--surface);
+        color: var(--ink-2);
+        cursor: pointer;
+        font-family: var(--font-main);
+        transition: all .14s ease;
+        line-height: 1;
+    }
+
+        .panel-btn:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .panel-btn.accent {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+            .panel-btn.accent:hover {
+                background: var(--accent-2);
+                border-color: var(--accent-2);
+            }
+
     #upcomingPanel {
-        max-height: 620px;
-        overflow: auto;
+        max-height: 560px;
+        overflow-y: auto;
         padding-right: 2px;
     }
 
+        #upcomingPanel::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        #upcomingPanel::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        #upcomingPanel::-webkit-scrollbar-thumb {
+            background: var(--border-strong);
+            border-radius: 4px;
+        }
+
     .up-item {
         cursor: pointer;
-        border-radius: 12px;
-        border: var(--dash-border);
-        margin-bottom: .5rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--border-strong);
+        padding: .6rem .75rem;
+        margin-bottom: .4rem;
+        background: var(--surface-2);
         transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
         position: relative;
-        border-left: 6px solid transparent;
     }
 
         .up-item:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 .6rem 1.2rem rgba(0,0,0,.10);
-            background: rgba(13,110,253,.03);
+            transform: translateX(2px);
+            box-shadow: var(--shadow-sm);
+            background: var(--surface);
+            border-color: rgba(59,91,219,.2);
+            border-left-color: var(--accent);
         }
 
-        /* ✅ Upcoming/History item durum temaları */
         .up-item.is-done {
             background: var(--ok-bg);
             border-color: var(--ok-br);
-            border-left-color: var(--ok-strip);
+            border-left-color: var(--ok);
         }
 
         .up-item.is-late {
             background: var(--late-bg);
             border-color: var(--late-br);
-            border-left-color: var(--late-strip);
+            border-left-color: var(--late);
         }
 
-    #upcomingPanel .up-title {
-        font-size: .92rem;
-        line-height: 1.25;
+    .up-title {
+        font-size: .82rem;
+        font-weight: 700;
+        color: var(--ink);
+        line-height: 1.3;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
-    #upcomingPanel .up-meta,
-    #upcomingPanel .up-date,
-    #upcomingPanel .badge {
-        font-size: .75rem;
+    .up-meta {
+        font-size: .7rem;
+        color: var(--ink-muted);
+        margin-top: 2px;
     }
 
-    .upcoming-head {
-        position: sticky;
-        top: 0;
-        background: #fff;
-        z-index: 2;
-        padding-bottom: .4rem;
-        border-bottom: var(--dash-border);
-    }
-
-    /* ✅ Badge sağda */
     .up-top {
         display: flex;
         align-items: flex-start;
         justify-content: space-between;
-        gap: .5rem;
+        gap: .4rem;
     }
 
     .up-right {
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        gap: .35rem;
-        min-width: 92px;
+        flex-shrink: 0;
     }
 
-    /* Kart link */
-    .card-link {
-        text-decoration: none;
-        color: inherit;
-        display: block;
+    .badge-ok {
+        display: inline-block;
+        background: var(--ok-bg);
+        color: var(--ok);
+        border: 1px solid var(--ok-br);
+        font-size: .67rem;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 999px;
+        font-family: var(--font-main);
+        letter-spacing: .2px;
     }
 
-    /* Responsive */
-    @@media (max-width: 991.98px) {
-        #upcomingPanel {
-            max-height: 360px;
+    .badge-ongoing {
+        display: inline-block;
+        background: var(--warn-bg);
+        color: var(--warn);
+        border: 1px solid var(--warn-br);
+        font-size: .67rem;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 999px;
+        font-family: var(--font-main);
+        letter-spacing: .2px;
+    }
+
+    .badge-late {
+        display: inline-block;
+        background: var(--late-bg);
+        color: var(--late);
+        border: 1px solid var(--late-br);
+        font-size: .67rem;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 999px;
+        font-family: var(--font-main);
+        letter-spacing: .2px;
+    }
+
+    /* ── Modal ── */
+    .modal-content {
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        box-shadow: 0 20px 60px rgba(0,0,0,.15);
+        font-family: var(--font-main);
+    }
+
+    .modal-header {
+        border-bottom: 1px solid var(--border);
+        padding: 1.1rem 1.5rem;
+    }
+
+    .modal-title {
+        font-size: .95rem;
+        font-weight: 800;
+        color: var(--ink);
+    }
+
+    .modal-body {
+        padding: 1.25rem 1.5rem;
+    }
+
+    .modal-footer {
+        border-top: 1px solid var(--border);
+        padding: .9rem 1.5rem;
+    }
+
+    .modal-body .form-label {
+        font-size: .77rem;
+        font-weight: 700;
+        color: var(--ink-2);
+        margin-bottom: .35rem;
+        letter-spacing: .1px;
+    }
+
+    .modal-body .form-control,
+    .modal-body .form-select {
+        font-family: var(--font-main);
+        font-size: .82rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-strong);
+        background: var(--surface);
+        color: var(--ink);
+        transition: border-color .15s, box-shadow .15s;
+    }
+
+        .modal-body .form-control:focus,
+        .modal-body .form-select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
         }
+
+    /* ── Buttons ── */
+    .btn-primary {
+        background: var(--accent) !important;
+        border-color: var(--accent) !important;
+        font-family: var(--font-main) !important;
+        font-weight: 700 !important;
+        border-radius: var(--radius-sm) !important;
+        font-size: .82rem !important;
+        transition: all .15s ease !important;
     }
 
-    /* ✅ Choices (Mentions) küçük polish */
+        .btn-primary:hover {
+            background: var(--accent-2) !important;
+            border-color: var(--accent-2) !important;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-accent) !important;
+        }
+
+    .btn-secondary {
+        font-family: var(--font-main) !important;
+        font-weight: 600 !important;
+        border-radius: var(--radius-sm) !important;
+        font-size: .82rem !important;
+    }
+
+    .btn-outline-danger {
+        font-family: var(--font-main) !important;
+        font-weight: 600 !important;
+        border-radius: var(--radius-sm) !important;
+        font-size: .82rem !important;
+    }
+
+    /* ── Choices.js ── */
     .choices__inner {
-        border-radius: 12px !important;
-        min-height: 42px;
+        border-radius: var(--radius-sm) !important;
+        border-color: var(--border-strong) !important;
+        font-family: var(--font-main) !important;
+        font-size: .82rem !important;
+        min-height: 40px !important;
+        background: var(--surface) !important;
     }
 
     .choices__list--multiple .choices__item {
         border-radius: 999px !important;
-        padding: 6px 10px !important;
+        background: var(--accent) !important;
+        border-color: var(--accent-2) !important;
+        font-family: var(--font-main) !important;
+        font-size: .73rem !important;
+        padding: 3px 10px !important;
     }
 
     .choices__input {
+        background: transparent !important;
+        font-family: var(--font-main) !important;
+        font-size: .82rem !important;
         margin-bottom: 0 !important;
+    }
+
+    .choices[data-type*=select-multiple] .choices__inner,
+    .choices[data-type*=text] .choices__inner {
+        padding: 3px 8px !important;
+    }
+
+    /* ── History table ── */
+    .history-table {
+        font-size: .8rem;
+    }
+
+        .history-table th {
+            font-size: .72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            color: var(--ink-muted);
+            border-bottom: 2px solid var(--border-strong) !important;
+            background: var(--surface-2);
+        }
+
+        .history-table td {
+            vertical-align: middle;
+            border-color: var(--border) !important;
+            color: var(--ink-2);
+        }
+
+        .history-table tr.row-ok td {
+            background: var(--ok-bg);
+        }
+
+        .history-table tr.row-late td {
+            background: var(--late-bg);
+        }
+
+    .btn-open-sm {
+        font-size: .72rem;
+        font-weight: 700;
+        padding: .25rem .65rem;
+        border-radius: 7px;
+        border: 1px solid var(--accent);
+        color: var(--accent);
+        background: transparent;
+        cursor: pointer;
+        font-family: var(--font-main);
+        transition: all .14s ease;
+    }
+
+        .btn-open-sm:hover {
+            background: var(--accent);
+            color: #fff;
+        }
+
+    /* ── Responsive ── */
+    @@media (max-width: 991.98px) {
+        #upcomingPanel {
+            max-height: 320px;
+        }
+
+        .board-card-body {
+            padding: .9rem 1rem;
+        }
+    }
+
+    /* ── Divider in panel ── */
+    .panel-empty {
+        font-size: .78rem;
+        color: var(--ink-muted);
+        text-align: center;
+        padding: 1.5rem 0;
     }
 </style>
 
-<div class="container mt-4">
-    <div class="d-flex align-items-center justify-content-between mb-3">
+<div class="container dash-page">
+
+    <!-- Header -->
+    <div class="dash-header d-flex align-items-center justify-content-between">
         <div>
-            <h4 class="text-primary fw-bold mb-0 dash-title">Ana Sayfa</h4>
-            <div class="text-muted small">Genel durum ve iş takvimi</div>
+            <h4><i class="bi bi-grid-1x2-fill me-2" style="color:var(--accent)"></i>Ana Sayfa</h4>
+            <div class="sub">Genel durum ve iş takvimi</div>
+        </div>
+        <div style="font-size:.78rem; color:var(--ink-muted); font-family:var(--font-mono)" id="clockDisplay"></div>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="qa-card">
+        <div class="qa-label">⚡ Hızlı Erişim</div>
+        <div class="qa-btns">
+            <a class="qa-btn" href="@Url.Action("Create", "Istek")"><i class="bi bi-plus-circle"></i> Parça İstek</a>
+            <a class="qa-btn" href="@Url.Action("Index", "GecmisIstek")"><i class="bi bi-clock-history"></i> Geçmiş İstekler</a>
+            <a class="qa-btn" href="@Url.Action("Index", "Servis")"><i class="bi bi-tools"></i> Servisler</a>
+            <a class="qa-btn" href="@Url.Action("Create", "Servis")"><i class="bi bi-wrench-adjustable"></i> Servis Oluştur</a>
+            <a class="qa-btn primary" href="@Url.Action("CreateCertificate", "Certificate")"><i class="bi bi-award-fill"></i> Sertifika Oluştur</a>
+            <a class="qa-btn" href="@Url.Action("Index", "Parca")"><i class="bi bi-puzzle"></i> Parça Listesi</a>
+            <a class="qa-btn" href="@Url.Action("Index", "Cihaz")"><i class="bi bi-cpu"></i> Cihazlar</a>
         </div>
     </div>
 
-    <div class="card shadow-sm mb-3 quick-actions">
-        <div class="card-body py-2">
-            <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
-                <div class="fw-bold text-secondary">⚡ Hızlı Erişim</div>
-
-                <div class="d-flex flex-wrap gap-2">
-                    <a class="btn btn-sm btn-outline-light text-dark border" href="@Url.Action("Create", "Istek")">
-                        <i class="bi bi-plus-circle"></i> Parça İstek
-                    </a>
-
-                    <a class="btn btn-sm btn-outline-light text-dark border" href="@Url.Action("Index", "GecmisIstek")">
-                        <i class="bi bi-clock-history"></i> Geçmiş İstekler
-                    </a>
-
-                    <a class="btn btn-sm btn-outline-light text-dark border" href="@Url.Action("Index", "Servis")">
-                        <i class="bi bi-tools"></i> Servisler
-                    </a>
-
-                    <a class="btn btn-sm btn-outline-light text-dark border" href="@Url.Action("Create", "Servis")">
-                        <i class="bi bi-wrench-adjustable"></i> Servis Oluştur
-                    </a>
-
-                    <a class="btn btn-sm btn-outline-primary" href="@Url.Action("CreateCertificate", "Certificate")">
-                        <i class="bi bi-award-fill"></i> Sertifika Oluştur
-                    </a>
-
-                    <a class="btn btn-sm btn-outline-light text-dark border" href="@Url.Action("Index", "Parca")">
-                        <i class="bi bi-puzzle"></i> Parça Listesi
-                    </a>
-
-                    <a class="btn btn-sm btn-outline-light text-dark border" href="@Url.Action("Index", "Cihaz")">
-                        <i class="bi bi-cpu"></i> Cihazlar
-                    </a>
-                </div>
-            </div>
+    <!-- KPI grid -->
+    <div class="row g-3 kpi-grid">
+        <div class="col-6 col-xl-3">
+            <a class="kpi-card" href="@Url.Action("Index", "Servis")">
+                <div class="kpi-icon">🛠️</div>
+                <div class="kpi-label">Toplam Servis</div>
+                <div class="kpi-value">@Model.ServisSayisi</div>
+                <div class="kpi-meta">Tüm kayıtlı servisler</div>
+            </a>
+        </div>
+        <div class="col-6 col-xl-3">
+            <a class="kpi-card" href="@Url.Action("Index", "Servis")">
+                <div class="kpi-icon">⏳</div>
+                <div class="kpi-label">Devam Eden</div>
+                <div class="kpi-value">@Model.DevamEdenServisSayisi</div>
+                <div class="kpi-meta">Kapanmamış servisler</div>
+            </a>
+        </div>
+        <div class="col-6 col-xl-3">
+            <a class="kpi-card" href="@Url.Action("Index", "Parca")">
+                <div class="kpi-icon">🔩</div>
+                <div class="kpi-label">Toplam Parça</div>
+                <div class="kpi-value">@Model.ParcaSayisi</div>
+                <div class="kpi-meta">Tanımlı parçalar</div>
+            </a>
+        </div>
+        <div class="col-6 col-xl-3">
+            <a class="kpi-card" href="@Url.Action("Index", "YardimciBirim")">
+                <div class="kpi-icon">🏢</div>
+                <div class="kpi-label">Yardımcı Birimler</div>
+                <div class="kpi-value">@Model.YardimciBirimSayisi</div>
+                <div class="kpi-meta">Kayıtlı yardımcı birimler</div>
+            </a>
         </div>
     </div>
 
-    <!-- KPI ŞERİDİ -->
-    <div class="row g-3">
-        <div class="col-12">
-            <div class="row g-3 kpi-grid">
-                <div class="col-12 col-sm-6 col-xl-3">
-                    <a class="card-link" href="@Url.Action("Index", "Servis")">
-                        <div class="card">
-                            <div class="card-body">
-                                <div class="kpi-label">Toplam Servis</div>
-                                <div class="kpi-value">@Model.ServisSayisi</div>
-                                <div class="kpi-meta">Sistemde kayıtlı tüm servisler</div>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-
-                <div class="col-12 col-sm-6 col-xl-3">
-                    <a class="card-link" href="@Url.Action("Index", "Servis")">
-                        <div class="card">
-                            <div class="card-body">
-                                <div class="kpi-label">Devam Eden Servis</div>
-                                <div class="kpi-value">@Model.DevamEdenServisSayisi</div>
-                                <div class="kpi-meta">Kapanmamış servisler</div>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-
-                <div class="col-12 col-sm-6 col-xl-3">
-                    <a class="card-link" href="@Url.Action("Index", "Parca")">
-                        <div class="card">
-                            <div class="card-body">
-                                <div class="kpi-label">Toplam Parça</div>
-                                <div class="kpi-value">@Model.ParcaSayisi</div>
-                                <div class="kpi-meta">Tanımlı parçalar</div>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-
-                <div class="col-12 col-sm-6 col-xl-3">
-                    <a class="card-link" href="@Url.Action("Index", "YardimciBirim")">
-                        <div class="card">
-                            <div class="card-body">
-                                <div class="kpi-label">Yardımcı Birimler</div>
-                                <div class="kpi-value">@Model.YardimciBirimSayisi</div>
-                                <div class="kpi-meta">Sistemde kayıtlı yardımcı birimler</div>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-            </div>
+    <!-- Calendar + panel -->
+    <div class="board-card">
+        <div class="board-card-header">
+            <div class="title"><i class="bi bi-calendar3"></i> İş Takvimi</div>
         </div>
+        <div class="board-card-body">
+            @Html.AntiForgeryToken()
 
-        <!-- ALT: Takvim + Sağ Panel -->
-        <div class="col-12">
-            <div class="card board-card">
-                <div class="card-header fw-bold d-flex justify-content-between align-items-center">
-                    <span>İş Takvimi</span>
+            <div class="row g-3">
+                <!-- Calendar -->
+                <div class="col-12 col-lg-9">
+                    <div id="calendar"></div>
                 </div>
 
-                <div class="card-body">
-                    @Html.AntiForgeryToken()
-
-                    <div class="row g-3">
-                        <div class="col-12 col-lg-9">
-                            <div class="p-2 p-md-3 border rounded-3" style="background:#fff; border: var(--dash-border) !important;">
-                                <div id="calendar"></div>
+                <!-- Right panel -->
+                <div class="col-12 col-lg-3">
+                    <div class="panel-head">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="title">Yaklaşan İşler</div>
+                            <div class="panel-actions">
+                                <button class="panel-btn" type="button" id="btnRefreshUpcoming"><i class="bi bi-arrow-clockwise"></i></button>
+                                <button class="panel-btn accent" type="button" id="btnOpenHistory">Geçmiş</button>
                             </div>
                         </div>
-
-                        <div class="col-12 col-lg-3">
-                            <div class="border rounded-3 p-2 p-md-3" style="background:#fff; border: var(--dash-border) !important;">
-                                <div class="upcoming-head">
-                                    <div class="d-flex align-items-center justify-content-between mb-2">
-                                        <div class="fw-bold">Yaklaşan İşler</div>
-                                        <div class="d-flex gap-2">
-                                            <button class="btn btn-sm btn-outline-secondary" type="button" id="btnRefreshUpcoming">Yenile</button>
-                                            <button class="btn btn-sm btn-outline-primary" type="button" id="btnOpenHistory">History</button>
-                                        </div>
-                                    </div>
-
-                                    <div class="small text-muted mb-2" id="upcomingRangeText">-</div>
-                                </div>
-
-                                <div id="upcomingPanel">
-                                    <div class="text-muted small">Yükleniyor...</div>
-                                </div>
-                            </div>
-                        </div>
+                        <div class="panel-range" id="upcomingRangeText">-</div>
                     </div>
 
+                    <div id="upcomingPanel">
+                        <div class="panel-empty">Yükleniyor…</div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -396,43 +855,36 @@
                 <h5 class="modal-title" id="taskModalTitle">Görev</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
             </div>
-
             <div class="modal-body">
-                <div class="alert alert-danger d-none" id="taskError"></div>
-
+                <div class="alert alert-danger d-none" id="taskError" style="font-size:.82rem; border-radius:var(--radius-sm)"></div>
                 <input type="hidden" id="taskId" />
 
                 <div class="row g-3">
                     <div class="col-md-8">
-                        <label class="form-label fw-bold">Görev Başlığı <span class="text-danger">*</span></label>
+                        <label class="form-label">Görev Başlığı <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" id="taskTitle" maxlength="200" placeholder="Örn: Cihaz bakım planı" />
                     </div>
-
                     <div class="col-md-4">
-                        <label class="form-label fw-bold">Durum</label>
+                        <label class="form-label">Durum</label>
                         <select class="form-select" id="taskDone">
                             <option value="false">Devam Ediyor</option>
                             <option value="true">Tamamlandı</option>
                         </select>
                     </div>
-
                     <div class="col-md-6">
-                        <label class="form-label fw-bold">Başlangıç <span class="text-danger">*</span></label>
+                        <label class="form-label">Başlangıç <span class="text-danger">*</span></label>
                         <input type="datetime-local" class="form-control" id="taskStart" />
                     </div>
-
                     <div class="col-md-6">
-                        <label class="form-label fw-bold">Bitiş</label>
+                        <label class="form-label">Bitiş</label>
                         <input type="datetime-local" class="form-control" id="taskEnd" />
                     </div>
-
                     <div class="col-md-6">
-                        <label class="form-label fw-bold">Son Tarih (Deadline)</label>
+                        <label class="form-label">Son Tarih (Deadline)</label>
                         <input type="date" class="form-control" id="taskDue" />
                     </div>
-
                     <div class="col-md-6">
-                        <label class="form-label fw-bold">Oluşturan Kullanıcı <span class="text-danger">*</span></label>
+                        <label class="form-label">Oluşturan Kullanıcı <span class="text-danger">*</span></label>
                         <select class="form-select" id="taskUserId">
                             <option value="">Seçiniz</option>
                             @foreach (var u in (Model.Kullanicilar ?? Enumerable.Empty<SelectListItem>()))
@@ -441,30 +893,25 @@
                             }
                         </select>
                     </div>
-
-                    <!-- ✅ Etiketleme (Mentions) -->
                     <div class="col-12">
-                        <label class="form-label fw-bold">Etiketle (@@)</label>
+                        <label class="form-label">Etiketle (@@)</label>
                         <select class="form-select" id="taskMentions" multiple>
                             @foreach (var u in (Model.Kullanicilar ?? Enumerable.Empty<SelectListItem>()))
                             {
                                 <option value="@u.Value">@u.Text</option>
                             }
                         </select>
-                        <div class="text-muted small mt-1">Kullanıcı ara, seç; seçilenlere bildirim gider.</div>
+                        <div style="font-size:.72rem; color:var(--ink-muted); margin-top:.3rem">Kullanıcı ara, seç; seçilenlere bildirim gider.</div>
                     </div>
-
                     <div class="col-12">
-                        <label class="form-label fw-bold">Açıklama</label>
-                        <textarea class="form-control" id="taskDesc" rows="3" placeholder="Detay notlar..."></textarea>
+                        <label class="form-label">Açıklama</label>
+                        <textarea class="form-control" id="taskDesc" rows="3" placeholder="Detay notlar…"></textarea>
                     </div>
-
                     <div class="col-12">
-                        <div class="text-muted small" id="taskMeta"></div>
+                        <div style="font-size:.75rem; color:var(--ink-muted)" id="taskMeta"></div>
                     </div>
                 </div>
             </div>
-
             <div class="modal-footer d-flex justify-content-between">
                 <button type="button" class="btn btn-outline-danger d-none" id="btnDeleteTask">Sil</button>
                 <div class="d-flex gap-2">
@@ -476,7 +923,7 @@
     </div>
 </div>
 
-<!-- ✅ History Modal -->
+<!-- History Modal -->
 <div class="modal fade" id="historyModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
@@ -484,21 +931,19 @@
                 <h5 class="modal-title">Geçmiş İşler</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
             </div>
-
             <div class="modal-body">
-                <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
-                    <div class="text-muted small" id="historyInfo">-</div>
-                    <div class="ms-auto d-flex gap-2">
-                        <select class="form-select form-select-sm" id="historyFilter" style="width:220px">
+                <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+                    <div style="font-size:.78rem; color:var(--ink-muted)" id="historyInfo">-</div>
+                    <div class="ms-auto">
+                        <select class="form-select form-select-sm" id="historyFilter" style="width:220px; font-size:.78rem; border-radius:var(--radius-sm)">
                             <option value="all">Tümü</option>
                             <option value="done">Sadece tamamlanan</option>
                             <option value="open">Sadece devam eden</option>
                         </select>
                     </div>
                 </div>
-
                 <div class="table-responsive">
-                    <table class="table table-sm table-striped align-middle mb-0">
+                    <table class="table history-table align-middle mb-0">
                         <thead>
                             <tr>
                                 <th>Başlık</th>
@@ -510,12 +955,11 @@
                             </tr>
                         </thead>
                         <tbody id="historyTbody">
-                            <tr><td colspan="6" class="text-muted small">Yükleniyor...</td></tr>
+                            <tr><td colspan="6" style="font-size:.78rem; color:var(--ink-muted)">Yükleniyor…</td></tr>
                         </tbody>
                     </table>
                 </div>
             </div>
-
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
             </div>
@@ -529,6 +973,21 @@
     <script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
 
     <script>
+        // ── Clock ──
+        (function () {
+            const el = document.getElementById('clockDisplay');
+            if (!el) return;
+            function tick() {
+                const now = new Date();
+                const days = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+                const pad = n => String(n).padStart(2, '0');
+                el.textContent = `${days[now.getDay()]}  ${pad(now.getDate())}.${pad(now.getMonth() + 1)}.${now.getFullYear()}  ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+            }
+            tick();
+            setInterval(tick, 1000);
+        })();
+
+        // ── Dashboard ──
         (function () {
             try {
                 const el = document.getElementById('calendar');
@@ -537,13 +996,11 @@
                 const upcomingPanel = document.getElementById('upcomingPanel');
                 const upcomingRangeText = document.getElementById('upcomingRangeText');
                 const btnRefreshUpcoming = document.getElementById('btnRefreshUpcoming');
-
                 const btnOpenHistory = document.getElementById('btnOpenHistory');
                 const historyModalEl = document.getElementById('historyModal');
                 const historyTbody = document.getElementById('historyTbody');
                 const historyInfo = document.getElementById('historyInfo');
                 const historyFilter = document.getElementById('historyFilter');
-
                 const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
 
                 const urls = {
@@ -557,44 +1014,20 @@
                 const modalEl = document.getElementById('taskModal');
 
                 function showModal() {
-                    if (window.bootstrap && bootstrap.Modal) {
-                        (bootstrap.Modal.getOrCreateInstance ? bootstrap.Modal.getOrCreateInstance(modalEl) : new bootstrap.Modal(modalEl)).show();
-                        return;
-                    }
-                    if (window.jQuery && window.jQuery(modalEl).modal) {
-                        window.jQuery(modalEl).modal('show');
-                        return;
-                    }
-                    modalEl.classList.add('show');
-                    modalEl.style.display = 'block';
+                    if (window.bootstrap?.Modal) { (bootstrap.Modal.getOrCreateInstance?.(modalEl) ?? new bootstrap.Modal(modalEl)).show(); return; }
+                    if (window.jQuery?.(modalEl)?.modal) { jQuery(modalEl).modal('show'); return; }
+                    modalEl.classList.add('show'); modalEl.style.display = 'block';
                 }
-
                 function hideModal() {
-                    if (window.bootstrap && bootstrap.Modal) {
-                        const inst = bootstrap.Modal.getInstance ? bootstrap.Modal.getInstance(modalEl) : null;
-                        (inst ? inst : (bootstrap.Modal.getOrCreateInstance ? bootstrap.Modal.getOrCreateInstance(modalEl) : new bootstrap.Modal(modalEl))).hide();
-                        return;
-                    }
-                    if (window.jQuery && window.jQuery(modalEl).modal) {
-                        window.jQuery(modalEl).modal('hide');
-                        return;
-                    }
-                    modalEl.classList.remove('show');
-                    modalEl.style.display = 'none';
+                    if (window.bootstrap?.Modal) { const i = bootstrap.Modal.getInstance?.(modalEl); (i ?? (bootstrap.Modal.getOrCreateInstance?.(modalEl) ?? new bootstrap.Modal(modalEl))).hide(); return; }
+                    if (window.jQuery?.(modalEl)?.modal) { jQuery(modalEl).modal('hide'); return; }
+                    modalEl.classList.remove('show'); modalEl.style.display = 'none';
                 }
-
                 function showHistoryModal() {
                     if (!historyModalEl) return;
-                    if (window.bootstrap && bootstrap.Modal) {
-                        (bootstrap.Modal.getOrCreateInstance ? bootstrap.Modal.getOrCreateInstance(historyModalEl) : new bootstrap.Modal(historyModalEl)).show();
-                        return;
-                    }
-                    if (window.jQuery && window.jQuery(historyModalEl).modal) {
-                        window.jQuery(historyModalEl).modal('show');
-                        return;
-                    }
-                    historyModalEl.classList.add('show');
-                    historyModalEl.style.display = 'block';
+                    if (window.bootstrap?.Modal) { (bootstrap.Modal.getOrCreateInstance?.(historyModalEl) ?? new bootstrap.Modal(historyModalEl)).show(); return; }
+                    if (window.jQuery?.(historyModalEl)?.modal) { jQuery(historyModalEl).modal('show'); return; }
+                    historyModalEl.classList.add('show'); historyModalEl.style.display = 'block';
                 }
 
                 const ui = {
@@ -614,333 +1047,220 @@
                     modalTitle: document.getElementById('taskModalTitle')
                 };
 
-                function showError(msg) {
-                    ui.err.textContent = msg;
-                    ui.err.classList.remove('d-none');
-                }
-                function clearError() {
-                    ui.err.textContent = '';
-                    ui.err.classList.add('d-none');
-                }
+                const showError = msg => { ui.err.textContent = msg; ui.err.classList.remove('d-none'); };
+                const clearError = () => { ui.err.textContent = ''; ui.err.classList.add('d-none'); };
 
-                const pad = (n) => String(n).padStart(2, '0');
+                const pad = n => String(n).padStart(2, '0');
 
                 function toLocalInput(date) {
                     if (!date) return '';
-                    const dt = (date instanceof Date) ? date : new Date(date);
+                    const dt = date instanceof Date ? date : new Date(date);
                     return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}T${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
                 }
-
                 function toDateInput(date) {
                     if (!date) return '';
-                    const dt = (date instanceof Date) ? date : new Date(date);
+                    const dt = date instanceof Date ? date : new Date(date);
                     return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
                 }
-
                 function fmtTr(dt) {
                     if (!dt) return '-';
-                    const d = (dt instanceof Date) ? dt : new Date(dt);
-                    const dd = pad(d.getDate());
-                    const mm = pad(d.getMonth() + 1);
-                    const yyyy = d.getFullYear();
-                    const hh = pad(d.getHours());
-                    const mi = pad(d.getMinutes());
-                    return `${dd}.${mm}.${yyyy} ${hh}:${mi}`;
+                    const d = dt instanceof Date ? dt : new Date(dt);
+                    return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
                 }
-
-                function startOfDay(d) {
-                    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
-                }
-
+                function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
                 function isLate(item) {
                     if (!item) return false;
-                    const now = new Date();
-                    const todayStart = startOfDay(now);
-
                     const ref = item.sonTarih ? startOfDay(item.sonTarih) : startOfDay(item.start);
-                    return !item.done && ref < todayStart;
+                    return !item.done && ref < startOfDay(new Date());
                 }
 
-                // ✅ Choices.js (Mentions) init + helpers
+                // Choices.js
                 let mentionsChoices = null;
-
                 function initMentionsPicker() {
                     const sel = document.getElementById('taskMentions');
                     if (!sel || !window.Choices) return;
-
-                    if (mentionsChoices) {
-                        try { mentionsChoices.destroy(); } catch { }
-                        mentionsChoices = null;
-                    }
-
+                    try { mentionsChoices?.destroy(); } catch { }
                     mentionsChoices = new Choices(sel, {
-                        removeItemButton: true,
-                        searchEnabled: true,
-                        searchResultLimit: 20,
-                        placeholderValue: 'Kullanıcı ara...',
-                        itemSelectText: '',
-                        shouldSort: false,
-                        position: 'bottom'
+                        removeItemButton: true, searchEnabled: true, searchResultLimit: 20,
+                        placeholderValue: 'Kullanıcı ara…', itemSelectText: '', shouldSort: false, position: 'bottom'
                     });
                 }
-
                 function clearMentionsSelection() {
-                    if (mentionsChoices) {
-                        mentionsChoices.removeActiveItems();
-                        return;
-                    }
-                    if (!ui.mentions) return;
-                    [...ui.mentions.options].forEach(o => o.selected = false);
+                    if (mentionsChoices) { mentionsChoices.removeActiveItems(); return; }
+                    if (ui.mentions) [...ui.mentions.options].forEach(o => o.selected = false);
                 }
-
                 function setMentionsSelection(ids) {
                     const values = (ids || []).map(x => String(x));
-                    if (mentionsChoices) {
-                        mentionsChoices.removeActiveItems();
-                        values.forEach(v => mentionsChoices.setChoiceByValue(v));
-                        return;
-                    }
-                    if (!ui.mentions) return;
-                    const set = new Set(values);
-                    [...ui.mentions.options].forEach(o => o.selected = set.has(o.value));
+                    if (mentionsChoices) { mentionsChoices.removeActiveItems(); values.forEach(v => mentionsChoices.setChoiceByValue(v)); return; }
+                    if (ui.mentions) { const s = new Set(values); [...ui.mentions.options].forEach(o => o.selected = s.has(o.value)); }
                 }
-
                 function getSelectedMentionIds() {
-                    if (mentionsChoices) {
-                        const vals = mentionsChoices.getValue(true); // string[] or string
-                        const arr = Array.isArray(vals) ? vals : [vals];
-                        return arr.map(x => parseInt(x, 10)).filter(x => x > 0);
-                    }
-                    if (!ui.mentions) return [];
-                    return [...ui.mentions.selectedOptions].map(o => parseInt(o.value, 10)).filter(x => x > 0);
+                    if (mentionsChoices) { const v = mentionsChoices.getValue(true); return (Array.isArray(v) ? v : [v]).map(x => parseInt(x, 10)).filter(x => x > 0); }
+                    if (ui.mentions) return [...ui.mentions.selectedOptions].map(o => parseInt(o.value, 10)).filter(x => x > 0);
+                    return [];
                 }
 
                 async function fetchTask(id) {
-                    const url = `${urls.taskById}?id=${encodeURIComponent(id)}`;
-                    const res = await fetch(url, { credentials: 'same-origin' });
+                    const res = await fetch(`${urls.taskById}?id=${encodeURIComponent(id)}`, { credentials: 'same-origin' });
                     if (!res.ok) throw new Error('Görev detayı alınamadı.');
-                    return await res.json();
+                    return res.json();
                 }
 
                 function openCreate(date) {
                     clearError();
                     ui.modalTitle.textContent = 'Yeni Görev';
-                    ui.id.value = '';
-                    ui.title.value = '';
-                    ui.desc.value = '';
-                    ui.done.value = 'false';
-                    ui.userId.value = '';
+                    ui.id.value = ''; ui.title.value = ''; ui.desc.value = '';
+                    ui.done.value = 'false'; ui.userId.value = '';
                     clearMentionsSelection();
-
-                    const start = new Date(date);
-                    start.setHours(9, 0, 0, 0);
-                    ui.start.value = toLocalInput(start);
-                    ui.end.value = '';
-                    ui.due.value = toDateInput(date);
-                    ui.meta.textContent = '';
+                    const start = new Date(date); start.setHours(9, 0, 0, 0);
+                    ui.start.value = toLocalInput(start); ui.end.value = '';
+                    ui.due.value = toDateInput(date); ui.meta.textContent = '';
                     ui.btnDelete.classList.add('d-none');
-
-                    showModal();
-                    setTimeout(() => ui.title.focus(), 150);
+                    showModal(); setTimeout(() => ui.title.focus(), 150);
                 }
 
                 async function openEdit(event) {
                     clearError();
                     ui.modalTitle.textContent = 'Görev Düzenle';
-                    ui.id.value = event.id || '';
-                    ui.title.value = event.title || '';
-                    ui.start.value = toLocalInput(event.start);
-                    ui.end.value = toLocalInput(event.end);
+                    ui.id.value = event.id || ''; ui.title.value = event.title || '';
+                    ui.start.value = toLocalInput(event.start); ui.end.value = toLocalInput(event.end);
                     ui.desc.value = event.extendedProps?.aciklama || '';
                     ui.done.value = String(!!event.extendedProps?.tamamlandi);
                     ui.due.value = toDateInput(event.extendedProps?.sonTarih);
                     ui.userId.value = (event.extendedProps?.olusturanKullaniciId ?? '') + '';
-
                     const olusturan = event.extendedProps?.olusturanAd || '';
                     ui.meta.textContent = olusturan ? `Oluşturan: ${olusturan}` : '';
-
                     ui.btnDelete.classList.remove('d-none');
                     clearMentionsSelection();
-
-                    try {
-                        const t = await fetchTask(event.id);
-                        setMentionsSelection(t.mentionedUserIds || []);
-                    } catch {
-                        clearMentionsSelection();
-                    }
-
-                    showModal();
-                    setTimeout(() => ui.title.focus(), 150);
+                    try { const t = await fetchTask(event.id); setMentionsSelection(t.mentionedUserIds || []); } catch { clearMentionsSelection(); }
+                    showModal(); setTimeout(() => ui.title.focus(), 150);
                 }
 
                 async function postJson(url, body) {
                     const res = await fetch(url, {
-                        method: 'POST',
-                        credentials: 'same-origin',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'RequestVerificationToken': token
-                        },
+                        method: 'POST', credentials: 'same-origin',
+                        headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token },
                         body: JSON.stringify(body)
                     });
-
-                    if (!res.ok) {
-                        const t = await res.text();
-                        throw new Error(t || 'İşlem başarısız.');
-                    }
-                    return await res.json();
+                    if (!res.ok) { const t = await res.text(); throw new Error(t || 'İşlem başarısız.'); }
+                    return res.json();
                 }
 
+                // Upcoming panel
                 function renderUpcomingFromRaw(rawEvents) {
-                    const now = new Date();
-                    const todayStart = startOfDay(now);
-
+                    const todayStart = startOfDay(new Date());
                     const items = (rawEvents || [])
-                        .map(e => {
-                            const start = e.start ? new Date(e.start) : null;
-                            const end = e.end ? new Date(e.end) : null;
-                            const sonTarih = e.extendedProps?.sonTarih ? new Date(e.extendedProps.sonTarih) : null;
-
-                            return {
-                                id: String(e.id ?? ''),
-                                title: e.title ?? '',
-                                start,
-                                end,
-                                sonTarih,
-                                done: !!e.extendedProps?.tamamlandi,
-                                olusturanAd: e.extendedProps?.olusturanAd ?? ''
-                            };
-                        })
+                        .map(e => ({
+                            id: String(e.id ?? ''),
+                            title: e.title ?? '',
+                            start: e.start ? new Date(e.start) : null,
+                            end: e.end ? new Date(e.end) : null,
+                            sonTarih: e.extendedProps?.sonTarih ? new Date(e.extendedProps.sonTarih) : null,
+                            done: !!e.extendedProps?.tamamlandi,
+                            olusturanAd: e.extendedProps?.olusturanAd ?? ''
+                        }))
                         .filter(x => x.start && x.start >= todayStart)
                         .sort((a, b) => {
-                            const ai = parseInt(a.id || "0", 10);
-                            const bi = parseInt(b.id || "0", 10);
-                            if (!isNaN(ai) && !isNaN(bi) && ai !== 0 && bi !== 0) return bi - ai;
-                            return (b.start - a.start);
-                        });
+                            const ai = parseInt(a.id, 10), bi = parseInt(b.id, 10);
+                            if (!isNaN(ai) && !isNaN(bi) && ai && bi) return bi - ai;
+                            return b.start - a.start;
+                        })
+                        .slice(0, 12);
 
-                    const top = items.slice(0, 12);
-
-                    if (top.length === 0) {
-                        upcomingPanel.innerHTML = `<div class="text-muted small">Yaklaşan iş yok.</div>`;
+                    if (!items.length) {
+                        upcomingPanel.innerHTML = `<div class="panel-empty">Yaklaşan iş bulunamadı.</div>`;
                         return;
                     }
 
-                    upcomingPanel.innerHTML = `
-                        <div>
-                            ${top.map(x => {
-                                const late = isLate(x);
-                                const badge = x.done
-                                    ? `<span class="badge bg-success">Tamam</span>`
-                                    : `<span class="badge bg-warning text-dark">Devam</span>`;
-
-                                const who = x.olusturanAd ? `<div class="up-meta text-muted mt-1">Oluşturan: ${x.olusturanAd}</div>` : '';
-                                const due = x.sonTarih ? `<div class="up-meta text-muted">Deadline: ${fmtTr(x.sonTarih)}</div>` : '';
-
-                                const cls = x.done ? 'is-done' : (late ? 'is-late' : '');
-
-                                return `
-                                    <div class="p-2 up-item ${cls}" data-event-id="${x.id}">
-                                        <div class="up-top">
-                                            <div class="fw-bold up-title">${x.title || '-'}</div>
-                                            <div class="up-right">${badge}</div>
-                                        </div>
-
-                                        <div class="d-flex justify-content-between align-items-center mt-1">
-                                            <div class="up-meta text-muted">${fmtTr(x.start)}</div>
-                                            <div class="up-meta text-muted">${x.sonTarih ? ('Son: ' + fmtTr(x.sonTarih)) : ''}</div>
-                                        </div>
-
-                                        ${who}
-                                        ${due}
-                                    </div>
-                                `;
-                            }).join('')}
-                        </div>
-                    `;
+                    upcomingPanel.innerHTML = items.map(x => {
+                        const late = isLate(x);
+                        const badge = x.done
+                            ? `<span class="badge-ok">Tamam</span>`
+                            : late
+                                ? `<span class="badge-late">Gecikmiş</span>`
+                                : `<span class="badge-ongoing">Devam</span>`;
+                        const cls = x.done ? 'is-done' : (late ? 'is-late' : '');
+                        const who = x.olusturanAd ? `<div class="up-meta">${x.olusturanAd}</div>` : '';
+                        const due = x.sonTarih ? `<div class="up-meta">Son: ${fmtTr(x.sonTarih)}</div>` : '';
+                        return `
+                            <div class="up-item ${cls}" data-event-id="${x.id}">
+                                <div class="up-top">
+                                    <div class="up-title">${x.title || '-'}</div>
+                                    <div class="up-right">${badge}</div>
+                                </div>
+                                <div class="up-meta">${fmtTr(x.start)}</div>
+                                ${due}${who}
+                            </div>`;
+                    }).join('');
                 }
 
                 function wireUpcomingClicks(calendar) {
-                    upcomingPanel.addEventListener('click', async (ev) => {
+                    upcomingPanel.addEventListener('click', async ev => {
                         const item = ev.target.closest('.up-item');
                         if (!item) return;
-
                         const id = item.getAttribute('data-event-id');
                         if (!id) return;
-
                         const found = calendar.getEvents().find(x => String(x.id) === String(id));
                         if (found) await openEdit(found);
                     });
                 }
 
+                // History
                 function renderHistoryFromRaw(rawEvents) {
-                    const now = new Date();
-                    const todayStart = startOfDay(now);
-
+                    const todayStart = startOfDay(new Date());
                     let items = (rawEvents || [])
-                        .map(e => {
-                            const start = e.start ? new Date(e.start) : null;
-                            const sonTarih = e.extendedProps?.sonTarih ? new Date(e.extendedProps.sonTarih) : null;
-                            return {
-                                id: String(e.id ?? ''),
-                                title: e.title ?? '',
-                                start,
-                                sonTarih,
-                                done: !!e.extendedProps?.tamamlandi,
-                                olusturanAd: e.extendedProps?.olusturanAd ?? ''
-                            };
-                        })
+                        .map(e => ({
+                            id: String(e.id ?? ''),
+                            title: e.title ?? '',
+                            start: e.start ? new Date(e.start) : null,
+                            sonTarih: e.extendedProps?.sonTarih ? new Date(e.extendedProps.sonTarih) : null,
+                            done: !!e.extendedProps?.tamamlandi,
+                            olusturanAd: e.extendedProps?.olusturanAd ?? ''
+                        }))
                         .filter(x => x.start && x.start < todayStart)
                         .sort((a, b) => b.start - a.start);
 
-                    const f = historyFilter?.value || "all";
-                    if (f === "done") items = items.filter(x => x.done);
-                    if (f === "open") items = items.filter(x => !x.done);
+                    const f = historyFilter?.value || 'all';
+                    if (f === 'done') items = items.filter(x => x.done);
+                    if (f === 'open') items = items.filter(x => !x.done);
 
-                    if (historyInfo) historyInfo.textContent = `Toplam: ${items.length} kayıt (Geçmiş tarihli işler)`;
+                    if (historyInfo) historyInfo.textContent = `Toplam: ${items.length} kayıt`;
 
                     if (!historyTbody) return;
-
-                    if (items.length === 0) {
-                        historyTbody.innerHTML = `<tr><td colspan="6" class="text-muted small">Geçmiş iş bulunamadı.</td></tr>`;
+                    if (!items.length) {
+                        historyTbody.innerHTML = `<tr><td colspan="6" style="font-size:.78rem; color:var(--ink-muted)">Geçmiş iş bulunamadı.</td></tr>`;
                         return;
                     }
 
                     historyTbody.innerHTML = items.map(x => {
                         const late = isLate(x);
-                        const rowClass = x.done ? 'table-success' : (late ? 'table-danger' : '');
+                        const rowClass = x.done ? 'row-ok' : (late ? 'row-late' : '');
                         const badge = x.done
-                            ? `<span class="badge bg-success">Tamam</span>`
-                            : `<span class="badge bg-warning text-dark">Devam</span>`;
-
+                            ? `<span class="badge-ok">Tamam</span>`
+                            : late
+                                ? `<span class="badge-late">Gecikmiş</span>`
+                                : `<span class="badge-ongoing">Devam</span>`;
                         return `
                             <tr class="${rowClass}">
                                 <td class="fw-semibold">${x.title || '-'}</td>
-                                <td class="text-muted small">${fmtTr(x.start)}</td>
-                                <td class="text-muted small">${x.sonTarih ? fmtTr(x.sonTarih) : '-'}</td>
+                                <td>${fmtTr(x.start)}</td>
+                                <td>${x.sonTarih ? fmtTr(x.sonTarih) : '-'}</td>
                                 <td>${badge}</td>
-                                <td class="text-muted small">${x.olusturanAd || '-'}</td>
-                                <td class="text-end">
-                                    <button class="btn btn-sm btn-outline-primary btn-history-open" data-event-id="${x.id}">Aç</button>
-                                </td>
-                            </tr>
-                        `;
-                    }).join("");
+                                <td>${x.olusturanAd || '-'}</td>
+                                <td class="text-end"><button class="btn-open-sm btn-history-open" data-event-id="${x.id}">Aç</button></td>
+                            </tr>`;
+                    }).join('');
                 }
 
                 // SAVE
                 ui.btnSave.addEventListener('click', async () => {
                     try {
                         clearError();
-
                         const id = parseInt(ui.id.value || '0', 10);
                         const userId = parseInt(ui.userId.value || '0', 10);
-
-                        if (!ui.title.value || ui.title.value.trim().length === 0) { showError('Görev başlığı zorunludur.'); return; }
+                        if (!ui.title.value?.trim()) { showError('Görev başlığı zorunludur.'); return; }
                         if (!ui.start.value) { showError('Başlangıç tarihi zorunludur.'); return; }
                         if (!userId) { showError('Oluşturan kullanıcı seçmelisiniz.'); return; }
-
-                        const mentionIds = getSelectedMentionIds();
 
                         const dto = {
                             id: id > 0 ? id : null,
@@ -951,7 +1271,7 @@
                             sonTarih: ui.due.value || null,
                             tamamlandiMi: ui.done.value === 'true',
                             olusturanKullaniciId: userId,
-                            mentionedUserIds: mentionIds
+                            mentionedUserIds: getSelectedMentionIds()
                         };
 
                         if (id > 0) await postJson(urls.update, dto);
@@ -960,9 +1280,7 @@
                         hideModal();
                         calendar.refetchEvents();
                         window.dispatchEvent(new CustomEvent('task-updated'));
-                    } catch (e) {
-                        showError(e.message || 'Kaydetme hatası.');
-                    }
+                    } catch (e) { showError(e.message || 'Kaydetme hatası.'); }
                 });
 
                 // DELETE
@@ -970,23 +1288,19 @@
                     try {
                         clearError();
                         const id = parseInt(ui.id.value || '0', 10);
-                        if (!id) return;
-
-                        if (!confirm('Görev silinsin mi?')) return;
-
+                        if (!id || !confirm('Görev silinsin mi?')) return;
                         await postJson(urls.del, id);
                         hideModal();
                         calendar.refetchEvents();
                         window.dispatchEvent(new CustomEvent('task-updated'));
-                    } catch (e) {
-                        showError(e.message || 'Silme hatası.');
-                    }
+                    } catch (e) { showError(e.message || 'Silme hatası.'); }
                 });
 
                 let lastRawEvents = [];
 
                 const calendar = new FullCalendar.Calendar(el, {
                     locale: 'tr',
+                    firstDay: 1,             // ✅ Pazartesi başlangıç
                     initialView: 'dayGridMonth',
                     height: 'auto',
                     headerToolbar: {
@@ -999,27 +1313,22 @@
                     selectable: true,
                     selectMirror: true,
 
-                    datesSet: (info) => {
+                    datesSet: info => {
                         const from = fmtTr(info.start).split(' ')[0];
                         const to = fmtTr(new Date(info.end.getTime() - 1)).split(' ')[0];
-                        upcomingRangeText.textContent = `Görünen aralık: ${from} - ${to}`;
+                        upcomingRangeText.textContent = `${from} – ${to}`;
                     },
 
-                    eventClassNames: (arg) => {
+                    eventClassNames: arg => {
                         const done = !!arg.event.extendedProps?.tamamlandi;
                         const sonTarihRaw = arg.event.extendedProps?.sonTarih;
-                        const sonTarih = sonTarihRaw ? new Date(sonTarihRaw) : null;
-
                         const item = {
                             start: arg.event.start ? new Date(arg.event.start) : null,
-                            sonTarih,
+                            sonTarih: sonTarihRaw ? new Date(sonTarihRaw) : null,
                             done
                         };
-
-                        const late = isLate(item);
-
                         if (done) return ['ev-done'];
-                        if (late) return ['ev-late'];
+                        if (isLate(item)) return ['ev-late'];
                         return [];
                     },
 
@@ -1029,7 +1338,6 @@
                             const res = await fetch(url, { credentials: 'same-origin' });
                             if (!res.ok) throw new Error('Takvim verisi alınamadı.');
                             const data = await res.json();
-
                             lastRawEvents = data || [];
                             renderUpcomingFromRaw(lastRawEvents);
                             success(data);
@@ -1040,58 +1348,38 @@
                         }
                     },
 
-                    dateClick: (info) => openCreate(info.date),
-                    eventClick: async (info) => {
-                        info.jsEvent.preventDefault();
-                        await openEdit(info.event);
-                    }
+                    dateClick: info => openCreate(info.date),
+                    eventClick: async info => { info.jsEvent.preventDefault(); await openEdit(info.event); }
                 });
 
                 wireUpcomingClicks(calendar);
-
                 btnRefreshUpcoming?.addEventListener('click', () => calendar.refetchEvents());
+                btnOpenHistory?.addEventListener('click', () => { renderHistoryFromRaw(lastRawEvents); showHistoryModal(); });
+                historyFilter?.addEventListener('change', () => renderHistoryFromRaw(lastRawEvents));
 
-                btnOpenHistory?.addEventListener('click', () => {
-                    renderHistoryFromRaw(lastRawEvents);
-                    showHistoryModal();
-                });
-
-                historyFilter?.addEventListener('change', () => {
-                    renderHistoryFromRaw(lastRawEvents);
-                });
-
-                historyTbody?.addEventListener('click', async (ev) => {
+                historyTbody?.addEventListener('click', async ev => {
                     const btn = ev.target.closest('.btn-history-open');
                     if (!btn) return;
-
                     const id = btn.getAttribute('data-event-id');
                     if (!id) return;
-
                     const found = calendar.getEvents().find(x => String(x.id) === String(id));
                     if (found) {
-                        if (window.bootstrap && bootstrap.Modal) bootstrap.Modal.getInstance(historyModalEl)?.hide();
+                        if (window.bootstrap?.Modal) bootstrap.Modal.getInstance(historyModalEl)?.hide();
                         await openEdit(found);
                     }
                 });
 
-                window.addEventListener('task-updated', () => {
-                    try { calendar.refetchEvents(); } catch { }
-                });
+                window.addEventListener('task-updated', () => { try { calendar.refetchEvents(); } catch { } });
 
-                // ✅ Render
                 calendar.render();
                 renderUpcomingFromRaw([]);
-
-                // ✅ Mentions picker init (Choices)
                 initMentionsPicker();
 
-                // ✅ Bildirimden gelen openTaskId
+                // Open task from query string
                 (async function tryOpenTaskFromQuery() {
                     const openTaskId = new URLSearchParams(window.location.search).get('openTaskId');
                     if (!openTaskId) return;
-
-                    const tryCount = 8;
-                    for (let i = 0; i < tryCount; i++) {
+                    for (let i = 0; i < 8; i++) {
                         const found = calendar.getEvents().find(x => String(x.id) === String(openTaskId));
                         if (found) { await openEdit(found); break; }
                         await new Promise(r => setTimeout(r, 250));
