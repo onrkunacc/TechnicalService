@@ -15,7 +15,6 @@ namespace ComponentApp.Web.Controllers
         {
             _stokService = stokService;
             _parcaService = parcaService;
-
         }
 
         public IActionResult Index()
@@ -36,11 +35,11 @@ namespace ComponentApp.Web.Controllers
                 Stoklar = _stokService.GetAll(),
                 StokDurumlari = new List<SelectListItem>
                 {
-                   new SelectListItem  { Text = "İstanbul - LSP", Value = "ILSP" },
-                   new SelectListItem  { Text = "Denizli - LSP", Value = "DLSP" },
-                   new SelectListItem  {Text="Denizli - Sıfır",Value="D0"},
-                   new SelectListItem  {Text="Antalya - Sıfır",Value="A0"},
-                   new SelectListItem  {Text="Antalya - 2.El",Value="A2" }
+                    new SelectListItem { Text = "İstanbul - LSP",  Value = "ILSP" },
+                    new SelectListItem { Text = "Denizli - LSP",   Value = "DLSP" },
+                    new SelectListItem { Text = "Denizli - Sıfır", Value = "D0"   },
+                    new SelectListItem { Text = "Antalya - Sıfır", Value = "A0"   },
+                    new SelectListItem { Text = "Antalya - 2.El",  Value = "A2"   }
                 }
             };
 
@@ -96,14 +95,16 @@ namespace ComponentApp.Web.Controllers
         {
             try
             {
-                if (string.IsNullOrEmpty(seriNo) || string.IsNullOrEmpty(stokDurumu))
+                if (string.IsNullOrWhiteSpace(seriNo))
                 {
-                    TempData["ErrorMessage"] = "Seri no ve stok durumu boş olamaz.";
+                    TempData["ErrorMessage"] = "Seri no boş olamaz.";
                     return RedirectToAction("Index");
                 }
 
-                var mevcutParca = _stokService.GetAll()
-                    .FirstOrDefault(p => p.ParcaSeriNo == seriNo && p.StokDurumu == stokDurumu);
+                // stokDurumu formdan gelir; gelmezse sadece seriNo ile bul
+                var mevcutParca = string.IsNullOrWhiteSpace(stokDurumu)
+                    ? _stokService.GetAll().FirstOrDefault(p => p.ParcaSeriNo == seriNo)
+                    : _stokService.GetAll().FirstOrDefault(p => p.ParcaSeriNo == seriNo && p.StokDurumu == stokDurumu);
 
                 if (mevcutParca == null)
                 {
@@ -111,11 +112,9 @@ namespace ComponentApp.Web.Controllers
                     return RedirectToAction("Index");
                 }
 
-                var parcaAdi = mevcutParca.ParcaAdi;
-
                 if (islem == "arttir")
                 {
-                    _stokService.ParcaEkle(parcaAdi, seriNo, 1, stokDurumu);
+                    _stokService.ParcaEkle(mevcutParca.ParcaAdi, seriNo, 1, mevcutParca.StokDurumu);
                     TempData["SuccessMessage"] = "Parça adedi artırıldı.";
                 }
                 else if (islem == "azalt")
@@ -133,8 +132,6 @@ namespace ComponentApp.Web.Controllers
             }
         }
 
-
-
         [HttpGet]
         public JsonResult GetParcaNo(int parcaId)
         {
@@ -144,11 +141,7 @@ namespace ComponentApp.Web.Controllers
             if (parca == null)
                 return Json(new { success = false });
 
-            return Json(new
-            {
-                success = true,
-                parcaNo = parca.ParcaNo
-            });
+            return Json(new { success = true, parcaNo = parca.ParcaNo });
         }
     }
 }

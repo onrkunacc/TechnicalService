@@ -192,7 +192,7 @@
     .top-rank.r1 { background: #fff3bf; color: #e67700; }
     .top-rank.r2 { background: #e9ecef; color: #495057; }
     .top-rank.r3 { background: #ffe8d5; color: #c77a36; }
-    .top-name { flex: 1; font-size: .8rem; font-weight: 600; color: var(--ink-2); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-name { flex: 1; font-size: .8rem; font-weight: 600; color: var(--ink-2); min-width: 0; overflow: hidden; }
     .top-bar-wrap { width: 80px; position: relative; }
     .top-bar-track { height: 5px; background: rgba(0,0,0,.07); border-radius: 999px; overflow: hidden; }
     .top-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
@@ -260,6 +260,7 @@
                 Bitis = Model.Bitis,
                 KurumId = Model.KurumId,
                 CihazId = Model.CihazId,
+                SeriNo = Model.SeriNo,
                 PersonelId = Model.PersonelId,
                 CagriNedeniId = Model.CagriNedeniId,
                 ProblemAciklamaId = Model.ProblemAciklamaId,
@@ -299,6 +300,17 @@
                         @foreach (var x in Model.Cihazlar)
                         {
                             <option value="@x.Value" selected="@(Model.CihazId?.ToString()==x.Value)">@x.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-6 col-md-3" id="seriNoWrap">
+                    <label class="form-label">Seri No</label>
+                    <select class="form-select" name="SeriNo" id="seriNoSelect">
+                        <option value="">Tümü</option>
+                        @foreach (var sn in Model.SeriNolar)
+                        {
+                            @if (Model.SeriNo == sn) { <option value="@sn" selected="selected">@sn</option> }
+                            else { <option value="@sn">@sn</option> }
                         }
                     </select>
                 </div>
@@ -440,14 +452,46 @@
             </div>
         </div>
 
-        <!-- Cihaz chart -->
+        <!-- Cihaz leaderboard -->
         <div class="col-12 col-xl-6">
             <div class="chart-card">
                 <div class="card-head">
                     <span class="card-title-text"><i class="bi bi-cpu" style="color:var(--accent)"></i> Cihaz Bazlı</span>
                     <span class="card-badge">Top 10</span>
                 </div>
-                <canvas id="chCihaz" height="180"></canvas>
+                <ul class="top-list">
+                    @{
+                        var cihazMax = Model.CihazValues.Count > 0 ? Model.CihazValues.Max() : 1;
+                    }
+                    @for (int i = 0; i < Model.CihazLabels.Count; i++)
+                    {
+                        var rank = i + 1;
+                        var pctC = cihazMax > 0 ? (int)Math.Round((double)Model.CihazValues[i] / cihazMax * 100) : 0;
+                        var rankCls = rank == 1 ? "r1" : rank == 2 ? "r2" : rank == 3 ? "r3" : "";
+                        // "CihazAdi · SeriNo" → ikiye böl
+                        var parts = Model.CihazLabels[i].Split(" · ", 2);
+                        var cihazAdi  = parts[0];
+                        var cihazSeri = parts.Length > 1 ? parts[1] : "";
+                        <li class="top-list-item">
+                            <span class="top-rank @rankCls">@rank</span>
+                            <span class="top-name" title="@Model.CihazLabels[i]">
+                                @cihazAdi
+                                @if (!string.IsNullOrEmpty(cihazSeri))
+                                {
+                                    <span style="display:block; font-size:.7rem; font-family:'DM Mono',monospace; color:var(--muted); font-weight:500">@cihazSeri</span>
+                                }
+                            </span>
+                            <div class="top-bar-wrap">
+                                <div class="top-bar-track"><div class="top-bar-fill" style="width:@pctC%"></div></div>
+                            </div>
+                            <span class="top-count">@Model.CihazValues[i]</span>
+                        </li>
+                    }
+                    @if (!Model.CihazLabels.Any())
+                    {
+                        <li class="top-list-item" style="justify-content:center; color:var(--muted); font-size:.8rem">Veri yok</li>
+                    }
+                </ul>
             </div>
         </div>
 
@@ -501,6 +545,7 @@
                         <th>Form No</th>
                         <th>Kurum</th>
                         <th>Cihaz</th>
+                        <th>Seri No</th>
                         <th>Durum</th>
                         <th>Çağrı Nedeni</th>
                         <th>Problem</th>
@@ -521,6 +566,7 @@
                             <td class="mono fw">@r.FormNo</td>
                             <td>@r.Kurum</td>
                             <td>@r.Cihaz</td>
+                            <td class="mono">@(r.SeriNo ?? "-")</td>
                             <td><span class="durum-pill @durumCls">@r.Durum</span></td>
                             <td>@r.CagriNedeni</td>
                             <td>@r.Problem</td>
@@ -531,7 +577,7 @@
                     @if (!Model.Rows.Any())
                     {
                         <tr>
-                            <td colspan="8">
+                            <td colspan="9">
                                 <div class="empty-state">
                                     <i class="bi bi-inbox"></i>
                                     Seçilen filtreler için kayıt bulunamadı.
@@ -613,8 +659,33 @@
         @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.PersonelLabels)),
         @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.PersonelValues)));
 
-    mkBar('chCihaz',
-        @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CihazLabels)),
-        @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CihazValues)));
+
+    // Cihaz seçilince seri no listesini AJAX ile güncelle
+    const cihazSel  = document.querySelector('select[name="CihazId"]');
+    const seriSel   = document.getElementById('seriNoSelect');
+    const currentSN = '@Html.Raw(Model.SeriNo ?? "")';
+
+    async function loadSeriNolar(cihazId) {
+        if (!seriSel) return;
+        const url = '/Rapor/GetSeriNolar' + (cihazId ? '?cihazId=' + cihazId : '');
+        try {
+            const res  = await fetch(url, { headers: { Accept: 'application/json' } });
+            const list = await res.json();
+            seriSel.innerHTML = '<option value="">Tümü</option>';
+            list.forEach(function(item) {
+                const opt = document.createElement('option');
+                opt.value = item.value;
+                opt.textContent = item.text;
+                if (item.value === currentSN) opt.selected = true;
+                seriSel.appendChild(opt);
+            });
+        } catch(e) { }
+    }
+
+    if (cihazSel) {
+        cihazSel.addEventListener('change', function() { loadSeriNolar(cihazSel.value); });
+        // Sayfa yüklendiğinde cihaz seçiliyse seri noları getir
+        if (cihazSel.value) loadSeriNolar(cihazSel.value);
+    }
 })();
 </script>

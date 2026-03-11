@@ -39,6 +39,7 @@ namespace ComponentApp.Common.DTO
         public string FormNo { get; set; } = "";
         public string Kurum { get; set; } = "";
         public string Cihaz { get; set; } = "";
+        public string SeriNo { get; set; } = "";
         public string Durum { get; set; } = "";
         public string CagriNedeni { get; set; } = "";
         public string Problem { get; set; } = "";

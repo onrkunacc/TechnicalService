@@ -448,6 +448,7 @@
                             <td>
                                 <form asp-action="GuncelleAdet" method="post" class="d-inline">
                                     <input type="hidden" name="seriNo" value="@item.ParcaSeriNo" />
+                                    <input type="hidden" name="stokDurumu" value="@item.StokDurumu" />
                                     <div class="qty-btns">
                                         <button type="submit" name="islem" value="arttir" class="qty-btn plus" title="Artır"><i class="bi bi-plus-lg"></i></button>
                                         <button type="submit" name="islem" value="azalt" class="qty-btn minus" title="Azalt"><i class="bi bi-dash-lg"></i></button>

@@ -14,6 +14,7 @@ namespace ComponentApp.Common.DTO
         public int? KurumId { get; set; }
         public int? CihazId { get; set; }
         public int? PersonelId { get; set; }
+        public string? SeriNo { get; set; }
 
         public int? CagriNedeniId { get; set; }
         public int? ProblemAciklamaId { get; set; }
