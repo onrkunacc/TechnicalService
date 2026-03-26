@@ -25,34 +25,39 @@ namespace ComponentApp.Data.Models
         public string? Konum { get; set; }
 
         [StringLength(50)]
-        public string? Durum { get; set; } // Aktif, Arızalı, Serviste, Hurda vb.
+        public string? Durum { get; set; }
 
         public DateTime? SonBakimTarihi { get; set; }
         public int? SonServisId { get; set; }
         public string? AktifIslem { get; set; }
 
-        // yeni kolonlar 
-        [StringLength(100)]
-        public string? Employment { get; set; } // Klinik Kimya, Hormon, Hepatit, Hemogram vb.
+        // ── Yeni: Cihaz Sorumlusu ──────────────────────────────────────────
+        [ForeignKey("SorumluKullanici")]
+        public int? SorumluKullaniciId { get; set; }
+        public Kullanicilar? SorumluKullanici { get; set; }
+        // ───────────────────────────────────────────────────────────────────
 
         [StringLength(100)]
-        public string? ModuleType { get; set; } // C8000, i2, cd ruby vb.
+        public string? Employment { get; set; }
 
-        public DateTime? InstallDate { get; set; } // Kurulum tarihi
-        public DateTime? ManufactureDate { get; set; } // Man. date
-        public DateTime? ImportDate { get; set; } // Import date
+        [StringLength(100)]
+        public string? ModuleType { get; set; }
 
-        public bool IsRefurb { get; set; } // refurb mı?
+        public DateTime? InstallDate { get; set; }
+        public DateTime? ManufactureDate { get; set; }
+        public DateTime? ImportDate { get; set; }
+        public bool IsRefurb { get; set; }
 
         [StringLength(100)]
         public string? City { get; set; }
 
-        // 🔸 DB'de tutma: her gün değişir, hesaplanmış alan olmalı
         [NotMapped]
-        public int? ProductionAgeYears => InstallDate.HasValue ? AgeYears(InstallDate.Value, DateTime.Today) : null;
+        public int? ProductionAgeYears => InstallDate.HasValue
+            ? AgeYears(InstallDate.Value, DateTime.Today) : null;
 
         [NotMapped]
-        public int? ImportAgeYears => ImportDate.HasValue ? AgeYears(ImportDate.Value, DateTime.Today) : null;
+        public int? ImportAgeYears => ImportDate.HasValue
+            ? AgeYears(ImportDate.Value, DateTime.Today) : null;
 
         private static int AgeYears(DateTime start, DateTime today)
         {

@@ -1,6 +1,7 @@
-﻿// File: ComponentApp.Web/Controllers/CihazController.cs
+﻿
 using ComponentApp.Data.Models;
 using ComponentApp.Services.Interfaces;
+using ComponentApp.Services.Services;
 using ComponentApp.Web.Filters;
 using ComponentApp.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
@@ -12,16 +13,20 @@ namespace ComponentApp.Web.Controllers
     {
         private readonly ICihazService _cihazService;
         private readonly IHastaneService _hastaneService;
+        private readonly IKullaniciService _kullaniciService;  
+
         private readonly ILogger<CihazController> _logger;
 
         public CihazController(
             ICihazService cihazService,
             IHastaneService hastaneService,
-            ILogger<CihazController> logger)
+            ILogger<CihazController> logger,
+            IKullaniciService kullaniciService)
         {
             _cihazService = cihazService;
             _hastaneService = hastaneService;
             _logger = logger;
+            _kullaniciService = kullaniciService;
         }
 
         public async Task<IActionResult> Index(CancellationToken ct)
@@ -40,7 +45,8 @@ namespace ComponentApp.Web.Controllers
                     HastaneId = c.HastaneId,
                     HastaneAdi = c.HastaneAdi,
                     AktifIslem = c.AktifIslem,
-
+                    SorumluKullaniciId = c.SorumluKullaniciId,
+                    SorumluAdi = c.SorumluAdi,
                     Employment = c.Employment,
                     ModuleType = c.ModuleType,
                     InstallDate = c.InstallDate,
@@ -64,6 +70,24 @@ namespace ComponentApp.Web.Controllers
             }
         }
 
+        private List<SelectListItem> GetKullaniciSelectList(int? selectedId = null)
+        {
+            var list = new List<SelectListItem>
+            {
+                new SelectListItem { Value = "", Text = "— Sorumlu seçilmedi —" }
+            };
+            list.AddRange(
+                _kullaniciService.GetAllKullanicilar()
+                    .OrderBy(k => k.Isim).ThenBy(k => k.Soyisim)
+                    .Select(k => new SelectListItem
+                    {
+                        Value = k.KullaniciId.ToString(),
+                        Text = $"{k.Isim} {k.Soyisim}",
+                        Selected = selectedId.HasValue && k.KullaniciId == selectedId.Value
+                    })
+            );
+            return list;
+        }
         [HttpGet]
         public IActionResult Create()
         {
@@ -78,7 +102,8 @@ namespace ComponentApp.Web.Controllers
                             Value = h.HastaneId.ToString(),
                             Text = h.HastaneAdi
                         })
-                        .ToList()
+                        .ToList(),
+                    Kullanicilar = GetKullaniciSelectList()   // ← YENİ
                 };
 
                 return PartialView("_CreateCihazModal", model);
@@ -108,6 +133,8 @@ namespace ComponentApp.Web.Controllers
                     HastaneId = model.HastaneId,
                     Konum = model.Konum,
                     Durum = string.IsNullOrWhiteSpace(model.Durum) ? "Aktif" : model.Durum,
+
+                    SorumluKullaniciId = model.SorumluKullaniciId,   // ← YENİ
 
                     Employment = model.Employment,
                     ModuleType = model.ModuleType,
@@ -152,6 +179,10 @@ namespace ComponentApp.Web.Controllers
                     HastaneId = cihaz.HastaneId,
                     AktifIslem = cihaz.AktifIslem,
 
+                    SorumluKullaniciId = cihaz.SorumluKullaniciId,   // ← YENİ
+                    SorumluAdi = cihaz.SorumluKullanici != null
+                        ? $"{cihaz.SorumluKullanici.Isim} {cihaz.SorumluKullanici.Soyisim}"
+                        : null,
                     Employment = cihaz.Employment,
                     ModuleType = cihaz.ModuleType,
                     InstallDate = cihaz.InstallDate,
@@ -169,7 +200,9 @@ namespace ComponentApp.Web.Controllers
                             Text = h.HastaneAdi,
                             Selected = cihaz.HastaneId.HasValue && h.HastaneId == cihaz.HastaneId.Value
                         })
-                        .ToList()
+                        .ToList(),
+                    Kullanicilar = GetKullaniciSelectList(cihaz.SorumluKullaniciId)   // ← YENİ
+
                 };
 
                 return PartialView("_EditCihazModal", model);
@@ -199,6 +232,7 @@ namespace ComponentApp.Web.Controllers
                 cihaz.Konum = model.Konum;
                 cihaz.Durum = model.Durum;
                 cihaz.HastaneId = model.HastaneId;
+                cihaz.SorumluKullaniciId = model.SorumluKullaniciId;   // ← YENİ
 
                 cihaz.Employment = model.Employment;
                 cihaz.ModuleType = model.ModuleType;
@@ -258,7 +292,10 @@ namespace ComponentApp.Web.Controllers
                     HastaneAdi = cihaz.Hastane?.HastaneAdi ?? "Bilinmiyor",
                     SonBakimTarihi = cihaz.SonBakimTarihi,
                     AktifIslem = cihaz.AktifIslem,
-
+                    SorumluKullaniciId = cihaz.SorumluKullaniciId,   // ← YENİ
+                    SorumluAdi = cihaz.SorumluKullanici != null
+                        ? $"{cihaz.SorumluKullanici.Isim} {cihaz.SorumluKullanici.Soyisim}"
+                        : null,
                     Employment = cihaz.Employment,
                     ModuleType = cihaz.ModuleType,
                     InstallDate = cihaz.InstallDate,

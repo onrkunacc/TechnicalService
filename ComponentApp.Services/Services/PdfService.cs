@@ -78,7 +78,7 @@ namespace ComponentApp.Services.Services
 
                 HeaderH = mm(18),
                 KurumH = mm(28),
-                CagriH = mm(14),
+                CagriH = mm(19),
                 SurelerH = mm(22),
                 ImzaH = mm(26),
 
@@ -269,28 +269,37 @@ namespace ComponentApp.Services.Services
             b.DrawRoundedRect(b.Left, b.Y, b.Width, secH, b.Style.BoxRadius);
             b.Gfx.DrawString("Çağrı Nedeni", b.FontH, b.BrushPrimary, new XPoint(b.Left + mm(5), b.Y + mm(5.3)));
 
+
+            // Veritabani CagriNedenleri tablosundaki isimlerle birebir
             var reasons = new[]
             {
-                "Arıza","Bakım","Kurulum","Demontaj",
-                "Aplikasyon Entegrasyon","Abbott Link","Demo","Deinstall"
+                "Arıza", "Bakım", "Kurulum", "Demontaj", "Aplikasyon Entegrasyon",
+                "Abbott Link", "Demo", "Deinstall", "Eğitim", "Instrument Refresh"
             };
 
             var selectedReason = ResolveCagriNedeni(servis.CagriNedeniId, servis.CagriNedeni?.Ad);
 
+            // 2 SATIR × 5 SÜTUN — yatay yerleşim
+            var cols = 5;
+            var cbColW = (b.Width - mm(42) - mm(8)) / cols;   // kullanılabilir genişliği 5'e böl
             var cbStartX = b.Left + mm(42);
-            var cbStartY = b.Y + mm(3);
-            var cbColW = mm(38);
-            var cbRowH = mm(5.5);
+            var cbStartY = b.Y + mm(4);
+            var cbRowH = mm(6);
 
             for (int i = 0; i < reasons.Length; i++)
             {
-                var col = i / 2;
-                var row = i % 2;
+                var col = i % cols;   // 0,1,2,3,4  → sütun
+                var row = i / cols;   // 0 veya 1   → satır
+
                 var x = cbStartX + col * cbColW;
                 var yy = cbStartY + row * cbRowH;
 
-                var isChecked = NormalizeTr(selectedReason) == NormalizeTr(reasons[i]);
-                DrawCheckbox(b.Gfx, x, yy, mm(3.6), isChecked, b.PenStrong, b.FontSmall, b.BrushText, reasons[i]);
+                var isChecked = string.Equals(
+                    selectedReason?.Trim(), reasons[i].Trim(),
+                    StringComparison.OrdinalIgnoreCase);
+
+                DrawCheckbox(b.Gfx, x, yy, mm(3.6), isChecked,
+                    b.PenStrong, b.FontSmall, b.BrushText, reasons[i]);
             }
 
             b.Y += secH + b.Style.GapAfterSection;
@@ -661,38 +670,9 @@ namespace ComponentApp.Services.Services
 
         private static string ResolveCagriNedeni(int? cagriNedeniId, string? cagriAdi)
         {
-            var idMap = new Dictionary<int, string>
-            {
-                { 2, "Arıza" },
-                { 3, "Bakım" },
-                { 4, "Kurulum" },
-                { 5, "Demontaj" },
-                { 6, "Aplikasyon Entegrasyon" },
-                { 7, "Abbott Link" },
-                { 8, "Demo" },
-                { 9, "Deinstall" },
-            };
-
-            if (cagriNedeniId.HasValue && idMap.TryGetValue(cagriNedeniId.Value, out var byId))
-                return byId;
-
+            // Veritabanındaki Ad değerini direkt kullan — hardcoded ID map kaldırıldı
             var ad = (cagriAdi ?? "").Trim();
-            if (string.IsNullOrWhiteSpace(ad))
-                return "Diğer";
-
-            var norm = NormalizeTr(ad);
-
-            // Metinle yakalama (ID yoksa)
-            if (norm.Contains("ariza")) return "Arıza";
-            if (norm.Contains("bakim")) return "Bakım";
-            if (norm.Contains("kurulum")) return "Kurulum";
-            if (norm.Contains("demontaj")) return "Demontaj";
-            if (norm.Contains("aplikasyon")) return "Aplikasyon Entegrasyon";
-            if (norm.Contains("abbott")) return "Abbott Link";
-            if (norm.Contains("demo")) return "Demo";
-            if (norm.Contains("deinstall")) return "Deinstall";
-
-            return "Diğer";
+            return string.IsNullOrWhiteSpace(ad) ? "Diger" : ad;
         }
 
         private static string NormalizeTr(string s)

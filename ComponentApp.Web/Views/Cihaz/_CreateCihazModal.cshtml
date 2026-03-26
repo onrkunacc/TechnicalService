@@ -75,8 +75,7 @@
         display: block;
     }
 
-    .modal-modern .form-control,
-    .modal-modern .form-select {
+    .modal-modern .form-control, .modal-modern .form-select {
         font-family: 'Plus Jakarta Sans', sans-serif;
         font-size: .82rem;
         font-weight: 500;
@@ -88,8 +87,7 @@
         padding: .5rem .75rem;
     }
 
-        .modal-modern .form-control:focus,
-        .modal-modern .form-select:focus {
+        .modal-modern .form-control:focus, .modal-modern .form-select:focus {
             border-color: #3b5bdb;
             box-shadow: 0 0 0 3px rgba(59,91,219,.15);
             background: #fff;
@@ -138,7 +136,6 @@
         .modal-modern .btn-modal-save:hover {
             filter: brightness(1.07);
             transform: translateY(-1px);
-            box-shadow: 0 4px 16px rgba(59,91,219,.3);
         }
 
     .modal-modern .btn-modal-cancel {
@@ -204,7 +201,7 @@
 
                     <div class="section-divider"></div>
 
-                    <!-- Konum -->
+                    <!-- Konum Bilgileri -->
                     <div class="form-section-title"><i class="bi bi-geo-alt"></i> Konum Bilgileri</div>
                     <div class="row g-3">
                         <div class="col-md-6">
@@ -223,6 +220,12 @@
                             <label asp-for="Konum" class="form-label">Konum</label>
                             <input asp-for="Konum" class="form-control" placeholder="Bölüm / kat bilgisi" />
                             <span asp-validation-for="Konum" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="SorumluKullaniciId" class="form-label">Cihaz Sorumlusu</label>
+                            <select asp-for="SorumluKullaniciId" asp-items="Model.Kullanicilar" class="form-select">
+                            </select>
+                            <span asp-validation-for="SorumluKullaniciId" class="text-danger"></span>
                         </div>
                         <div class="col-md-6">
                             <label asp-for="Durum" class="form-label">Durum</label>
@@ -285,8 +288,7 @@
                 headers: { 'RequestVerificationToken': token }
             }).done(function (response) {
                 if (response?.success) {
-                    Swal.fire({ title: 'Başarılı', text: response.message, icon: 'success',
-                        confirmButtonColor: '#3b5bdb', borderRadius: '16px' })
+                    Swal.fire({ title: 'Başarılı', text: response.message, icon: 'success', confirmButtonColor: '#3b5bdb' })
                         .then(() => location.reload());
                 } else {
                     Swal.fire({ title: 'Hata', text: response?.message ?? 'Kayıt başarısız.', icon: 'error', confirmButtonColor: '#3b5bdb' });

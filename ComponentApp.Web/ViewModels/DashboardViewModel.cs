@@ -8,6 +8,7 @@ namespace ComponentApp.Web.ViewModels
         public int ParcaSayisi { get; set; }
         public int YardimciBirimSayisi { get; set; }
         public int DevamEdenServisSayisi { get; set; }
+        public int KargosuGelmeyen { get; set; }
 
         public List<CalendarEventVm> Events { get; set; } = new();
 

@@ -1,12 +1,374 @@
-﻿
-@{
-    ViewData["Title"] = "Admin Paneli";
-    ViewData["PageTitle"] = "Admin Paneli";
-    ViewData["Subtitle"] = "Yönetici İşlemleri";
+﻿@{
+    ViewData["Title"] = "Yönetim Paneli";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<div class="alert alert-success">
-    <strong>Hoş geldiniz!</strong> Admin Paneli 
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" />
+<link rel="stylesheet" href="~/css/admin.css" />
+
+@Html.AntiForgeryToken()
+
+<div class="container-fluid px-4" style="padding-top:1.5rem;padding-bottom:3rem">
+
+    <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
+        <div>
+            <h4 style="font-size:1.35rem;font-weight:800;color:#0f1117;margin:0">
+                <i class="bi bi-shield-check me-2" style="color:#3b5bdb"></i>Yönetim Paneli
+            </h4>
+            <div style="font-size:.82rem;color:#7c85a0;margin-top:3px">Sistem tanımları ve kullanıcı yönetimi</div>
+        </div>
+    </div>
+
+    <!-- Tab Nav -->
+    <div class="admin-tabs">
+        <button class="atab active" data-tab="cagri"><i class="bi bi-telephone-inbound"></i> Çağrı Nedenleri</button>
+        <button class="atab" data-tab="durum"><i class="bi bi-activity"></i> Durumlar</button>
+        <button class="atab" data-tab="problem"><i class="bi bi-exclamation-triangle"></i> Problem Açıklamaları</button>
+        <button class="atab" data-tab="kullanici"><i class="bi bi-people"></i> Kullanıcılar</button>
+    </div>
+
+    <!-- ── ÇAĞRI NEDENLERİ ─────────────────────────────────────────────── -->
+    <div class="tab-panel active" id="tab-cagri">
+        <div class="sec-card">
+            <div class="sec-head">
+                <div class="sec-title"><i class="bi bi-telephone-inbound"></i> Çağrı Nedenleri <span class="count-badge ms-1" id="cnt-cagri">-</span></div>
+            </div>
+            <div class="sec-body">
+                <div class="add-row">
+                    <div>
+                        <label class="form-label-sm">Yeni Çağrı Nedeni</label>
+                        <input type="text" class="inp-main" id="inp-cagri" placeholder="Örn: Bakım" maxlength="200" />
+                    </div>
+                    <button class="btn-add-item" id="btn-cagri-ekle"><i class="bi bi-plus-lg"></i> Ekle</button>
+                </div>
+                <div class="err-msg" id="err-cagri"></div>
+                <ul class="item-list" id="list-cagri"><li style="color:var(--muted);font-size:.8rem">Yükleniyor…</li></ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── DURUMLAR ────────────────────────────────────────────────────── -->
+    <div class="tab-panel" id="tab-durum">
+        <div class="sec-card">
+            <div class="sec-head">
+                <div class="sec-title"><i class="bi bi-activity"></i> Durumlar <span class="count-badge ms-1" id="cnt-durum">-</span></div>
+            </div>
+            <div class="sec-body">
+                <div class="add-row">
+                    <div>
+                        <label class="form-label-sm">Yeni Durum</label>
+                        <input type="text" class="inp-main" id="inp-durum" placeholder="Örn: Telefonda Çözüldü" maxlength="200" />
+                    </div>
+                    <button class="btn-add-item" id="btn-durum-ekle"><i class="bi bi-plus-lg"></i> Ekle</button>
+                </div>
+                <div class="err-msg" id="err-durum"></div>
+                <ul class="item-list" id="list-durum"><li style="color:var(--muted);font-size:.8rem">Yükleniyor…</li></ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── PROBLEM AÇIKLAMALARI ───────────────────────────────────────── -->
+    <div class="tab-panel" id="tab-problem">
+        <div class="sec-card">
+            <div class="sec-head">
+                <div class="sec-title"><i class="bi bi-exclamation-triangle"></i> Problem Açıklamaları <span class="count-badge ms-1" id="cnt-problem">-</span></div>
+            </div>
+            <div class="sec-body">
+                <div class="add-row">
+                    <div>
+                        <label class="form-label-sm">Yeni Problem Açıklaması</label>
+                        <input type="text" class="inp-main" id="inp-problem" placeholder="Örn: Abbott Link Issue" maxlength="500" />
+                    </div>
+                    <button class="btn-add-item" id="btn-problem-ekle"><i class="bi bi-plus-lg"></i> Ekle</button>
+                </div>
+                <div class="err-msg" id="err-problem"></div>
+                <ul class="item-list" id="list-problem"><li style="color:var(--muted);font-size:.8rem">Yükleniyor…</li></ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── KULLANICILAR ────────────────────────────────────────────────── -->
+    <div class="tab-panel" id="tab-kullanici">
+        <div class="sec-card">
+            <div class="sec-head">
+                <div class="sec-title"><i class="bi bi-people"></i> Kullanıcılar <span class="count-badge ms-1" id="cnt-kul">-</span></div>
+            </div>
+            <div class="sec-body">
+
+                <!-- Ekle formu -->
+                <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.9rem 1rem;margin-bottom:1rem">
+                    <div style="font-size:.7rem;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:.65rem">
+                        <i class="bi bi-person-plus" style="color:var(--accent)"></i> Yeni Kullanıcı
+                    </div>
+                    <div class="add-row">
+                        <div>
+                            <label class="form-label-sm">İsim *</label>
+                            <input type="text" class="inp-sm" id="kul-isim" placeholder="İsim" maxlength="100" />
+                        </div>
+                        <div>
+                            <label class="form-label-sm">Soyisim *</label>
+                            <input type="text" class="inp-sm" id="kul-soyisim" placeholder="Soyisim" maxlength="100" />
+                        </div>
+                        <div>
+                            <label class="form-label-sm">Kullanıcı Adı *</label>
+                            <input type="text" class="inp-sm" id="kul-kullaniciadi" placeholder="kullanici_adi" maxlength="100" />
+                        </div>
+                        <div>
+                            <label class="form-label-sm">E-Posta</label>
+                            <input type="email" class="inp-sm" id="kul-email" placeholder="email@örnek.com" />
+                        </div>
+                        <div>
+                            <label class="form-label-sm">Şifre</label>
+                            <input type="password" class="inp-sm" id="kul-sifre" placeholder="Şifre" maxlength="200" />
+                        </div>
+                        <div>
+                            <label class="form-label-sm">Rol *</label>
+                            <select class="sel-sm" id="kul-rol">
+                                <option value="">— Seçiniz —</option>
+                            </select>
+                        </div>
+                        <button class="btn-add-item" id="btn-kul-ekle" style="margin-top:auto"><i class="bi bi-plus-lg"></i> Ekle</button>
+                    </div>
+                    <div class="err-msg" id="err-kul"></div>
+                </div>
+
+                <!-- Liste tablosu -->
+                <div class="table-responsive">
+                    <table class="kul-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Kullanıcı Adı</th>
+                                <th>Ad Soyad</th>
+                                <th>E-Posta</th>
+                                <th>Rol</th>
+                                <th style="width:50px"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-kul">
+                            <tr><td colspan="6" style="color:var(--muted);font-size:.8rem">Yükleniyor…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
 </div>
 
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        (function () {
+            const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+
+            // ── Tab switching ───────────────────────────────────────────────────
+            document.querySelectorAll('.atab').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.atab').forEach(b => b.classList.remove('active'));
+                    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+                    btn.classList.add('active');
+                    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+                });
+            });
+
+            // ── Generic post helper ─────────────────────────────────────────────
+            async function post(url, body) {
+                const fd = new FormData();
+                Object.entries(body).forEach(([k,v]) => fd.append(k, v ?? ''));
+                fd.append('__RequestVerificationToken', token);
+                const res = await fetch(url, { method: 'POST', body: fd });
+                return res.json();
+            }
+
+            function showErr(elId, msg) {
+                const el = document.getElementById(elId);
+                if (!el) return;
+                el.textContent = msg; el.style.display = 'block';
+                setTimeout(() => { el.style.display = 'none'; }, 4000);
+            }
+            function hideErr(elId) { const el = document.getElementById(elId); if (el) el.style.display = 'none'; }
+
+            // ── Generic list renderer ───────────────────────────────────────────
+            function renderList(listId, cntId, items, delUrl) {
+                const ul = document.getElementById(listId);
+                const cnt = document.getElementById(cntId);
+                if (cnt) cnt.textContent = items.length + ' kayıt';
+                if (!items.length) {
+                    ul.innerHTML = '<li style="color:var(--muted);font-size:.8rem;padding:.5rem">Henüz kayıt yok.</li>';
+                    return;
+                }
+                ul.innerHTML = items.map(x => `
+                    <li class="item-row">
+                        <span class="item-name">${x.ad}</span>
+                        <span class="item-id">#${x.id}</span>
+                        <button class="btn-del-item" data-id="${x.id}" data-url="${delUrl}" data-name="${x.ad}" title="Sil">
+                            <i class="bi bi-trash3"></i>
+                        </button>
+                    </li>`).join('');
+            }
+
+            // ── Delete delegation for item lists ───────────────────────────────
+            document.addEventListener('click', async e => {
+                const btn = e.target.closest('.btn-del-item');
+                if (!btn) return;
+                const { id, url, name } = btn.dataset;
+                const confirm = await Swal.fire({
+                    title: 'Silinsin mi?', text: `"${name}" silinecek.`,
+                    icon: 'warning', showCancelButton: true,
+                    confirmButtonText: 'Sil', cancelButtonText: 'Vazgeç',
+                    confirmButtonColor: '#e03131'
+                });
+                if (!confirm.isConfirmed) return;
+                const json = await post(url, { id });
+                if (json.success) { loadAll(); }
+                else Swal.fire({ title: 'Hata', text: json.message, icon: 'error' });
+            });
+
+            // ── ÇAĞRI NEDENLERİ ──────────────────────────────────────────────────
+            async function loadCagri() {
+                const res = await fetch('/Admin/CagriNedenleri', { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                const html = await res.text();
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                // JSON endpoint kullan
+                const json = await fetch('/Admin/GetCagriNedenleri').then(r => r.json()).catch(() => null);
+                if (json) renderList('list-cagri', 'cnt-cagri', json, '/Admin/CagriNedeniSil');
+            }
+
+            document.getElementById('btn-cagri-ekle')?.addEventListener('click', async () => {
+                hideErr('err-cagri');
+                const val = document.getElementById('inp-cagri')?.value?.trim();
+                if (!val) { showErr('err-cagri', 'Ad boş olamaz.'); return; }
+                const json = await post('/Admin/CagriNedeniEkle', { ad: val });
+                if (json.success) { document.getElementById('inp-cagri').value = ''; loadAll(); }
+                else showErr('err-cagri', json.message);
+            });
+
+            // ── DURUMLAR ──────────────────────────────────────────────────────────
+            document.getElementById('btn-durum-ekle')?.addEventListener('click', async () => {
+                hideErr('err-durum');
+                const val = document.getElementById('inp-durum')?.value?.trim();
+                if (!val) { showErr('err-durum', 'Ad boş olamaz.'); return; }
+                const json = await post('/Admin/DurumEkle', { ad: val });
+                if (json.success) { document.getElementById('inp-durum').value = ''; loadAll(); }
+                else showErr('err-durum', json.message);
+            });
+
+            // ── PROBLEM AÇIKLAMALARI ──────────────────────────────────────────────
+            document.getElementById('btn-problem-ekle')?.addEventListener('click', async () => {
+                hideErr('err-problem');
+                const val = document.getElementById('inp-problem')?.value?.trim();
+                if (!val) { showErr('err-problem', 'Ad boş olamaz.'); return; }
+                const json = await post('/Admin/ProblemAciklamaEkle', { ad: val });
+                if (json.success) { document.getElementById('inp-problem').value = ''; loadAll(); }
+                else showErr('err-problem', json.message);
+            });
+
+            // ── KULLANICILAR ──────────────────────────────────────────────────────
+            // Rolleri dropdown'a yükle
+            async function loadRoller() {
+                try {
+                    const res    = await fetch('/Admin/GetRoller');
+                    const roller = await res.json();
+                    console.log('Roller:', roller);
+                    const sel = document.getElementById('kul-rol');
+                    if (!sel) return;
+                    sel.innerHTML = '<option value="">— Seçiniz —</option>';
+                    roller.forEach(r => {
+                        const o = document.createElement('option');
+                        o.value = r.id; o.textContent = r.ad;
+                        sel.appendChild(o);
+                    });
+                } catch(err) {
+                    console.error('GetRoller hatası:', err);
+                }
+            }
+
+            document.getElementById('btn-kul-ekle')?.addEventListener('click', async () => {
+                hideErr('err-kul');
+                const isim         = document.getElementById('kul-isim')?.value?.trim();
+                const soyisim      = document.getElementById('kul-soyisim')?.value?.trim();
+                const kullaniciAdi = document.getElementById('kul-kullaniciadi')?.value?.trim();
+                const rolId        = document.getElementById('kul-rol')?.value;
+                if (!isim || !soyisim)  { showErr('err-kul', 'İsim ve soyisim zorunludur.'); return; }
+                if (!kullaniciAdi)       { showErr('err-kul', 'Kullanıcı adı zorunludur.'); return; }
+                if (!rolId)              { showErr('err-kul', 'Rol seçiniz.'); return; }
+                const json = await post('/Admin/KullaniciEkle', {
+                    isim, soyisim, kullaniciAdi,
+                    email: document.getElementById('kul-email')?.value || '',
+                    sifre: document.getElementById('kul-sifre')?.value || '',
+                    rolId
+                });
+                if (json.success) {
+                    ['kul-isim','kul-soyisim','kul-kullaniciadi','kul-email','kul-sifre'].forEach(id => {
+                        const el = document.getElementById(id); if (el) el.value = '';
+                    });
+                    document.getElementById('kul-rol').selectedIndex = 0;
+                    loadRoller();
+            loadAll();
+                } else showErr('err-kul', json.message);
+            });
+
+            function renderKullanicilar(list) {
+                const cnt = document.getElementById('cnt-kul');
+                if (cnt) cnt.textContent = list.length + ' kayıt';
+                const tbody = document.getElementById('tbody-kul');
+                if (!list.length) {
+                    tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);font-size:.8rem">Henüz kullanıcı yok.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = list.map(k => `
+                    <tr>
+                        <td style="font-size:.72rem;font-family:'DM Mono',monospace;color:var(--muted)">#${k.id}</td>
+                        <td style="font-weight:700;color:#0f1117;font-family:'DM Mono',monospace;font-size:.78rem">${k.kullaniciAdi}</td>
+                        <td style="font-size:.8rem">${k.adSoyad?.trim() || '—'}</td>
+                        <td style="font-size:.78rem">${k.email || '—'}</td>
+
+                        <td><span class="rol-badge kullanici">${k.rolAdi}</span></td>
+                        <td>
+                            <button class="btn-del-item" data-id="${k.id}" data-url="/Admin/KullaniciSil" data-name="${k.adSoyad}" title="Sil">
+                                <i class="bi bi-trash3"></i>
+                            </button>
+                        </td>
+                    </tr>`).join('');
+            }
+
+            // ── Load all via JSON endpoints ────────────────────────────────────
+            async function loadAll() {
+                const [cagri, durum, problem, kullanici] = await Promise.all([
+                    fetch('/Admin/GetCagriNedenleri').then(r => r.json()).catch(() => []),
+                    fetch('/Admin/GetDurumlar').then(r => r.json()).catch(() => []),
+                    fetch('/Admin/GetProblemAciklamalari').then(r => r.json()).catch(() => []),
+                    fetch('/Admin/GetKullanicilar').then(r => r.json()).catch(() => [])
+                ]);
+                renderList('list-cagri',   'cnt-cagri',   cagri,   '/Admin/CagriNedeniSil');
+                renderList('list-durum',   'cnt-durum',   durum,   '/Admin/DurumSil');
+                renderList('list-problem', 'cnt-problem', problem, '/Admin/ProblemAciklamaSil');
+                renderKullanicilar(kullanici);
+            }
+
+            loadRoller();
+            loadAll();
+        })();
+    </script>
+    <style>
+        .swal2-popup {
+            font-family: 'Plus Jakarta Sans',sans-serif !important;
+            border-radius: 20px !important;
+        }
+
+        .swal2-title {
+            font-size: 1rem !important;
+            font-weight: 800 !important;
+        }
+
+        .swal2-confirm, .swal2-cancel {
+            font-family: 'Plus Jakarta Sans',sans-serif !important;
+            font-weight: 700 !important;
+            border-radius: 10px !important;
+        }
+    </style>
+}

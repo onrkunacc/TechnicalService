@@ -1,161 +1,370 @@
 ﻿@model ComponentApp.Web.ViewModels.ServisEditViewModel
 @using Microsoft.AspNetCore.Mvc.Rendering
 
-<div class="modal-header">
-    <h5 class="modal-title">Servis Düzenle (@Model.FormNo)</h5>
+<style>
+    .se-head {
+        padding: 1rem 1.4rem .85rem;
+        border-bottom: 1px solid rgba(0,0,0,.07);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .5rem;
+    }
+
+    .se-title {
+        font-size: .92rem;
+        font-weight: 800;
+        color: #0f1117;
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+        font-family: 'Plus Jakarta Sans',sans-serif;
+    }
+
+        .se-title i {
+            color: #3b5bdb;
+        }
+
+        .se-title .form-no {
+            font-family: 'DM Mono',monospace;
+            font-size: .78rem;
+            font-weight: 700;
+            color: #3b5bdb;
+            background: rgba(59,91,219,.08);
+            padding: 2px 9px;
+            border-radius: 999px;
+            border: 1px solid rgba(59,91,219,.18);
+            margin-left: .2rem;
+        }
+
+    .se-body {
+        padding: 1.25rem 1.4rem;
+        background: #fff;
+    }
+
+    .se-foot {
+        padding: .8rem 1.4rem;
+        border-top: 1px solid rgba(0,0,0,.07);
+        background: #f7f8fc;
+        display: flex;
+        justify-content: flex-end;
+        gap: .5rem;
+        flex-wrap: wrap;
+    }
+
+    .se-sec {
+        font-size: .65rem;
+        font-weight: 800;
+        letter-spacing: .7px;
+        text-transform: uppercase;
+        color: #7c85a0;
+        margin: 1rem 0 .55rem;
+        display: flex;
+        align-items: center;
+        gap: .3rem;
+        font-family: 'Plus Jakarta Sans',sans-serif;
+    }
+
+        .se-sec i {
+            color: #3b5bdb;
+            font-size: .7rem;
+        }
+
+        .se-sec:first-child {
+            margin-top: 0;
+        }
+
+    .se-div {
+        height: 1px;
+        background: rgba(0,0,0,.06);
+        margin: .85rem 0;
+    }
+
+    .se-label {
+        font-size: .73rem;
+        font-weight: 700;
+        color: #3d4354;
+        margin-bottom: .22rem;
+        display: block;
+        font-family: 'Plus Jakarta Sans',sans-serif;
+    }
+
+    .se-ctrl {
+        font-family: 'Plus Jakarta Sans',sans-serif !important;
+        font-size: .81rem !important;
+        font-weight: 500 !important;
+        border: 1.5px solid rgba(0,0,0,.10) !important;
+        border-radius: 10px !important;
+        background: #f0f2f7 !important;
+        color: #0f1117 !important;
+        padding: .42rem .72rem !important;
+        width: 100%;
+        transition: border-color .15s,box-shadow .15s,background .15s !important;
+    }
+
+        .se-ctrl:focus {
+            border-color: #3b5bdb !important;
+            box-shadow: 0 0 0 3px rgba(59,91,219,.15) !important;
+            background: #fff !important;
+            outline: none !important;
+        }
+
+    textarea.se-ctrl {
+        resize: vertical;
+    }
+
+    .btn-se {
+        font-family: 'Plus Jakarta Sans',sans-serif;
+        font-size: .81rem;
+        font-weight: 700;
+        padding: .44rem 1rem;
+        border-radius: 10px;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        transition: all .15s;
+        white-space: nowrap;
+        line-height: 1;
+    }
+
+        .btn-se.ghost {
+            background: transparent;
+            border: 1.5px solid rgba(0,0,0,.12);
+            color: #3d4354;
+        }
+
+            .btn-se.ghost:hover {
+                background: #e9ecef;
+            }
+
+        .btn-se.primary {
+            background: linear-gradient(135deg,#3b5bdb,#4c6ef5);
+            color: #fff;
+            box-shadow: 0 2px 10px rgba(59,91,219,.25);
+        }
+
+            .btn-se.primary:hover {
+                filter: brightness(1.07);
+                transform: translateY(-1px);
+            }
+
+            .btn-se.primary:disabled {
+                opacity: .6;
+                cursor: not-allowed;
+                transform: none;
+            }
+
+    .se-err {
+        font-size: .77rem;
+        color: #e03131;
+        margin-top: .5rem;
+        background: rgba(224,49,49,.07);
+        border: 1px solid rgba(224,49,49,.2);
+        border-radius: 8px;
+        padding: .5rem .75rem;
+        display: none;
+    }
+</style>
+
+<div class="se-head">
+    <div class="se-title">
+        <i class="bi bi-pencil-square"></i>
+        Servis Düzenle
+        <span class="form-no">@Model.FormNo</span>
+    </div>
     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
 </div>
 
 <form id="servisEditForm" asp-controller="Servis" asp-action="Edit" method="post">
     @Html.AntiForgeryToken()
+    <input type="hidden" name="Id" value="@Model.Id" />
 
-    <div class="modal-body">
-        <input type="hidden" name="Id" value="@Model.Id" />
+    <div class="se-body">
 
+        <!-- Konum & Cihaz -->
+        <div class="se-sec"><i class="bi bi-hospital"></i> Konum & Cihaz</div>
         <div class="row g-3">
             <div class="col-md-6">
-                <label class="form-label fw-bold">Kurum</label>
-                <select name="KurumId" class="form-select" id="editKurumSelect" required>
-                    <option value="">Kurum Seçiniz</option>
+                <label class="se-label">Kurum</label>
+                <select name="KurumId" class="se-ctrl" id="editKurumSelect" required>
+                    <option value="">— Kurum Seçiniz —</option>
                     @foreach (var h in Model.Hastaneler)
                     {
-                        <option value="@h.HastaneId" selected="@(h.HastaneId == Model.KurumId)">
-                            @h.HastaneAdi
-                        </option>
+                        if (h.HastaneId == Model.KurumId)
+                        {
+                            <option value="@h.HastaneId" selected="selected">@h.HastaneAdi</option>
+                        }
+                        else
+                        {
+                            <option value="@h.HastaneId">@h.HastaneAdi</option>
+                        }
                     }
                 </select>
             </div>
-
             <div class="col-md-6">
-                <label class="form-label fw-bold">Cihaz</label>
-                <select name="CihazId" class="form-select" id="editCihazSelect">
-                    <option value="">Cihaz Seçiniz</option>
+                <label class="se-label">Cihaz</label>
+                <select name="CihazId" class="se-ctrl" id="editCihazSelect">
+                    <option value="">— Cihaz Seçiniz —</option>
                     @foreach (var cihaz in Model.Cihazlar ?? Enumerable.Empty<SelectListItem>())
                     {
-                        <option value="@cihaz.Value" selected="@(cihaz.Selected)">
-                            @cihaz.Text
-                        </option>
+                        if (cihaz.Selected)
+                        {
+                            <option value="@cihaz.Value" selected="selected">@cihaz.Text</option>
+                        }
+                        else
+                        {
+                            <option value="@cihaz.Value">@cihaz.Text</option>
+                        }
                     }
                 </select>
-            </div>
-
-            <div class="col-md-6">
-                <label class="form-label fw-bold">Çağrı Nedeni</label>
-                <select name="CagriNedeniId" class="form-select" required>
-                    <option value="">Seçiniz</option>
-                    @foreach (var c in Model.CagriNedenleri)
-                    {
-                        <option value="@c.Id" selected="@(c.Id == Model.CagriNedeniId)">
-                            @c.Ad
-                        </option>
-                    }
-                </select>
-            </div>
-
-            <div class="col-md-6">
-                <label class="form-label fw-bold">Problem Açıklaması</label>
-                <select name="ProblemAciklamaId" class="form-select" required>
-                    <option value="">Seçiniz</option>
-                    @foreach (var p in Model.ProblemAciklamalari)
-                    {
-                        <option value="@p.Id" selected="@(p.Id == Model.ProblemAciklamaId)">
-                            @p.Ad
-                        </option>
-                    }
-                </select>
-            </div>
-
-            <div class="col-md-6">
-                <label class="form-label fw-bold">Durum</label>
-                <select name="DurumId" class="form-select" required>
-                    <option value="">Seçiniz</option>
-                    @foreach (var d in Model.Durumlar)
-                    {
-                        <option value="@d.Id" selected="@(d.Id == Model.DurumId)">
-                            @d.Ad
-                        </option>
-                    }
-                </select>
-            </div>
-
-            <div class="col-md-6">
-                <label class="form-label fw-bold">Servis Personeli</label>
-                <select name="PersonelId" class="form-select" required>
-                    <option value="">Seçiniz</option>
-                    @foreach (var u in Model.Personeller)
-                    {
-                        <option value="@u.KullaniciId" selected="@(u.KullaniciId == Model.PersonelId)">
-                            @u.Isim @u.Soyisim
-                        </option>
-                    }
-                </select>
-            </div>
-
-            <div class="col-md-6">
-                <label class="form-label fw-bold">Çağrı Alınma Tarihi</label>
-                <input name="CagriAlinmaTarih"
-                       type="datetime-local"
-                       class="form-control"
-                       value="@(Model.CagriAlinmaTarih.HasValue? Model.CagriAlinmaTarih.Value.ToString("yyyy-MM-ddTHH:mm") : "")" />
-            </div>
-
-            <div class="col-md-6">
-                <label class="form-label fw-bold">Müdahale Başlangıcı</label>
-                <input name="CalismaBaslangic"
-                       type="datetime-local"
-                       class="form-control"
-                       value="@(Model.CalismaBaslangic.HasValue? Model.CalismaBaslangic.Value.ToString("yyyy-MM-ddTHH:mm") : "")" />
-            </div>
-
-            <div class="col-md-6">
-                <label class="form-label fw-bold">Problem Çözüm Tarihi</label>
-                <input name="CozumTarihi"
-                       type="datetime-local"
-                       class="form-control"
-                       value="@(Model.CozumTarihi.HasValue? Model.CozumTarihi.Value.ToString("yyyy-MM-ddTHH:mm") : "")" />
-            </div>
-
-            <div class="col-md-3">
-                <label class="form-label fw-bold">Çalışma Süresi (dk)</label>
-                <input name="CalismaDakika"
-                       type="number"
-                       min="0"
-                       class="form-control"
-                       value="@(Model.CalismaDakika.HasValue? Model.CalismaDakika.Value.ToString() : "")" />
-            </div>
-
-            <div class="col-md-3">
-                <label class="form-label fw-bold">Seyahat Süresi (dk)</label>
-                <input name="SeyahatDakika"
-                       type="number"
-                       min="0"
-                       class="form-control"
-                       value="@(Model.SeyahatDakika.HasValue? Model.SeyahatDakika.Value.ToString() : "")" />
-            </div>
-
-            <div class="col-md-6">
-                <label class="form-label fw-bold">Laboratuvar Personeli</label>
-                <input name="LabPersonelAdi"
-                       class="form-control"
-                       value="@(Model.LabPersonelAdi ?? "")" />
-            </div>
-
-            <div class="col-12">
-                <label class="form-label fw-bold">Detay</label>
-                <textarea name="Detay" class="form-control" rows="2" required>@Model.Detay</textarea>
-            </div>
-
-            <div class="col-12">
-                <label class="form-label fw-bold">Yapılan İşler</label>
-                <textarea name="YapilanIsler" class="form-control" rows="2">@Model.YapilanIsler</textarea>
             </div>
         </div>
 
-        <div class="text-danger mt-2" id="editFormError" style="display:none;"></div>
+        <div class="se-div"></div>
+
+        <!-- Çağrı Bilgileri -->
+        <div class="se-sec"><i class="bi bi-telephone-inbound"></i> Çağrı Bilgileri</div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="se-label">Çağrı Nedeni</label>
+                <select name="CagriNedeniId" class="se-ctrl" required>
+                    <option value="">— Seçiniz —</option>
+                    @foreach (var c in Model.CagriNedenleri)
+                    {
+                        if (c.Id == Model.CagriNedeniId)
+                        {
+                            <option value="@c.Id" selected="selected">@c.Ad</option>
+                        }
+                        else
+                        {
+                            <option value="@c.Id">@c.Ad</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="se-label">Problem Açıklaması</label>
+                <select name="ProblemAciklamaId" class="se-ctrl" required>
+                    <option value="">— Seçiniz —</option>
+                    @foreach (var p in Model.ProblemAciklamalari)
+                    {
+                        if (p.Id == Model.ProblemAciklamaId)
+                        {
+                            <option value="@p.Id" selected="selected">@p.Ad</option>
+                        }
+                        else
+                        {
+                            <option value="@p.Id">@p.Ad</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="se-label">Durum</label>
+                <select name="DurumId" class="se-ctrl" required>
+                    <option value="">— Seçiniz —</option>
+                    @foreach (var d in Model.Durumlar)
+                    {
+                        if (d.Id == Model.DurumId)
+                        {
+                            <option value="@d.Id" selected="selected">@d.Ad</option>
+                        }
+                        else
+                        {
+                            <option value="@d.Id">@d.Ad</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="se-label">Servis Personeli</label>
+                <select name="PersonelId" class="se-ctrl" required>
+                    <option value="">— Seçiniz —</option>
+                    @foreach (var u in Model.Personeller)
+                    {
+                        if (u.KullaniciId == Model.PersonelId)
+                        {
+                            <option value="@u.KullaniciId" selected="selected">@u.Isim @u.Soyisim</option>
+                        }
+                        else
+                        {
+                            <option value="@u.KullaniciId">@u.Isim @u.Soyisim</option>
+                        }
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="se-div"></div>
+
+        <!-- Tarihler -->
+        <div class="se-sec"><i class="bi bi-calendar3"></i> Tarihler</div>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="se-label">Çağrı Alınma Tarihi</label>
+                <input name="CagriAlinmaTarih" type="datetime-local" class="se-ctrl"
+                       value="@(Model.CagriAlinmaTarih.HasValue? Model.CagriAlinmaTarih.Value.ToString("yyyy-MM-ddTHH:mm") : "")" />
+            </div>
+            <div class="col-md-4">
+                <label class="se-label">Müdahale Başlangıcı</label>
+                <input name="CalismaBaslangic" type="datetime-local" class="se-ctrl"
+                       value="@(Model.CalismaBaslangic.HasValue? Model.CalismaBaslangic.Value.ToString("yyyy-MM-ddTHH:mm") : "")" />
+            </div>
+            <div class="col-md-4">
+                <label class="se-label">Problem Çözüm Tarihi</label>
+                <input name="CozumTarihi" type="datetime-local" class="se-ctrl"
+                       value="@(Model.CozumTarihi.HasValue? Model.CozumTarihi.Value.ToString("yyyy-MM-ddTHH:mm") : "")" />
+            </div>
+        </div>
+
+        <div class="se-div"></div>
+
+        <!-- Süreler & Lab -->
+        <div class="se-sec"><i class="bi bi-stopwatch"></i> Süreler & Lab Personeli</div>
+        <div class="row g-3">
+            <div class="col-md-3 col-6">
+                <label class="se-label">Çalışma Süresi (dk)</label>
+                <input name="CalismaDakika" type="number" min="0" class="se-ctrl"
+                       value="@(Model.CalismaDakika.HasValue? Model.CalismaDakika.Value.ToString() : "")" />
+            </div>
+            <div class="col-md-3 col-6">
+                <label class="se-label">Seyahat Süresi (dk)</label>
+                <input name="SeyahatDakika" type="number" min="0" class="se-ctrl"
+                       value="@(Model.SeyahatDakika.HasValue? Model.SeyahatDakika.Value.ToString() : "")" />
+            </div>
+            <div class="col-md-6">
+                <label class="se-label">Laboratuvar Personeli</label>
+                <input name="LabPersonelAdi" class="se-ctrl"
+                       value="@(Model.LabPersonelAdi ?? "")" placeholder="Adı Soyadı" />
+            </div>
+        </div>
+
+        <div class="se-div"></div>
+
+        <!-- Açıklamalar -->
+        <div class="se-sec"><i class="bi bi-chat-left-text"></i> Açıklamalar</div>
+        <div class="row g-3">
+            <div class="col-12">
+                <label class="se-label">Detay <span style="color:#e03131">*</span></label>
+                <textarea name="Detay" class="se-ctrl" rows="3" required>@Model.Detay</textarea>
+            </div>
+            <div class="col-12">
+                <label class="se-label">Yapılan İşler</label>
+                <textarea name="YapilanIsler" class="se-ctrl" rows="3">@Model.YapilanIsler</textarea>
+            </div>
+        </div>
+
+        <div class="se-err" id="editFormError"></div>
     </div>
 
-    <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
-        <button type="submit" class="btn btn-primary" id="btnEditSave">Kaydet</button>
+    <div class="se-foot">
+        <button type="button" class="btn-se ghost" data-bs-dismiss="modal">
+            <i class="bi bi-x-lg"></i> Kapat
+        </button>
+        <button type="submit" class="btn-se primary" id="btnEditSave">
+            <i class="bi bi-check-lg"></i> Kaydet
+        </button>
     </div>
 </form>

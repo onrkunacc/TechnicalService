@@ -43,6 +43,10 @@ namespace ComponentApp.Data.Context
         public DbSet<YardimciBirimServis> YardimciBirimServisler { get; set; } = default!;
         public DbSet<Notification> Notifications => Set<Notification>();
         public DbSet<TaskMention> TaskMentions => Set<TaskMention>();
+        public DbSet<NobetTakvimi> NobetTakvimleri { get; set; }
+        public DbSet<CihazHareket> CihazHareketleri { get; set; }
+
+
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -205,6 +209,48 @@ namespace ComponentApp.Data.Context
                 .HasForeignKey(x => x.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
             base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<NobetTakvimi>(e =>
+            {
+                e.HasKey(x => x.Id);
+                e.Property(x => x.Tarih).HasColumnType("date");
+                e.Property(x => x.Not).HasMaxLength(500);
+                e.HasOne(x => x.Kullanici)
+                 .WithMany()
+                 .HasForeignKey(x => x.KullaniciId)
+                 .OnDelete(DeleteBehavior.Cascade);
+                // Aynı kişi aynı günde sadece bir kez nöbetçi olabilir
+                e.HasIndex(x => new { x.KullaniciId, x.Tarih }).IsUnique();
+            });
+
+            modelBuilder.Entity<CihazHareket>(e =>
+            {
+                e.HasKey(x => x.Id);
+                e.Property(x => x.Tip).HasConversion<int>();
+                e.Property(x => x.BakimAciklama).HasMaxLength(500);
+                e.Property(x => x.Not).HasMaxLength(1000);
+
+                // Cihaz silinince hareket kayıtları da silinsin (tek yol, sorunsuz)
+                e.HasOne(x => x.Cihaz)
+                 .WithMany()
+                 .HasForeignKey(x => x.CihazId)
+                 .OnDelete(DeleteBehavior.Cascade);
+
+                e.HasOne(x => x.EskiHastane)
+                 .WithMany()
+                 .HasForeignKey(x => x.EskiHastaneId)
+                 .OnDelete(DeleteBehavior.NoAction);
+
+                e.HasOne(x => x.YeniHastane)
+                 .WithMany()
+                 .HasForeignKey(x => x.YeniHastaneId)
+                 .OnDelete(DeleteBehavior.NoAction);
+
+                e.HasOne(x => x.KaydedenKullanici)
+                 .WithMany()
+                 .HasForeignKey(x => x.KaydedenKullaniciId)
+                 .OnDelete(DeleteBehavior.NoAction);
+            });
         }
 
 

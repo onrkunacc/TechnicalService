@@ -11,9 +11,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="~/mazer-1.0.0/dist/assets/css/bootstrap.css" />
-    <link rel="stylesheet" href="~/mazer-1.0.0/dist/assets/vendors/bootstrap-icons/bootstrap-icons.css" />
-    <link rel="shortcut icon" href="~/mazer-1.0.0/dist/assets/images/logo/logo_icon.png" type="image/x-icon" />
+    <link rel="stylesheet" href="@Url.Content("~/mazer-1.0.0/dist/assets/css/bootstrap.css")" asp-append-version="true" />
+    <link rel="stylesheet" href="@Url.Content("~/mazer-1.0.0/dist/assets/vendors/bootstrap-icons/bootstrap-icons.css")" asp-append-version="true" />
+    <link rel="shortcut icon" href="@Url.Content("~/mazer-1.0.0/dist/assets/images/logo/logo_icon.png")" type="image/x-icon" />
     <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#3b5bdb" />
 
@@ -902,8 +902,6 @@
             <span><i class="bi bi-box-arrow-right"></i> Çıkış Yap</span>
         </a>
     </div>
-
-    <!-- ═══════════════════════════════ MAIN ═══════════════════════════════ -->
     <main class="page-body">
         <div class="container">
             @if (!string.IsNullOrEmpty(ViewData["PageTitle"] as string))
@@ -919,13 +917,13 @@
         <p class="mb-0">&copy; 2025 ÖZEM</p>
     </footer>
 
-    <script src="~/mazer-1.0.0/dist/assets/js/bootstrap.bundle.min.js"></script>
+    <script src="@Url.Content("~/mazer-1.0.0/dist/assets/js/bootstrap.bundle.min.js")" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 
     <script>
         (function () {
 
-            // ── Desktop dropdowns ──────────────────────────────
+            
             const triggers = document.querySelectorAll('[data-dd]');
             let openDd = null;
 
@@ -938,7 +936,7 @@
 
                     const isOpen = dd.classList.contains('show');
 
-                    // close all
+                    
                     document.querySelectorAll('.nav-dropdown.show').forEach(d => d.classList.remove('show'));
                     document.querySelectorAll('.nav-btn.open').forEach(b => b.classList.remove('open'));
 
@@ -962,15 +960,13 @@
                 dd.addEventListener('click', e => e.stopPropagation());
             });
 
-            // ── Notification dropdown ──────────────────────────
+           
             const notifBtn = document.getElementById('notifDropdownBtn');
             const notifDd = document.getElementById('notifDropdown');
 
             notifBtn?.addEventListener('click', e => {
                 e.stopPropagation();
                 const isOpen = notifDd.classList.contains('show');
-
-                // close desktop dropdowns
                 document.querySelectorAll('.nav-dropdown.show').forEach(d => d.classList.remove('show'));
                 document.querySelectorAll('.nav-btn.open').forEach(b => b.classList.remove('open'));
 
@@ -988,7 +984,7 @@
                 notifDd?.classList.remove('show');
             });
 
-            // ── Mobile drawer ──────────────────────────────────
+            
             const mobileToggle = document.getElementById('mobileToggle');
             const mobileDrawer = document.getElementById('mobileDrawer');
 
@@ -1009,7 +1005,7 @@
                 });
             });
 
-            // ── PWA ────────────────────────────────────────────
+         
             let deferredPrompt;
             const installBtn = document.getElementById('installPwaBtn');
             window.addEventListener('beforeinstallprompt', e => {
@@ -1026,7 +1022,7 @@
                 });
             });
 
-            // ── Notifications ──────────────────────────────────
+          
             const badgeEl = document.getElementById('notifBadge');
             const listEl = document.getElementById('notifList');
             const infoEl = document.getElementById('notifInfo');

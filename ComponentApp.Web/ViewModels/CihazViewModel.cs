@@ -25,7 +25,8 @@ namespace ComponentApp.Web.ViewModels
 
         [Display(Name = "Hastane Adı")]
         public string? HastaneAdi { get; set; }
-
+        public int? SorumluKullaniciId { get; set; }
+        public string? SorumluAdi { get; set; }
         public List<SelectListItem>? Hastaneler { get; set; } = new();
 
         // 🔹 Durum & Konum Bilgisi
@@ -91,5 +92,7 @@ namespace ComponentApp.Web.ViewModels
         // İstersen view'da göstermek için:
         public int? ProductionAgeYears { get; set; }
         public int? ImportAgeYears { get; set; }
+        public List<SelectListItem> Kullanicilar { get; set; } = new();
+
     }
 }

@@ -7,434 +7,82 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
 <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" />
+<link rel="stylesheet" href="~/css/cihaz.css" />
 
-<style>
-    :root {
-        --accent: #3b5bdb;
-        --accent-2: #4c6ef5;
-        --accent-light: rgba(59,91,219,.08);
-        --accent-glow: rgba(59,91,219,.18);
-        --ok: #2f9e44;
-        --ok-bg: rgba(47,158,68,.08);
-        --warn: #e67700;
-        --warn-bg: rgba(230,119,0,.08);
-        --danger: #e03131;
-        --danger-bg: rgba(224,49,49,.07);
-        --ink: #0f1117;
-        --ink-2: #3d4354;
-        --muted: #7c85a0;
-        --border: rgba(0,0,0,.07);
-        --surface: #ffffff;
-        --bg: #f0f2f7;
-        --radius: 16px;
-        --radius-sm: 10px;
-        --radius-lg: 22px;
-        --shadow-sm: 0 2px 8px rgba(0,0,0,.06), 0 1px 3px rgba(0,0,0,.04);
-        --shadow: 0 4px 20px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.04);
-        --font: 'Plus Jakarta Sans', sans-serif;
-    }
+<div class="container-fluid px-4" style="padding-top:1.5rem;padding-bottom:3rem">
 
-    body {
-        font-family: var(--font);
-    }
-
-    /* ── Page header ── */
-    .page-header {
-        margin-bottom: 1.75rem;
-    }
-
-        .page-header h4 {
-            font-size: 1.4rem;
-            font-weight: 800;
-            color: var(--ink);
-            letter-spacing: -.4px;
-            margin: 0;
-        }
-
-        .page-header .sub {
-            font-size: .82rem;
-            color: var(--muted);
-            margin-top: 3px;
-        }
-
-    /* ── Add button ── */
-    .btn-add {
-        display: inline-flex;
-        align-items: center;
-        gap: .45rem;
-        font-family: var(--font);
-        font-size: .82rem;
-        font-weight: 700;
-        padding: .5rem 1.1rem;
-        border-radius: var(--radius-sm);
-        background: var(--accent);
-        border: none;
-        color: #fff;
-        box-shadow: 0 2px 10px var(--accent-glow);
-        transition: all .15s ease;
-        cursor: pointer;
-        text-decoration: none;
-    }
-
-        .btn-add:hover {
-            background: var(--accent-2);
-            color: #fff;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 16px var(--accent-glow);
-        }
-
-    /* ── Table card ── */
-    .table-card {
-        background: var(--surface);
-        border-radius: var(--radius-lg);
-        border: 1px solid var(--border);
-        box-shadow: var(--shadow);
-        overflow: hidden;
-    }
-
-    .table-card-header {
-        padding: 1rem 1.35rem .9rem;
-        border-bottom: 1px solid var(--border);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: .75rem;
-    }
-
-        .table-card-header .title {
-            font-size: .82rem;
-            font-weight: 800;
-            color: var(--ink);
-            display: flex;
-            align-items: center;
-            gap: .4rem;
-        }
-
-            .table-card-header .title i {
-                color: var(--accent);
-            }
-
-    /* ── DataTable overrides ── */
-    div.dataTables_wrapper div.dataTables_filter label,
-    div.dataTables_wrapper div.dataTables_length label,
-    div.dataTables_wrapper div.dataTables_info {
-        font-family: var(--font);
-        font-size: .78rem;
-        color: var(--muted);
-    }
-
-    div.dataTables_wrapper div.dataTables_filter input {
-        font-family: var(--font);
-        font-size: .8rem;
-        border: 1.5px solid rgba(0,0,0,.10);
-        border-radius: var(--radius-sm);
-        padding: .4rem .75rem;
-        background: var(--bg);
-        color: var(--ink);
-        outline: none;
-        transition: border-color .15s, box-shadow .15s;
-        margin-left: .4rem;
-    }
-
-        div.dataTables_wrapper div.dataTables_filter input:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px var(--accent-glow);
-            background: #fff;
-        }
-
-    div.dataTables_wrapper div.dataTables_paginate .paginate_button {
-        font-family: var(--font) !important;
-        font-size: .76rem !important;
-        border-radius: var(--radius-sm) !important;
-    }
-
-        div.dataTables_wrapper div.dataTables_paginate .paginate_button.current,
-        div.dataTables_wrapper div.dataTables_paginate .paginate_button.current:hover {
-            background: var(--accent) !important;
-            border-color: var(--accent) !important;
-            color: #fff !important;
-        }
-
-        div.dataTables_wrapper div.dataTables_paginate .paginate_button:hover {
-            background: var(--accent-light) !important;
-            border-color: transparent !important;
-            color: var(--accent) !important;
-        }
-
-    div.dataTables_wrapper {
-        padding: 1rem 1.35rem 1.25rem;
-    }
-
-    /* ── Table styles ── */
-    #cihazTable {
-        width: 100% !important;
-        border-collapse: collapse;
-    }
-
-        #cihazTable thead th {
-            font-family: var(--font);
-            font-size: .7rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: .5px;
-            color: var(--muted);
-            background: #f7f8fc;
-            border-bottom: 2px solid var(--border) !important;
-            border-top: none !important;
-            padding: .65rem .9rem;
-            white-space: nowrap;
-        }
-
-            #cihazTable thead th.sorting::after,
-            #cihazTable thead th.sorting_asc::after,
-            #cihazTable thead th.sorting_desc::after {
-                opacity: .4;
-            }
-
-        #cihazTable tbody td {
-            font-family: var(--font);
-            font-size: .8rem;
-            color: var(--ink-2);
-            padding: .65rem .9rem;
-            border-bottom: 1px solid var(--border) !important;
-            vertical-align: middle;
-        }
-
-        #cihazTable tbody tr:last-child td {
-            border-bottom: none !important;
-        }
-
-        #cihazTable tbody tr:hover td {
-            background: rgba(59,91,219,.025);
-        }
-
-    .td-mono {
-        font-size: .75rem;
-        font-family: 'DM Mono', monospace;
-        color: var(--muted);
-    }
-
-    .td-fw {
-        font-weight: 700;
-        color: var(--ink);
-    }
-
-    /* ── Status badges ── */
-    .status-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: .3rem;
-        font-size: .68rem;
-        font-weight: 700;
-        padding: 3px 9px;
-        border-radius: 999px;
-        font-family: var(--font);
-        white-space: nowrap;
-    }
-
-        .status-pill.active {
-            background: var(--ok-bg);
-            color: var(--ok);
-            border: 1px solid rgba(47,158,68,.2);
-        }
-
-        .status-pill.passive {
-            background: var(--danger-bg);
-            color: var(--danger);
-            border: 1px solid rgba(224,49,49,.18);
-        }
-
-        .status-pill.service {
-            background: var(--warn-bg);
-            color: var(--warn);
-            border: 1px solid rgba(230,119,0,.2);
-        }
-
-        .status-pill.default {
-            background: var(--accent-light);
-            color: var(--accent);
-            border: 1px solid rgba(59,91,219,.15);
-        }
-
-    .status-dot {
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        flex-shrink: 0;
-        background: currentColor;
-    }
-
-    /* ── Action buttons ── */
-    .act-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 30px;
-        height: 30px;
-        border-radius: 8px;
-        border: 1px solid;
-        cursor: pointer;
-        font-size: .82rem;
-        transition: all .14s ease;
-        background: transparent;
-    }
-
-        .act-btn.detail {
-            border-color: rgba(59,91,219,.25);
-            color: var(--accent);
-        }
-
-            .act-btn.detail:hover {
-                background: var(--accent);
-                color: #fff;
-                border-color: var(--accent);
-            }
-
-        .act-btn.edit {
-            border-color: rgba(230,119,0,.25);
-            color: var(--warn);
-        }
-
-            .act-btn.edit:hover {
-                background: var(--warn);
-                color: #fff;
-                border-color: var(--warn);
-            }
-
-        .act-btn.del {
-            border-color: rgba(224,49,49,.22);
-            color: var(--danger);
-        }
-
-            .act-btn.del:hover {
-                background: var(--danger);
-                color: #fff;
-                border-color: var(--danger);
-            }
-
-    .act-group {
-        display: flex;
-        align-items: center;
-        gap: .3rem;
-        justify-content: center;
-    }
-
-    /* ── Count badge ── */
-    .count-badge {
-        display: inline-block;
-        background: var(--accent-light);
-        color: var(--accent);
-        font-size: .68rem;
-        font-weight: 700;
-        padding: 2px 8px;
-        border-radius: 999px;
-        font-family: var(--font);
-    }
-</style>
-
-<div class="container" style="padding-top:1.5rem; padding-bottom:3rem">
-
-    <!-- Header -->
-    <div class="page-header d-flex align-items-start justify-content-between flex-wrap gap-2">
+    <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
         <div>
-            <h4><i class="bi bi-cpu me-2" style="color:var(--accent)"></i>Cihaz Yönetimi</h4>
-            <div class="sub">Sistemde kayıtlı tüm cihazlar ve durumları</div>
+            <h4 style="font-size:1.35rem;font-weight:800;color:#0f1117;margin:0">
+                <i class="bi bi-cpu me-2" style="color:#3b5bdb"></i>Cihaz Yönetimi
+            </h4>
+            <div style="font-size:.82rem;color:#7c85a0;margin-top:3px">Kayıta tıklayarak hareket geçmişini görüntüleyin</div>
         </div>
-        <button class="btn-add" id="btnYeniCihaz">
-            <i class="bi bi-plus-lg"></i> Yeni Cihaz Ekle
-        </button>
+        <button class="btn-add" id="btnYeniCihaz"><i class="bi bi-plus-lg"></i> Yeni Cihaz Ekle</button>
     </div>
 
-    <!-- Table card -->
     <div class="table-card">
         <div class="table-card-header">
-            <div class="title">
-                <i class="bi bi-table"></i> Cihaz Listesi
-                <span class="count-badge ms-1">@Model.Count() cihaz</span>
-            </div>
+            <div class="tc-title"><i class="bi bi-table"></i> Cihaz Listesi <span class="count-badge ms-1">@Model.Count() cihaz</span></div>
         </div>
-
         <div class="table-responsive">
-            <table id="cihazTable" class="table align-middle">
+            <table id="cihazTable" class="table align-middle mb-0">
                 <thead>
                     <tr>
+                        <th style="width:24px"></th>
                         <th>Cihaz Adı</th>
                         <th>Seri No</th>
-                        <th class="d-none d-lg-table-cell">Modül</th>
-                        <th class="d-none d-lg-table-cell">Alan</th>
+                        <th>Alan</th>
                         <th>Hastane</th>
-                        <th class="d-none d-xl-table-cell">Şehir</th>
+                        <th>Şehir</th>
+                        <th>Sorumlu</th>
                         <th>Durum</th>
-                        <th class="d-none d-xl-table-cell">Kurulum</th>
-                        <th class="d-none d-xl-table-cell">Prod. Yaş</th>
-                        <th class="d-none d-xl-table-cell">Import</th>
-                        <th class="d-none d-xl-table-cell">Import Yaş</th>
+                        <th>Prod.Yaş</th>
+                        <th>İmp.Yaş</th>
                         <th>Son Bakım</th>
-                        <th>İşlemler</th>
+                        <th style="width:80px">İşlemler</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach (var c in Model)
                     {
-                        var durumLower = (c.Durum ?? "").ToLower();
-                        var statusCls = durumLower.Contains("aktif") || durumLower.Contains("çalışıyor")
-                        ? "active"
-                        : durumLower.Contains("pasif") || durumLower.Contains("arızalı")
-                        ? "passive"
-                        : durumLower.Contains("servis") || durumLower.Contains("bakım")
-                        ? "service"
-                        : "default";
-
-                        <tr>
-                            <td class="td-fw">@c.CihazAdi</td>
+                        var dl = (c.Durum ?? "").ToLower();
+                        var sc = dl.Contains("aktif") || dl.Contains("çalışıyor") ? "active"
+                        : dl.Contains("pasif") || dl.Contains("arızalı") ? "passive"
+                        : dl.Contains("servis") || dl.Contains("bakım") ? "service" : "default";
+                        var si = string.IsNullOrEmpty(c.SorumluAdi) ? "" :
+                        string.Concat(c.SorumluAdi.Split(' ').Take(2).Select(w => w.Length > 0 ? w[0].ToString().ToUpper() : ""));
+                        <tr class="cihaz-row" data-id="@c.CihazId" data-name="@c.CihazAdi" style="cursor:pointer">
+                            <td style="text-align:center"><span class="exp-icon"><i class="bi bi-chevron-right"></i></span></td>
+                            <td class="td-fw td-wrap">@c.CihazAdi</td>
                             <td class="td-mono">@c.SeriNo</td>
-                            <td class="d-none d-lg-table-cell">@(!string.IsNullOrWhiteSpace(c.ModuleType) ? c.ModuleType : "—")</td>
-                            <td class="d-none d-lg-table-cell">@(!string.IsNullOrWhiteSpace(c.Employment) ? c.Employment : "—")</td>
-                            <td>@c.HastaneAdi</td>
-                            <td class="d-none d-xl-table-cell">@(!string.IsNullOrWhiteSpace(c.City) ? c.City : "—")</td>
+                            <td>@(string.IsNullOrWhiteSpace(c.Employment) ? "—" : c.Employment)</td>
+                            <td class="td-has">@c.HastaneAdi</td>
+                            <td>@(string.IsNullOrWhiteSpace(c.City) ? "—" : c.City)</td>
                             <td>
-                                <span class="status-pill @statusCls">
-                                    <span class="status-dot"></span>
-                                    @c.Durum
-                                </span>
-                            </td>
-                            <td class="d-none d-xl-table-cell td-mono">@(c.InstallDate?.ToString("dd.MM.yyyy") ?? "—")</td>
-                            <td class="d-none d-xl-table-cell">
-                                @if (c.ProductionAgeYears.HasValue)
+                                @if (!string.IsNullOrEmpty(c.SorumluAdi))
                                 {
-                                    <span>@c.ProductionAgeYears yıl</span>
+                                    <span class="sorumlu-cell">
+                                        <span class="sorumlu-avatar">@si</span>
+                                        <span class="sorumlu-name">@c.SorumluAdi</span>
+                                    </span>
                                 }
                                 else
                                 {
 
-                                    <span style="color:var(--muted)">—</span>
+                                    <span style="color:#7c85a0">—</span>
                                 }
                             </td>
-                            <td class="d-none d-xl-table-cell td-mono">@(c.ImportDate?.ToString("dd.MM.yyyy") ?? "—")</td>
-                            <td class="d-none d-xl-table-cell">
-                                @if (c.ImportAgeYears.HasValue)
-                                {
-                                    <span>@c.ImportAgeYears yıl</span>
-                                }
-                                else
-                                {
-
-                                    <span style="color:var(--muted)">—</span>
-                                }
-                            </td>
+                            <td><span class="status-pill @sc"><span class="status-dot"></span>@c.Durum</span></td>
+                            <td>@(c.ProductionAgeYears.HasValue? c.ProductionAgeYears + "yıl":"—")</td>
+                            
+                            <td>@(c.ImportAgeYears.HasValue? c.ImportAgeYears + "yıl":"—")</td>
                             <td class="td-mono">@(c.SonBakimTarihi?.ToString("dd.MM.yyyy") ?? "—")</td>
                             <td>
                                 <div class="act-group">
-                                    <button class="act-btn detail detay-btn" data-id="@c.CihazId" title="Detay">
-                                        <i class="bi bi-eye"></i>
-                                    </button>
-                                    <button class="act-btn edit edit-btn" data-id="@c.CihazId" title="Düzenle">
-                                        <i class="bi bi-pencil"></i>
-                                    </button>
-                                    <button class="act-btn del delete-btn" data-id="@c.CihazId" data-name="@c.CihazAdi" title="Sil">
-                                        <i class="bi bi-trash3"></i>
-                                    </button>
+                                    <button class="act-btn detail btn-detay" data-id="@c.CihazId" title="Detay"><i class="bi bi-eye"></i></button>
+                                    <button class="act-btn edit   btn-edit" data-id="@c.CihazId" title="Düzenle"><i class="bi bi-pencil"></i></button>
+                                    <button class="act-btn del    btn-del" data-id="@c.CihazId" data-name="@c.CihazAdi" title="Sil"><i class="bi bi-trash3"></i></button>
                                 </div>
                             </td>
                         </tr>
@@ -452,17 +100,26 @@
     <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
     <script>
         $(function () {
-            $('#cihazTable').DataTable({
+
+            // ── DataTable ───────────────────────────────────────────────────────
+            const dt = $('#cihazTable').DataTable({
                 pageLength: 25,
                 lengthChange: false,
                 order: [],
                 deferRender: true,
-                language: { url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/tr.json" }
+                processing: true,
+                language: { url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/tr.json' },
+                columnDefs: [
+                    { targets: 0, orderable: false, searchable: false }
+                ]
             });
 
+            // ── Antiforgery ─────────────────────────────────────────────────────
+            const getToken = () => $('input[name="__RequestVerificationToken"]').val() || '';
+
+            // ── Modal butonlar ──────────────────────────────────────────────────
             $('#btnYeniCihaz').on('click', function () {
                 $.get('/Cihaz/Create', function (html) {
                     $('#modalContainer').html(html);
@@ -470,83 +127,288 @@
                 });
             });
 
-            $(document).on('click', '.edit-btn', function () {
-                const id = $(this).data('id');
-                $.get('/Cihaz/Edit', { id }, function (html) {
+            $(document).on('click', '.btn-edit', function (e) {
+                e.stopPropagation();
+                $.get('/Cihaz/Edit', { id: $(this).data('id') }, function (html) {
                     $('#modalContainer').html(html);
                     new bootstrap.Modal(document.getElementById('editCihazModal')).show();
                 });
             });
 
-            $(document).on('click', '.detay-btn', function () {
-                const id = $(this).data('id');
-                $.get('/Cihaz/Details', { id }, function (html) {
+            $(document).on('click', '.btn-detay', function (e) {
+                e.stopPropagation();
+                $.get('/Cihaz/Details', { id: $(this).data('id') }, function (html) {
                     $('#modalContainer').html(html);
                     new bootstrap.Modal(document.getElementById('cihazDetailsModal')).show();
                 });
             });
 
-            $(document).on('click', '.delete-btn', function () {
-                const id = $(this).data('id');
-                const name = $(this).data('name');
-
+            $(document).on('click', '.btn-del', function (e) {
+                e.stopPropagation();
+                const id = $(this).data('id'), name = $(this).data('name');
                 Swal.fire({
                     title: 'Emin misiniz?',
-                    html: '<b>' + (name ?? '') + '</b> adlı cihazı silmek üzeresiniz.',
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonText: 'Evet, sil',
-                    cancelButtonText: 'Vazgeç',
-                    confirmButtonColor: '#e03131',
-                    cancelButtonColor: '#6c757d',
-                    borderRadius: '16px',
-                    customClass: {
-                        popup: 'swal-modern',
-                        confirmButton: 'swal-btn-confirm',
-                        cancelButton: 'swal-btn-cancel'
-                    }
-                }).then((result) => {
-                    if (!result.isConfirmed) return;
-                    $.post('/Cihaz/Delete', { id }, function (response) {
-                        if (response?.success) {
-                            Swal.fire({ title: 'Silindi!', text: response.message, icon: 'success',
-                                confirmButtonColor: '#3b5bdb' })
+                    html: '<b>'+(name||'')+'</b> adlı cihazı silmek üzeresiniz.',
+                    icon: 'warning', showCancelButton: true,
+                    confirmButtonText: 'Evet, sil', cancelButtonText: 'Vazgeç',
+                    confirmButtonColor: '#e03131', cancelButtonColor: '#6c757d'
+                }).then(r => {
+                    if (!r.isConfirmed) return;
+                    $.post('/Cihaz/Delete', { id }, res => {
+                        if (res?.success)
+                            Swal.fire({ title:'Silindi!', text:res.message, icon:'success', confirmButtonColor:'#3b5bdb' })
                                 .then(() => location.reload());
-                        } else {
-                            Swal.fire({ title: 'Hata!', text: response?.message ?? 'Cihaz silinemedi.',
-                                icon: 'error', confirmButtonColor: '#3b5bdb' });
-                        }
-                    }).fail(function (xhr) {
-                        Swal.fire({ title: 'Hata!', text: 'Sunucu hatası: ' + xhr.status,
-                            icon: 'error', confirmButtonColor: '#3b5bdb' });
+                        else
+                            Swal.fire({ title:'Hata!', text:res?.message||'Silinemedi.', icon:'error', confirmButtonColor:'#3b5bdb' });
                     });
                 });
             });
-        });
-    </script>
 
+            // ── Hareket paneli ──────────────────────────────────────────────────
+            let fdCache = null;
+
+            async function getFormData() {
+                if (fdCache) return fdCache;
+                fdCache = await fetch('/CihazHareket/FormData').then(r => r.json());
+                return fdCache;
+            }
+
+            function fillSel(sel, items, ph) {
+                sel.innerHTML = '<option value="">'+ph+'</option>';
+                (items||[]).forEach(i => {
+                    const o = document.createElement('option');
+                    o.value = i.value; o.textContent = i.text;
+                    sel.appendChild(o);
+                });
+            }
+
+            function renderTl(container, cihazId, list) {
+                const tl = container.querySelector('.h-tl');
+                if (!tl) return;
+                if (!list.length) {
+                    tl.innerHTML = '<div class="h-empty"><i class="bi bi-inbox"></i>Henüz hareket yok</div>';
+                    return;
+                }
+                tl.innerHTML = list.map(h => {
+                    const k = h.tip === 1, cls = k ? 'konum' : 'bakim';
+                    const body = k
+                        ? h.eskiHastane+' <span class="h-arrow">›</span> <strong>'+h.yeniHastane+'</strong>'
+                          +(h.eskiKonum&&h.eskiKonum!=='-' ? ' <span class="h-meta">('+h.eskiKonum+' → '+h.yeniKonum+')</span>' : '')
+                        : '<strong>'+h.bakimAciklama+'</strong>'+(h.bakimTarihi?' <span class="h-meta">'+h.bakimTarihi+'</span>':'');
+                    const nt = h.not ? '<div class="h-meta mt-1"><i class="bi bi-chat-left-text me-1"></i>'+h.not+'</div>' : '';
+                    return '<div class="h-item">'
+                        +'<div class="h-dot '+cls+'"></div>'
+                        +'<div class="h-card">'
+                          +'<div class="h-card-head">'
+                            +'<span class="h-badge '+cls+'">'+h.tipAdi+'</span>'
+                            +'<span class="h-meta">'+h.kayitTarihi+' · '+h.kaydeden+'</span>'
+                            +'<button class="h-del-btn" data-id="'+h.id+'" data-cihaz="'+cihazId+'" title="Sil"><i class="bi bi-trash3"></i></button>'
+                          +'</div>'
+                          +'<div class="h-body">'+body+'</div>'+nt
+                        +'</div></div>';
+                }).join('');
+            }
+
+            async function loadH(container, cihazId) {
+                const list = await fetch('/CihazHareket/List?cihazId='+cihazId).then(r => r.json());
+                renderTl(container, cihazId, list);
+            }
+
+            // Panel HTML oluştur
+            function buildPanel(cihazId, cihazAdi) {
+                const uid = 'hp'+cihazId;
+                const div = document.createElement('div');
+                div.className = 'hareket-panel';
+                div.dataset.cihaz = cihazId;
+                div.innerHTML =
+                    '<div class="hp-head">'
+                      +'<div class="hp-title"><i class="bi bi-arrows-move"></i> Cihaz Hareketleri — <span style="color:#7c85a0;font-weight:600">'+cihazAdi+'</span></div>'
+                      +'<button class="btn-hp-close" data-id="'+cihazId+'"><i class="bi bi-x-lg"></i> Kapat</button>'
+                    +'</div>'
+                    +'<div class="h-tl"><div class="h-empty"><i class="bi bi-arrow-repeat" style="animation:spin .8s linear infinite;display:inline-block"></i> Yükleniyor…</div></div>'
+                    +'<div class="h-form">'
+                      +'<div class="h-form-ttl"><i class="bi bi-plus-circle"></i> Yeni Hareket Ekle</div>'
+                      +'<div class="hfr">'
+                        +'<select class="hc hc-tip htip" data-id="'+cihazId+'">'
+                          +'<option value="">— Hareket tipi seçin —</option>'
+                          +'<option value="1">📍 Konum Değişikliği</option>'
+                          +'<option value="2">🔧 Bakım / Servis</option>'
+                        +'</select>'
+                      +'</div>'
+                      +'<div class="hfr2 hfk" id="hfk-'+cihazId+'">'
+                        +'<select class="hc hc-has heski-has"><option value="">Eski Hastane…</option></select>'
+                        +'<input type="text" class="hc hc-loc heski-loc" placeholder="Eski konum…" />'
+                        +'<select class="hc hc-has hyeni-has"><option value="">Yeni Hastane…</option></select>'
+                        +'<input type="text" class="hc hc-loc hyeni-loc" placeholder="Yeni konum…" />'
+                      +'</div>'
+                      +'<div class="hfr2 hfb" id="hfb-'+cihazId+'">'
+                        +'<input type="text" class="hc hc-bkm hbakim-ac" placeholder="Yapılan işlem açıklaması…" />'
+                        +'<input type="date" class="hc hc-dt hbakim-dt" />'
+                      +'</div>'
+                      +'<div class="hfr hfr3">'
+                        +'<input type="text" class="hc hc-not hnot" placeholder="Not (opsiyonel)" />'
+                        +'<select class="hc hc-kul hkul"><option value="">Kaydeden…</option></select>'
+                        +'<button class="btn-hsave hkaydet" data-id="'+cihazId+'"><i class="bi bi-check-lg"></i> Kaydet</button>'
+                      +'</div>'
+                      +'<div class="h-err" id="herr-'+cihazId+'"></div>'
+                    +'</div>';
+                return div;
+            }
+
+            // DataTable child row aç/kapat
+            $(document).on('click', '.cihaz-row', async function (e) {
+                if ($(e.target).closest('.act-group').length) return;
+
+                const tr     = $(this);
+                const dtRow  = dt.row(tr);
+                const cihazId   = tr.data('id');
+                const cihazAdi  = tr.data('name');
+
+                if (dtRow.child.isShown()) {
+                    dtRow.child.hide();
+                    tr.removeClass('dt-hasChild');
+                    return;
+                }
+
+                // Diğer açık child'ları kapat
+                dt.rows().every(function () {
+                    if (this.child.isShown()) {
+                        this.child.hide();
+                        $(this.node()).removeClass('dt-hasChild');
+                    }
+                });
+
+                // Child td içeriği (DataTable child row tek td içerir)
+                const colCount = tr.find('td').length;
+                const wrapper = document.createElement('td');
+                wrapper.setAttribute('colspan', colCount);
+                wrapper.style.padding = '0';
+                wrapper.style.border  = 'none';
+
+                const panel = buildPanel(cihazId, cihazAdi);
+                wrapper.appendChild(panel);
+
+                // jQuery ile child row aç
+                dtRow.child($('<tr class="child-row"></tr>').append(wrapper)).show();
+                tr.addClass('dt-hasChild');
+
+                // Hareketleri yükle
+                await loadH(panel, cihazId);
+
+                // Dropdown doldur
+                const fd = await getFormData();
+                panel.querySelectorAll('.heski-has').forEach(s => fillSel(s, fd.hastaneler, 'Eski Hastane…'));
+                panel.querySelectorAll('.hyeni-has').forEach(s => fillSel(s, fd.hastaneler, 'Yeni Hastane…'));
+                panel.querySelectorAll('.hkul').forEach(s => fillSel(s, fd.kullanicilar, 'Kaydeden…'));
+            });
+
+            // Kapat butonu
+            $(document).on('click', '.btn-hp-close', function (e) {
+                e.stopPropagation();
+                const cihazId = $(this).data('id');
+                const tr = $('tr.cihaz-row[data-id="'+cihazId+'"]');
+                dt.row(tr).child.hide();
+                tr.removeClass('dt-hasChild');
+            });
+
+            // Tip seçimi
+            $(document).on('change', '.htip', function () {
+                const panel = this.closest('.hareket-panel');
+                const val   = this.value;
+                panel.querySelectorAll('.hfk').forEach(el => el.classList.toggle('on', val === '1'));
+                panel.querySelectorAll('.hfb').forEach(el => el.classList.toggle('on', val === '2'));
+            });
+
+            // Kaydet
+            $(document).on('click', '.hkaydet', async function (e) {
+                e.stopPropagation();
+                const btn     = this;
+                const cihazId = parseInt($(btn).data('id'), 10);
+                const frm     = btn.closest('.h-form');
+                const errEl   = frm.querySelector('.h-err');
+                const showErr = m => { errEl.textContent = m; errEl.style.display = 'block'; };
+                const hideErr = () => { errEl.style.display = 'none'; };
+                hideErr();
+
+                const tip = parseInt(frm.querySelector('.htip')?.value || '0', 10);
+                if (!tip) { showErr('Hareket tipi seçin.'); return; }
+
+                const dto = {
+                    cihazId, tip,
+                    not: frm.querySelector('.hnot')?.value || '',
+                    kaydedenKullaniciId: parseInt(frm.querySelector('.hkul')?.value||'0',10)||null
+                };
+                if (tip === 1) {
+                    dto.eskiHastaneId = parseInt(frm.querySelector('.heski-has')?.value||'0',10)||null;
+                    dto.yeniHastaneId = parseInt(frm.querySelector('.hyeni-has')?.value||'0',10)||null;
+                    dto.eskiKonum     = frm.querySelector('.heski-loc')?.value||'';
+                    dto.yeniKonum     = frm.querySelector('.hyeni-loc')?.value||'';
+                    if (!dto.yeniHastaneId && !dto.yeniKonum) { showErr('Yeni hastane veya yeni konum girilmeli.'); return; }
+                } else {
+                    dto.bakimAciklama = frm.querySelector('.hbakim-ac')?.value||'';
+                    dto.bakimTarihi   = frm.querySelector('.hbakim-dt')?.value||null;
+                    if (!dto.bakimAciklama) { showErr('Bakım açıklaması zorunlu.'); return; }
+                }
+
+                btn.disabled = true;
+                try {
+                    const res  = await fetch('/CihazHareket/Add', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': getToken() },
+                        body: JSON.stringify(dto)
+                    });
+                    const json = await res.json();
+                    if (json.success) {
+                        frm.querySelector('.htip').value = '';
+                        frm.querySelectorAll('.hfk,.hfb').forEach(el => el.classList.remove('on'));
+                        frm.querySelectorAll('input[type=text],input[type=date]').forEach(el => el.value='');
+                        frm.querySelectorAll('select:not(.htip)').forEach(s => s.selectedIndex=0);
+                        hideErr();
+                        await loadH(btn.closest('.hareket-panel'), cihazId);
+                    } else { showErr(json.message||'Kayıt başarısız.'); }
+                } catch { showErr('Sunucu hatası.'); }
+                finally { btn.disabled = false; }
+            });
+
+            // Sil
+            $(document).on('click', '.h-del-btn', async function (e) {
+                e.stopPropagation();
+                const hid = parseInt(this.getAttribute('data-id'), 10);
+                const cid = this.getAttribute('data-cihaz');
+                if (!hid || !confirm('Bu hareket kaydı silinsin mi?')) return;
+                await fetch('/CihazHareket/Delete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': getToken() },
+                    body: JSON.stringify(hid)
+                });
+                await loadH(this.closest('.hareket-panel'), cid);
+            });
+
+        }); // end ready
+    </script>
     <style>
         .swal2-popup {
-            font-family: 'Plus Jakarta Sans', sans-serif !important;
+            font-family: 'Plus Jakarta Sans',sans-serif !important;
             border-radius: 20px !important;
         }
 
         .swal2-title {
-            font-size: 1.15rem !important;
+            font-size: 1.1rem !important;
             font-weight: 800 !important;
-            color: #0f1117 !important;
-        }
-
-        .swal2-html-container {
-            font-size: .88rem !important;
-            color: #3d4354 !important;
         }
 
         .swal2-confirm, .swal2-cancel {
-            font-family: 'Plus Jakarta Sans', sans-serif !important;
+            font-family: 'Plus Jakarta Sans',sans-serif !important;
             font-weight: 700 !important;
             border-radius: 10px !important;
-            font-size: .84rem !important;
+        }
+        @@keyframes spin {
+            to
+
+        {
+            transform: rotate(360deg);
+        }
+
         }
     </style>
 }

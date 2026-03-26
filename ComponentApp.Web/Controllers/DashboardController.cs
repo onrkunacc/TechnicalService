@@ -15,13 +15,16 @@ namespace ComponentApp.Web.Controllers
         private readonly IIsTakvimService _isTakvimService;
         private readonly IKullaniciService _kullaniciService;
         private readonly INotificationService _notificationService;
+        private readonly IIstekService _istekService;      
+
         public DashboardController(
             IServisService servisService,
             IParcaService parcaService,
             IYardimciBirimService yardimciBirimService,
             IIsTakvimService isTakvimService,
             IKullaniciService kullaniciService,
-            INotificationService notificationService)
+            INotificationService notificationService,
+            IIstekService istekService)
         {
             _servisService = servisService;
             _parcaService = parcaService;
@@ -29,6 +32,7 @@ namespace ComponentApp.Web.Controllers
             _isTakvimService = isTakvimService;
             _kullaniciService = kullaniciService;
             _notificationService = notificationService;
+            _istekService = istekService;
         }
 
         [HttpGet]
@@ -42,12 +46,15 @@ namespace ComponentApp.Web.Controllers
                 })
                 .ToList();
 
+            var kargosuGelmeyen = _istekService.GetAllIstekler()
+               .Count(x => !x.GeldiMi);
+
             var vm = new DashboardViewModel
             {
                 ServisSayisi = _servisService.GetAll().Count(),
                 ParcaSayisi = _parcaService.GetAllParcalar().Count(),
-                DevamEdenServisSayisi = _servisService.GetActive().Count(), 
-
+                DevamEdenServisSayisi = _servisService.GetActive().Count(),
+                KargosuGelmeyen = kargosuGelmeyen,
                 YardimciBirimSayisi = _yardimciBirimService.GetAllBirimler().Count(),
                 Kullanicilar = kullanicilar,
                 Events = new List<CalendarEventVm>() // ajax ile gelecek

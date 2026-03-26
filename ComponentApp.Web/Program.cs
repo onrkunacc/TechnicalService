@@ -39,6 +39,8 @@ builder.Services.AddScoped<IIsTakvimService, IsTakvimService>();
 builder.Services.AddScoped<IYardimciBirimServisService, YardimciBirimServisService>();
 builder.Services.AddScoped<IRaporPdfService, RaporPdfService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<INobetService, NobetService>();
+builder.Services.AddScoped<ICihazHareketService, CihazHareketService>();
 
 builder.Services.AddDistributedMemoryCache();
 

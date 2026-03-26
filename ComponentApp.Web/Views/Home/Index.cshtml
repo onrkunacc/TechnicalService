@@ -957,21 +957,40 @@
             document.getElementById("copyTableHTML").addEventListener("click", () => {
                 const rows = getRows();
                 if (!rows.length) { alert("Lütfen en az bir satır seçin."); return; }
-                const ths    = [...document.querySelectorAll("#istekTable thead tr th")].filter(th => !th.classList.contains("no-export"));
-                const visThs = ths.slice(1);
-                const pdIdx  = visThs.findIndex(th => th.innerText.trim() === "Parça Durumu");
-                const hdrs   = visThs.filter((_,i) => i !== pdIdx).map(th => th.innerText);
-                let html = `<table border="1" cellpadding="5" style="border-collapse:collapse;font-family:Arial;font-size:14px"><tr style="background:#dde8ff">${hdrs.map(h=>`<th>${h}</th>`).join("")}</tr>`;
+
+                const ths    = [...document.querySelectorAll("#istekTable thead tr th")]
+                            .filter(th => !th.classList.contains("no-export"));
+                const visThs = ths.slice(1); // ilk sütun (checkbox) çıkar
+
+ 
+                const hdrs = visThs
+                    .filter(th => !th.textContent.includes("Parça Durumu")
+                           && !th.textContent.trim().startsWith("Parça D"))
+                    .map(th => th.innerText.replace(/[↑↓▲▼]/g, '').trim());
+
+                let html = `<table border="1" cellpadding="5" style="border-collapse:collapse;font-family:Arial;font-size:14px">` +
+                       `<tr style="background:#dde8ff">${hdrs.map(h=>`<th>${h}</th>`).join("")}</tr>`;
+
                 rows.forEach(tr => {
-                    const tds = [...tr.children].filter(td => !td.classList.contains("no-export")).slice(1).filter((_,i) => i !== pdIdx);
-                    html += `<tr>${tds.map(td=>`<td>${td.innerText}</td>`).join("")}</tr>`;
+                    const tds = [...tr.children]
+                        .filter(td => !td.classList.contains("no-export"))
+                        .slice(1) // checkbox sütunu çıkar
+                        .filter(td => !td.querySelector('select.js-parca-durumu')); // Parça Durumu sütununu çıkar
+
+                    html += `<tr>${tds.map(td => `<td>${td.innerText.trim()}</td>`).join("")}</tr>`;
                 });
+
                 html += `</table>`;
+
                 const aciklamalar = rows.map(r => r.dataset.aciklama).filter(x => x?.trim());
-                if (aciklamalar.length) { html += `<br><p style="font-family:Arial;font-size:14px"><strong>Açıklamalar:</strong></p>`; aciklamalar.forEach(a => { html += `<p style="font-family:Arial;font-size:14px">${a}</p>`; }); }
+                if (aciklamalar.length) {
+                    html += `<br><p style="font-family:Arial;font-size:14px"><strong>Açıklamalar:</strong></p>`;
+                    aciklamalar.forEach(a => { html += `<p style="font-family:Arial;font-size:14px">${a}</p>`; });
+                }
+
                 navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type:"text/html" }) })])
-                    .then(() => alert("HTML tablo kopyalandı."))
-                    .catch(err => { console.error(err); alert("Kopyalama başarısız."); });
+                .then(() => alert("HTML tablo kopyalandı."))
+                .catch(err => { console.error(err); alert("Kopyalama başarısız."); });
             });
 
             // Silme modal

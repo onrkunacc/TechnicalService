@@ -11,47 +11,39 @@ using System.Threading.Tasks;
 
 namespace ComponentApp.Services.Services
 {
-    public class CihazService :ICihazService
+    public class CihazService : ICihazService
     {
         private readonly IRepository<Cihaz> _cihazRepository;
         private readonly ComponentAppDbContext _context;
-        
 
-        public CihazService(IRepository<Cihaz> cihazRepository,ComponentAppDbContext context)
+        public CihazService(IRepository<Cihaz> cihazRepository, ComponentAppDbContext context)
         {
             _cihazRepository = cihazRepository;
-            _context = context; 
+            _context = context;
         }
 
         public IEnumerable<Cihaz> GetAllCihazlar()
         {
-            return _cihazRepository.GetAll().Include(c => c.Hastane);
+            return _cihazRepository.GetAll()
+                .Include(c => c.Hastane)
+                .Include(c => c.SorumluKullanici);   // ← YENİ
         }
 
         public Cihaz GetCihazById(int id)
         {
             return _context.Cihazlar
-                .Include(c => c.Hastane) 
+                .Include(c => c.Hastane)
+                .Include(c => c.SorumluKullanici)    // ← YENİ
                 .FirstOrDefault(c => c.CihazId == id);
         }
 
-        public void AddCihaz(Cihaz cihaz)
-        {
-            _cihazRepository.Add(cihaz);
-        }
-
-        public void UpdateCihaz(Cihaz cihaz)
-        {
-            _cihazRepository.Update(cihaz);
-        }
+        public void AddCihaz(Cihaz cihaz) => _cihazRepository.Add(cihaz);
+        public void UpdateCihaz(Cihaz cihaz) => _cihazRepository.Update(cihaz);
 
         public void DeleteCihaz(int id)
         {
             var cihaz = _cihazRepository.GetById(id);
-            if (cihaz != null)
-            {
-                _cihazRepository.Delete(cihaz);
-            }
+            if (cihaz != null) _cihazRepository.Delete(cihaz);
         }
 
         public IEnumerable<(int Id, string Text)> GetCihazSelectItemsByHastane(int hastaneId)
@@ -67,43 +59,58 @@ namespace ComponentApp.Services.Services
                 .ToList();
         }
 
-        public Task<List<CihazIndexRow>> GetCihazIndexRowsAsync(CancellationToken ct = default)
+        public async Task<List<CihazIndexRow>> GetCihazIndexRowsAsync(CancellationToken ct = default)
         {
-            return _context.Cihazlar
+            // 1) Tüm cihazları tek sorguda çek (N+1 yok)
+            var cihazlar = await _context.Cihazlar
                 .AsNoTracking()
-                .Select(c => new CihazIndexRow
-                {
-                    CihazId = c.CihazId,
-                    CihazAdi = c.CihazAdi,
-                    SeriNo = c.SeriNo,
-                    Konum = c.Konum,
-                    Durum = c.Durum,
-                    HastaneId = c.HastaneId,
-                    HastaneAdi = c.Hastane != null ? c.Hastane.HastaneAdi : "Bilinmiyor",
-
-                    Employment = c.Employment,
-                    ModuleType = c.ModuleType,
-                    InstallDate = c.InstallDate,
-                    ImportDate = c.ImportDate,
-                    IsRefurb = c.IsRefurb,
-                    City = c.City,
-
-                    ProductionAgeYears = c.ProductionAgeYears,
-                    ImportAgeYears = c.ImportAgeYears,
-                    AktifIslem = c.AktifIslem,
-
-                    // ✅ Son Bakım: Servis tarihleri içinde en güncel olan
-                    LastServiceDate = _context.Servisler
-                        .AsNoTracking()
-                        .Where(s => s.CihazId == c.CihazId)
-                        .Select(s => s.KapanmaTarih
-                                     ?? s.CozumTarihi
-                                     ?? s.IslemTarih
-                                     ?? s.DuzenlemeTarih
-                                     ?? s.KayitTarihi)
-                        .Max()
-                })
+                .Include(c => c.Hastane)
+                .Include(c => c.SorumluKullanici)
                 .ToListAsync(ct);
+
+            // 2) Son servis tarihlerini tek sorguda grup bazlı çek
+            var sonServisler = await _context.Servisler
+                .AsNoTracking()
+                .GroupBy(s => s.CihazId)
+                .Select(g => new
+                {
+                    CihazId = g.Key,
+                    LastDate = g.Max(s => s.KapanmaTarih
+                                         ?? s.CozumTarihi
+                                         ?? s.IslemTarih
+                                         ?? s.DuzenlemeTarih
+                                         ?? s.KayitTarihi)
+                })
+                .ToDictionaryAsync(x => x.CihazId ?? 0, x => x.LastDate, ct);
+
+            // 3) Bellekte birleştir
+            return cihazlar.Select(c => new CihazIndexRow
+            {
+                CihazId = c.CihazId,
+                CihazAdi = c.CihazAdi,
+                SeriNo = c.SeriNo,
+                Konum = c.Konum,
+                Durum = c.Durum,
+                HastaneId = c.HastaneId,
+                HastaneAdi = c.Hastane?.HastaneAdi ?? "Bilinmiyor",
+
+                SorumluKullaniciId = c.SorumluKullaniciId,
+                SorumluAdi = c.SorumluKullanici != null
+                    ? $"{c.SorumluKullanici.Isim} {c.SorumluKullanici.Soyisim}"
+                    : null,
+
+                Employment = c.Employment,
+                ModuleType = c.ModuleType,
+                InstallDate = c.InstallDate,
+                ImportDate = c.ImportDate,
+                IsRefurb = c.IsRefurb,
+                City = c.City,
+                ProductionAgeYears = c.ProductionAgeYears,
+                ImportAgeYears = c.ImportAgeYears,
+                AktifIslem = c.AktifIslem,
+
+                LastServiceDate = sonServisler.TryGetValue(c.CihazId, out var d) ? d : null
+            }).ToList();
         }
     }
 }

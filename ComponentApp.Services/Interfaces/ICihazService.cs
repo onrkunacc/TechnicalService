@@ -18,7 +18,7 @@ namespace ComponentApp.Services.Interfaces
         Task<List<CihazIndexRow>> GetCihazIndexRowsAsync(CancellationToken ct = default);
 
     }
-    public sealed class CihazIndexRow
+    public class CihazIndexRow
     {
         public int CihazId { get; set; }
         public string CihazAdi { get; set; } = "";
@@ -26,7 +26,13 @@ namespace ComponentApp.Services.Interfaces
         public string? Konum { get; set; }
         public string? Durum { get; set; }
         public int? HastaneId { get; set; }
-        public string HastaneAdi { get; set; } = "Bilinmiyor";
+        public string HastaneAdi { get; set; } = "";
+        public string? AktifIslem { get; set; }
+
+        // ── YENİ ─────────────────────────────────────────────────────────
+        public int? SorumluKullaniciId { get; set; }
+        public string? SorumluAdi { get; set; }
+        // ─────────────────────────────────────────────────────────────────
 
         public string? Employment { get; set; }
         public string? ModuleType { get; set; }
@@ -34,11 +40,8 @@ namespace ComponentApp.Services.Interfaces
         public DateTime? ImportDate { get; set; }
         public bool IsRefurb { get; set; }
         public string? City { get; set; }
-
         public int? ProductionAgeYears { get; set; }
         public int? ImportAgeYears { get; set; }
-
         public DateTime? LastServiceDate { get; set; }
-        public string? AktifIslem { get; set; }
     }
 }

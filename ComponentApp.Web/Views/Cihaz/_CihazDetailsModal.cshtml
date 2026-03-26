@@ -62,7 +62,6 @@
             background: #e9ecef;
         }
 
-    /* Detail sections */
     .detail-section {
         margin-bottom: 1.25rem;
     }
@@ -90,7 +89,6 @@
         margin: 1rem 0;
     }
 
-    /* Detail grid */
     .detail-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -100,11 +98,13 @@
         .detail-grid.triple {
             grid-template-columns: 1fr 1fr 1fr;
         }
-
     @@media (max-width: 575px) {
-        .detail-grid, .detail-grid.triple {
-            grid-template-columns: 1fr;
-        }
+        .detail-grid, .detail-grid.triple
+
+    {
+        grid-template-columns: 1fr;
+    }
+
     }
 
     .detail-item {
@@ -141,7 +141,6 @@
             font-weight: 500;
         }
 
-    /* Status pill */
     .det-status-pill {
         display: inline-flex;
         align-items: center;
@@ -185,7 +184,6 @@
         flex-shrink: 0;
     }
 
-    /* Refurb badge */
     .refurb-yes {
         background: rgba(59,91,219,.08);
         color: #3b5bdb;
@@ -206,7 +204,6 @@
         font-weight: 600;
     }
 
-    /* Age pills */
     .age-pill {
         display: inline-flex;
         align-items: center;
@@ -224,7 +221,6 @@
             font-size: .72rem;
         }
 
-    /* Aktif işlem highlight */
     .aktif-islem-box {
         background: rgba(230,119,0,.06);
         border: 1px solid rgba(230,119,0,.2);
@@ -240,6 +236,20 @@
             color: #e67700;
             margin-right: .35rem;
         }
+    /* Sorumlu avatar */
+    .sorumlu-avatar-det {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: rgba(59,91,219,.1);
+        color: #3b5bdb;
+        font-size: .7rem;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
 </style>
 
 <div class="modal fade modal-modern" id="cihazDetailsModal" tabindex="-1" aria-labelledby="detailsModalLabel" aria-hidden="true">
@@ -261,6 +271,8 @@
                     : durumLower.Contains("pasif") || durumLower.Contains("arızalı") ? "passive"
                     : durumLower.Contains("servis") || durumLower.Contains("bakım") ? "service"
                     : "default";
+                    var sorumluInitials = string.IsNullOrEmpty(Model.SorumluAdi) ? "" :
+                    string.Concat(Model.SorumluAdi.Split(' ').Take(2).Select(w => w.Length > 0 ? w[0].ToString().ToUpper() : ""));
                 }
 
                 <!-- Temel Bilgiler -->
@@ -313,7 +325,7 @@
 
                 <div class="detail-section-divider"></div>
 
-                <!-- Konum -->
+                <!-- Konum Bilgileri -->
                 <div class="detail-section">
                     <div class="detail-section-title"><i class="bi bi-geo-alt"></i> Konum Bilgileri</div>
                     <div class="detail-grid">
@@ -333,12 +345,28 @@
                                 @(!string.IsNullOrWhiteSpace(Model.Konum) ? Model.Konum : "—")
                             </div>
                         </div>
+                        <div class="detail-item">
+                            <div class="detail-item-label">Cihaz Sorumlusu</div>
+                            <div class="detail-item-value">
+                                @if (!string.IsNullOrEmpty(Model.SorumluAdi))
+                                {
+                                    <span style="display:inline-flex;align-items:center;gap:7px">
+                                        <span class="sorumlu-avatar-det">@sorumluInitials</span>
+                                        @Model.SorumluAdi
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="muted">—</span>
+                                }
+                            </div>
+                        </div>
                     </div>
                 </div>
 
                 <div class="detail-section-divider"></div>
 
-                <!-- Tarih & Yaş -->
+                <!-- Tarih & Yaş Bilgileri -->
                 <div class="detail-section">
                     <div class="detail-section-title"><i class="bi bi-calendar3"></i> Tarih & Yaş Bilgileri</div>
                     <div class="detail-grid triple">

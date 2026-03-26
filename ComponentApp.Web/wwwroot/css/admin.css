@@ -1,0 +1,313 @@
+﻿:root {
+    --accent: #3b5bdb;
+    --accent-2: #4c6ef5;
+    --accent-light: rgba(59,91,219,.08);
+    --accent-glow: rgba(59,91,219,.18);
+    --ok: #2f9e44;
+    --ok-bg: rgba(47,158,68,.08);
+    --danger: #e03131;
+    --danger-bg: rgba(224,49,49,.07);
+    --ink: #0f1117;
+    --ink-2: #3d4354;
+    --muted: #7c85a0;
+    --border: rgba(0,0,0,.07);
+    --surface: #fff;
+    --bg: #f0f2f7;
+    --radius-sm: 10px;
+    --radius-lg: 22px;
+    --shadow: 0 4px 20px rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.04);
+    --font: 'Plus Jakarta Sans',sans-serif;
+}
+
+body {
+    font-family: var(--font);
+    background: var(--bg);
+}
+
+/* Tab nav */
+.admin-tabs {
+    display: flex;
+    gap: .5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+}
+
+.atab {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .5rem 1.1rem;
+    border-radius: var(--radius-sm);
+    font-family: var(--font);
+    font-size: .82rem;
+    font-weight: 700;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .15s;
+}
+
+    .atab:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+
+    .atab.active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+        box-shadow: 0 2px 10px var(--accent-glow);
+    }
+
+    .atab i {
+        font-size: .9rem;
+    }
+
+/* Tab panels */
+.tab-panel {
+    display: none;
+}
+
+    .tab-panel.active {
+        display: block;
+    }
+
+/* Section card */
+.sec-card {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.sec-head {
+    padding: .9rem 1.35rem .8rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.sec-title {
+    font-size: .85rem;
+    font-weight: 800;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+}
+
+    .sec-title i {
+        color: var(--accent);
+    }
+
+.sec-body {
+    padding: 1.1rem 1.35rem;
+}
+
+/* Add form */
+.add-row {
+    display: flex;
+    gap: .5rem;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    margin-bottom: 1rem;
+}
+
+    .add-row input, .add-row select {
+        font-family: var(--font);
+        font-size: .82rem;
+        border: 1.5px solid rgba(0,0,0,.1);
+        border-radius: var(--radius-sm);
+        background: var(--bg);
+        color: var(--ink);
+        height: 36px;
+        padding: .3rem .75rem;
+        transition: border-color .15s,box-shadow .15s;
+    }
+
+        .add-row input:focus, .add-row select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+            background: #fff;
+            outline: none;
+        }
+
+        .add-row input.inp-main {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .add-row input.inp-sm {
+            width: 150px;
+        }
+
+        .add-row select.sel-sm {
+            width: 140px;
+        }
+
+.btn-add-item {
+    height: 36px;
+    padding: 0 1rem;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(135deg,var(--accent),var(--accent-2));
+    color: #fff;
+    border: none;
+    font-family: var(--font);
+    font-size: .8rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    cursor: pointer;
+    box-shadow: 0 2px 8px var(--accent-glow);
+    transition: all .14s;
+    white-space: nowrap;
+}
+
+    .btn-add-item:hover {
+        filter: brightness(1.08);
+        transform: translateY(-1px);
+    }
+
+/* Item list */
+.item-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.item-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .5rem .7rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    margin-bottom: .4rem;
+    gap: .5rem;
+}
+
+    .item-row:last-child {
+        margin-bottom: 0;
+    }
+
+.item-name {
+    font-size: .82rem;
+    font-weight: 600;
+    color: var(--ink-2);
+    flex: 1;
+}
+
+.item-id {
+    font-size: .68rem;
+    font-family: 'DM Mono',monospace;
+    color: var(--muted);
+    width: 36px;
+    text-align: right;
+    flex-shrink: 0;
+}
+
+.btn-del-item {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    flex-shrink: 0;
+    border: 1px solid rgba(224,49,49,.22);
+    background: transparent;
+    color: var(--danger);
+    font-size: .75rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .12s;
+}
+
+    .btn-del-item:hover {
+        background: var(--danger);
+        color: #fff;
+        border-color: var(--danger);
+    }
+
+/* Kullanıcı tablosu */
+.kul-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+    .kul-table th {
+        font-size: .68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        color: var(--muted);
+        background: #f7f8fc;
+        padding: .55rem .85rem;
+        border-bottom: 2px solid var(--border);
+        white-space: nowrap;
+    }
+
+    .kul-table td {
+        font-size: .8rem;
+        color: var(--ink-2);
+        padding: .55rem .85rem;
+        border-bottom: 1px solid var(--border);
+        vertical-align: middle;
+    }
+
+    .kul-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .kul-table tr:hover td {
+        background: rgba(59,91,219,.02);
+    }
+
+.rol-badge {
+    font-size: .65rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+
+    .rol-badge.admin {
+        background: rgba(224,49,49,.08);
+        color: var(--danger);
+        border: 1px solid rgba(224,49,49,.2);
+    }
+
+    .rol-badge.kullanici {
+        background: var(--accent-light);
+        color: var(--accent);
+        border: 1px solid rgba(59,91,219,.2);
+    }
+
+.count-badge {
+    background: var(--accent-light);
+    color: var(--accent);
+    font-size: .68rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+
+.form-label-sm {
+    font-size: .73rem;
+    font-weight: 700;
+    color: var(--ink-2);
+    display: block;
+    margin-bottom: .2rem;
+}
+
+.err-msg {
+    font-size: .73rem;
+    color: var(--danger);
+    margin-top: .25rem;
+    display: none;
+}
