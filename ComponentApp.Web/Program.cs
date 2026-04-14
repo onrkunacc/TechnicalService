@@ -3,18 +3,24 @@ using ComponentApp.Services.Interfaces;
 using ComponentApp.Services.Services;
 using DinkToPdf;
 using DinkToPdf.Contracts;
-using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection;
 using System.Runtime.Loader;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Veritabanı işlemleri için gerekli servisleri ekleme
+// ── DataProtection — key'leri diske kaydet, her deploy'da sıfırlanmasın ──
+builder.Services.AddDataProtection()
+    .PersistKeysToFileSystem(new DirectoryInfo(
+        Path.Combine(builder.Environment.ContentRootPath, "DataProtection-Keys")))
+    .SetApplicationName("OzemApp");
+
+// ── Veritabanı ────────────────────────────────────────────────────────────
 builder.Services.AddDbContext<ComponentApp.Data.Context.ComponentAppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// Servisleri ekleme
+// ── Servisler ─────────────────────────────────────────────────────────────
 builder.Services.AddScoped(typeof(ComponentApp.Data.Interfaces.IRepository<>), typeof(ComponentApp.Data.Repositories.Repository<>));
 builder.Services.AddScoped<IParcaService, ParcaService>();
 builder.Services.AddScoped<IKullaniciService, KullaniciService>();
@@ -42,33 +48,33 @@ builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<INobetService, NobetService>();
 builder.Services.AddScoped<ICihazHareketService, CihazHareketService>();
 
+// ── Session ───────────────────────────────────────────────────────────────
 builder.Services.AddDistributedMemoryCache();
-
-// Oturum yönetimi için servisleri ekleme
 builder.Services.AddSession(options =>
 {
-    options.IdleTimeout = TimeSpan.FromMinutes(30); // Oturum süresi
+    options.IdleTimeout = TimeSpan.FromHours(8);
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.Cookie.Name = ".OzemApp.Session";
 });
 
-
 builder.Services.AddHttpContextAccessor();
-// MVC servisi
 builder.Services.AddControllersWithViews();
 
-// PDF işlemleri için gerekli kütüphaneyi yükleme
+// ── PDF ───────────────────────────────────────────────────────────────────
 var context = new CustomAssemblyLoadContext();
 context.LoadUnmanagedLibrary(Path.Combine(Directory.GetCurrentDirectory(), "libwkhtmltox.dll"));
 builder.Services.AddSingleton(typeof(IConverter), new SynchronizedConverter(new PdfTools()));
 
-// Loglama ayarları
+// ── Loglama ───────────────────────────────────────────────────────────────
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
 
 var app = builder.Build();
 
-// Hata yönetimi için middleware
+// ── Hata yönetimi ─────────────────────────────────────────────────────────
 if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();
@@ -81,31 +87,45 @@ else
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
-
 app.UseRouting();
-
-// Oturum işlemleri için middleware
 app.UseSession();
 
-app.Use(async (context, next) =>
+// ── Auth middleware ───────────────────────────────────────────────────────
+app.Use(async (httpContext, next) =>
 {
-    if (!context.Session.Keys.Contains("UserId") && !context.Request.Path.Value.Contains("/Auth/Login"))
+    var path = httpContext.Request.Path.Value ?? "";
+
+    // Bu path'ler login gerektirmez
+    var publicPaths = new[]
     {
-        context.Response.Redirect("/Auth/Login");
+        "/Auth/Login",
+        "/Auth/Logout",
+        "/favicon.ico",
+    };
+
+    bool isPublic = publicPaths.Any(p =>
+        path.StartsWith(p, StringComparison.OrdinalIgnoreCase));
+
+    // Static dosyalar (css, js, img vb.) login gerektirmez
+    bool isStatic = path.StartsWith("/mazer", StringComparison.OrdinalIgnoreCase)
+                 || path.StartsWith("/css", StringComparison.OrdinalIgnoreCase)
+                 || path.StartsWith("/js", StringComparison.OrdinalIgnoreCase)
+                 || path.StartsWith("/fonts", StringComparison.OrdinalIgnoreCase)
+                 || path.StartsWith("/images", StringComparison.OrdinalIgnoreCase)
+                 || path.StartsWith("/lib", StringComparison.OrdinalIgnoreCase);
+
+    if (!isPublic && !isStatic && !httpContext.Session.Keys.Contains("UserId"))
+    {
+        httpContext.Response.Redirect("/Auth/Login");
         return;
     }
 
     await next.Invoke();
 });
 
-// Kimlik doğrulama ve yetkilendirme için middleware
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Oturum kontrolü için middleware ekleme
-
-
-// Route işlemleri
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Dashboard}/{action=Index}/{id?}");

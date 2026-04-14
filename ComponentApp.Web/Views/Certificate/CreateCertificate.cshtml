@@ -521,36 +521,31 @@
             const form = document.getElementById('certForm');
             const loadingBar = document.getElementById('loadingBar');
             const btnSubmit = document.getElementById('btnSubmit');
+            const btnOriginalHTML = btnSubmit.innerHTML;  // ← orijinal HTML'i sakla
 
-            // Live preview bindings
             const bindings = [
                 { input: 'inIsim',    preview: 'prevName',    fallback: 'Ad Soyad' },
                 { input: 'inCihaz',   preview: 'prevDevice',  fallback: '— Cihaz Adı —' },
                 { input: 'inKurum',   preview: 'prevKurum',   fallback: '—' },
                 { input: 'inTrainer', preview: 'prevTrainer', fallback: '—' },
             ];
-
             bindings.forEach(({ input, preview, fallback }) => {
                 const el = document.getElementById(input);
                 const pv = document.getElementById(preview);
                 if (!el || !pv) return;
-                el.addEventListener('input', () => {
-                    pv.textContent = el.value.trim() || fallback;
-                });
+                el.addEventListener('input', () => { pv.textContent = el.value.trim() || fallback; });
             });
 
-            // Date preview
+     
             const inTarih = document.getElementById('inTarih');
             const prevTarih = document.getElementById('prevTarih');
             if (inTarih && prevTarih) {
-                // Set today as default
                 const today = new Date();
-                const dd = String(today.getDate()).padStart(2, '0');
-                const mm = String(today.getMonth() + 1).padStart(2, '0');
+                const dd = String(today.getDate()).padStart(2,'0');
+                const mm = String(today.getMonth()+1).padStart(2,'0');
                 const yyyy = today.getFullYear();
                 inTarih.value = `${yyyy}-${mm}-${dd}`;
                 prevTarih.textContent = `${dd}.${mm}.${yyyy}`;
-
                 inTarih.addEventListener('change', () => {
                     if (!inTarih.value) { prevTarih.textContent = '—'; return; }
                     const [y, mo, d] = inTarih.value.split('-');
@@ -558,11 +553,39 @@
                 });
             }
 
-            // Submit loading state
-            form?.addEventListener('submit', () => {
+            form?.addEventListener('submit', async function (e) {
+                e.preventDefault();
+
                 loadingBar.classList.add('show');
                 btnSubmit.disabled = true;
                 btnSubmit.innerHTML = '<div class="spinner" style="border-color:rgba(255,255,255,.3);border-top-color:#fff"></div> Oluşturuluyor…';
+
+                try {
+                    const res = await fetch(form.action, {
+                        method: 'POST',
+                        body: new FormData(form)
+                    });
+
+                    if (!res.ok) { alert('Hata: ' + await res.text()); return; }
+                    const blob = await res.blob();
+                    const url  = URL.createObjectURL(blob);
+                    const a    = document.createElement('a');
+                    const disp = res.headers.get('Content-Disposition') || '';
+                    const m    = disp.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+                    a.download = m ? m[1].replace(/['"]/g, '') : 'sertifika.pdf';
+                    a.href = url;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+
+                } catch (err) {
+                    alert('Hata: ' + err.message);
+                } finally {
+                    loadingBar.classList.remove('show');
+                    btnSubmit.disabled = false;
+                    btnSubmit.innerHTML = btnOriginalHTML;
+                }
             });
         })();
     </script>

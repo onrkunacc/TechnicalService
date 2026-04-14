@@ -251,6 +251,22 @@ namespace ComponentApp.Data.Context
                  .HasForeignKey(x => x.KaydedenKullaniciId)
                  .OnDelete(DeleteBehavior.NoAction);
             });
+
+            modelBuilder.Entity<CagriNedeni>().ToTable("CagriNedenleri", "teknikoz");
+            modelBuilder.Entity<CihazHareket>().ToTable("CihazHareketleri", "teknikoz");
+            modelBuilder.Entity<Durum>().ToTable("Durumlar", "teknikoz");
+            modelBuilder.Entity<IsTakvimGorev>().ToTable("IsTakvimGorevleri", "teknikoz");
+            modelBuilder.Entity<MudahaleTipi>().ToTable("MudahaleTipleri", "teknikoz");
+            modelBuilder.Entity<Notification>().ToTable("Notifications", "teknikoz");
+            modelBuilder.Entity<NobetTakvimi>().ToTable("NobetTakvimleri", "teknikoz");
+            modelBuilder.Entity<ParcaHareket>().ToTable("ParcaHareketleri", "teknikoz");
+            modelBuilder.Entity<ProblemAciklama>().ToTable("ProblemAciklamalari", "teknikoz");
+            modelBuilder.Entity<Servis>().ToTable("Servisler", "teknikoz");
+            modelBuilder.Entity<ServisMudahale>().ToTable("ServisMudahaleleri", "teknikoz");
+            modelBuilder.Entity<TaskMention>().ToTable("TaskMentions", "teknikoz");
+            modelBuilder.Entity<YardimciBirim>().ToTable("YardimciBirimler", "teknikoz");
+            modelBuilder.Entity<YardimciBirimServis>().ToTable("YardimciBirimServisler", "teknikoz");
+            modelBuilder.Entity<YedekParca>().ToTable("YedekParcalar", "teknikoz");
         }
 
 
