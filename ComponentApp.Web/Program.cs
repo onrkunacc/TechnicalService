@@ -47,6 +47,8 @@ builder.Services.AddScoped<IRaporPdfService, RaporPdfService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<INobetService, NobetService>();
 builder.Services.AddScoped<ICihazHareketService, CihazHareketService>();
+builder.Services.AddScoped<IHastaneKayitService, HastaneKayitService>();
+builder.Services.AddScoped<IHastaneKayitExportService, HastaneKayitExportService>();
 
 // ── Session ───────────────────────────────────────────────────────────────
 builder.Services.AddDistributedMemoryCache();

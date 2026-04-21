@@ -38,12 +38,12 @@ namespace ComponentApp.Services.Services
             // ======================
             // RESOURCES
             // ======================
-            var logoPath = Path.Combine(_env.WebRootPath, "templates", "ozem.jpeg");
+            var logoPath = Path.Combine(_env.WebRootPath, "logo", "ozem.jpeg");
             if (!File.Exists(logoPath))
-                throw new FileNotFoundException("Logo bulunamadı (wwwroot/templates/ozem.jpeg).", logoPath);
+                throw new FileNotFoundException("Logo bulunamadı (wwwroot/logo/ozem.jpeg).", logoPath);
 
             TryConfigureFontResolver(_env.WebRootPath);
-
+            
             // ======================
             // PDF INIT
             // ======================
