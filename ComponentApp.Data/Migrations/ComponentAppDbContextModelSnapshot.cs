@@ -57,7 +57,7 @@ namespace ComponentApp.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("CagriNedenleri");
+                    b.ToTable("CagriNedenleri", "teknikoz");
                 });
 
             modelBuilder.Entity("ComponentApp.Data.Models.CertificateCounter", b =>
@@ -161,6 +161,71 @@ namespace ComponentApp.Data.Migrations
                     b.ToTable("Cihazlar");
                 });
 
+            modelBuilder.Entity("ComponentApp.Data.Models.CihazBelge", b =>
+                {
+                    b.Property<int>("CihazBelgeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CihazBelgeId"));
+
+                    b.Property<string>("BelgeAdi")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("BelgeTuru")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<long>("BoyutByte")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("CihazId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DosyaUzantisi")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("MimeType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("OrijinalDosyaAdi")
+                        .IsRequired()
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)");
+
+                    b.Property<DateTime?>("SilinmeTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("StoragePath")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("YuklemeTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YukleyenKullaniciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("CihazBelgeId");
+
+                    b.HasIndex("CihazId");
+
+                    b.HasIndex("YukleyenKullaniciId");
+
+                    b.ToTable("CihazBelgeleri");
+                });
+
             modelBuilder.Entity("ComponentApp.Data.Models.CihazHareket", b =>
                 {
                     b.Property<int>("Id")
@@ -216,7 +281,7 @@ namespace ComponentApp.Data.Migrations
 
                     b.HasIndex("YeniHastaneId");
 
-                    b.ToTable("CihazHareketleri");
+                    b.ToTable("CihazHareketleri", "teknikoz");
                 });
 
             modelBuilder.Entity("ComponentApp.Data.Models.Durum", b =>
@@ -233,7 +298,7 @@ namespace ComponentApp.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Durumlar");
+                    b.ToTable("Durumlar", "teknikoz");
                 });
 
             modelBuilder.Entity("ComponentApp.Data.Models.FseKullanici", b =>
@@ -385,7 +450,7 @@ namespace ComponentApp.Data.Migrations
 
                     b.HasIndex("OlusturanKullaniciId");
 
-                    b.ToTable("IsTakvimGorevleri");
+                    b.ToTable("IsTakvimGorevleri", "teknikoz");
                 });
 
             modelBuilder.Entity("ComponentApp.Data.Models.Istek", b =>
@@ -546,7 +611,7 @@ namespace ComponentApp.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("MudahaleTipleri");
+                    b.ToTable("MudahaleTipleri", "teknikoz");
                 });
 
             modelBuilder.Entity("ComponentApp.Data.Models.NobetTakvimi", b =>
@@ -575,7 +640,7 @@ namespace ComponentApp.Data.Migrations
                     b.HasIndex("KullaniciId", "Tarih")
                         .IsUnique();
 
-                    b.ToTable("NobetTakvimleri");
+                    b.ToTable("NobetTakvimleri", "teknikoz");
                 });
 
             modelBuilder.Entity("ComponentApp.Data.Models.Notification", b =>
@@ -620,7 +685,7 @@ namespace ComponentApp.Data.Migrations
 
                     b.HasIndex("UserId", "IsRead", "CreatedAt");
 
-                    b.ToTable("Notifications");
+                    b.ToTable("Notifications", "teknikoz");
                 });
 
             modelBuilder.Entity("ComponentApp.Data.Models.Parca", b =>
@@ -680,7 +745,7 @@ namespace ComponentApp.Data.Migrations
 
                     b.HasIndex("ServisId");
 
-                    b.ToTable("ParcaHareketleri");
+                    b.ToTable("ParcaHareketleri", "teknikoz");
                 });
 
             modelBuilder.Entity("ComponentApp.Data.Models.ProblemAciklama", b =>
@@ -697,7 +762,7 @@ namespace ComponentApp.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("ProblemAciklamalari");
+                    b.ToTable("ProblemAciklamalari", "teknikoz");
                 });
 
             modelBuilder.Entity("ComponentApp.Data.Models.Rol", b =>
@@ -839,7 +904,7 @@ namespace ComponentApp.Data.Migrations
 
                     b.HasIndex("ProblemAciklamaId");
 
-                    b.ToTable("Servisler");
+                    b.ToTable("Servisler", "teknikoz");
                 });
 
             modelBuilder.Entity("ComponentApp.Data.Models.ServisMudahale", b =>
@@ -891,7 +956,7 @@ namespace ComponentApp.Data.Migrations
 
                     b.HasIndex("TipId");
 
-                    b.ToTable("ServisMudahaleleri");
+                    b.ToTable("ServisMudahaleleri", "teknikoz");
                 });
 
             modelBuilder.Entity("ComponentApp.Data.Models.Stok_Parcalar", b =>
@@ -952,7 +1017,7 @@ namespace ComponentApp.Data.Migrations
                     b.HasIndex("TaskId", "MentionedUserId")
                         .IsUnique();
 
-                    b.ToTable("TaskMentions");
+                    b.ToTable("TaskMentions", "teknikoz");
                 });
 
             modelBuilder.Entity("ComponentApp.Data.Models.YardimciBirim", b =>
@@ -1004,7 +1069,7 @@ namespace ComponentApp.Data.Migrations
 
                     b.HasIndex("HastaneId");
 
-                    b.ToTable("YardimciBirimler");
+                    b.ToTable("YardimciBirimler", "teknikoz");
                 });
 
             modelBuilder.Entity("ComponentApp.Data.Models.YardimciBirimServis", b =>
@@ -1096,7 +1161,7 @@ namespace ComponentApp.Data.Migrations
 
                     b.HasIndex("YardimciBirimId");
 
-                    b.ToTable("YardimciBirimServisler");
+                    b.ToTable("YardimciBirimServisler", "teknikoz");
                 });
 
             modelBuilder.Entity("ComponentApp.Data.Models.YedekParca", b =>
@@ -1135,7 +1200,7 @@ namespace ComponentApp.Data.Migrations
 
                     b.HasIndex("YedekParcaId");
 
-                    b.ToTable("YedekParcalar");
+                    b.ToTable("YedekParcalar", "teknikoz");
                 });
 
             modelBuilder.Entity("ComponentApp.Data.Models.Cihaz", b =>
@@ -1152,6 +1217,24 @@ namespace ComponentApp.Data.Migrations
                     b.Navigation("Hastane");
 
                     b.Navigation("SorumluKullanici");
+                });
+
+            modelBuilder.Entity("ComponentApp.Data.Models.CihazBelge", b =>
+                {
+                    b.HasOne("ComponentApp.Data.Models.Cihaz", "Cihaz")
+                        .WithMany()
+                        .HasForeignKey("CihazId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ComponentApp.Data.Models.Kullanicilar", "YukleyenKullanici")
+                        .WithMany()
+                        .HasForeignKey("YukleyenKullaniciId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Cihaz");
+
+                    b.Navigation("YukleyenKullanici");
                 });
 
             modelBuilder.Entity("ComponentApp.Data.Models.CihazHareket", b =>

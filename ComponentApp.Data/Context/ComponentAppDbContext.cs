@@ -45,6 +45,8 @@ namespace ComponentApp.Data.Context
         public DbSet<TaskMention> TaskMentions => Set<TaskMention>();
         public DbSet<NobetTakvimi> NobetTakvimleri { get; set; }
         public DbSet<CihazHareket> CihazHareketleri { get; set; }
+        public DbSet<CihazBelge> CihazBelgeleri { get; set; }
+
 
 
 
@@ -267,6 +269,24 @@ namespace ComponentApp.Data.Context
             modelBuilder.Entity<YardimciBirim>().ToTable("YardimciBirimler", "teknikoz");
             modelBuilder.Entity<YardimciBirimServis>().ToTable("YardimciBirimServisler", "teknikoz");
             modelBuilder.Entity<YedekParca>().ToTable("YedekParcalar", "teknikoz");
+         
+
+            modelBuilder.Entity<CihazBelge>(e =>
+            {
+                e.HasKey(x => x.CihazBelgeId);
+
+                e.HasOne(x => x.Cihaz)
+                 .WithMany()
+                 .HasForeignKey(x => x.CihazId)
+                 .OnDelete(DeleteBehavior.Cascade);
+
+                e.HasOne(x => x.YukleyenKullanici)
+                 .WithMany()
+                 .HasForeignKey(x => x.YukleyenKullaniciId)
+                 .OnDelete(DeleteBehavior.SetNull);
+
+                e.HasQueryFilter(x => !x.IsDeleted);  // soft delete global filter
+            });
         }
 
 

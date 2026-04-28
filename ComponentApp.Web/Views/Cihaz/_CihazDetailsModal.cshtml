@@ -1,441 +1,370 @@
-﻿@model ComponentApp.Web.ViewModels.CihazViewModel
-
-<style>
+﻿<style>
+    /* ── Modal wrapper (JS tarafından ekleniyor) ── */
     .modal-modern .modal-content {
-        border-radius: 22px;
-        border: 1px solid rgba(0,0,0,.07);
-        box-shadow: 0 20px 60px rgba(0,0,0,.15);
+        border-radius: 22px !important;
+        border: 1px solid rgba(0,0,0,.07) !important;
+        box-shadow: 0 20px 60px rgba(0,0,0,.15) !important;
         font-family: 'Plus Jakarta Sans', sans-serif;
         overflow: hidden;
     }
-
-    .modal-modern .modal-header {
-        padding: 1.15rem 1.6rem 1rem;
-        border-bottom: 1px solid rgba(0,0,0,.07);
-        background: #fff;
-    }
-
-    .modal-modern .modal-title {
-        font-size: .95rem;
-        font-weight: 800;
-        color: #0f1117;
-        display: flex;
-        align-items: center;
-        gap: .5rem;
-    }
-
-        .modal-modern .modal-title i {
-            color: #3b5bdb;
-            font-size: 1rem;
-        }
-
-    .modal-modern .modal-body {
-        padding: 1.4rem 1.6rem;
-        background: #fff;
-    }
-
-    .modal-modern .modal-footer {
-        padding: .9rem 1.6rem;
-        border-top: 1px solid rgba(0,0,0,.07);
-        background: #f7f8fc;
-        display: flex;
-        justify-content: flex-end;
-    }
-
-    .modal-modern .btn-modal-cancel {
-        font-family: 'Plus Jakarta Sans', sans-serif;
-        font-size: .82rem;
-        font-weight: 600;
-        padding: .5rem 1rem;
-        border-radius: 10px;
-        background: transparent;
-        border: 1px solid rgba(0,0,0,.12);
-        color: #3d4354;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        gap: .4rem;
-        transition: all .15s ease;
-    }
-
-        .modal-modern .btn-modal-cancel:hover {
-            background: #e9ecef;
-        }
-
-    .detail-section {
-        margin-bottom: 1.25rem;
-    }
-
-    .detail-section-title {
-        font-size: .68rem;
-        font-weight: 800;
-        letter-spacing: .8px;
-        text-transform: uppercase;
-        color: #7c85a0;
-        margin-bottom: .65rem;
-        display: flex;
-        align-items: center;
-        gap: .35rem;
-    }
-
-        .detail-section-title i {
-            color: #3b5bdb;
-            font-size: .72rem;
-        }
-
-    .detail-section-divider {
-        height: 1px;
-        background: rgba(0,0,0,.06);
-        margin: 1rem 0;
-    }
-
-    .detail-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: .6rem;
-    }
-
-        .detail-grid.triple {
-            grid-template-columns: 1fr 1fr 1fr;
-        }
-    @@media (max-width: 575px) {
-        .detail-grid, .detail-grid.triple
-
-    {
-        grid-template-columns: 1fr;
-    }
-
-    }
-
-    .detail-item {
-        background: #f7f8fc;
-        border: 1px solid rgba(0,0,0,.06);
-        border-radius: 10px;
-        padding: .65rem .85rem;
-    }
-
-    .detail-item-label {
-        font-size: .67rem;
-        font-weight: 700;
-        letter-spacing: .4px;
-        text-transform: uppercase;
-        color: #7c85a0;
-        margin-bottom: .25rem;
-    }
-
-    .detail-item-value {
-        font-size: .84rem;
-        font-weight: 700;
-        color: #0f1117;
-        line-height: 1.3;
-    }
-
-        .detail-item-value.mono {
-            font-family: 'DM Mono', monospace;
-            font-size: .8rem;
-            font-weight: 500;
-        }
-
-        .detail-item-value.muted {
-            color: #7c85a0;
-            font-weight: 500;
-        }
-
-    .det-status-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: .3rem;
-        font-size: .72rem;
-        font-weight: 700;
-        padding: 3px 10px;
-        border-radius: 999px;
-        font-family: 'Plus Jakarta Sans', sans-serif;
-    }
-
-        .det-status-pill.active {
-            background: rgba(47,158,68,.08);
-            color: #2f9e44;
-            border: 1px solid rgba(47,158,68,.2);
-        }
-
-        .det-status-pill.passive {
-            background: rgba(224,49,49,.07);
-            color: #e03131;
-            border: 1px solid rgba(224,49,49,.18);
-        }
-
-        .det-status-pill.service {
-            background: rgba(230,119,0,.08);
-            color: #e67700;
-            border: 1px solid rgba(230,119,0,.2);
-        }
-
-        .det-status-pill.default {
-            background: rgba(59,91,219,.08);
-            color: #3b5bdb;
-            border: 1px solid rgba(59,91,219,.15);
-        }
-
-    .det-status-dot {
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: currentColor;
-        flex-shrink: 0;
-    }
-
-    .refurb-yes {
-        background: rgba(59,91,219,.08);
-        color: #3b5bdb;
-        border: 1px solid rgba(59,91,219,.15);
-        border-radius: 999px;
-        padding: 2px 10px;
-        font-size: .72rem;
-        font-weight: 700;
-    }
-
-    .refurb-no {
-        background: rgba(0,0,0,.04);
-        color: #7c85a0;
-        border: 1px solid rgba(0,0,0,.08);
-        border-radius: 999px;
-        padding: 2px 10px;
-        font-size: .72rem;
-        font-weight: 600;
-    }
-
-    .age-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: .3rem;
-        background: rgba(59,91,219,.07);
-        border: 1px solid rgba(59,91,219,.15);
-        border-radius: 999px;
-        padding: 3px 10px;
-        font-size: .72rem;
-        font-weight: 700;
-        color: #3b5bdb;
-    }
-
-        .age-pill i {
-            font-size: .72rem;
-        }
-
-    .aktif-islem-box {
-        background: rgba(230,119,0,.06);
-        border: 1px solid rgba(230,119,0,.2);
-        border-left: 3px solid #e67700;
-        border-radius: 10px;
-        padding: .7rem .9rem;
-        font-size: .82rem;
-        font-weight: 600;
-        color: #3d4354;
-    }
-
-        .aktif-islem-box i {
-            color: #e67700;
-            margin-right: .35rem;
-        }
-    /* Sorumlu avatar */
-    .sorumlu-avatar-det {
-        width: 28px;
-        height: 28px;
-        border-radius: 50%;
-        background: rgba(59,91,219,.1);
-        color: #3b5bdb;
-        font-size: .7rem;
-        font-weight: 800;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-    }
 </style>
 
-<div class="modal fade modal-modern" id="cihazDetailsModal" tabindex="-1" aria-labelledby="detailsModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content">
+@model ComponentApp.Web.ViewModels.CihazViewModel
 
-            <div class="modal-header">
-                <h5 class="modal-title" id="detailsModalLabel">
-                    <i class="bi bi-eye-fill"></i> Cihaz Detayları
-                </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+<style>
+    /* ── Modal tabs ──────────────────────────────────────────── */
+    .cd-tabs { display:flex; gap:.3rem; padding:.75rem 1.25rem 0; border-bottom:1px solid rgba(0,0,0,.07); background:#fff; }
+    .cd-tab {
+        font-family:'Plus Jakarta Sans',sans-serif; font-size:.78rem; font-weight:700;
+        padding:.5rem .85rem; border-radius:8px 8px 0 0; border:none; background:transparent;
+        color:#7c85a0; cursor:pointer; display:inline-flex; align-items:center; gap:.35rem;
+        transition:all .15s; border-bottom:2px solid transparent; margin-bottom:-1px;
+    }
+    .cd-tab:hover { color:#3b5bdb; background:rgba(59,91,219,.05); }
+    .cd-tab.active { color:#3b5bdb; border-bottom-color:#3b5bdb; background:rgba(59,91,219,.05); }
+    .cd-tab i { font-size:.82rem; }
+
+    .cd-panel { display:none; padding:1.1rem 1.25rem; }
+    .cd-panel.active { display:block; }
+
+    /* ── Info grid ───────────────────────────────────────────── */
+    .cd-info-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:.6rem 1.2rem; }
+    .cd-info-label { font-size:.65rem; font-weight:800; letter-spacing:.5px; text-transform:uppercase; color:#7c85a0; margin-bottom:.15rem; }
+    .cd-info-value { font-size:.82rem; font-weight:600; color:#3d4354; word-break:break-word; }
+    .cd-info-value.mono { font-family:'DM Mono',monospace; font-size:.78rem; color:#7c85a0; }
+
+    .cd-section-title {
+        font-size:.65rem; font-weight:800; letter-spacing:.6px; text-transform:uppercase;
+        color:#7c85a0; margin:1rem 0 .5rem; display:flex; align-items:center; gap:.3rem;
+    }
+    .cd-section-title i { color:#3b5bdb; font-size:.7rem; }
+    .cd-divider { height:1px; background:rgba(0,0,0,.06); margin:.75rem 0; }
+
+    /* ── Belgeler tab ────────────────────────────────────────── */
+    .belge-upload-area {
+        border:2px dashed rgba(59,91,219,.2); border-radius:10px;
+        background:rgba(59,91,219,.03); padding:1rem; margin-bottom:.85rem;
+    }
+    .belge-upload-title { font-size:.68rem; font-weight:800; letter-spacing:.5px; text-transform:uppercase; color:#7c85a0; margin-bottom:.6rem; display:flex; align-items:center; gap:.3rem; }
+    .belge-upload-title i { color:#3b5bdb; }
+    .bu-row { display:flex; gap:.4rem; flex-wrap:wrap; align-items:flex-end; }
+    .bu-ctrl { font-family:'Plus Jakarta Sans',sans-serif; font-size:.79rem; border:1.5px solid rgba(0,0,0,.1); border-radius:8px; background:#f0f2f7; color:#0f1117; height:34px; padding:.3rem .65rem; transition:border-color .15s,box-shadow .15s; }
+    .bu-ctrl:focus { border-color:#3b5bdb; box-shadow:0 0 0 2px rgba(59,91,219,.15); background:#fff; outline:none; }
+    .bu-tur { width:165px; } .bu-ad { flex:1; min-width:140px; }
+    .bu-file { flex:2; min-width:180px; height:34px; padding:.25rem .5rem; }
+    .btn-bu {
+        height:34px; padding:0 .85rem; border-radius:8px; background:linear-gradient(135deg,#3b5bdb,#4c6ef5);
+        color:#fff; border:none; font-family:'Plus Jakarta Sans',sans-serif;
+        font-size:.78rem; font-weight:700; display:inline-flex; align-items:center; gap:.3rem;
+        cursor:pointer; white-space:nowrap; box-shadow:0 2px 8px rgba(59,91,219,.25); transition:all .14s;
+    }
+    .btn-bu:hover { filter:brightness(1.07); transform:translateY(-1px); }
+    .btn-bu:disabled { opacity:.6; cursor:not-allowed; transform:none; }
+    .bu-err { font-size:.72rem; color:#e03131; margin-top:.3rem; display:none; }
+    .bu-hint { font-size:.68rem; color:#7c85a0; margin-top:.35rem; display:flex; align-items:center; gap:.25rem; }
+    .bu-hint i { color:#3b5bdb; }
+
+    /* Belge listesi */
+    .belge-list { list-style:none; margin:0; padding:0; }
+    .belge-item {
+        display:flex; align-items:center; gap:.6rem;
+        padding:.55rem .7rem; border-radius:9px; border:1px solid rgba(0,0,0,.07);
+        background:#f7f8fc; margin-bottom:.35rem; transition:background .12s;
+    }
+    .belge-item:hover { background:#fff; }
+    .belge-icon { width:32px; height:32px; border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:.9rem; flex-shrink:0; }
+    .belge-icon.pdf  { background:rgba(224,49,49,.1);   color:#e03131; }
+    .belge-icon.word { background:rgba(59,91,219,.1);   color:#3b5bdb; }
+    .belge-icon.xl   { background:rgba(47,158,68,.1);   color:#2f9e44; }
+    .belge-icon.diger{ background:rgba(124,133,160,.1); color:#7c85a0; }
+    .belge-info { flex:1; min-width:0; }
+    .belge-ad { font-size:.79rem; font-weight:700; color:#0f1117; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .belge-meta { font-size:.68rem; color:#7c85a0; margin-top:1px; }
+    .belge-tur { font-size:.62rem; font-weight:800; padding:1px 7px; border-radius:999px; background:rgba(59,91,219,.08); color:#3b5bdb; border:1px solid rgba(59,91,219,.15); white-space:nowrap; }
+    .btn-belge-indir { width:28px; height:28px; border-radius:7px; border:1.5px solid rgba(59,91,219,.2); background:transparent; color:#3b5bdb; font-size:.78rem; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .12s; flex-shrink:0; }
+    .btn-belge-indir:hover { background:#3b5bdb; color:#fff; border-color:#3b5bdb; }
+    .btn-belge-sil { width:28px; height:28px; border-radius:7px; border:1.5px solid rgba(224,49,49,.2); background:transparent; color:#e03131; font-size:.72rem; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .12s; flex-shrink:0; }
+    .btn-belge-sil:hover { background:#e03131; color:#fff; border-color:#e03131; }
+    .belge-empty { text-align:center; padding:1.5rem 0; color:#7c85a0; font-size:.78rem; }
+    .belge-empty i { display:block; font-size:1.6rem; margin-bottom:.4rem; opacity:.3; }
+    .belge-loading { text-align:center; padding:1rem 0; color:#7c85a0; font-size:.78rem; }
+</style>
+
+<div class="modal-header" style="padding:.85rem 1.25rem;border-bottom:1px solid rgba(0,0,0,.07)">
+    <div>
+        <h5 style="margin:0;font-size:.92rem;font-weight:800;color:#0f1117;display:flex;align-items:center;gap:.4rem">
+            <i class="bi bi-cpu" style="color:#3b5bdb"></i> @Model.CihazAdi
+        </h5>
+        <div style="font-size:.72rem;color:#7c85a0;margin-top:2px;font-family:'DM Mono',monospace">@Model.SeriNo</div>
+    </div>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+</div>
+
+<!-- Tabs -->
+<div class="cd-tabs">
+    <button class="cd-tab active" data-panel="panel-genel">
+        <i class="bi bi-info-circle"></i> Genel Bilgiler
+    </button>
+    <button class="cd-tab" data-panel="panel-belgeler">
+        <i class="bi bi-folder2-open"></i> Belgeler
+    </button>
+</div>
+
+<div class="modal-body" style="padding:0;max-height:70vh;overflow-y:auto">
+
+    <!-- ── Panel 1: Genel Bilgiler ─────────────────────────── -->
+    <div class="cd-panel active" id="panel-genel">
+        <div class="cd-section-title"><i class="bi bi-hospital"></i> Konum & Durum</div>
+        <div class="cd-info-grid">
+            <div>
+                <div class="cd-info-label">Hastane</div>
+                <div class="cd-info-value">@(Model.HastaneAdi ?? "—")</div>
             </div>
-
-            <div class="modal-body">
-
-                @{
-                    var durumLower = (Model.Durum ?? "").ToLower();
-                    var statusCls = durumLower.Contains("aktif") || durumLower.Contains("çalışıyor") ? "active"
-                    : durumLower.Contains("pasif") || durumLower.Contains("arızalı") ? "passive"
-                    : durumLower.Contains("servis") || durumLower.Contains("bakım") ? "service"
-                    : "default";
-                    var sorumluInitials = string.IsNullOrEmpty(Model.SorumluAdi) ? "" :
-                    string.Concat(Model.SorumluAdi.Split(' ').Take(2).Select(w => w.Length > 0 ? w[0].ToString().ToUpper() : ""));
-                }
-
-                <!-- Temel Bilgiler -->
-                <div class="detail-section">
-                    <div class="detail-section-title"><i class="bi bi-info-circle"></i> Temel Bilgiler</div>
-                    <div class="detail-grid">
-                        <div class="detail-item">
-                            <div class="detail-item-label">Cihaz Adı</div>
-                            <div class="detail-item-value">@Model.CihazAdi</div>
-                        </div>
-                        <div class="detail-item">
-                            <div class="detail-item-label">Seri No</div>
-                            <div class="detail-item-value mono">@Model.SeriNo</div>
-                        </div>
-                        <div class="detail-item">
-                            <div class="detail-item-label">Module Type</div>
-                            <div class="detail-item-value @(!string.IsNullOrWhiteSpace(Model.ModuleType) ? "" : "muted")">
-                                @(!string.IsNullOrWhiteSpace(Model.ModuleType) ? Model.ModuleType : "—")
-                            </div>
-                        </div>
-                        <div class="detail-item">
-                            <div class="detail-item-label">Employment (Alan)</div>
-                            <div class="detail-item-value @(!string.IsNullOrWhiteSpace(Model.Employment) ? "" : "muted")">
-                                @(!string.IsNullOrWhiteSpace(Model.Employment) ? Model.Employment : "—")
-                            </div>
-                        </div>
-                        <div class="detail-item">
-                            <div class="detail-item-label">Durum</div>
-                            <div class="detail-item-value">
-                                <span class="det-status-pill @statusCls">
-                                    <span class="det-status-dot"></span> @Model.Durum
-                                </span>
-                            </div>
-                        </div>
-                        <div class="detail-item">
-                            <div class="detail-item-label">Refurb</div>
-                            <div class="detail-item-value">
-                                @if (Model.IsRefurb)
-                                {
-                                    <span class="refurb-yes"><i class="bi bi-arrow-repeat"></i> Yenilenmiş</span>
-                                }
-                                else
-                                {
-                                    <span class="refurb-no">Standart</span>
-                                }
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="detail-section-divider"></div>
-
-                <!-- Konum Bilgileri -->
-                <div class="detail-section">
-                    <div class="detail-section-title"><i class="bi bi-geo-alt"></i> Konum Bilgileri</div>
-                    <div class="detail-grid">
-                        <div class="detail-item">
-                            <div class="detail-item-label">Hastane</div>
-                            <div class="detail-item-value">@Model.HastaneAdi</div>
-                        </div>
-                        <div class="detail-item">
-                            <div class="detail-item-label">Şehir</div>
-                            <div class="detail-item-value @(!string.IsNullOrWhiteSpace(Model.City) ? "" : "muted")">
-                                @(!string.IsNullOrWhiteSpace(Model.City) ? Model.City : "—")
-                            </div>
-                        </div>
-                        <div class="detail-item">
-                            <div class="detail-item-label">Konum</div>
-                            <div class="detail-item-value @(!string.IsNullOrWhiteSpace(Model.Konum) ? "" : "muted")">
-                                @(!string.IsNullOrWhiteSpace(Model.Konum) ? Model.Konum : "—")
-                            </div>
-                        </div>
-                        <div class="detail-item">
-                            <div class="detail-item-label">Cihaz Sorumlusu</div>
-                            <div class="detail-item-value">
-                                @if (!string.IsNullOrEmpty(Model.SorumluAdi))
-                                {
-                                    <span style="display:inline-flex;align-items:center;gap:7px">
-                                        <span class="sorumlu-avatar-det">@sorumluInitials</span>
-                                        @Model.SorumluAdi
-                                    </span>
-                                }
-                                else
-                                {
-                                    <span class="muted">—</span>
-                                }
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="detail-section-divider"></div>
-
-                <!-- Tarih & Yaş Bilgileri -->
-                <div class="detail-section">
-                    <div class="detail-section-title"><i class="bi bi-calendar3"></i> Tarih & Yaş Bilgileri</div>
-                    <div class="detail-grid triple">
-                        <div class="detail-item">
-                            <div class="detail-item-label">Kurulum Tarihi</div>
-                            <div class="detail-item-value mono">@(Model.InstallDate?.ToString("dd.MM.yyyy") ?? "—")</div>
-                        </div>
-                        <div class="detail-item">
-                            <div class="detail-item-label">Üretim Tarihi</div>
-                            <div class="detail-item-value mono">@(Model.ManufactureDate?.ToString("dd.MM.yyyy") ?? "—")</div>
-                        </div>
-                        <div class="detail-item">
-                            <div class="detail-item-label">İthalat Tarihi</div>
-                            <div class="detail-item-value mono">@(Model.ImportDate?.ToString("dd.MM.yyyy") ?? "—")</div>
-                        </div>
-                        <div class="detail-item">
-                            <div class="detail-item-label">Son Bakım</div>
-                            <div class="detail-item-value mono">@(Model.SonBakimTarihi?.ToString("dd.MM.yyyy") ?? "—")</div>
-                        </div>
-                        <div class="detail-item">
-                            <div class="detail-item-label">Üretim Yaşı</div>
-                            <div class="detail-item-value">
-                                @if (Model.ProductionAgeYears.HasValue)
-                                {
-                                    <span class="age-pill"><i class="bi bi-clock-history"></i> @Model.ProductionAgeYears yıl</span>
-                                }
-                                else
-                                {
-
-                                    <span class="detail-item-value muted">—</span>
-                                }
-                            </div>
-                        </div>
-                        <div class="detail-item">
-                            <div class="detail-item-label">İthalat Yaşı</div>
-                            <div class="detail-item-value">
-                                @if (Model.ImportAgeYears.HasValue)
-                                {
-                                    <span class="age-pill"><i class="bi bi-box-arrow-in-down"></i> @Model.ImportAgeYears yıl</span>
-                                }
-                                else
-                                {
-
-                                    <span class="detail-item-value muted">—</span>
-                                }
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                @if (!string.IsNullOrWhiteSpace(Model.AktifIslem))
-                {
-                    <div class="detail-section-divider"></div>
-                    <div class="detail-section">
-                        <div class="detail-section-title"><i class="bi bi-wrench"></i> Aktif İşlem</div>
-                        <div class="aktif-islem-box">
-                            <i class="bi bi-hourglass-split"></i> @Model.AktifIslem
-                        </div>
-                    </div>
-                }
-
+            <div>
+                <div class="cd-info-label">Konum</div>
+                <div class="cd-info-value">@(Model.Konum ?? "—")</div>
             </div>
-
-            <div class="modal-footer">
-                <button type="button" class="btn-modal-cancel" data-bs-dismiss="modal">
-                    <i class="bi bi-x-lg"></i> Kapat
-                </button>
+            <div>
+                <div class="cd-info-label">Şehir</div>
+                <div class="cd-info-value">@(Model.City ?? "—")</div>
             </div>
+            <div>
+                <div class="cd-info-label">Durum</div>
+                <div class="cd-info-value">@(Model.Durum ?? "—")</div>
+            </div>
+            <div>
+                <div class="cd-info-label">Sorumlu</div>
+                <div class="cd-info-value">@(Model.SorumluAdi ?? "—")</div>
+            </div>
+            <div>
+                <div class="cd-info-label">Aktif İşlem</div>
+                <div class="cd-info-value">@(Model.AktifIslem ?? "—")</div>
+            </div>
+        </div>
 
+        <div class="cd-divider"></div>
+        <div class="cd-section-title"><i class="bi bi-gear"></i> Cihaz Özellikleri</div>
+        <div class="cd-info-grid">
+            <div>
+                <div class="cd-info-label">Modül Tipi</div>
+                <div class="cd-info-value">@(Model.ModuleType ?? "—")</div>
+            </div>
+            <div>
+                <div class="cd-info-label">Alan (Employment)</div>
+                <div class="cd-info-value">@(Model.Employment ?? "—")</div>
+            </div>
+            <div>
+                <div class="cd-info-label">Refurb</div>
+                <div class="cd-info-value">@(Model.IsRefurb ? "Evet" : "Hayır")</div>
+            </div>
+        </div>
+
+        <div class="cd-divider"></div>
+        <div class="cd-section-title"><i class="bi bi-calendar3"></i> Tarihler</div>
+        <div class="cd-info-grid">
+            <div>
+                <div class="cd-info-label">Kurulum</div>
+                <div class="cd-info-value mono">@(Model.InstallDate?.ToString("dd.MM.yyyy") ?? "—")</div>
+            </div>
+            <div>
+                <div class="cd-info-label">Üretim Yaşı</div>
+                <div class="cd-info-value">@(Model.ProductionAgeYears.HasValue ? Model.ProductionAgeYears + " yıl" : "—")</div>
+            </div>
+            <div>
+                <div class="cd-info-label">Import</div>
+                <div class="cd-info-value mono">@(Model.ImportDate?.ToString("dd.MM.yyyy") ?? "—")</div>
+            </div>
+            <div>
+                <div class="cd-info-label">Import Yaşı</div>
+                <div class="cd-info-value">@(Model.ImportAgeYears.HasValue ? Model.ImportAgeYears + " yıl" : "—")</div>
+            </div>
+            <div>
+                <div class="cd-info-label">Son Bakım</div>
+                <div class="cd-info-value mono">@(Model.SonBakimTarihi?.ToString("dd.MM.yyyy") ?? "—")</div>
+            </div>
         </div>
     </div>
+
+    <!-- ── Panel 2: Belgeler ──────────────────────────────── -->
+    <div class="cd-panel" id="panel-belgeler" data-cihaz-id="@Model.CihazId">
+
+        <!-- Yükleme formu -->
+        <div class="belge-upload-area">
+            <div class="belge-upload-title"><i class="bi bi-cloud-upload"></i> Yeni Belge Yükle</div>
+            <div class="bu-row">
+                <select class="bu-ctrl bu-tur" id="buTur-@Model.CihazId">
+                    <option value="">— Belge Türü —</option>
+                </select>
+                <input type="text" class="bu-ctrl bu-ad" id="buAd-@Model.CihazId" placeholder="Belge adı (opsiyonel)" maxlength="200" />
+                <input type="file" class="bu-ctrl bu-file" id="buFile-@Model.CihazId"
+                       accept=".pdf,.doc,.docx,.xls,.xlsx" />
+                <button class="btn-bu" id="buBtn-@Model.CihazId" data-cihaz="@Model.CihazId">
+                    <i class="bi bi-upload"></i> Yükle
+                </button>
+            </div>
+            <div class="bu-err" id="buErr-@Model.CihazId"></div>
+            <div class="bu-hint"><i class="bi bi-info-circle"></i> PDF, Word, Excel · Maksimum 25 MB</div>
+        </div>
+
+        <!-- Liste -->
+        <div id="belgeList-@Model.CihazId">
+            <div class="belge-loading"><i class="bi bi-arrow-repeat" style="animation:spin .7s linear infinite;display:inline-block"></i> Yükleniyor…</div>
+        </div>
+    </div>
+
 </div>
+
+<div class="modal-footer" style="padding:.7rem 1.25rem;border-top:1px solid rgba(0,0,0,.07);background:#f7f8fc">
+    <button type="button" class="btn-oz ghost" data-bs-dismiss="modal" style="font-family:'Plus Jakarta Sans',sans-serif;font-size:.8rem;font-weight:700;padding:.4rem .9rem;border-radius:8px;border:1.5px solid rgba(0,0,0,.12);background:transparent;color:#3d4354;cursor:pointer">
+        <i class="bi bi-x-lg"></i> Kapat
+    </button>
+</div>
+
+<script>
+(function () {
+    const cihazId = @Model.CihazId;
+    const token   = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+
+    // ── Tab switching ──────────────────────────────────────────────────
+    document.querySelectorAll('.cd-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.cd-tab').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.cd-panel').forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+            const panel = document.getElementById(btn.dataset.panel);
+            panel?.classList.add('active');
+
+            // Belgeler sekmesi açılınca yükle
+            if (btn.dataset.panel === 'panel-belgeler') {
+                loadBelgeler();
+                loadTurler();
+            }
+        });
+    });
+
+    // ── Belge türlerini yükle ──────────────────────────────────────────
+    async function loadTurler() {
+        const sel = document.getElementById('buTur-' + cihazId);
+        if (!sel || sel.options.length > 1) return;
+        const list = await fetch('/CihazBelge/Turler').then(r => r.json()).catch(() => []);
+        list.forEach(t => {
+            const o = document.createElement('option');
+            o.value = t.value; o.textContent = t.text;
+            sel.appendChild(o);
+        });
+    }
+
+    // ── Belge listesini yükle ──────────────────────────────────────────
+    async function loadBelgeler() {
+        const container = document.getElementById('belgeList-' + cihazId);
+        container.innerHTML = '<div class="belge-loading"><i class="bi bi-arrow-repeat" style="animation:spin .7s linear infinite;display:inline-block"></i> Yükleniyor…</div>';
+
+        try {
+            const list = await fetch('/CihazBelge/List?cihazId=' + cihazId).then(r => r.json());
+            renderBelgeler(list);
+        } catch {
+            container.innerHTML = '<div class="belge-empty"><i class="bi bi-exclamation-triangle"></i>Belgeler yüklenemedi.</div>';
+        }
+    }
+
+    function extIcon(uzanti) {
+        if (uzanti === '.pdf')               return ['pdf',  'bi-file-earmark-pdf-fill'];
+        if (['.doc','.docx'].includes(uzanti)) return ['word', 'bi-file-earmark-word-fill'];
+        if (['.xls','.xlsx'].includes(uzanti)) return ['xl',   'bi-file-earmark-excel-fill'];
+        return ['diger', 'bi-file-earmark-fill'];
+    }
+
+    function renderBelgeler(list) {
+        const container = document.getElementById('belgeList-' + cihazId);
+        if (!list.length) {
+            container.innerHTML = '<div class="belge-empty"><i class="bi bi-folder2-open"></i>Henüz belge yüklenmemiş.</div>';
+            return;
+        }
+        const ul = document.createElement('ul');
+        ul.className = 'belge-list';
+        ul.innerHTML = list.map(b => {
+            const [cls, icon] = extIcon(b.uzanti);
+            return `<li class="belge-item">
+                <div class="belge-icon ${cls}"><i class="bi ${icon}"></i></div>
+                <div class="belge-info">
+                    <div class="belge-ad" title="${b.orijinalAd}">${b.belgeAdi}</div>
+                    <div class="belge-meta">${b.boyut} · ${b.yuklemeTarihi} · ${b.yukleyen}</div>
+                </div>
+                <span class="belge-tur">${b.belgeTuru}</span>
+                <a href="/CihazBelge/Download/${b.id}" class="btn-belge-indir" title="İndir" target="_blank">
+                    <i class="bi bi-download"></i>
+                </a>
+                <button class="btn-belge-sil" data-id="${b.id}" title="Sil">
+                    <i class="bi bi-trash3"></i>
+                </button>
+            </li>`;
+        }).join('');
+        container.innerHTML = '';
+        container.appendChild(ul);
+    }
+
+    // ── Yükleme ────────────────────────────────────────────────────────
+    document.getElementById('buBtn-' + cihazId)?.addEventListener('click', async () => {
+        const btn  = document.getElementById('buBtn-' + cihazId);
+        const tur  = document.getElementById('buTur-' + cihazId)?.value;
+        const ad   = document.getElementById('buAd-' + cihazId)?.value;
+        const fi   = document.getElementById('buFile-' + cihazId);
+        const errEl = document.getElementById('buErr-' + cihazId);
+
+        const showErr = m => { errEl.textContent = m; errEl.style.display = 'block'; };
+        const hideErr = () => { errEl.style.display = 'none'; };
+        hideErr();
+
+        if (!tur)              { showErr('Belge türü seçiniz.'); return; }
+        if (!fi?.files?.length){ showErr('Dosya seçiniz.'); return; }
+
+        const fd = new FormData();
+        fd.append('cihazId',  cihazId);
+        fd.append('belgeTuru', tur);
+        fd.append('belgeAdi',  ad || '');
+        fd.append('file',      fi.files[0]);
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="bi bi-arrow-repeat" style="animation:spin .7s linear infinite;display:inline-block"></i> Yükleniyor…';
+
+        try {
+            const res  = await fetch('/CihazBelge/Upload', {
+                method: 'POST',
+                headers: { 'RequestVerificationToken': token },
+                body: fd
+            });
+            const json = await res.json();
+            if (json.success) {
+                fi.value = '';
+                document.getElementById('buTur-' + cihazId).selectedIndex = 0;
+                document.getElementById('buAd-' + cihazId).value = '';
+                hideErr();
+                await loadBelgeler();
+            } else {
+                showErr(json.message || 'Yükleme başarısız.');
+            }
+        } catch { showErr('Sunucu hatası.'); }
+        finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-upload"></i> Yükle';
+        }
+    });
+
+    // ── Silme ──────────────────────────────────────────────────────────
+    document.addEventListener('click', async e => {
+        const btn = e.target.closest('.btn-belge-sil');
+        if (!btn) return;
+        const id = btn.getAttribute('data-id');
+        if (!confirm('Bu belge silinsin mi?')) return;
+
+        const fd = new FormData();
+        fd.append('id', id);
+        fd.append('__RequestVerificationToken', token);
+
+        try {
+            await fetch('/CihazBelge/Delete', { method: 'POST', body: fd });
+            await loadBelgeler();
+        } catch { alert('Silme başarısız.'); }
+    });
+})();
+</script>

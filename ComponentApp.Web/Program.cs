@@ -49,6 +49,8 @@ builder.Services.AddScoped<INobetService, NobetService>();
 builder.Services.AddScoped<ICihazHareketService, CihazHareketService>();
 builder.Services.AddScoped<IHastaneKayitService, HastaneKayitService>();
 builder.Services.AddScoped<IHastaneKayitExportService, HastaneKayitExportService>();
+builder.Services.AddScoped<IFileStorageService, LocalFileStorageService>();
+builder.Services.AddScoped<ICihazBelgeService, CihazBelgeService>();
 
 // ── Session ───────────────────────────────────────────────────────────────
 builder.Services.AddDistributedMemoryCache();
