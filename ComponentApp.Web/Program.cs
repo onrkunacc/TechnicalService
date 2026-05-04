@@ -16,6 +16,7 @@ builder.Services.AddDataProtection()
         Path.Combine(builder.Environment.ContentRootPath, "DataProtection-Keys")))
     .SetApplicationName("OzemApp");
 
+
 // ── Veritabanı ────────────────────────────────────────────────────────────
 builder.Services.AddDbContext<ComponentApp.Data.Context.ComponentAppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));

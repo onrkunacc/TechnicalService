@@ -16,5 +16,7 @@ namespace ComponentApp.Services.Interfaces
 
         /// <summary>Dosyayı diskten siler.</summary>
         Task DeleteAsync(string storagePath);
+        string GetWebUrl(string storagePath); 
+
     }
 }

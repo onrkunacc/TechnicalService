@@ -1,10 +1,5 @@
 ﻿using ComponentApp.Services.Interfaces;
-using Microsoft.Extensions.Configuration;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Microsoft.AspNetCore.Hosting;
 
 namespace ComponentApp.Services.Services
 {
@@ -12,34 +7,33 @@ namespace ComponentApp.Services.Services
     {
         private readonly string _basePath;
 
-        public LocalFileStorageService(IConfiguration configuration)
+        public LocalFileStorageService(IWebHostEnvironment env)
         {
-            _basePath = configuration["FileStorage:BasePath"]
-                ?? throw new InvalidOperationException("FileStorage:BasePath appsettings.json'da tanımlı değil.");
+            // wwwroot/uploads/cihaz-belgeleri
+            _basePath = Path.Combine(env.WebRootPath, "uploads", "cihaz-belgeleri");
+            Directory.CreateDirectory(_basePath);
         }
 
         public async Task<string> UploadAsync(Stream stream, string originalFileName, int cihazId)
         {
-            // {basePath}/{cihazId}/{guid}{ext}
             var ext = Path.GetExtension(originalFileName).ToLowerInvariant();
             var guid = Guid.NewGuid().ToString("N");
             var relativePath = Path.Combine(cihazId.ToString(), $"{guid}{ext}");
             var fullPath = Path.Combine(_basePath, relativePath);
 
-            // Klasör yoksa oluştur
             Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
 
             using var fs = new FileStream(fullPath, FileMode.Create, FileAccess.Write);
             await stream.CopyToAsync(fs);
 
-            return relativePath;  // DB'ye bu kaydedilir
+            return relativePath;
         }
 
         public Task<Stream> DownloadAsync(string storagePath)
         {
             var fullPath = Path.Combine(_basePath, storagePath);
             if (!File.Exists(fullPath))
-                throw new FileNotFoundException("Dosya bulunamadı.", fullPath);
+                throw new FileNotFoundException("Dosya bulunamadi.", fullPath);
 
             Stream stream = new FileStream(fullPath, FileMode.Open, FileAccess.Read);
             return Task.FromResult(stream);
@@ -51,6 +45,11 @@ namespace ComponentApp.Services.Services
             if (File.Exists(fullPath))
                 File.Delete(fullPath);
             return Task.CompletedTask;
+        }
+
+        public string GetWebUrl(string storagePath)
+        {
+            return "/uploads/cihaz-belgeleri/" + storagePath.Replace("\\", "/");
         }
     }
 }

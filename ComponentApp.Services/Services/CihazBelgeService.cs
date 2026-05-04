@@ -3,11 +3,6 @@ using ComponentApp.Data.Models;
 using ComponentApp.Services.Interfaces;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ComponentApp.Services.Services
 {
@@ -16,14 +11,13 @@ namespace ComponentApp.Services.Services
         private readonly ComponentAppDbContext _context;
         private readonly IFileStorageService _storage;
 
-        // İzin verilen uzantılar
         private static readonly HashSet<string> AllowedExtensions = new(StringComparer.OrdinalIgnoreCase)
         {
-            ".pdf", ".doc", ".docx", ".xls", ".xlsx"
+            ".pdf", ".doc", ".docx", ".xls", ".xlsx",
+            ".png", ".jpg", ".jpeg", ".webp"
         };
 
-        // Max 25 MB
-        private const long MaxFileSizeBytes = 25L * 1024 * 1024;
+        private const long MaxFileSizeBytes = 25L * 1024 * 1024; // 25 MB
 
         public CihazBelgeService(ComponentAppDbContext context, IFileStorageService storage)
         {
@@ -42,31 +36,26 @@ namespace ComponentApp.Services.Services
         }
 
         public async Task<CihazBelge> UploadAsync(
-            int cihazId,
-            IFormFile file,
-            string belgeTuru,
-            string belgeAdi,
+            int cihazId, IFormFile file,
+            string belgeTuru, string belgeAdi,
             int? yukleyenId)
         {
-            // ── Validasyon ───────────────────────────────────────────────
             if (file == null || file.Length == 0)
-                throw new ArgumentException("Dosya boş olamaz.");
+                throw new ArgumentException("Dosya bos olamaz.");
 
             if (file.Length > MaxFileSizeBytes)
-                throw new ArgumentException($"Dosya boyutu 25 MB'ı aşamaz. Yüklenen: {file.Length / 1024 / 1024} MB");
+                throw new ArgumentException($"Dosya boyutu 25 MB'i asamaz.");
 
             var ext = Path.GetExtension(file.FileName);
             if (!AllowedExtensions.Contains(ext))
-                throw new ArgumentException($"İzin verilmeyen dosya türü: {ext}. İzin verilenler: {string.Join(", ", AllowedExtensions)}");
+                throw new ArgumentException($"Izin verilmeyen dosya turu: {ext}");
 
             if (string.IsNullOrWhiteSpace(belgeAdi))
                 belgeAdi = Path.GetFileNameWithoutExtension(file.FileName);
 
-            // ── Dosyayı kaydet ───────────────────────────────────────────
             using var stream = file.OpenReadStream();
             var storagePath = await _storage.UploadAsync(stream, file.FileName, cihazId);
 
-            // ── DB kaydı ─────────────────────────────────────────────────
             var belge = new CihazBelge
             {
                 CihazId = cihazId,
@@ -83,36 +72,35 @@ namespace ComponentApp.Services.Services
 
             _context.CihazBelgeleri.Add(belge);
             await _context.SaveChangesAsync();
-
             return belge;
         }
 
         public async Task<(Stream stream, string contentType, string fileName)> DownloadAsync(int belgeId)
         {
-            var belge = await _context.CihazBelgeleri
-                .FirstOrDefaultAsync(b => b.CihazBelgeId == belgeId);
-
-            if (belge == null)
-                throw new KeyNotFoundException("Belge bulunamadı.");
+            var belge = await _context.CihazBelgeleri.FirstOrDefaultAsync(b => b.CihazBelgeId == belgeId);
+            if (belge == null) throw new KeyNotFoundException("Belge bulunamadi.");
 
             var stream = await _storage.DownloadAsync(belge.StoragePath);
             return (stream, belge.MimeType, belge.OrijinalDosyaAdi);
         }
 
+        public async Task<string> GetPreviewUrlAsync(int belgeId)
+        {
+            var belge = await _context.CihazBelgeleri.FirstOrDefaultAsync(b => b.CihazBelgeId == belgeId);
+            if (belge == null) throw new KeyNotFoundException("Belge bulunamadi.");
+            return _storage.GetWebUrl(belge.StoragePath);
+        }
+
         public async Task SoftDeleteAsync(int belgeId)
         {
             var belge = await _context.CihazBelgeleri
-                .IgnoreQueryFilters()  // global filter bypass
+                .IgnoreQueryFilters()
                 .FirstOrDefaultAsync(b => b.CihazBelgeId == belgeId);
-
             if (belge == null) return;
 
             belge.IsDeleted = true;
             belge.SilinmeTarihi = DateTime.Now;
-
             await _context.SaveChangesAsync();
-
-            // Fiziksel dosyayı da sil
             await _storage.DeleteAsync(belge.StoragePath);
         }
     }
