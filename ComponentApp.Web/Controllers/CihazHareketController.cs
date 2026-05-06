@@ -1,6 +1,8 @@
-﻿using ComponentApp.Data.Models;
+﻿using ComponentApp.Data.Context;
+using ComponentApp.Data.Models;
 using ComponentApp.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace ComponentApp.Web.Controllers
 {
@@ -10,15 +12,17 @@ namespace ComponentApp.Web.Controllers
         private readonly ICihazHareketService _hareketService;
         private readonly IHastaneService _hastaneService;
         private readonly IKullaniciService _kullaniciService;
-
+        private readonly ComponentAppDbContext _context;
         public CihazHareketController(
             ICihazHareketService hareketService,
             IHastaneService hastaneService,
-            IKullaniciService kullaniciService)
+            IKullaniciService kullaniciService,
+            ComponentAppDbContext context)
         {
             _hareketService = hareketService;
             _hastaneService = hastaneService;
             _kullaniciService = kullaniciService;
+            _context = context;
         }
 
         // GET /CihazHareket/List?cihazId=5
@@ -105,6 +109,59 @@ namespace ComponentApp.Web.Controllers
             await _hareketService.DeleteAsync(id);
             return Json(new { success = true });
         }
+        // CihazHareketController.cs içine eklenecek endpoint
+        // Mevcut controller'ın içine bu action'ı ekle:
+
+        // GET /CihazHareket/ListAll?hastaneIds=1&hastaneIds=2&baslangic=2024-01-01&bitis=2024-12-31
+        [HttpGet]
+        public async Task<IActionResult> ListAll(
+            [FromQuery] int[]? hastaneIds = null,
+            [FromQuery] DateTime? baslangic = null,
+            [FromQuery] DateTime? bitis = null)
+        {
+            var q = _context.CihazHareketleri
+                .AsNoTracking()
+                .Include(h => h.Cihaz)
+                .Include(h => h.EskiHastane)
+                .Include(h => h.YeniHastane)
+                .Include(h => h.KaydedenKullanici)
+                .AsQueryable();
+
+            if (hastaneIds?.Length > 0)
+                q = q.Where(h =>
+                    (h.EskiHastaneId.HasValue && hastaneIds.Contains(h.EskiHastaneId.Value)) ||
+                    (h.YeniHastaneId.HasValue && hastaneIds.Contains(h.YeniHastaneId.Value)));
+
+            if (baslangic.HasValue)
+                q = q.Where(h => h.KayitTarihi >= baslangic.Value);
+
+            if (bitis.HasValue)
+                q = q.Where(h => h.KayitTarihi <= bitis.Value.AddDays(1));
+
+            var list = await q.OrderByDescending(h => h.KayitTarihi).ToListAsync();
+
+            var result = list.Select(h => new
+            {
+                id = h.Id,
+                varlikTur = "Cihaz",
+                varlikAdi = h.Cihaz?.CihazAdi ?? "—",
+                tip = (int)h.Tip,
+                tipAdi = h.Tip == HareketTipi.KonumDegisikligi ? "Konum Değişikliği" : "Bakım / Servis",
+                eskiHastane = h.EskiHastane?.HastaneAdi ?? "-",
+                yeniHastane = h.YeniHastane?.HastaneAdi ?? "-",
+                eskiKonum = h.EskiKonum ?? "-",
+                yeniKonum = h.YeniKonum ?? "-",
+                bakimAciklama = h.BakimAciklama ?? "-",
+                bakimTarihi = h.BakimTarihi?.ToString("dd.MM.yyyy"),
+                not = h.Not ?? "",
+                kaydeden = h.KaydedenKullanici != null
+                                ? $"{h.KaydedenKullanici.Isim} {h.KaydedenKullanici.Soyisim}" : "-",
+                kayitTarihi = h.KayitTarihi.ToString("dd.MM.yyyy HH:mm")
+            });
+
+            return Json(result);
+        }
+
     }
 
     public class CihazHareketDto

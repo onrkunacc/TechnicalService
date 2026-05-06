@@ -31,27 +31,17 @@ namespace ComponentApp.Web.Controllers
         {
             try
             {
-                var dto = new HastaneKayitFilterDto
-                {
-                    HastaneId = filterVm.HastaneId,
-                    KayitTuru = filterVm.KayitTuru,
-                    Durum = filterVm.Durum,
-                    AramaMetni = filterVm.AramaMetni,
-                    BaslangicTarihi = filterVm.BaslangicTarihi,
-                    BitisTarihi = filterVm.BitisTarihi
-                };
-
+                var dto = BuildDto(filterVm);
                 var rows = await _hastaneKayitService.GetRowsAsync(dto, ct);
 
                 var vm = new HastaneKayitFilterVm
                 {
-                    HastaneId = filterVm.HastaneId,
+                    HastaneIds = filterVm.HastaneIds,
                     KayitTuru = string.IsNullOrWhiteSpace(filterVm.KayitTuru) ? "Tum" : filterVm.KayitTuru,
                     Durum = filterVm.Durum,
                     AramaMetni = filterVm.AramaMetni,
                     BaslangicTarihi = filterVm.BaslangicTarihi,
                     BitisTarihi = filterVm.BitisTarihi,
-
                     Rows = rows.Select(x => new HastaneKayitRowVm
                     {
                         Id = x.Id,
@@ -73,7 +63,7 @@ namespace ComponentApp.Web.Controllers
                 FillDropdowns(vm);
 
                 vm.ToplamKayit = vm.Rows.Count;
-                vm.ToplamHastane = vm.Rows.Count(x => x.KayitTuru == "Hastane");
+                vm.ToplamHastane = vm.Rows.Select(x => x.HastaneId).Distinct().Count();
                 vm.ToplamYardimciBirim = vm.Rows.Count(x => x.KayitTuru == "Yardımcı Birim");
                 vm.ToplamCihaz = vm.Rows.Count(x => x.KayitTuru == "Cihaz");
 
@@ -83,7 +73,6 @@ namespace ComponentApp.Web.Controllers
             {
                 _logger.LogError(ex, "Hastane kayıtları ekranı yüklenirken hata oluştu.");
                 TempData["Error"] = "Kayıtlar yüklenirken hata oluştu.";
-
                 var vm = new HastaneKayitFilterVm();
                 FillDropdowns(vm);
                 return View(vm);
@@ -95,22 +84,9 @@ namespace ComponentApp.Web.Controllers
         {
             try
             {
-                var dto = new HastaneKayitFilterDto
-                {
-                    HastaneId = filterVm.HastaneId,
-                    KayitTuru = filterVm.KayitTuru,
-                    Durum = filterVm.Durum,
-                    AramaMetni = filterVm.AramaMetni,
-                    BaslangicTarihi = filterVm.BaslangicTarihi,
-                    BitisTarihi = filterVm.BitisTarihi
-                };
-
-                var rows = await _hastaneKayitService.GetRowsAsync(dto, ct);
-
+                var rows = await _hastaneKayitService.GetRowsAsync(BuildDto(filterVm), ct);
                 var bytes = _exportService.CreateExcel(rows);
-
-                return File(
-                    bytes,
+                return File(bytes,
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     $"HastaneKayitlari_{DateTime.Now:yyyyMMdd_HHmm}.xlsx");
             }
@@ -127,23 +103,10 @@ namespace ComponentApp.Web.Controllers
         {
             try
             {
-                var dto = new HastaneKayitFilterDto
-                {
-                    HastaneId = filterVm.HastaneId,
-                    KayitTuru = filterVm.KayitTuru,
-                    Durum = filterVm.Durum,
-                    AramaMetni = filterVm.AramaMetni,
-                    BaslangicTarihi = filterVm.BaslangicTarihi,
-                    BitisTarihi = filterVm.BitisTarihi
-                };
-
+                var dto = BuildDto(filterVm);
                 var rows = await _hastaneKayitService.GetRowsAsync(dto, ct);
-
                 var bytes = _exportService.CreatePdf(rows, dto);
-
-                return File(
-                    bytes,
-                    "application/pdf",
+                return File(bytes, "application/pdf",
                     $"HastaneKayitlari_{DateTime.Now:yyyyMMdd_HHmm}.pdf");
             }
             catch (Exception ex)
@@ -154,6 +117,19 @@ namespace ComponentApp.Web.Controllers
             }
         }
 
+        // ── Yardımcı ─────────────────────────────────────────────────────────
+
+        private static HastaneKayitFilterDto BuildDto(HastaneKayitFilterVm vm) => new()
+        {
+            // Çoklu hastane — DTO'da HastaneIds varsa kullan, yoksa eski HastaneId alanını koru
+            HastaneIds = vm.HastaneIds,
+            KayitTuru = vm.KayitTuru,
+            Durum = vm.Durum,
+            AramaMetni = vm.AramaMetni,
+            BaslangicTarihi = vm.BaslangicTarihi,
+            BitisTarihi = vm.BitisTarihi
+        };
+
         private void FillDropdowns(HastaneKayitFilterVm vm)
         {
             vm.Hastaneler = _hastaneService.GetAllHastaneler()
@@ -162,22 +138,22 @@ namespace ComponentApp.Web.Controllers
                 {
                     Value = x.HastaneId.ToString(),
                     Text = x.HastaneAdi,
-                    Selected = vm.HastaneId == x.HastaneId
+                    Selected = vm.HastaneIds != null && vm.HastaneIds.Contains(x.HastaneId)
                 })
                 .ToList();
 
             vm.KayitTurleri = new List<SelectListItem>
             {
-                new() { Value = "Tum", Text = "Tümü", Selected = vm.KayitTuru == "Tum" || string.IsNullOrWhiteSpace(vm.KayitTuru) },
+                new() { Value = "Tum",           Text = "Tümü",           Selected = vm.KayitTuru == "Tum" || string.IsNullOrWhiteSpace(vm.KayitTuru) },
                 new() { Value = "YardimciBirim", Text = "Yardımcı Birim", Selected = vm.KayitTuru == "YardimciBirim" },
-                new() { Value = "Cihaz", Text = "Cihaz", Selected = vm.KayitTuru == "Cihaz" }
+                new() { Value = "Cihaz",         Text = "Cihaz",          Selected = vm.KayitTuru == "Cihaz" }
             };
 
             vm.Durumlar = new List<SelectListItem>
             {
-                new() { Value = "", Text = "Tümü", Selected = string.IsNullOrWhiteSpace(vm.Durum) },
-                new() { Value = "Aktif", Text = "Aktif", Selected = vm.Durum == "Aktif" },
-                new() { Value = "Pasif", Text = "Pasif", Selected = vm.Durum == "Pasif" },
+                new() { Value = "",        Text = "Tümü",    Selected = string.IsNullOrWhiteSpace(vm.Durum) },
+                new() { Value = "Aktif",   Text = "Aktif",   Selected = vm.Durum == "Aktif"   },
+                new() { Value = "Pasif",   Text = "Pasif",   Selected = vm.Durum == "Pasif"   },
                 new() { Value = "Arızalı", Text = "Arızalı", Selected = vm.Durum == "Arızalı" },
                 new() { Value = "Bakımda", Text = "Bakımda", Selected = vm.Durum == "Bakımda" }
             };

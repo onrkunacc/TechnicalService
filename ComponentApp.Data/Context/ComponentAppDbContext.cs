@@ -47,6 +47,7 @@ namespace ComponentApp.Data.Context
         public DbSet<CihazHareket> CihazHareketleri { get; set; }
         public DbSet<CihazBelge> CihazBelgeleri { get; set; }
 
+        public DbSet<YardimciBirimHareket> YardimciBirimHareketleri { get; set; }
 
 
 
@@ -286,6 +287,38 @@ namespace ComponentApp.Data.Context
                  .OnDelete(DeleteBehavior.SetNull);
 
                 e.HasQueryFilter(x => !x.IsDeleted);  // soft delete global filter
+            });
+
+            modelBuilder.Entity<YardimciBirimHareket>(e =>
+            {
+                e.HasKey(x => x.Id);
+                e.Property(x => x.Tip).HasConversion<int>();
+                e.Property(x => x.BakimAciklama).HasMaxLength(500);
+                e.Property(x => x.Not).HasMaxLength(1000);
+
+                e.HasOne(x => x.YardimciBirim)
+                 .WithMany()
+                 .HasForeignKey(x => x.YardimciBirimId)
+                 .OnDelete(DeleteBehavior.Cascade);
+
+                // SQL Server cascade path hatası önlemek için NoAction
+                e.HasOne(x => x.EskiHastane)
+                 .WithMany()
+                 .HasForeignKey(x => x.EskiHastaneId)
+                 .OnDelete(DeleteBehavior.NoAction);
+
+                e.HasOne(x => x.YeniHastane)
+                 .WithMany()
+                 .HasForeignKey(x => x.YeniHastaneId)
+                 .OnDelete(DeleteBehavior.NoAction);
+
+                e.HasOne(x => x.KaydedenKullanici)
+                 .WithMany()
+                 .HasForeignKey(x => x.KaydedenKullaniciId)
+                 .OnDelete(DeleteBehavior.NoAction);
+
+                // teknikoz schema (diğer tablolarla tutarlı)
+                e.ToTable("YardimciBirimHareketleri", "teknikoz");
             });
         }
 

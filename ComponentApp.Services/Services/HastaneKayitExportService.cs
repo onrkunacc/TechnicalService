@@ -266,7 +266,7 @@ namespace ComponentApp.Services.Services
             var kayitTuru = string.IsNullOrWhiteSpace(filter.KayitTuru) ? "Tümü" : filter.KayitTuru;
             var durum = string.IsNullOrWhiteSpace(filter.Durum) ? "Tümü" : filter.Durum;
             var arama = string.IsNullOrWhiteSpace(filter.AramaMetni) ? "-" : filter.AramaMetni;
-            var hastane = filter.HastaneId?.ToString() ?? "Tümü";
+            var hastane = filter.HastaneIds?.ToString() ?? "Tümü";
 
             container
                 .Background(Colors.Grey.Lighten4)

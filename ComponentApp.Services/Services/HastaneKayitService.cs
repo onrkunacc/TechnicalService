@@ -23,14 +23,10 @@ namespace ComponentApp.Services.Services
         {
             var result = new List<HastaneKayitRowDto>();
 
-
-            // ─────────────────────────────
-            // 2. CİHAZLAR
-            // ─────────────────────────────
+            // ── Cihazlar ──────────────────────────────────────────────────
             if (IsIncluded(filter.KayitTuru, "Cihaz"))
             {
                 var cihazlar = await _cihazService.GetCihazIndexRowsAsync(ct);
-
                 result.AddRange(cihazlar.Select(c => new HastaneKayitRowDto
                 {
                     Id = c.CihazId,
@@ -48,13 +44,10 @@ namespace ComponentApp.Services.Services
                 }));
             }
 
-            // ─────────────────────────────
-            // 3. YARDIMCI BİRİMLER
-            // ─────────────────────────────
+            // ── Yardımcı Birimler ─────────────────────────────────────────
             if (IsIncluded(filter.KayitTuru, "YardimciBirim"))
             {
                 var birimler = _yardimciBirimService.GetAllBirimler();
-
                 result.AddRange(birimler.Select(b => new HastaneKayitRowDto
                 {
                     Id = b.Id,
@@ -73,14 +66,13 @@ namespace ComponentApp.Services.Services
                 }));
             }
 
-            // ─────────────────────────────
-            // 4. FİLTRELER
-            // ─────────────────────────────
+            // ── Filtreler ─────────────────────────────────────────────────
 
-            if (filter.HastaneId.HasValue)
+            // Çoklu hastane filtresi (List<int>?)
+            if (filter.HastaneIds?.Count > 0)
             {
                 result = result
-                    .Where(x => x.HastaneId == filter.HastaneId.Value)
+                    .Where(x => x.HastaneId.HasValue && filter.HastaneIds.Contains(x.HastaneId.Value))
                     .ToList();
             }
 
@@ -94,23 +86,20 @@ namespace ComponentApp.Services.Services
             if (filter.BaslangicTarihi.HasValue)
             {
                 result = result
-                    .Where(x => x.Tarih.HasValue &&
-                                x.Tarih.Value.Date >= filter.BaslangicTarihi.Value.Date)
+                    .Where(x => x.Tarih.HasValue && x.Tarih.Value.Date >= filter.BaslangicTarihi.Value.Date)
                     .ToList();
             }
 
             if (filter.BitisTarihi.HasValue)
             {
                 result = result
-                    .Where(x => x.Tarih.HasValue &&
-                                x.Tarih.Value.Date <= filter.BitisTarihi.Value.Date)
+                    .Where(x => x.Tarih.HasValue && x.Tarih.Value.Date <= filter.BitisTarihi.Value.Date)
                     .ToList();
             }
 
             if (!string.IsNullOrWhiteSpace(filter.AramaMetni))
             {
                 var term = filter.AramaMetni.Trim().ToLower();
-
                 result = result.Where(x =>
                     (x.HastaneAdi ?? "").ToLower().Contains(term) ||
                     (x.Adi ?? "").ToLower().Contains(term) ||
@@ -122,9 +111,7 @@ namespace ComponentApp.Services.Services
                 ).ToList();
             }
 
-            // ─────────────────────────────
-            // 5. ORDER
-            // ─────────────────────────────
+            // ── Sıralama ──────────────────────────────────────────────────
             return result
                 .OrderBy(x => x.HastaneAdi)
                 .ThenBy(x => x.KayitTuru)
@@ -132,14 +119,7 @@ namespace ComponentApp.Services.Services
                 .ToList();
         }
 
-        // ─────────────────────────────
-        // HELPER
-        // ─────────────────────────────
         private static bool IsIncluded(string? filterValue, string type)
-        {
-            return string.IsNullOrWhiteSpace(filterValue)
-                   || filterValue == "Tum"
-                   || filterValue == type;
-        }
+            => string.IsNullOrWhiteSpace(filterValue) || filterValue == "Tum" || filterValue == type;
     }
 }
