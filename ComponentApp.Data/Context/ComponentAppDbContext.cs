@@ -48,6 +48,8 @@ namespace ComponentApp.Data.Context
         public DbSet<CihazBelge> CihazBelgeleri { get; set; }
 
         public DbSet<YardimciBirimHareket> YardimciBirimHareketleri { get; set; }
+        public DbSet<CihazTanimi> CihazTanimlari { get; set; }
+        public DbSet<ModulTipi> ModulTipleri { get; set; }
 
 
 

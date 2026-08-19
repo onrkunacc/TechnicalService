@@ -1,5 +1,6 @@
 ﻿using ComponentApp.Data.Context;
 using ComponentApp.Data.Models;
+using ComponentApp.Services.Interfaces;
 using ComponentApp.Web.Filters;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -11,16 +12,20 @@ namespace ComponentApp.Web.Controllers
     {
         private readonly ComponentAppDbContext _context;
 
-        public AdminController(ComponentAppDbContext context)
+        private readonly ICihazTanimiService _cihazTanimiService;
+
+        public AdminController(ComponentAppDbContext context,
+            ICihazTanimiService cihazTanimiService)
         {
             _context = context;
+            _cihazTanimiService = cihazTanimiService;
         }
 
         public IActionResult Index() => View();
 
-        // ════════════════════════════════════════════════════════════════════
+        // ══════════════════════════════════════════════════════════════════
         // ÇAĞRI NEDENLERİ
-        // ════════════════════════════════════════════════════════════════════
+        // ══════════════════════════════════════════════════════════════════
         [HttpGet]
         public async Task<IActionResult> CagriNedenleri()
         {
@@ -35,7 +40,6 @@ namespace ComponentApp.Web.Controllers
                 return Json(new { success = false, message = "Ad boş olamaz." });
             if (await _context.CagriNedenleri.AnyAsync(x => x.Ad == ad.Trim()))
                 return Json(new { success = false, message = "Bu isim zaten mevcut." });
-
             _context.CagriNedenleri.Add(new CagriNedeni { Ad = ad.Trim() });
             await _context.SaveChangesAsync();
             return Json(new { success = true, message = "Eklendi." });
@@ -51,9 +55,9 @@ namespace ComponentApp.Web.Controllers
             return Json(new { success = true });
         }
 
-        // ════════════════════════════════════════════════════════════════════
+        // ══════════════════════════════════════════════════════════════════
         // DURUMLAR
-        // ════════════════════════════════════════════════════════════════════
+        // ══════════════════════════════════════════════════════════════════
         [HttpGet]
         public async Task<IActionResult> Durumlar()
         {
@@ -68,7 +72,6 @@ namespace ComponentApp.Web.Controllers
                 return Json(new { success = false, message = "Ad boş olamaz." });
             if (await _context.Durumlar.AnyAsync(x => x.Ad == ad.Trim()))
                 return Json(new { success = false, message = "Bu isim zaten mevcut." });
-
             _context.Durumlar.Add(new Durum { Ad = ad.Trim() });
             await _context.SaveChangesAsync();
             return Json(new { success = true, message = "Eklendi." });
@@ -84,9 +87,9 @@ namespace ComponentApp.Web.Controllers
             return Json(new { success = true });
         }
 
-        // ════════════════════════════════════════════════════════════════════
+        // ══════════════════════════════════════════════════════════════════
         // PROBLEM AÇIKLAMALARI
-        // ════════════════════════════════════════════════════════════════════
+        // ══════════════════════════════════════════════════════════════════
         [HttpGet]
         public async Task<IActionResult> ProblemAciklamalari()
         {
@@ -101,7 +104,6 @@ namespace ComponentApp.Web.Controllers
                 return Json(new { success = false, message = "Ad boş olamaz." });
             if (await _context.ProblemAciklamalari.AnyAsync(x => x.Ad == ad.Trim()))
                 return Json(new { success = false, message = "Bu isim zaten mevcut." });
-
             _context.ProblemAciklamalari.Add(new ProblemAciklama { Ad = ad.Trim() });
             await _context.SaveChangesAsync();
             return Json(new { success = true, message = "Eklendi." });
@@ -117,9 +119,9 @@ namespace ComponentApp.Web.Controllers
             return Json(new { success = true });
         }
 
-        // ════════════════════════════════════════════════════════════════════
+        // ══════════════════════════════════════════════════════════════════
         // KULLANICILAR
-        // ════════════════════════════════════════════════════════════════════
+        // ══════════════════════════════════════════════════════════════════
         [HttpGet]
         public IActionResult Kullanicilar() => View();
 
@@ -130,7 +132,8 @@ namespace ComponentApp.Web.Controllers
             [FromForm] string kullaniciAdi,
             [FromForm] string? email,
             [FromForm] string? sifre,
-            [FromForm] int rolId)
+            [FromForm] int rolId,
+            [FromForm] string? bolge)          // ← YENİ
         {
             if (string.IsNullOrWhiteSpace(isim) || string.IsNullOrWhiteSpace(soyisim))
                 return Json(new { success = false, message = "İsim ve soyisim zorunludur." });
@@ -148,7 +151,8 @@ namespace ComponentApp.Web.Controllers
                 Soyisim = soyisim.Trim(),
                 Email = email?.Trim() ?? "",
                 Sifre = string.IsNullOrWhiteSpace(sifre) ? "" : sifre.Trim(),
-                RolId = rolId
+                RolId = rolId,
+                Bolge = bolge?.Trim()   // ← YENİ
             };
 
             _context.Kullanicilar.Add(kullanici);
@@ -166,30 +170,18 @@ namespace ComponentApp.Web.Controllers
             return Json(new { success = true });
         }
 
-        // Rol dropdown için
+        // ── JSON GET endpoints ─────────────────────────────────────────────
         [HttpGet]
         public IActionResult GetRoller()
         {
-            // 2 ayrı sorgu + bellekte join — navigation property bağımsız, garantili çalışır
-            var kullaniciRolIdleri = _context.Kullanicilar
-                .AsNoTracking()
-                .Select(k => k.RolId)
-                .Distinct()
-                .ToList();
-
-            // Tüm Rol kayıtlarını çek (navigation property kullanmadan)
-            // FromExpression ile generic Set erişimi
             var tumRoller = _context.Set<Rol>()
                 .AsNoTracking()
                 .Select(r => new { id = r.RolId, ad = r.RolAdi ?? "" })
                 .OrderBy(r => r.ad)
                 .ToList();
-
             return Json(tumRoller);
         }
-    
 
-        // ── JSON GET endpoints (view tarafı AJAX ile çeker) ─────────────────
         [HttpGet]
         public async Task<IActionResult> GetCagriNedenleri()
         {
@@ -227,19 +219,88 @@ namespace ComponentApp.Web.Controllers
                     adSoyad = (k.Isim ?? "") + " " + (k.Soyisim ?? ""),
                     email = k.Email,
                     rolId = k.RolId,
-                    rolAdi = k.Rol != null ? k.Rol.RolAdi : "-"
+                    rolAdi = k.Rol != null ? k.Rol.RolAdi : "-",
+                    bolge = k.Bolge ?? ""   // ← YENİ
                 })
                 .ToListAsync();
             return Json(list);
         }
 
+        // ════════════════════════════════════════════════════════════════════
+        // CİHAZ TANIMLARI
+        // ════════════════════════════════════════════════════════════════════
+
+        [HttpGet]
+        public IActionResult GetCihazTanimlari()
+        {
+            var list = _cihazTanimiService.GetAll()
+                .Select(t => new { id = t.Id, ad = t.Ad });
+            return Json(list);
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public IActionResult CihazTanimiEkle([FromForm] string ad)
+        {
+            if (string.IsNullOrWhiteSpace(ad))
+                return Json(new { success = false, message = "Ad boş olamaz." });
+            try
+            {
+                _cihazTanimiService.Add(ad);
+                return Json(new { success = true });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public IActionResult CihazTanimiSil([FromForm] int id)
+        {
+            _cihazTanimiService.Delete(id);
+            return Json(new { success = true });
+        }
+
+        // ════════════════════════════════════════════════════════════════════
+        // MODÜL TİPLERİ
+        // ════════════════════════════════════════════════════════════════════
+
+        [HttpGet]
+        public IActionResult GetModulTipleri()
+        {
+            var list = _cihazTanimiService.GetAllModulTipleri()
+                .Select(t => new { id = t.Id, ad = t.Ad });
+            return Json(list);
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public IActionResult ModulTipiEkle([FromForm] string ad)
+        {
+            if (string.IsNullOrWhiteSpace(ad))
+                return Json(new { success = false, message = "Ad boş olamaz." });
+            try
+            {
+                _cihazTanimiService.AddModulTipi(ad);
+                return Json(new { success = true });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public IActionResult ModulTipiSil([FromForm] int id)
+        {
+            _cihazTanimiService.DeleteModulTipi(id);
+            return Json(new { success = true });
+        }
+
     }
 }
 
-// DTO for raw SQL query
 public class RolDto
 {
     public int Id { get; set; }
     public string Ad { get; set; } = "";
 }
-

@@ -12,20 +12,21 @@ namespace ComponentApp.Services.Services
     public class HastaneKayitExportService : IHastaneKayitExportService
     {
         private readonly IWebHostEnvironment _env;
+        private readonly IHastaneService _hastaneService;
 
-        public HastaneKayitExportService(IWebHostEnvironment env)
+        public HastaneKayitExportService(IWebHostEnvironment env, IHastaneService hastaneService)
         {
             _env = env;
+            _hastaneService = hastaneService;
         }
 
         public byte[] CreatePdf(List<HastaneKayitRowDto> rows, HastaneKayitFilterDto filter)
         {
             QuestPDF.Settings.License = LicenseType.Community;
-
             rows ??= new List<HastaneKayitRowDto>();
             var tr = CultureInfo.GetCultureInfo("tr-TR");
-            var logoPath = GetLogoPath();
-            byte[]? logoBytes = TryReadFileBytes(logoPath);
+            var logoBytes = TryReadFileBytes(GetLogoPath());
+            var hastaneAdlari = GetHastaneAdlari(filter.HastaneIds);
 
             var doc = Document.Create(container =>
             {
@@ -40,33 +41,25 @@ namespace ComponentApp.Services.Services
                         header.Item().Row(row =>
                         {
                             if (logoBytes is not null)
-                            {
                                 row.ConstantItem(90).Height(45).Image(logoBytes, ImageScaling.FitArea);
-                            }
                             else
-                            {
                                 row.ConstantItem(90).Height(45);
-                            }
 
                             row.RelativeItem().Column(col =>
                             {
                                 col.Item().AlignCenter().Text("HASTANE KAYITLARI RAPORU")
-                                    .FontSize(16)
-                                    .Bold()
-                                    .FontColor(Colors.Blue.Darken2);
-
+                                    .FontSize(16).Bold().FontColor(Colors.Blue.Darken2);
                                 col.Item().AlignCenter().PaddingTop(4)
                                     .Text($"Rapor Tarihi: {DateTime.Now:dd.MM.yyyy HH:mm}")
-                                    .FontSize(9)
-                                    .FontColor(Colors.Grey.Darken2);
+                                    .FontSize(9).FontColor(Colors.Grey.Darken2);
                             });
                         });
 
-                        header.Item().PaddingTop(8).Element(c => BuildFilterInfo(c, filter, tr));
+                        header.Item().PaddingTop(8)
+                            .Element(c => BuildFilterInfo(c, filter, tr, hastaneAdlari));
 
                         header.Item().PaddingTop(8)
-                            .BorderBottom(1)
-                            .BorderColor(Colors.Grey.Lighten2);
+                            .BorderBottom(1).BorderColor(Colors.Grey.Lighten2);
                     });
 
                     page.Content().PaddingTop(10).Column(content =>
@@ -82,19 +75,14 @@ namespace ComponentApp.Services.Services
                             row.RelativeItem().Element(c => BuildSummaryCard(c, "Cihaz", rows.Count(x => x.KayitTuru == "Cihaz").ToString(), Colors.Green.Darken2));
                         });
 
-                        content.Item().PaddingTop(12).Text("Detay Liste")
-                            .FontSize(12)
-                            .Bold();
-
+                        content.Item().PaddingTop(12).Text("Detay Liste").FontSize(12).Bold();
                         content.Item().PaddingTop(6).Element(c => BuildDetailTable(c, rows, tr));
                     });
 
                     page.Footer().Row(row =>
                     {
                         row.RelativeItem().AlignLeft().Text("ÖZEM Teknik Servis")
-                            .FontSize(8)
-                            .FontColor(Colors.Grey.Darken1);
-
+                            .FontSize(8).FontColor(Colors.Grey.Darken1);
                         row.ConstantItem(100).AlignRight().Text(t =>
                         {
                             t.Span("Sayfa ").FontSize(8).FontColor(Colors.Grey.Darken1);
@@ -112,13 +100,11 @@ namespace ComponentApp.Services.Services
         public byte[] CreateExcel(List<HastaneKayitRowDto> rows)
         {
             rows ??= new List<HastaneKayitRowDto>();
-
             using var workbook = new XLWorkbook();
             var ws = workbook.Worksheets.Add("HastaneKayitlari");
-            var logoPath = GetLogoPath();   
+            var logoPath = GetLogoPath();
             var currentRow = 1;
 
-            // Başlık
             ws.Cell(currentRow, 1).Value = "HASTANE KAYITLARI RAPORU";
             ws.Range(currentRow, 1, currentRow, 11).Merge();
             ws.Cell(currentRow, 1).Style.Font.Bold = true;
@@ -132,22 +118,12 @@ namespace ComponentApp.Services.Services
             ws.Cell(currentRow, 1).Style.Font.FontSize = 10;
             currentRow += 2;
 
-            // Logo
             if (File.Exists(logoPath))
             {
-                try
-                {
-                    var picture = ws.AddPicture(logoPath)
-                        .MoveTo(ws.Cell(1, 1))
-                        .Scale(0.35);
-                }
-                catch
-                {
-                    // Logo okunamazsa rapor devam etsin
-                }
+                try { ws.AddPicture(logoPath).MoveTo(ws.Cell(1, 1)).Scale(0.35); }
+                catch { }
             }
 
-            // Özet
             ws.Cell(currentRow, 1).Value = "Toplam Kayıt";
             ws.Cell(currentRow, 2).Value = rows.Count;
             ws.Cell(currentRow, 3).Value = "Hastane";
@@ -156,27 +132,11 @@ namespace ComponentApp.Services.Services
             ws.Cell(currentRow, 6).Value = rows.Count(x => x.KayitTuru == "Yardımcı Birim");
             ws.Cell(currentRow, 7).Value = "Cihaz";
             ws.Cell(currentRow, 8).Value = rows.Count(x => x.KayitTuru == "Cihaz");
-
             ws.Range(currentRow, 1, currentRow, 8).Style.Font.Bold = true;
             ws.Range(currentRow, 1, currentRow, 8).Style.Fill.BackgroundColor = XLColor.LightGray;
             currentRow += 2;
 
-            // Başlıklar
-            var headers = new[]
-            {
-                "Kayıt Türü",
-                "Hastane",
-                "Ad",
-                "Marka",
-                "Model",
-                "Seri No",
-                "Durum",
-                "Konum",
-                "Tarih",
-                "Son Bakım",
-                "Notlar"
-            };
-
+            var headers = new[] { "Kayıt Türü", "Hastane", "Ad", "Marka", "Model", "Seri No", "Durum", "Konum", "Tarih", "Son Bakım", "Notlar" };
             for (int i = 0; i < headers.Length; i++)
             {
                 ws.Cell(currentRow, i + 1).Value = headers[i];
@@ -186,11 +146,9 @@ namespace ComponentApp.Services.Services
                 ws.Cell(currentRow, i + 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
                 ws.Cell(currentRow, i + 1).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
             }
-
             var headerRow = currentRow;
             currentRow++;
 
-            // Satırlar
             foreach (var item in rows)
             {
                 ws.Cell(currentRow, 1).Value = item.KayitTuru;
@@ -204,40 +162,25 @@ namespace ComponentApp.Services.Services
                 ws.Cell(currentRow, 9).Value = item.Tarih?.ToString("dd.MM.yyyy");
                 ws.Cell(currentRow, 10).Value = item.SonBakimTarihi?.ToString("dd.MM.yyyy");
                 ws.Cell(currentRow, 11).Value = item.Notlar;
-
                 for (int col = 1; col <= 11; col++)
                 {
                     ws.Cell(currentRow, col).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
                     ws.Cell(currentRow, col).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
                     ws.Cell(currentRow, col).Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
                 }
-
                 currentRow++;
             }
 
-            // Table style
             if (rows.Any())
             {
                 var tableRange = ws.Range(headerRow, 1, currentRow - 1, 11);
-                var table = tableRange.CreateTable();
-                table.Theme = XLTableTheme.TableStyleMedium2;
+                tableRange.CreateTable().Theme = XLTableTheme.TableStyleMedium2;
             }
 
-            ws.Columns().AdjustToContents();
-
-            // Genişlikleri kontrollü artır
-            ws.Column(1).Width = 15;
-            ws.Column(2).Width = 28;
-            ws.Column(3).Width = 28;
-            ws.Column(4).Width = 18;
-            ws.Column(5).Width = 18;
-            ws.Column(6).Width = 18;
-            ws.Column(7).Width = 14;
-            ws.Column(8).Width = 24;
-            ws.Column(9).Width = 14;
-            ws.Column(10).Width = 14;
-            ws.Column(11).Width = 30;
-
+            ws.Column(1).Width = 15; ws.Column(2).Width = 28; ws.Column(3).Width = 28;
+            ws.Column(4).Width = 18; ws.Column(5).Width = 18; ws.Column(6).Width = 18;
+            ws.Column(7).Width = 14; ws.Column(8).Width = 24; ws.Column(9).Width = 14;
+            ws.Column(10).Width = 14; ws.Column(11).Width = 30;
             ws.Rows().Style.Alignment.WrapText = true;
 
             using var stream = new MemoryStream();
@@ -245,38 +188,42 @@ namespace ComponentApp.Services.Services
             return stream.ToArray();
         }
 
-        private static byte[]? TryReadFileBytes(string path)
-        {
-            try
-            {
-                if (!string.IsNullOrWhiteSpace(path) && File.Exists(path))
-                    return File.ReadAllBytes(path);
-            }
-            catch
-            {
-            }
+        // ── Yardımcı ─────────────────────────────────────────────────────────
 
-            return null;
+        private string GetHastaneAdlari(List<int>? hastaneIds)
+        {
+            if (hastaneIds == null || hastaneIds.Count == 0)
+                return "Tümü";
+
+            var adlar = _hastaneService.GetAllHastaneler()
+                .Where(h => hastaneIds.Contains(h.HastaneId))
+                .OrderBy(h => h.HastaneAdi)
+                .Select(h => h.HastaneAdi)
+                .ToList();
+
+            return adlar.Any() ? string.Join(", ", adlar) : "Tümü";
         }
 
-        private static void BuildFilterInfo(IContainer container, HastaneKayitFilterDto filter, CultureInfo tr)
+        private static void BuildFilterInfo(
+            IContainer container,
+            HastaneKayitFilterDto filter,
+            CultureInfo tr,
+            string hastaneAdlari)
         {
             var baslangic = filter.BaslangicTarihi?.ToString("dd.MM.yyyy", tr) ?? "Tümü";
             var bitis = filter.BitisTarihi?.ToString("dd.MM.yyyy", tr) ?? "Tümü";
             var kayitTuru = string.IsNullOrWhiteSpace(filter.KayitTuru) ? "Tümü" : filter.KayitTuru;
             var durum = string.IsNullOrWhiteSpace(filter.Durum) ? "Tümü" : filter.Durum;
             var arama = string.IsNullOrWhiteSpace(filter.AramaMetni) ? "-" : filter.AramaMetni;
-            var hastane = filter.HastaneIds?.ToString() ?? "Tümü";
 
             container
                 .Background(Colors.Grey.Lighten4)
-                .Border(1)
-                .BorderColor(Colors.Grey.Lighten2)
+                .Border(1).BorderColor(Colors.Grey.Lighten2)
                 .Padding(8)
                 .Column(col =>
                 {
                     col.Item().Text("Filtre Özeti").Bold().FontSize(10);
-                    col.Item().PaddingTop(4).Text($"Hastane Id: {hastane}");
+                    col.Item().PaddingTop(4).Text($"Hastane: {hastaneAdlari}");
                     col.Item().Text($"Kayıt Türü: {kayitTuru}");
                     col.Item().Text($"Durum: {durum}");
                     col.Item().Text($"Tarih Aralığı: {baslangic} - {bitis}");
@@ -287,21 +234,13 @@ namespace ComponentApp.Services.Services
         private static void BuildSummaryCard(IContainer container, string title, string value, string color)
         {
             container
-                .Border(1)
-                .BorderColor(Colors.Grey.Lighten2)
+                .Border(1).BorderColor(Colors.Grey.Lighten2)
                 .Background(Colors.Grey.Lighten5)
                 .Padding(10)
                 .Column(col =>
                 {
-                    col.Item().Text(title)
-                        .FontSize(9)
-                        .FontColor(Colors.Grey.Darken2);
-
-                    col.Item().PaddingTop(4)
-                        .Text(value)
-                        .FontSize(18)
-                        .Bold()
-                        .FontColor(color);
+                    col.Item().Text(title).FontSize(9).FontColor(Colors.Grey.Darken2);
+                    col.Item().PaddingTop(4).Text(value).FontSize(18).Bold().FontColor(color);
                 });
         }
 
@@ -311,39 +250,28 @@ namespace ComponentApp.Services.Services
             {
                 table.ColumnsDefinition(columns =>
                 {
-                    columns.ConstantColumn(70);   // Kayıt Türü
-                    columns.RelativeColumn(2);    // Hastane
-                    columns.RelativeColumn(2);    // Ad
-                    columns.RelativeColumn(1.2f); // Marka
-                    columns.RelativeColumn(1.2f); // Model
-                    columns.ConstantColumn(75);   // Seri No
-                    columns.ConstantColumn(60);   // Durum
-                    columns.RelativeColumn(1.6f); // Konum
-                    columns.ConstantColumn(65);   // Tarih
-                    columns.ConstantColumn(65);   // Son Bakım
-                    columns.RelativeColumn(2);    // Notlar
+                    columns.ConstantColumn(70);
+                    columns.RelativeColumn(2);
+                    columns.RelativeColumn(2);
+                    columns.RelativeColumn(1.2f);
+                    columns.RelativeColumn(1.2f);
+                    columns.ConstantColumn(75);
+                    columns.ConstantColumn(60);
+                    columns.RelativeColumn(1.6f);
+                    columns.ConstantColumn(65);
+                    columns.ConstantColumn(65);
+                    columns.RelativeColumn(2);
                 });
 
                 table.Header(header =>
                 {
-                    header.Cell().Element(HeaderCellStyle).Text("Kayıt Türü").SemiBold().FontSize(8.5f);
-                    header.Cell().Element(HeaderCellStyle).Text("Hastane").SemiBold().FontSize(8.5f);
-                    header.Cell().Element(HeaderCellStyle).Text("Ad").SemiBold().FontSize(8.5f);
-                    header.Cell().Element(HeaderCellStyle).Text("Marka").SemiBold().FontSize(8.5f);
-                    header.Cell().Element(HeaderCellStyle).Text("Model").SemiBold().FontSize(8.5f);
-                    header.Cell().Element(HeaderCellStyle).Text("Seri No").SemiBold().FontSize(8.5f);
-                    header.Cell().Element(HeaderCellStyle).Text("Durum").SemiBold().FontSize(8.5f);
-                    header.Cell().Element(HeaderCellStyle).Text("Konum").SemiBold().FontSize(8.5f);
-                    header.Cell().Element(HeaderCellStyle).Text("Tarih").SemiBold().FontSize(8.5f);
-                    header.Cell().Element(HeaderCellStyle).Text("Son Bakım").SemiBold().FontSize(8.5f);
-                    header.Cell().Element(HeaderCellStyle).Text("Notlar").SemiBold().FontSize(8.5f);
+                    foreach (var h in new[] { "Kayıt Türü", "Hastane", "Ad", "Marka", "Model", "Seri No", "Durum", "Konum", "Tarih", "Son Bakım", "Notlar" })
+                        header.Cell().Element(HeaderCellStyle).Text(h).SemiBold().FontSize(8.5f);
                 });
 
                 if (!rows.Any())
                 {
-                    table.Cell().ColumnSpan(11).Element(CellStyle)
-                        .AlignCenter()
-                        .Text("Kayıt bulunamadı.");
+                    table.Cell().ColumnSpan(11).Element(CellStyle).AlignCenter().Text("Kayıt bulunamadı.");
                     return;
                 }
 
@@ -363,27 +291,21 @@ namespace ComponentApp.Services.Services
                 }
             });
 
-            static IContainer HeaderCellStyle(IContainer container)
-            {
-                return container
-                    .Background(Colors.Grey.Lighten3)
-                    .Border(1)
-                    .BorderColor(Colors.Grey.Lighten2)
-                    .Padding(4);
-            }
+            static IContainer HeaderCellStyle(IContainer c) =>
+                c.Background(Colors.Grey.Lighten3).Border(1).BorderColor(Colors.Grey.Lighten2).Padding(4);
 
-            static IContainer CellStyle(IContainer container)
-            {
-                return container
-                    .BorderBottom(1)
-                    .BorderColor(Colors.Grey.Lighten3)
-                    .Padding(4);
-            }
+            static IContainer CellStyle(IContainer c) =>
+                c.BorderBottom(1).BorderColor(Colors.Grey.Lighten3).Padding(4);
         }
 
-        private string GetLogoPath()
+        private static byte[]? TryReadFileBytes(string path)
         {
-            return Path.Combine(_env.WebRootPath, "logo", "ozem.jpeg");
+            try { if (!string.IsNullOrWhiteSpace(path) && File.Exists(path)) return File.ReadAllBytes(path); }
+            catch { }
+            return null;
         }
+
+        private string GetLogoPath() =>
+            Path.Combine(_env.WebRootPath, "logo", "ozem.jpeg");
     }
 }

@@ -180,6 +180,7 @@
                         <th>Cihaz Adı</th>
                         <th>Seri No</th>
                         <th>Modül</th>
+                        <th>Mülkiyet</th>
                         <th>Alan</th>
                         <th>Hastane</th>
                         <th>Şehir</th>
@@ -207,6 +208,25 @@
                         <td class="td-fw td-wrap">@c.CihazAdi</td>
                         <td class="td-mono">@c.SeriNo</td>
                         <td>@(string.IsNullOrWhiteSpace(c.ModuleType)?"—":c.ModuleType)</td>
+                            <td>
+                                @if (c.Ownership == ComponentApp.Data.Models.OwnershipDurumu.Rent)
+                                {
+                                    <span class="status-pill" style="background:rgba(230,119,0,.1);color:#e67700;border:1px solid rgba(230,119,0,.2)">
+                                        <span class="status-dot"></span>Rent
+                                    </span>
+                                }
+                                else if (c.Ownership == ComponentApp.Data.Models.OwnershipDurumu.Sold)
+                                {
+                                    <span class="status-pill" style="background:rgba(47,158,68,.1);color:#2f9e44;border:1px solid rgba(47,158,68,.2)">
+                                        <span class="status-dot"></span>Sold
+                                    </span>
+                                }
+                                else
+                                {
+
+                                    <span style="color:#7c85a0;font-size:.73rem">—</span>
+                                }
+                            </td>
                         <td>@(string.IsNullOrWhiteSpace(c.Employment)?"—":c.Employment)</td>
                         <td class="td-has">@c.HastaneAdi</td>
                         <td>@(string.IsNullOrWhiteSpace(c.City)?"—":c.City)</td>
@@ -315,7 +335,6 @@ $(function () {
         });
     });
 
-    // ── Hareket paneli ──────────────────────────────────────────────────
     let fdCache = null;
 
     async function getFormData() {

@@ -1,7 +1,8 @@
-﻿using System;
+﻿using ComponentApp.Data.Models;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace ComponentApp.Web.ViewModels
 {
@@ -93,6 +94,20 @@ namespace ComponentApp.Web.ViewModels
         public int? ProductionAgeYears { get; set; }
         public int? ImportAgeYears { get; set; }
         public List<SelectListItem> Kullanicilar { get; set; } = new();
+        public OwnershipDurumu Ownership { get; set; } = OwnershipDurumu.Belirsiz;
+        [System.ComponentModel.DataAnnotations.Display(Name = "Mülkiyet Durumu")]
+        public string OwnershipAdi => Ownership switch
+        {
+            OwnershipDurumu.Rent => "🔑 Rent (Kiralık)",
+            OwnershipDurumu.Sold => "✅ Sold (Satıldı)",
+            _ => "—"
+        };
+
+        // Dropdown listeler
+        public List<SelectListItem> OwnershipList { get; set; } = new();
+        public List<SelectListItem> CihazAdiList { get; set; } = new();
+        public List<SelectListItem> ModulTipiList { get; set; } = new();
+
 
     }
 }

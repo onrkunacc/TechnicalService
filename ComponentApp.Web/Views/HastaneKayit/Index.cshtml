@@ -9,89 +9,481 @@
 
 <style>
     /* ── KPI ────────────────────────────────────────────────── */
-    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:.75rem; margin-bottom:1.25rem; }
-    .kpi-card { background:#fff; border-radius:16px; border:1px solid rgba(0,0,0,.07); box-shadow:0 2px 8px rgba(0,0,0,.06); padding:.85rem 1.1rem; display:flex; align-items:center; gap:.85rem; }
-    .kpi-icon { width:38px; height:38px; border-radius:10px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:1rem; }
-    .kpi-icon.total    { background:rgba(59,91,219,.08);  color:#3b5bdb; }
-    .kpi-icon.hastane  { background:rgba(59,91,219,.12);  color:#3b5bdb; }
-    .kpi-icon.yardimci { background:rgba(230,119,0,.08);  color:#e67700; }
-    .kpi-icon.cihaz    { background:rgba(47,158,68,.08);  color:#2f9e44; }
-    .kpi-icon.transfer { background:rgba(124,133,160,.1); color:#7c85a0; }
-    .kpi-label { font-size:.67rem; font-weight:800; color:#7c85a0; text-transform:uppercase; letter-spacing:.5px; margin-bottom:.15rem; }
-    .kpi-value { font-size:1.45rem; font-weight:800; color:#0f1117; line-height:1; }
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill,minmax(170px,1fr));
+        gap: .75rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .kpi-card {
+        background: #fff;
+        border-radius: 16px;
+        border: 1px solid rgba(0,0,0,.07);
+        box-shadow: 0 2px 8px rgba(0,0,0,.06);
+        padding: .85rem 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: .85rem;
+    }
+
+    .kpi-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+    }
+
+        .kpi-icon.total {
+            background: rgba(59,91,219,.08);
+            color: #3b5bdb;
+        }
+
+        .kpi-icon.hastane {
+            background: rgba(59,91,219,.12);
+            color: #3b5bdb;
+        }
+
+        .kpi-icon.yardimci {
+            background: rgba(230,119,0,.08);
+            color: #e67700;
+        }
+
+        .kpi-icon.cihaz {
+            background: rgba(47,158,68,.08);
+            color: #2f9e44;
+        }
+
+        .kpi-icon.transfer {
+            background: rgba(124,133,160,.1);
+            color: #7c85a0;
+        }
+
+    .kpi-label {
+        font-size: .67rem;
+        font-weight: 800;
+        color: #7c85a0;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        margin-bottom: .15rem;
+    }
+
+    .kpi-value {
+        font-size: 1.45rem;
+        font-weight: 800;
+        color: #0f1117;
+        line-height: 1;
+    }
 
     /* ── Filter card ─────────────────────────────────────────── */
-    .filter-card { background:#fff; border-radius:22px; border:1px solid rgba(0,0,0,.07); box-shadow:0 2px 8px rgba(0,0,0,.06); overflow:hidden; margin-bottom:1.25rem; }
-    .filter-head { padding:.75rem 1.25rem; border-bottom:1px solid rgba(0,0,0,.07); display:flex; align-items:center; gap:.4rem; font-size:.78rem; font-weight:800; color:#0f1117; }
-    .filter-head i { color:#3b5bdb; }
-    .filter-body { padding:1rem 1.25rem; }
-    .f-label { font-size:.72rem; font-weight:700; color:#3d4354; margin-bottom:.22rem; display:block; }
-    .f-ctrl { font-family:'Plus Jakarta Sans',sans-serif; font-size:.8rem; border:1.5px solid rgba(0,0,0,.10); border-radius:10px; background:#f0f2f7; color:#0f1117; height:36px; padding:.3rem .7rem; width:100%; transition:border-color .15s,box-shadow .15s; }
-    .f-ctrl:focus { border-color:#3b5bdb; box-shadow:0 0 0 3px rgba(59,91,219,.15); background:#fff; outline:none; }
+    .filter-card {
+        background: #fff;
+        border-radius: 22px;
+        border: 1px solid rgba(0,0,0,.07);
+        box-shadow: 0 2px 8px rgba(0,0,0,.06);
+        overflow: hidden;
+        margin-bottom: 1.25rem;
+    }
+
+    .filter-head {
+        padding: .75rem 1.25rem;
+        border-bottom: 1px solid rgba(0,0,0,.07);
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+        font-size: .78rem;
+        font-weight: 800;
+        color: #0f1117;
+    }
+
+        .filter-head i {
+            color: #3b5bdb;
+        }
+
+    .filter-body {
+        padding: 1rem 1.25rem;
+    }
+
+    .f-label {
+        font-size: .72rem;
+        font-weight: 700;
+        color: #3d4354;
+        margin-bottom: .22rem;
+        display: block;
+    }
+
+    .f-ctrl {
+        font-family: 'Plus Jakarta Sans',sans-serif;
+        font-size: .8rem;
+        border: 1.5px solid rgba(0,0,0,.10);
+        border-radius: 10px;
+        background: #f0f2f7;
+        color: #0f1117;
+        height: 36px;
+        padding: .3rem .7rem;
+        width: 100%;
+        transition: border-color .15s,box-shadow .15s;
+    }
+
+        .f-ctrl:focus {
+            border-color: #3b5bdb;
+            box-shadow: 0 0 0 3px rgba(59,91,219,.15);
+            background: #fff;
+            outline: none;
+        }
 
     /* Çoklu hastane seçimi */
-    .multi-select-wrap { position:relative; }
+    .multi-select-wrap {
+        position: relative;
+    }
+
     .multi-select-btn {
-        font-family:'Plus Jakarta Sans',sans-serif; font-size:.8rem;
-        border:1.5px solid rgba(0,0,0,.10); border-radius:10px;
-        background:#f0f2f7; color:#0f1117; height:36px; padding:.3rem .7rem;
-        width:100%; cursor:pointer; text-align:left; display:flex;
-        align-items:center; justify-content:space-between;
-        transition:border-color .15s,box-shadow .15s;
+        font-family: 'Plus Jakarta Sans',sans-serif;
+        font-size: .8rem;
+        border: 1.5px solid rgba(0,0,0,.10);
+        border-radius: 10px;
+        background: #f0f2f7;
+        color: #0f1117;
+        height: 36px;
+        padding: .3rem .7rem;
+        width: 100%;
+        cursor: pointer;
+        text-align: left;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transition: border-color .15s,box-shadow .15s;
     }
-    .multi-select-btn:hover, .multi-select-btn.open { border-color:#3b5bdb; background:#fff; }
+
+        .multi-select-btn:hover, .multi-select-btn.open {
+            border-color: #3b5bdb;
+            background: #fff;
+        }
+
     .multi-select-dropdown {
-        position:absolute; top:calc(100% + 4px); left:0; right:0;
-        background:#fff; border:1.5px solid rgba(59,91,219,.2);
-        border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.12);
-        z-index:200; max-height:220px; overflow-y:auto; display:none; padding:.4rem;
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        right: 0;
+        background: #fff;
+        border: 1.5px solid rgba(59,91,219,.2);
+        border-radius: 10px;
+        box-shadow: 0 8px 24px rgba(0,0,0,.12);
+        z-index: 200;
+        max-height: 220px;
+        overflow-y: auto;
+        display: none;
+        padding: .4rem;
     }
-    .multi-select-dropdown.open { display:block; }
-    .ms-item { display:flex; align-items:center; gap:.5rem; padding:.4rem .5rem; border-radius:7px; cursor:pointer; font-size:.8rem; color:#3d4354; transition:background .12s; }
-    .ms-item:hover { background:rgba(59,91,219,.06); }
-    .ms-item input[type=checkbox] { accent-color:#3b5bdb; width:14px; height:14px; flex-shrink:0; }
-    .ms-search { width:100%; border:1.5px solid rgba(0,0,0,.1); border-radius:7px; padding:.3rem .6rem; font-family:'Plus Jakarta Sans',sans-serif; font-size:.78rem; margin-bottom:.4rem; outline:none; }
-    .ms-search:focus { border-color:#3b5bdb; }
+
+        .multi-select-dropdown.open {
+            display: block;
+        }
+
+    .ms-item {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        padding: .4rem .5rem;
+        border-radius: 7px;
+        cursor: pointer;
+        font-size: .8rem;
+        color: #3d4354;
+        transition: background .12s;
+    }
+
+        .ms-item:hover {
+            background: rgba(59,91,219,.06);
+        }
+
+        .ms-item input[type=checkbox] {
+            accent-color: #3b5bdb;
+            width: 14px;
+            height: 14px;
+            flex-shrink: 0;
+        }
+
+    .ms-search {
+        width: 100%;
+        border: 1.5px solid rgba(0,0,0,.1);
+        border-radius: 7px;
+        padding: .3rem .6rem;
+        font-family: 'Plus Jakarta Sans',sans-serif;
+        font-size: .78rem;
+        margin-bottom: .4rem;
+        outline: none;
+    }
+
+        .ms-search:focus {
+            border-color: #3b5bdb;
+        }
 
     /* Action buttons */
-    .btn-f { height:36px; padding:0 .9rem; border-radius:10px; border:none; font-family:'Plus Jakarta Sans',sans-serif; font-size:.78rem; font-weight:700; display:inline-flex; align-items:center; gap:.35rem; cursor:pointer; text-decoration:none; white-space:nowrap; transition:all .14s; }
-    .btn-f.primary { background:linear-gradient(135deg,#3b5bdb,#4c6ef5); color:#fff; box-shadow:0 2px 8px rgba(59,91,219,.25); }
-    .btn-f.primary:hover { filter:brightness(1.07); transform:translateY(-1px); color:#fff; }
-    .btn-f.ghost  { background:transparent; border:1.5px solid rgba(0,0,0,.12); color:#3d4354; }
-    .btn-f.ghost:hover { background:#f0f2f7; }
-    .btn-f.excel  { background:rgba(47,158,68,.1);  color:#2f9e44; border:1.5px solid rgba(47,158,68,.2); }
-    .btn-f.excel:hover { background:#2f9e44; color:#fff; border-color:#2f9e44; }
-    .btn-f.pdf    { background:rgba(224,49,49,.08); color:#e03131; border:1.5px solid rgba(224,49,49,.2); }
-    .btn-f.pdf:hover { background:#e03131; color:#fff; border-color:#e03131; }
+    .btn-f {
+        height: 36px;
+        padding: 0 .9rem;
+        border-radius: 10px;
+        border: none;
+        font-family: 'Plus Jakarta Sans',sans-serif;
+        font-size: .78rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        cursor: pointer;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: all .14s;
+    }
+
+        .btn-f.primary {
+            background: linear-gradient(135deg,#3b5bdb,#4c6ef5);
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(59,91,219,.25);
+        }
+
+            .btn-f.primary:hover {
+                filter: brightness(1.07);
+                transform: translateY(-1px);
+                color: #fff;
+            }
+
+        .btn-f.ghost {
+            background: transparent;
+            border: 1.5px solid rgba(0,0,0,.12);
+            color: #3d4354;
+        }
+
+            .btn-f.ghost:hover {
+                background: #f0f2f7;
+            }
+
+        .btn-f.excel {
+            background: rgba(47,158,68,.1);
+            color: #2f9e44;
+            border: 1.5px solid rgba(47,158,68,.2);
+        }
+
+            .btn-f.excel:hover {
+                background: #2f9e44;
+                color: #fff;
+                border-color: #2f9e44;
+            }
+
+        .btn-f.pdf {
+            background: rgba(224,49,49,.08);
+            color: #e03131;
+            border: 1.5px solid rgba(224,49,49,.2);
+        }
+
+            .btn-f.pdf:hover {
+                background: #e03131;
+                color: #fff;
+                border-color: #e03131;
+            }
 
     /* ── Sekme yapısı ─────────────────────────────────────────── */
-    .hk-tabs { display:flex; gap:.3rem; margin-bottom:0; border-bottom:1px solid rgba(0,0,0,.07); padding:0 1.35rem; background:#fff; border-radius:22px 22px 0 0; border:1px solid rgba(0,0,0,.07); border-bottom:none; }
-    .hk-tab { font-family:'Plus Jakarta Sans',sans-serif; font-size:.79rem; font-weight:700; padding:.65rem .9rem; border-radius:8px 8px 0 0; border:none; background:transparent; color:#7c85a0; cursor:pointer; display:inline-flex; align-items:center; gap:.35rem; transition:all .15s; border-bottom:2px solid transparent; margin-bottom:-1px; }
-    .hk-tab:hover  { color:#3b5bdb; }
-    .hk-tab.active { color:#3b5bdb; border-bottom-color:#3b5bdb; background:rgba(59,91,219,.04); }
-    .hk-panel { display:none; background:#fff; border:1px solid rgba(0,0,0,.07); border-top:none; border-radius:0 0 22px 22px; box-shadow:0 4px 20px rgba(0,0,0,.08); overflow:hidden; }
-    .hk-panel.active { display:block; }
+    .hk-tabs-wrap {
+        background: #fff;
+        border-radius: 22px 22px 0 0;
+        border: 1px solid rgba(0,0,0,.07);
+        border-bottom: none;
+        padding: 0 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: .2rem;
+    }
+
+    .hk-tab {
+        font-family: 'Plus Jakarta Sans',sans-serif;
+        font-size: .8rem;
+        font-weight: 700;
+        padding: .7rem 1rem;
+        border: none;
+        background: transparent;
+        color: #7c85a0;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        transition: all .15s;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -1px;
+        border-radius: 8px 8px 0 0;
+        white-space: nowrap;
+    }
+
+        .hk-tab i {
+            font-size: .85rem;
+        }
+
+        .hk-tab:hover {
+            color: #3b5bdb;
+            background: rgba(59,91,219,.04);
+        }
+
+        .hk-tab.active {
+            color: #3b5bdb;
+            border-bottom-color: #3b5bdb;
+            background: rgba(59,91,219,.05);
+        }
+
+        .hk-tab .tab-count {
+            background: rgba(59,91,219,.1);
+            color: #3b5bdb;
+            font-size: .62rem;
+            font-weight: 800;
+            padding: 1px 7px;
+            border-radius: 999px;
+            margin-left: .1rem;
+        }
+
+        .hk-tab.active .tab-count {
+            background: #3b5bdb;
+            color: #fff;
+        }
+
+    .hk-panel {
+        display: none;
+        background: #fff;
+        border: 1px solid rgba(0,0,0,.07);
+        border-top: none;
+        border-radius: 0 0 22px 22px;
+        box-shadow: 0 4px 20px rgba(0,0,0,.08);
+        overflow: hidden;
+    }
+
+        .hk-panel.active {
+            display: block;
+        }
+
+    .panel-header {
+        padding: .75rem 1.25rem;
+        border-bottom: 1px solid rgba(0,0,0,.06);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #fafbff;
+    }
+
+    .panel-header-title {
+        font-size: .75rem;
+        font-weight: 800;
+        color: #3d4354;
+        display: flex;
+        align-items: center;
+        gap: .35rem;
+    }
+
+        .panel-header-title i {
+            color: #3b5bdb;
+        }
 
     /* ── Tablo ─────────────────────────────────────────────────── */
-    .hk-table { width:100% !important; border-collapse:collapse; }
-    .hk-table thead th { font-family:'Plus Jakarta Sans',sans-serif; font-size:.67rem; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:#7c85a0; background:#f7f8fc; border-bottom:2px solid rgba(0,0,0,.07) !important; border-top:none !important; padding:.55rem .85rem; white-space:nowrap; }
-    .hk-table tbody td { font-family:'Plus Jakarta Sans',sans-serif; font-size:.79rem; color:#3d4354; padding:.52rem .85rem; border-bottom:1px solid rgba(0,0,0,.07) !important; vertical-align:middle; }
-    .hk-table tbody tr:last-child td { border-bottom:none !important; }
-    .hk-table tbody tr:hover td { background:rgba(59,91,219,.02); }
-    .td-mono { font-size:.74rem; font-family:'DM Mono',monospace; color:#7c85a0; }
-    .td-fw   { font-weight:700; color:#0f1117; }
+    .hk-table {
+        width: 100% !important;
+        border-collapse: collapse;
+    }
 
-    .ktur-badge { font-size:.63rem; font-weight:800; padding:2px 7px; border-radius:999px; white-space:nowrap; }
-    .ktur-badge.yardimci { background:rgba(230,119,0,.08); color:#e67700; border:1px solid rgba(230,119,0,.2); }
-    .ktur-badge.cihaz    { background:rgba(47,158,68,.08);  color:#2f9e44; border:1px solid rgba(47,158,68,.2); }
-    .ktur-badge.transfer { background:rgba(59,91,219,.08);  color:#3b5bdb; border:1px solid rgba(59,91,219,.2); }
-    .ktur-badge.bakim    { background:rgba(124,133,160,.1); color:#7c85a0; border:1px solid rgba(124,133,160,.2); }
+        .hk-table thead th {
+            font-family: 'Plus Jakarta Sans',sans-serif;
+            font-size: .67rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            color: #7c85a0;
+            background: #f7f8fc;
+            border-bottom: 2px solid rgba(0,0,0,.07) !important;
+            border-top: none !important;
+            padding: .55rem .85rem;
+            white-space: nowrap;
+        }
 
-    .empty-state { text-align:center; padding:3rem 1rem; color:#7c85a0; }
-    .empty-state i { display:block; font-size:2.5rem; margin-bottom:.75rem; opacity:.3; }
-    .empty-state p { font-size:.82rem; margin:0; }
+        .hk-table tbody td {
+            font-family: 'Plus Jakarta Sans',sans-serif;
+            font-size: .79rem;
+            color: #3d4354;
+            padding: .52rem .85rem;
+            border-bottom: 1px solid rgba(0,0,0,.07) !important;
+            vertical-align: middle;
+        }
 
-    div.dataTables_wrapper { padding:.75rem 1.1rem 1rem; }
+        .hk-table tbody tr:last-child td {
+            border-bottom: none !important;
+        }
+
+        .hk-table tbody tr:hover td {
+            background: rgba(59,91,219,.02);
+        }
+
+    .td-mono {
+        font-size: .74rem;
+        font-family: 'DM Mono',monospace;
+        color: #7c85a0;
+    }
+
+    .td-fw {
+        font-weight: 700;
+        color: #0f1117;
+    }
+
+    .ktur-badge {
+        font-size: .63rem;
+        font-weight: 800;
+        padding: 2px 7px;
+        border-radius: 999px;
+        white-space: nowrap;
+    }
+
+        .ktur-badge.yardimci {
+            background: rgba(230,119,0,.08);
+            color: #e67700;
+            border: 1px solid rgba(230,119,0,.2);
+        }
+
+        .ktur-badge.cihaz {
+            background: rgba(47,158,68,.08);
+            color: #2f9e44;
+            border: 1px solid rgba(47,158,68,.2);
+        }
+
+        .ktur-badge.transfer {
+            background: rgba(59,91,219,.08);
+            color: #3b5bdb;
+            border: 1px solid rgba(59,91,219,.2);
+        }
+
+        .ktur-badge.bakim {
+            background: rgba(124,133,160,.1);
+            color: #7c85a0;
+            border: 1px solid rgba(124,133,160,.2);
+        }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: #7c85a0;
+    }
+
+        .empty-state i {
+            display: block;
+            font-size: 2.5rem;
+            margin-bottom: .75rem;
+            opacity: .3;
+        }
+
+        .empty-state p {
+            font-size: .82rem;
+            margin: 0;
+        }
+
+    div.dataTables_wrapper {
+        padding: .75rem 1.1rem 1rem;
+    }
 </style>
 
 <div class="container-fluid px-4" style="padding-top:1.5rem;padding-bottom:3rem">
@@ -187,18 +579,12 @@
                     <div class="col-12 d-flex flex-wrap gap-2">
                         <button type="submit" class="btn-f primary"><i class="bi bi-funnel-fill"></i> Filtrele</button>
                         <a asp-action="Index" class="btn-f ghost"><i class="bi bi-arrow-clockwise"></i> Temizle</a>
-                        <a asp-action="Excel"
-                           asp-route-KayitTuru="@Model.KayitTuru"
-                           asp-route-BaslangicTarihi="@(Model.BaslangicTarihi?.ToString("yyyy-MM-dd"))"
-                           asp-route-BitisTarihi="@(Model.BitisTarihi?.ToString("yyyy-MM-dd"))"
-                           asp-route-AramaMetni="@Model.AramaMetni"
-                           class="btn-f excel"><i class="bi bi-file-earmark-excel-fill"></i> Excel</a>
-                        <a asp-action="Pdf"
-                           asp-route-KayitTuru="@Model.KayitTuru"
-                           asp-route-BaslangicTarihi="@(Model.BaslangicTarihi?.ToString("yyyy-MM-dd"))"
-                           asp-route-BitisTarihi="@(Model.BitisTarihi?.ToString("yyyy-MM-dd"))"
-                           asp-route-AramaMetni="@Model.AramaMetni"
-                           class="btn-f pdf"><i class="bi bi-file-earmark-pdf-fill"></i> PDF</a>
+                        <button type="button" class="btn-f excel" id="btnExcel" onclick="exportTo('Excel')">
+                            <i class="bi bi-file-earmark-excel-fill"></i> Excel
+                        </button>
+                        <button type="button" class="btn-f pdf" id="btnPdf" onclick="exportTo('Pdf')">
+                            <i class="bi bi-file-earmark-pdf-fill"></i> PDF
+                        </button>
                     </div>
                 </div>
             </form>
@@ -206,25 +592,46 @@
     </div>
 
     <!-- Sekmeler -->
-    <div class="hk-tabs">
-        <button class="hk-tab active" data-panel="hk-cihazlar"><i class="bi bi-cpu"></i> Cihazlar <span class="count-badge ms-1">@(Model.Rows.Count(r => r.KayitTuru == "Cihaz"))</span></button>
-        <button class="hk-tab" data-panel="hk-yardimci"><i class="bi bi-diagram-3"></i> Yardımcı Birimler <span class="count-badge ms-1">@(Model.Rows.Count(r => r.KayitTuru == "Yardımcı Birim"))</span></button>
-        <button class="hk-tab" data-panel="hk-transfer"><i class="bi bi-arrows-move"></i> Transferler</button>
+    <div class="hk-tabs-wrap">
+        <button class="hk-tab active" data-panel="hk-cihazlar">
+            <i class="bi bi-cpu"></i> Cihazlar
+            <span class="tab-count">@(Model.Rows.Count(r => r.KayitTuru == "Cihaz"))</span>
+        </button>
+        <button class="hk-tab" data-panel="hk-yardimci">
+            <i class="bi bi-diagram-3"></i> Yardımcı Birimler
+            <span class="tab-count">@(Model.Rows.Count(r => r.KayitTuru == "Yardımcı Birim"))</span>
+        </button>
+        <button class="hk-tab" data-panel="hk-transfer">
+            <i class="bi bi-arrows-move"></i> Transferler
+            <span class="tab-count" id="tabTransferCount">—</span>
+        </button>
     </div>
 
     <!-- Cihazlar sekmesi -->
     <div class="hk-panel active" id="hk-cihazlar">
+        <div class="panel-header">
+            <div class="panel-header-title"><i class="bi bi-cpu"></i> Cihaz Listesi</div>
+        </div>
         <div class="table-responsive">
             <table id="cihazTable" class="hk-table table align-middle mb-0">
                 <thead>
                     <tr>
-                        <th>Cihaz Adı</th><th>Hastane</th><th>Marka</th><th>Model</th>
-                        <th>Seri No</th><th>Durum</th><th>Konum</th>
-                        <th>Kurulum</th><th>Son Bakım</th><th>Notlar</th>
+                        <th>Cihaz Adı</th>
+                        <th>Hastane</th>
+                        <th>Marka</th>
+                        <th>Model</th>
+                        <th>Seri No</th>
+                        <th>Durum</th>
+                        <th>Konum</th>
+                        <th>Kurulum</th>
+                        <th>Son Bakım</th>
+                        <th>Notlar</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @{var cihazlar = Model.Rows.Where(r => r.KayitTuru == "Cihaz").ToList();}
+                    @{
+                        var cihazlar = Model.Rows.Where(r => r.KayitTuru == "Cihaz").ToList();
+                    }
                     @if (cihazlar.Any())
                     {
                         foreach (var item in cihazlar)
@@ -245,7 +652,11 @@
                     }
                     else
                     {
-                        <tr><td colspan="10"><div class="empty-state"><i class="bi bi-inbox"></i><p>Kayıt bulunamadı.</p></div></td></tr>
+                        <tr class="yb-empty-row">
+                            <td colspan="10" style="padding:0;border:none">
+                                <div class="empty-state"><i class="bi bi-inbox"></i><p>Seçili filtrelerde yardımcı birim bulunamadı.</p></div>
+                            </td>
+                        </tr>
                     }
                 </tbody>
             </table>
@@ -254,17 +665,29 @@
 
     <!-- Yardımcı Birimler sekmesi -->
     <div class="hk-panel" id="hk-yardimci">
+        <div class="panel-header">
+            <div class="panel-header-title"><i class="bi bi-diagram-3"></i> Yardımcı Birim Listesi</div>
+        </div>
         <div class="table-responsive">
             <table id="ybTable2" class="hk-table table align-middle mb-0">
                 <thead>
                     <tr>
-                        <th>Birim Adı</th><th>Hastane</th><th>Marka</th><th>Model</th>
-                        <th>Seri No</th><th>Durum</th><th>Konum</th>
-                        <th>Tarih</th><th>Son Bakım</th><th>Notlar</th>
+                        <th>Birim Adı</th>
+                        <th>Hastane</th>
+                        <th>Marka</th>
+                        <th>Model</th>
+                        <th>Seri No</th>
+                        <th>Durum</th>
+                        <th>Konum</th>
+                        <th>Tarih</th>
+                        <th>Son Bakım</th>
+                        <th>Notlar</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @{var yardimcilar = Model.Rows.Where(r => r.KayitTuru == "Yardımcı Birim").ToList();}
+                    @{
+                        var yardimcilar = Model.Rows.Where(r => r.KayitTuru == "Yardımcı Birim").ToList();
+                    }
                     @if (yardimcilar.Any())
                     {
                         foreach (var item in yardimcilar)
@@ -285,7 +708,11 @@
                     }
                     else
                     {
-                        <tr><td colspan="10"><div class="empty-state"><i class="bi bi-inbox"></i><p>Kayıt bulunamadı.</p></div></td></tr>
+                        <tr class="yb-empty-row">
+                            <td colspan="10" style="padding:0;border:none">
+                                <div class="empty-state"><i class="bi bi-inbox"></i><p>Seçili filtrelerde yardımcı birim bulunamadı.</p></div>
+                            </td>
+                        </tr>
                     }
                 </tbody>
             </table>
@@ -294,6 +721,10 @@
 
     <!-- Transfer sekmesi -->
     <div class="hk-panel" id="hk-transfer">
+        <div class="panel-header">
+            <div class="panel-header-title"><i class="bi bi-arrows-move"></i> Transfer Hareketleri</div>
+            <div style="font-size:.72rem;color:#7c85a0">Cihaz ve yardımcı birim hareketleri birleşik görünüm</div>
+        </div>
         <div class="table-responsive">
             <table id="transferTable" class="hk-table table align-middle mb-0">
                 <thead>
@@ -311,9 +742,11 @@
                     </tr>
                 </thead>
                 <tbody id="transferTbody">
-                    <tr><td colspan="10" style="text-align:center;color:#7c85a0;padding:2rem;font-size:.8rem">
-                        <i class="bi bi-arrow-repeat" style="animation:spin .8s linear infinite;display:inline-block;margin-right:.4rem"></i> Yükleniyor…
-                    </td></tr>
+                    <tr>
+                        <td colspan="10" style="text-align:center;color:#7c85a0;padding:2rem;font-size:.8rem">
+                            <i class="bi bi-arrow-repeat" style="animation:spin .8s linear infinite;display:inline-block;margin-right:.4rem"></i> Yükleniyor…
+                        </td>
+                    </tr>
                 </tbody>
             </table>
         </div>
@@ -321,48 +754,57 @@
 </div>
 
 @section Scripts {
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
-<script>
-$(function () {
-    var dtOpts = {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        $(function () {
+        var dtOpts = {
         pageLength: 25, lengthChange: false, order: [], deferRender: true,
         language: { url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/tr.json' }
-    };
+        };
 
-    // Cihazlar paneli default actif — direkt init et
-    $('#cihazTable').DataTable(dtOpts);
+        // Cihazlar paneli default actif — boş değilse init et
+        if ($('#cihazTable tbody tr').length > 0 && !$('#cihazTable tbody tr td[colspan]').length) {
+        $('#cihazTable').DataTable(dtOpts);
+        }
 
-    var ybDtInit       = false;
-    var transferLoaded = false;
+        var ybDtInit       = false;
+        var transferLoaded = false;
 
-    // ── Tab switching ───────────────────────────────────────────────
-    $('.hk-tab').on('click', function () {
+        // ── Tab switching ───────────────────────────────────────────────
+        $('.hk-tab').on('click', function () {
         $('.hk-tab').removeClass('active');
         $('.hk-panel').removeClass('active');
         $(this).addClass('active');
         var panelId = $(this).data('panel');
         $('#' + panelId).addClass('active');
 
-        // YB DataTable — sadece panel görünür olduktan sonra init
-        if (panelId === 'hk-yardimci' && !ybDtInit) {
-            $('#ybTable2').DataTable(dtOpts);
-            ybDtInit = true;
+        // YB DataTable — panel görünür olduktan sonra init
+        if (panelId === 'hk-yardimci') {
+        if ($.fn.DataTable.isDataTable('#ybTable2')) {
+        $('#ybTable2').DataTable().destroy();
+        }
+        // Boş satır varsa DataTable başlatma (column count hatası verir)
+        var ybHasData = $('#ybTable2 tbody tr:not(.yb-empty-row)').length > 0;
+        if (ybHasData) {
+        $('#ybTable2').DataTable(dtOpts);
+        }
+        ybDtInit = true;
         }
 
         // Transfer sekmesi
         if (panelId === 'hk-transfer' && !transferLoaded) {
-            loadTransfers();
-            transferLoaded = true;
+        loadTransfers();
+        transferLoaded = true;
         }
-    });
+        });
 
-    // ── Transfer yükle ─────────────────────────────────────────────
-    function loadTransfers() {
+        // ── Transfer yükle ─────────────────────────────────────────────
+        function loadTransfers() {
         var hastaneIds = [];
         document.querySelectorAll('input[name="HastaneIds"]:checked').forEach(function(el) {
-            hastaneIds.push(el.value);
+        hastaneIds.push(el.value);
         });
         var params = new URLSearchParams();
         hastaneIds.forEach(function(id) { params.append('hastaneIds', id); });
@@ -375,90 +817,129 @@ $(function () {
         var tbody = document.getElementById('transferTbody');
 
         Promise.all([
-            fetch('/CihazHareket/ListAll?' + params).then(function(r) { return r.json(); }).catch(function() { return []; }),
-            fetch('/YardimciBirimHareket/ListAll?' + params).then(function(r) { return r.json(); }).catch(function() { return []; })
+        fetch('/CihazHareket/ListAll?' + params).then(function(r) { return r.json(); }).catch(function() { return []; }),
+        fetch('/YardimciBirimHareket/ListAll?' + params).then(function(r) { return r.json(); }).catch(function() { return []; })
         ]).then(function(results) {
-            var cihazH = results[0];
-            var ybH    = results[1];
+        var cihazH = results[0];
+        var ybH    = results[1];
 
-            var all = cihazH.map(function(h) { return Object.assign({}, h, { varlikTur: 'Cihaz' }); })
-                .concat(ybH.map(function(h) { return Object.assign({}, h, { varlikTur: 'Yardımcı Birim' }); }))
-                .sort(function(a, b) { return new Date(b.kayitTarihi) - new Date(a.kayitTarihi); });
+        var all = cihazH.map(function(h) { return Object.assign({}, h, { varlikTur: 'Cihaz' }); })
+        .concat(ybH.map(function(h) { return Object.assign({}, h, { varlikTur: 'Yardımcı Birim' }); }))
+        .sort(function(a, b) { return new Date(b.kayitTarihi) - new Date(a.kayitTarihi); });
 
-            document.getElementById('kpiTransfer').textContent = all.length;
+        document.getElementById('kpiTransfer').textContent = all.length;
+        var tc = document.getElementById('tabTransferCount');
+        if (tc) tc.textContent = all.length;
 
-            if (!all.length) {
-                tbody.innerHTML = '<tr><td colspan="10"><div class="empty-state"><i class="bi bi-arrows-move"></i><p>Transfer hareketi bulunamadı.</p></div></td></tr>';
-                return;
-            }
+        if (!all.length) {
+        tbody.innerHTML = '<tr><td colspan="10"><div class="empty-state"><i class="bi bi-arrows-move"></i><p>Transfer hareketi bulunamadı.</p></div></td></tr>';
+        return;
+        }
 
-            tbody.innerHTML = all.map(function(h) {
-                var turCls = h.varlikTur === 'Cihaz' ? 'cihaz' : 'yardimci';
-                var tipCls = h.tip === 1 ? 'transfer' : 'bakim';
-                return '<tr>'
-                    + '<td><span class="ktur-badge ' + turCls + '">' + h.varlikTur + '</span></td>'
-                    + '<td class="td-fw">' + (h.varlikAdi || '—') + '</td>'
-                    + '<td><span class="ktur-badge ' + tipCls + '">' + h.tipAdi + '</span></td>'
-                    + '<td>' + (h.eskiHastane || '—') + '</td>'
-                    + '<td class="td-mono">' + (h.eskiKonum || '—') + '</td>'
-                    + '<td>' + (h.yeniHastane || '—') + '</td>'
-                    + '<td class="td-mono">' + (h.yeniKonum || '—') + '</td>'
-                    + '<td style="font-size:.76rem;max-width:160px;white-space:normal">' + (h.bakimAciklama && h.bakimAciklama !== '-' ? h.bakimAciklama : '—') + '</td>'
-                    + '<td style="font-size:.76rem">' + (h.kaydeden || '—') + '</td>'
-                    + '<td class="td-mono">' + (h.kayitTarihi || '—') + '</td>'
-                    + '</tr>';
-            }).join('');
+        tbody.innerHTML = all.map(function(h) {
+        var turCls = h.varlikTur === 'Cihaz' ? 'cihaz' : 'yardimci';
+        var tipCls = h.tip === 1 ? 'transfer' : 'bakim';
+        return '<tr>'
+        + '<td><span class="ktur-badge ' + turCls + '">' + h.varlikTur + '</span></td>'
+        + '<td class="td-fw">' + (h.varlikAdi || '—') + '</td>'
+        + '<td><span class="ktur-badge ' + tipCls + '">' + h.tipAdi + '</span></td>'
+        + '<td>' + (h.eskiHastane || '—') + '</td>'
+        + '<td class="td-mono">' + (h.eskiKonum || '—') + '</td>'
+        + '<td>' + (h.yeniHastane || '—') + '</td>'
+        + '<td class="td-mono">' + (h.yeniKonum || '—') + '</td>'
+        + '<td style="font-size:.76rem;max-width:160px;white-space:normal">' + (h.bakimAciklama && h.bakimAciklama !== '-' ? h.bakimAciklama : '—') + '</td>'
+        + '<td style="font-size:.76rem">' + (h.kaydeden || '—') + '</td>'
+        + '<td class="td-mono">' + (h.kayitTarihi || '—') + '</td>'
+        + '</tr>';
+        }).join('');
 
-            if (!$.fn.DataTable.isDataTable('#transferTable')) {
-                $('#transferTable').DataTable(dtOpts);
-            }
+        if (!$.fn.DataTable.isDataTable('#transferTable')) {
+        $('#transferTable').DataTable(dtOpts);
+        }
         }).catch(function(e) {
-            tbody.innerHTML = '<tr><td colspan="10" style="color:#e03131;text-align:center;padding:1rem">Transfer verileri yüklenemedi.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="10" style="color:#e03131;text-align:center;padding:1rem">Transfer verileri yüklenemedi.</td></tr>';
         });
-    }
+        }
 
-    // ── Çoklu hastane dropdown ─────────────────────────────────────
-    var msBtn      = document.getElementById('msBtn');
-    var msDropdown = document.getElementById('msDropdown');
-    var msBtnText  = document.getElementById('msBtnText');
-    var msSearch   = document.getElementById('msSearch');
+        // ── Çoklu hastane dropdown ─────────────────────────────────────
+        var msBtn      = document.getElementById('msBtn');
+        var msDropdown = document.getElementById('msDropdown');
+        var msBtnText  = document.getElementById('msBtnText');
+        var msSearch   = document.getElementById('msSearch');
 
-    msBtn.addEventListener('click', function (e) {
+        msBtn.addEventListener('click', function (e) {
         e.preventDefault();
         e.stopPropagation();
         var isOpen = msDropdown.classList.contains('open');
         msDropdown.classList.toggle('open', !isOpen);
         msBtn.classList.toggle('open', !isOpen);
-    });
+        });
 
-    document.addEventListener('click', function (e) {
+        document.addEventListener('click', function (e) {
         if (!msBtn.contains(e.target) && !msDropdown.contains(e.target)) {
-            msDropdown.classList.remove('open');
-            msBtn.classList.remove('open');
+        msDropdown.classList.remove('open');
+        msBtn.classList.remove('open');
         }
-    });
+        });
 
-    msDropdown.addEventListener('click', function (e) { e.stopPropagation(); });
+        msDropdown.addEventListener('click', function (e) { e.stopPropagation(); });
 
-    msSearch.addEventListener('input', function () {
+        msSearch.addEventListener('input', function () {
         var q = this.value.toLowerCase();
         document.querySelectorAll('#msItems .ms-item').forEach(function (item) {
-            item.style.display = item.textContent.toLowerCase().includes(q) ? '' : 'none';
+        item.style.display = item.textContent.toLowerCase().includes(q) ? '' : 'none';
         });
-    });
+        });
 
-    function updateBtnText() {
+        function updateBtnText() {
         var checked = document.querySelectorAll('input[name="HastaneIds"]:checked');
         msBtnText.textContent = checked.length === 0 ? 'Tümü' : checked.length + ' hastane seçili';
-    }
-    document.querySelectorAll('input[name="HastaneIds"]').forEach(function (cb) {
+        }
+        document.querySelectorAll('input[name="HastaneIds"]').forEach(function (cb) {
         cb.addEventListener('change', updateBtnText);
-    });
-    updateBtnText();
-});
-</script>
-<style>
-    @@keyframes spin { to { transform:rotate(360deg); } }
-    .count-badge { background:rgba(59,91,219,.08); color:#3b5bdb; font-size:.65rem; font-weight:700; padding:1px 7px; border-radius:999px; }
-</style>
+        });
+        updateBtnText();
+
+        // ── Export (Excel/PDF) — HastaneIds ile birlikte gönder ───────
+        window.exportTo = function(action) {
+        var params = new URLSearchParams();
+
+        // Çoklu hastane
+        document.querySelectorAll('input[name="HastaneIds"]:checked').forEach(function(el) {
+        params.append('HastaneIds', el.value);
+        });
+
+        // Diğer filtreler
+        var kayitTuru = document.querySelector('select[name="KayitTuru"]');
+        var durum     = document.querySelector('select[name="Durum"]');
+        var bas       = document.querySelector('input[name="BaslangicTarihi"]');
+        var bit       = document.querySelector('input[name="BitisTarihi"]');
+        var arama     = document.querySelector('input[name="AramaMetni"]');
+
+        if (kayitTuru && kayitTuru.value) params.append('KayitTuru',       kayitTuru.value);
+        if (durum     && durum.value)     params.append('Durum',           durum.value);
+        if (bas       && bas.value)       params.append('BaslangicTarihi', bas.value);
+        if (bit       && bit.value)       params.append('BitisTarihi',     bit.value);
+        if (arama     && arama.value)     params.append('AramaMetni',      arama.value);
+
+        window.location.href = '/HastaneKayit/' + action + '?' + params.toString();
+        };
+        });
+    </script>
+    <style>
+        @@keyframes spin {
+        to {
+        transform: rotate(360deg);
+        }
+        }
+
+        .count-badge {
+        background: rgba(59,91,219,.08);
+        color: #3b5bdb;
+        font-size: .65rem;
+        font-weight: 700;
+        padding: 1px 7px;
+        border-radius: 999px;
+        }
+    </style>
 }

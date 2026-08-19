@@ -13,5 +13,7 @@ namespace ComponentApp.Web.ViewModels
 
         [Phone(ErrorMessage = "Geçerli bir telefon numarası giriniz")]
         public string? Telefon { get; set; }
+        public double? Enlem { get; set; }
+        public double? Boylam { get; set; }
     }
 }

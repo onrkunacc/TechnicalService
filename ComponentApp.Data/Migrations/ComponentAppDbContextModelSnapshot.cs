@@ -139,6 +139,9 @@ namespace ComponentApp.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<int>("Ownership")
+                        .HasColumnType("int");
+
                     b.Property<string>("SeriNo")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -284,6 +287,24 @@ namespace ComponentApp.Data.Migrations
                     b.ToTable("CihazHareketleri", "teknikoz");
                 });
 
+            modelBuilder.Entity("ComponentApp.Data.Models.CihazTanimi", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("CihazTanimlari");
+                });
+
             modelBuilder.Entity("ComponentApp.Data.Models.Durum", b =>
                 {
                     b.Property<int>("Id")
@@ -396,6 +417,12 @@ namespace ComponentApp.Data.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("HastaneId"));
+
+                    b.Property<double?>("Boylam")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("Enlem")
+                        .HasColumnType("float");
 
                     b.Property<string>("HastaneAdi")
                         .IsRequired()
@@ -569,6 +596,10 @@ namespace ComponentApp.Data.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<string>("Bolge")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -595,6 +626,24 @@ namespace ComponentApp.Data.Migrations
                     b.HasIndex("RolId");
 
                     b.ToTable("Kullanicilar");
+                });
+
+            modelBuilder.Entity("ComponentApp.Data.Models.ModulTipi", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ModulTipleri");
                 });
 
             modelBuilder.Entity("ComponentApp.Data.Models.MudahaleTipi", b =>

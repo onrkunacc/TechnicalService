@@ -1,8 +1,6 @@
-﻿
+﻿// File: ComponentApp.Web/Controllers/CihazController.cs
 using ComponentApp.Data.Models;
 using ComponentApp.Services.Interfaces;
-using ComponentApp.Services.Services;
-using ComponentApp.Web.Filters;
 using ComponentApp.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -13,28 +11,30 @@ namespace ComponentApp.Web.Controllers
     {
         private readonly ICihazService _cihazService;
         private readonly IHastaneService _hastaneService;
-        private readonly IKullaniciService _kullaniciService;  
-
+        private readonly IKullaniciService _kullaniciService;
+        private readonly ICihazTanimiService _cihazTanimiService;
         private readonly ILogger<CihazController> _logger;
 
         public CihazController(
             ICihazService cihazService,
             IHastaneService hastaneService,
-            ILogger<CihazController> logger,
-            IKullaniciService kullaniciService)
+            IKullaniciService kullaniciService,
+            ICihazTanimiService cihazTanimiService,
+            ILogger<CihazController> logger)
         {
             _cihazService = cihazService;
             _hastaneService = hastaneService;
-            _logger = logger;
             _kullaniciService = kullaniciService;
+            _cihazTanimiService = cihazTanimiService;
+            _logger = logger;
         }
 
+        // ── Index ─────────────────────────────────────────────────────────
         public async Task<IActionResult> Index(CancellationToken ct)
         {
             try
             {
                 var rows = await _cihazService.GetCihazIndexRowsAsync(ct);
-
                 var viewModels = rows.Select(c => new CihazViewModel
                 {
                     CihazId = c.CihazId,
@@ -55,11 +55,9 @@ namespace ComponentApp.Web.Controllers
                     City = c.City,
                     ProductionAgeYears = c.ProductionAgeYears,
                     ImportAgeYears = c.ImportAgeYears,
-
-                    // ✅ artık servis'ten geliyor
-                    SonBakimTarihi = c.LastServiceDate
+                    SonBakimTarihi = c.LastServiceDate,
+                    Ownership = c.Ownership           
                 }).ToList();
-
                 return View(viewModels);
             }
             catch (Exception ex)
@@ -70,6 +68,7 @@ namespace ComponentApp.Web.Controllers
             }
         }
 
+        // ── Dropdown yardımcıları ─────────────────────────────────────────
         private List<SelectListItem> GetKullaniciSelectList(int? selectedId = null)
         {
             var list = new List<SelectListItem>
@@ -88,6 +87,86 @@ namespace ComponentApp.Web.Controllers
             );
             return list;
         }
+
+        private List<SelectListItem> GetOwnershipSelectList(OwnershipDurumu? selected = null)
+        {
+            return new List<SelectListItem>
+            {
+                new SelectListItem { Value = "0", Text = "— Seçiniz —",  Selected = selected == OwnershipDurumu.Belirsiz || selected == null },
+                new SelectListItem { Value = "1", Text = "🔑 Rent (Kiralık)", Selected = selected == OwnershipDurumu.Rent },
+                new SelectListItem { Value = "2", Text = "✅ Sold (Satıldı)", Selected = selected == OwnershipDurumu.Sold }
+            };
+        }
+
+        private List<SelectListItem> GetCihazAdiSelectList(string? selected = null)
+        {
+            var list = new List<SelectListItem>
+                {
+                    new SelectListItem { Value = "", Text = "— Cihaz adı seçin —" }
+                };
+
+            var tanimlar = _cihazTanimiService.GetAll()
+                .OrderBy(t => t.Ad)
+                .ToList();
+
+            // Seçili değer listede yoksa başa ekle (mevcut cihazlar için)
+            if (!string.IsNullOrEmpty(selected) &&
+                !tanimlar.Any(t => t.Ad.Equals(selected, StringComparison.OrdinalIgnoreCase)))
+            {
+                list.Add(new SelectListItem
+                {
+                    Value = selected,
+                    Text = selected + " (mevcut)",
+                    Selected = true
+                });
+            }
+
+            list.AddRange(
+                tanimlar.Select(t => new SelectListItem
+                {
+                    Value = t.Ad,
+                    Text = t.Ad,
+                    Selected = t.Ad.Equals(selected, StringComparison.OrdinalIgnoreCase)
+                })
+            );
+            return list;
+        }
+
+        private List<SelectListItem> GetModulTipiSelectList(string? selected = null)
+        {
+            var list = new List<SelectListItem>
+                {
+                    new SelectListItem { Value = "", Text = "— Modül tipi seçin —" }
+                };
+
+            var tipler = _cihazTanimiService.GetAllModulTipleri()
+                .OrderBy(t => t.Ad)
+                .ToList();
+
+            // Seçili değer listede yoksa başa ekle (mevcut cihazlar için)
+            if (!string.IsNullOrEmpty(selected) &&
+                !tipler.Any(t => t.Ad.Equals(selected, StringComparison.OrdinalIgnoreCase)))
+            {
+                list.Add(new SelectListItem
+                {
+                    Value = selected,
+                    Text = selected + " (mevcut)",
+                    Selected = true
+                });
+            }
+
+            list.AddRange(
+                tipler.Select(t => new SelectListItem
+                {
+                    Value = t.Ad,
+                    Text = t.Ad,
+                    Selected = t.Ad.Equals(selected, StringComparison.OrdinalIgnoreCase)
+                })
+            );
+            return list;
+        }
+
+        // ── Create GET ────────────────────────────────────────────────────
         [HttpGet]
         public IActionResult Create()
         {
@@ -97,15 +176,13 @@ namespace ComponentApp.Web.Controllers
                 {
                     Durum = "Aktif",
                     Hastaneler = _hastaneService.GetAllHastaneler()
-                        .Select(h => new SelectListItem
-                        {
-                            Value = h.HastaneId.ToString(),
-                            Text = h.HastaneAdi
-                        })
+                        .Select(h => new SelectListItem { Value = h.HastaneId.ToString(), Text = h.HastaneAdi })
                         .ToList(),
-                    Kullanicilar = GetKullaniciSelectList()   // ← YENİ
+                    Kullanicilar = GetKullaniciSelectList(),
+                    OwnershipList = GetOwnershipSelectList(),
+                    CihazAdiList = GetCihazAdiSelectList(),
+                    ModulTipiList = GetModulTipiSelectList()
                 };
-
                 return PartialView("_CreateCihazModal", model);
             }
             catch (Exception ex)
@@ -115,13 +192,19 @@ namespace ComponentApp.Web.Controllers
             }
         }
 
+        // ── Create POST ───────────────────────────────────────────────────
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Create(CihazViewModel model)
         {
             if (!ModelState.IsValid)
-            {
                 return Json(new { success = false, message = "Lütfen gerekli alanları doldurunuz." });
+
+            // ── Seri No duplikasyon kontrolü ──────────────────────────────
+            if (!string.IsNullOrWhiteSpace(model.SeriNo) &&
+                _cihazService.SeriNoExists(model.SeriNo.Trim()))
+            {
+                return Json(new { success = false, message = $"'{model.SeriNo}' seri numaralı bir cihaz zaten kayıtlı!" });
             }
 
             try
@@ -129,27 +212,23 @@ namespace ComponentApp.Web.Controllers
                 var cihaz = new Cihaz
                 {
                     CihazAdi = model.CihazAdi,
-                    SeriNo = model.SeriNo,
+                    SeriNo = model.SeriNo?.Trim() ?? "",
                     HastaneId = model.HastaneId,
                     Konum = model.Konum,
                     Durum = string.IsNullOrWhiteSpace(model.Durum) ? "Aktif" : model.Durum,
-
-                    SorumluKullaniciId = model.SorumluKullaniciId,   // ← YENİ
-
+                    SorumluKullaniciId = model.SorumluKullaniciId,
                     Employment = model.Employment,
                     ModuleType = model.ModuleType,
+                    Ownership = model.Ownership,          // ← YENİ
                     InstallDate = model.InstallDate,
                     ManufactureDate = model.ManufactureDate,
                     ImportDate = model.ImportDate,
                     IsRefurb = model.IsRefurb,
                     City = model.City,
-
                     AktifIslem = "Kayıt",
                     KayitTarihi = DateTime.Now
                 };
-
                 _cihazService.AddCihaz(cihaz);
-
                 return Json(new { success = true, message = "Cihaz başarıyla kaydedildi." });
             }
             catch (Exception ex)
@@ -159,15 +238,14 @@ namespace ComponentApp.Web.Controllers
             }
         }
 
-        // ✅ FIX: Edit(GET) artık tüm alanları dolduruyor
+        // ── Edit GET ──────────────────────────────────────────────────────
         [HttpGet]
         public IActionResult Edit(int id)
         {
             try
             {
                 var cihaz = _cihazService.GetCihazById(id);
-                if (cihaz == null)
-                    return NotFound();
+                if (cihaz == null) return NotFound();
 
                 var model = new CihazViewModel
                 {
@@ -178,33 +256,29 @@ namespace ComponentApp.Web.Controllers
                     Durum = cihaz.Durum,
                     HastaneId = cihaz.HastaneId,
                     AktifIslem = cihaz.AktifIslem,
-
-                    SorumluKullaniciId = cihaz.SorumluKullaniciId,   // ← YENİ
+                    SorumluKullaniciId = cihaz.SorumluKullaniciId,
                     SorumluAdi = cihaz.SorumluKullanici != null
-                        ? $"{cihaz.SorumluKullanici.Isim} {cihaz.SorumluKullanici.Soyisim}"
-                        : null,
+                        ? $"{cihaz.SorumluKullanici.Isim} {cihaz.SorumluKullanici.Soyisim}" : null,
                     Employment = cihaz.Employment,
                     ModuleType = cihaz.ModuleType,
+                    Ownership = cihaz.Ownership,          // ← YENİ
                     InstallDate = cihaz.InstallDate,
                     ManufactureDate = cihaz.ManufactureDate,
                     ImportDate = cihaz.ImportDate,
                     IsRefurb = cihaz.IsRefurb,
                     City = cihaz.City,
-                    ProductionAgeYears = cihaz.ProductionAgeYears,
-                    ImportAgeYears = cihaz.ImportAgeYears,
-
                     Hastaneler = _hastaneService.GetAllHastaneler()
                         .Select(h => new SelectListItem
                         {
                             Value = h.HastaneId.ToString(),
                             Text = h.HastaneAdi,
                             Selected = cihaz.HastaneId.HasValue && h.HastaneId == cihaz.HastaneId.Value
-                        })
-                        .ToList(),
-                    Kullanicilar = GetKullaniciSelectList(cihaz.SorumluKullaniciId)   // ← YENİ
-
+                        }).ToList(),
+                    Kullanicilar = GetKullaniciSelectList(cihaz.SorumluKullaniciId),
+                    OwnershipList = GetOwnershipSelectList(cihaz.Ownership),
+                    CihazAdiList = GetCihazAdiSelectList(cihaz.CihazAdi),
+                    ModulTipiList = GetModulTipiSelectList(cihaz.ModuleType)
                 };
-
                 return PartialView("_EditCihazModal", model);
             }
             catch (Exception ex)
@@ -214,12 +288,20 @@ namespace ComponentApp.Web.Controllers
             }
         }
 
+        // ── Edit POST ─────────────────────────────────────────────────────
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Edit(CihazViewModel model)
         {
             if (!ModelState.IsValid)
                 return Json(new { success = false, message = "Gerekli alanlar eksik." });
+
+            // ── Seri No duplikasyon kontrolü (kendisi hariç) ──────────────
+            if (!string.IsNullOrWhiteSpace(model.SeriNo) &&
+                _cihazService.SeriNoExists(model.SeriNo.Trim(), model.CihazId))
+            {
+                return Json(new { success = false, message = $"'{model.SeriNo}' seri numaralı başka bir cihaz zaten kayıtlı!" });
+            }
 
             try
             {
@@ -228,25 +310,23 @@ namespace ComponentApp.Web.Controllers
                     return Json(new { success = false, message = "Cihaz bulunamadı." });
 
                 cihaz.CihazAdi = model.CihazAdi;
-                cihaz.SeriNo = model.SeriNo;
+                cihaz.SeriNo = model.SeriNo?.Trim() ?? "";
                 cihaz.Konum = model.Konum;
                 cihaz.Durum = model.Durum;
                 cihaz.HastaneId = model.HastaneId;
-                cihaz.SorumluKullaniciId = model.SorumluKullaniciId;   // ← YENİ
-
+                cihaz.SorumluKullaniciId = model.SorumluKullaniciId;
                 cihaz.Employment = model.Employment;
                 cihaz.ModuleType = model.ModuleType;
+                cihaz.Ownership = model.Ownership;          // ← YENİ
                 cihaz.InstallDate = model.InstallDate;
                 cihaz.ManufactureDate = model.ManufactureDate;
                 cihaz.ImportDate = model.ImportDate;
                 cihaz.IsRefurb = model.IsRefurb;
                 cihaz.City = model.City;
-
                 cihaz.GuncellemeTarihi = DateTime.Now;
                 cihaz.AktifIslem = "Bilgiler güncellendi";
 
                 _cihazService.UpdateCihaz(cihaz);
-
                 return Json(new { success = true, message = "Cihaz başarıyla güncellendi." });
             }
             catch (Exception ex)
@@ -256,6 +336,7 @@ namespace ComponentApp.Web.Controllers
             }
         }
 
+        // ── Delete ────────────────────────────────────────────────────────
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Delete(int id)
@@ -272,14 +353,14 @@ namespace ComponentApp.Web.Controllers
             }
         }
 
+        // ── Details ───────────────────────────────────────────────────────
         [HttpGet]
         public IActionResult Details(int id)
         {
             try
             {
                 var cihaz = _cihazService.GetCihazById(id);
-                if (cihaz == null)
-                    return NotFound();
+                if (cihaz == null) return NotFound();
 
                 var model = new CihazViewModel
                 {
@@ -292,12 +373,12 @@ namespace ComponentApp.Web.Controllers
                     HastaneAdi = cihaz.Hastane?.HastaneAdi ?? "Bilinmiyor",
                     SonBakimTarihi = cihaz.SonBakimTarihi,
                     AktifIslem = cihaz.AktifIslem,
-                    SorumluKullaniciId = cihaz.SorumluKullaniciId,   // ← YENİ
+                    SorumluKullaniciId = cihaz.SorumluKullaniciId,
                     SorumluAdi = cihaz.SorumluKullanici != null
-                        ? $"{cihaz.SorumluKullanici.Isim} {cihaz.SorumluKullanici.Soyisim}"
-                        : null,
+                        ? $"{cihaz.SorumluKullanici.Isim} {cihaz.SorumluKullanici.Soyisim}" : null,
                     Employment = cihaz.Employment,
                     ModuleType = cihaz.ModuleType,
+                    Ownership = cihaz.Ownership,
                     InstallDate = cihaz.InstallDate,
                     ManufactureDate = cihaz.ManufactureDate,
                     ImportDate = cihaz.ImportDate,
@@ -306,7 +387,6 @@ namespace ComponentApp.Web.Controllers
                     ProductionAgeYears = cihaz.ProductionAgeYears,
                     ImportAgeYears = cihaz.ImportAgeYears
                 };
-
                 return PartialView("_CihazDetailsModal", model);
             }
             catch (Exception ex)
@@ -314,6 +394,16 @@ namespace ComponentApp.Web.Controllers
                 _logger.LogError(ex, "Cihaz detayları yüklenirken hata oluştu. Id: {Id}", id);
                 return StatusCode(500, "Detay yüklenemedi.");
             }
+        }
+
+        // ── Seri No kontrol endpoint'i (AJAX) ────────────────────────────
+        [HttpGet]
+        public IActionResult SeriNoKontrol(string seriNo, int? cihazId = null)
+        {
+            if (string.IsNullOrWhiteSpace(seriNo))
+                return Json(new { exists = false });
+            var exists = _cihazService.SeriNoExists(seriNo.Trim(), cihazId);
+            return Json(new { exists });
         }
     }
 }

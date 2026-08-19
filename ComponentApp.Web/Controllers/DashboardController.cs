@@ -15,7 +15,9 @@ namespace ComponentApp.Web.Controllers
         private readonly IIsTakvimService _isTakvimService;
         private readonly IKullaniciService _kullaniciService;
         private readonly INotificationService _notificationService;
-        private readonly IIstekService _istekService;      
+        private readonly IIstekService _istekService;
+        private readonly IEmailService _emailService;          // ── YENİ
+        private readonly ILogger<DashboardController> _logger; // ── YENİ
 
         public DashboardController(
             IServisService servisService,
@@ -24,7 +26,9 @@ namespace ComponentApp.Web.Controllers
             IIsTakvimService isTakvimService,
             IKullaniciService kullaniciService,
             INotificationService notificationService,
-            IIstekService istekService)
+            IIstekService istekService,
+            IEmailService emailService,
+            ILogger<DashboardController> logger)
         {
             _servisService = servisService;
             _parcaService = parcaService;
@@ -33,6 +37,8 @@ namespace ComponentApp.Web.Controllers
             _kullaniciService = kullaniciService;
             _notificationService = notificationService;
             _istekService = istekService;
+            _emailService = emailService;
+            _logger = logger;
         }
 
         [HttpGet]
@@ -43,11 +49,9 @@ namespace ComponentApp.Web.Controllers
                 {
                     Value = k.KullaniciId.ToString(),
                     Text = $"{k.Isim} {k.Soyisim}"
-                })
-                .ToList();
+                }).ToList();
 
-            var kargosuGelmeyen = _istekService.GetAllIstekler()
-               .Count(x => !x.GeldiMi);
+            var kargosuGelmeyen = _istekService.GetAllIstekler().Count(x => !x.GeldiMi);
 
             var vm = new DashboardViewModel
             {
@@ -57,7 +61,7 @@ namespace ComponentApp.Web.Controllers
                 KargosuGelmeyen = kargosuGelmeyen,
                 YardimciBirimSayisi = _yardimciBirimService.GetAllBirimler().Count(),
                 Kullanicilar = kullanicilar,
-                Events = new List<CalendarEventVm>() // ajax ile gelecek
+                Events = new List<CalendarEventVm>()
             };
 
             return View(vm);
@@ -67,7 +71,6 @@ namespace ComponentApp.Web.Controllers
         public async Task<IActionResult> GetCalendarEvents(DateTime start, DateTime end)
         {
             var list = await _isTakvimService.GetRangeAsync(start, end);
-
             var res = list.Select(x => new
             {
                 id = x.Id,
@@ -80,21 +83,15 @@ namespace ComponentApp.Web.Controllers
                     aciklama = x.Aciklama,
                     sonTarih = x.SonTarih,
                     tamamlandi = x.TamamlandiMi,
-
-                    // JS tarafı bununla set edecek
                     olusturanKullaniciId = x.OlusturanKullaniciId,
-
                     olusturanAd = x.OlusturanKullanici != null
-                        ? $"{x.OlusturanKullanici.Isim} {x.OlusturanKullanici.Soyisim}"
-                        : ""
+                        ? $"{x.OlusturanKullanici.Isim} {x.OlusturanKullanici.Soyisim}" : ""
                 }
             });
-
             return Json(res);
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
+        [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> CreateCalendarEvent([FromBody] CalendarTaskDto dto)
         {
             if (dto == null) return BadRequest("Boş istek.");
@@ -120,47 +117,46 @@ namespace ComponentApp.Web.Controllers
 
             var id = await _isTakvimService.CreateAsync(e);
 
-            // ✅ Mentions + Notifications
             var mentionedIds = (dto.MentionedUserIds ?? new List<int>())
-                .Where(x => x > 0)
-                .Distinct()
-                .ToList();
+                .Where(x => x > 0).Distinct().ToList();
 
             if (mentionedIds.Count > 0)
             {
-                // Not: TaskMention ekleme işlemini IsTakvimService içine de taşıyabilirsiniz.
-                await _isTakvimService.SetMentionsAsync(taskId: id, mentionedUserIds: mentionedIds, mentionedByUserId: dto.OlusturanKullaniciId.Value);
+                await _isTakvimService.SetMentionsAsync(id, mentionedIds, dto.OlusturanKullaniciId.Value);
 
                 var creator = await _kullaniciService.GetByIdAsync(dto.OlusturanKullaniciId.Value);
                 var creatorName = creator != null ? $"{creator.Isim} {creator.Soyisim}" : "Bir kullanıcı";
 
                 foreach (var uid in mentionedIds)
                 {
-                    // kişi kendini etiketlediyse spam olmasın (tercih)
                     if (uid == dto.OlusturanKullaniciId.Value) continue;
 
-                    await _notificationService.CreateAsync(new ComponentApp.Data.Models.Notification
+                    // ── Bildirim ─────────────────────────────────────────
+                    await _notificationService.CreateAsync(new Notification
                     {
                         UserId = uid,
                         Title = "Görevde etiketlendiniz",
                         Body = $"{creatorName} sizi \"{title}\" görevinde etiketledi.",
                         EntityType = "Task",
                         EntityId = id,
-                        Severity = ComponentApp.Data.Models.NotificationSeverity.Info,
+                        Severity = NotificationSeverity.Info,
                         CreatedAt = DateTime.Now
                     });
+
+                    // ── Mail ─────────────────────────────────────────────
+                    await SendGorevMailAsync(uid, creatorName, title,
+                        dto.Baslangic.Value, dto.SonTarih, dto.Aciklama, id);
                 }
             }
 
             return Json(new { success = true, id });
         }
-        [HttpPost]
-        [ValidateAntiForgeryToken]
+
+        [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> UpdateCalendarEvent([FromBody] CalendarTaskDto dto)
         {
             if (dto == null) return BadRequest("Boş istek.");
             if (!dto.Id.HasValue || dto.Id.Value <= 0) return BadRequest("Id zorunlu.");
-            if (!ModelState.IsValid) return BadRequest("Zorunlu alanlar eksik.");
             if (!dto.OlusturanKullaniciId.HasValue || dto.OlusturanKullaniciId.Value <= 0)
                 return BadRequest("Oluşturan kullanıcı zorunlu.");
             if (!dto.Baslangic.HasValue) return BadRequest("Başlangıç zorunlu.");
@@ -183,15 +179,12 @@ namespace ComponentApp.Web.Controllers
 
             await _isTakvimService.UpdateAsync(e);
 
-    
             var newMentionIds = (dto.MentionedUserIds ?? new List<int>())
-                .Where(x => x > 0)
-                .Distinct()
-                .ToList();
+                .Where(x => x > 0).Distinct().ToList();
 
             await _isTakvimService.SetMentionsAsync(e.Id, newMentionIds, dto.OlusturanKullaniciId.Value);
 
-    
+            // Sadece YENİ eklenen kişilere bildirim + mail
             var added = newMentionIds.Except(oldMentionIds).ToList();
             if (added.Count > 0)
             {
@@ -202,24 +195,26 @@ namespace ComponentApp.Web.Controllers
                 {
                     if (uid == dto.OlusturanKullaniciId.Value) continue;
 
-                    await _notificationService.CreateAsync(new ComponentApp.Data.Models.Notification
+                    await _notificationService.CreateAsync(new Notification
                     {
                         UserId = uid,
                         Title = "Görevde etiketlendiniz",
                         Body = $"{creatorName} sizi \"{title}\" görevinde etiketledi.",
                         EntityType = "Task",
                         EntityId = e.Id,
-                        Severity = ComponentApp.Data.Models.NotificationSeverity.Info,
+                        Severity = NotificationSeverity.Info,
                         CreatedAt = DateTime.Now
                     });
+
+                    await SendGorevMailAsync(uid, creatorName, title,
+                        dto.Baslangic.Value, dto.SonTarih, dto.Aciklama, e.Id);
                 }
             }
 
             return Json(new { success = true });
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
+        [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteCalendarEvent([FromBody] int id)
         {
             if (id <= 0) return BadRequest("Id geçersiz.");
@@ -227,6 +222,7 @@ namespace ComponentApp.Web.Controllers
             return Json(new { success = true });
         }
 
+        // ── Notification endpoints ────────────────────────────────────────
 
         [HttpGet]
         public async Task<IActionResult> GetNotifications(int take = 10)
@@ -234,9 +230,7 @@ namespace ComponentApp.Web.Controllers
             var userId = _kullaniciService.GetCurrentUserId();
             var list = await _notificationService.GetLatestAsync(userId, take);
             var unread = await _notificationService.GetUnreadCountAsync(userId);
-
-            var res = list.Select(n => new
-            {
+            var res = list.Select(n => new {
                 id = n.Id,
                 title = n.Title,
                 body = n.Body,
@@ -246,7 +240,6 @@ namespace ComponentApp.Web.Controllers
                 isRead = n.IsRead,
                 createdAt = n.CreatedAt
             });
-
             return Json(new { unreadCount = unread, items = res });
         }
 
@@ -258,8 +251,7 @@ namespace ComponentApp.Web.Controllers
             return Json(new { unread });
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
+        [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> MarkNotificationRead([FromBody] int id)
         {
             var userId = _kullaniciService.GetCurrentUserId();
@@ -267,8 +259,7 @@ namespace ComponentApp.Web.Controllers
             return Json(new { success = true });
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
+        [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> MarkAllNotificationsRead()
         {
             var userId = _kullaniciService.GetCurrentUserId();
@@ -276,8 +267,7 @@ namespace ComponentApp.Web.Controllers
             return Json(new { success = true });
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
+        [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> CompleteTaskFromNotification([FromBody] int notificationId)
         {
             var userId = _kullaniciService.GetCurrentUserId();
@@ -291,7 +281,6 @@ namespace ComponentApp.Web.Controllers
             var task = await _isTakvimService.GetByIdAsync(id);
             if (task == null) return NotFound();
             var mentionIds = await _isTakvimService.GetMentionedUserIdsAsync(id);
-
             return Json(new
             {
                 id = task.Id,
@@ -304,6 +293,46 @@ namespace ComponentApp.Web.Controllers
                 olusturanKullaniciId = task.OlusturanKullaniciId,
                 mentionedUserIds = mentionIds
             });
+        }
+
+        // ── Private yardımcı ─────────────────────────────────────────────
+
+        private async Task SendGorevMailAsync(
+            int kullaniciId,
+            string etiketleyenAd,
+            string gorevBaslik,
+            DateTime baslangic,
+            DateTime? sonTarih,
+            string? aciklama,
+            int gorevId)
+        {
+            try
+            {
+                var kullanici = await _kullaniciService.GetByIdAsync(kullaniciId);
+                if (kullanici == null || string.IsNullOrWhiteSpace(kullanici.Email)) return;
+
+                var toName = $"{kullanici.Isim} {kullanici.Soyisim}".Trim();
+
+                await _emailService.SendGorevEtiketAsync(
+                    toEmail: kullanici.Email,
+                    toName: toName,
+                    gorevBaslik: gorevBaslik,
+                    etiketleyenAd: etiketleyenAd,
+                    baslangic: baslangic,
+                    sonTarih: sonTarih,
+                    aciklama: aciklama,
+                    gorevId: gorevId);
+
+                _logger.LogInformation(
+                    "Görev etiketi maili gönderildi. KullaniciId:{id} Görev:{gorev}",
+                    kullaniciId, gorevBaslik);
+            }
+            catch (Exception ex)
+            {
+                // Mail gönderilemese bile işlem durmasın — sadece logla
+                _logger.LogWarning(ex,
+                    "Görev etiketi maili gönderilemedi. KullaniciId:{id}", kullaniciId);
+            }
         }
     }
 }

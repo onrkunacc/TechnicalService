@@ -67,7 +67,9 @@ namespace ComponentApp.Web.Controllers
             return Json(new { hastaneler, kullanicilar });
         }
 
-        // POST /CihazHareket/Add
+        // CihazHareketController.cs — Add action güncellendi
+        // Transfer olduğunda Cihaz.HastaneId ve City otomatik güncelleniyor
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Add([FromBody] CihazHareketDto dto)
@@ -92,6 +94,23 @@ namespace ComponentApp.Web.Controllers
                 };
 
                 await _hareketService.AddAsync(hareket);
+
+                // ── YENİ: Konum değişikliğinde cihazı direkt taşı ────────────────
+                if (dto.Tip == 1 && dto.YeniHastaneId.HasValue) // KonumDegisikligi
+                {
+                    var cihaz = await _context.Cihazlar.FindAsync(dto.CihazId);
+                    if (cihaz != null)
+                    {
+                        cihaz.HastaneId = dto.YeniHastaneId.Value;
+                        cihaz.Konum = dto.YeniKonum ?? cihaz.Konum;
+                        cihaz.GuncellemeTarihi = DateTime.Now;
+                        cihaz.AktifIslem = "Transfer yapıldı";
+
+                        await _context.SaveChangesAsync();
+                    }
+                }
+                // ─────────────────────────────────────────────────────────────────
+
                 return Json(new { success = true, message = "Hareket kaydedildi." });
             }
             catch (Exception ex)
@@ -109,10 +128,7 @@ namespace ComponentApp.Web.Controllers
             await _hareketService.DeleteAsync(id);
             return Json(new { success = true });
         }
-        // CihazHareketController.cs içine eklenecek endpoint
-        // Mevcut controller'ın içine bu action'ı ekle:
-
-        // GET /CihazHareket/ListAll?hastaneIds=1&hastaneIds=2&baslangic=2024-01-01&bitis=2024-12-31
+       
         [HttpGet]
         public async Task<IActionResult> ListAll(
             [FromQuery] int[]? hastaneIds = null,

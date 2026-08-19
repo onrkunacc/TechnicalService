@@ -108,9 +108,18 @@ namespace ComponentApp.Services.Services
                 ProductionAgeYears = c.ProductionAgeYears,
                 ImportAgeYears = c.ImportAgeYears,
                 AktifIslem = c.AktifIslem,
+                Ownership = c.Ownership,
 
                 LastServiceDate = sonServisler.TryGetValue(c.CihazId, out var d) ? d : null
             }).ToList();
+        }
+
+        public bool SeriNoExists(string seriNo, int? excludeId = null)
+        {
+            var q = _context.Cihazlar.Where(c => c.SeriNo == seriNo);
+            if (excludeId.HasValue)
+                q = q.Where(c => c.CihazId != excludeId.Value);
+            return q.Any();
         }
     }
 }

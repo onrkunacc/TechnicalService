@@ -12,7 +12,7 @@ namespace ComponentApp.Web.ViewModels
 
         public List<CalendarEventVm> Events { get; set; } = new();
 
-        // ✅ modal dropdown için
+        
         public List<SelectListItem> Kullanicilar { get; set; } = new();
     }
     public class CalendarEventVm

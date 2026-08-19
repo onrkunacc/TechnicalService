@@ -22,5 +22,7 @@ namespace ComponentApp.Data.Models
         public string? Isim { get; set; }
         public string? Soyisim { get; set; }
 
+        [StringLength(100)]
+        public string? Bolge { get; set; }
     }
 }

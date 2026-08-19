@@ -1,0 +1,967 @@
+﻿@{
+    ViewData["Title"] = "Cihaz Haritası";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+<style>
+    /* ═══════════════════════════════════════════════════════════════
+       LAYOUT
+    ═══════════════════════════════════════════════════════════════ */
+    .harita-page {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1.25rem 1.5rem 2rem;
+    }
+
+    /* KPI BAR */
+    .kpi-row {
+        display: grid;
+        grid-template-columns: repeat(4,1fr);
+        gap: .75rem;
+    }
+
+    .kpi-box {
+        background: #fff;
+        border-radius: 16px;
+        border: 1px solid rgba(0,0,0,.07);
+        box-shadow: 0 2px 12px rgba(0,0,0,.06);
+        padding: .85rem 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: .85rem;
+        transition: box-shadow .2s;
+    }
+
+        .kpi-box:hover {
+            box-shadow: 0 4px 20px rgba(59,91,219,.12);
+        }
+
+    .kpi-ico {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+
+        .kpi-ico.blue {
+            background: rgba(59,91,219,.1);
+            color: #3b5bdb;
+        }
+
+        .kpi-ico.green {
+            background: rgba(47,158,68,.1);
+            color: #2f9e44;
+        }
+
+        .kpi-ico.orange {
+            background: rgba(230,119,0,.1);
+            color: #e67700;
+        }
+
+        .kpi-ico.red {
+            background: rgba(224,49,49,.08);
+            color: #e03131;
+        }
+
+    .kpi-lbl {
+        font-size: .65rem;
+        font-weight: 800;
+        color: #7c85a0;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        margin-bottom: .2rem;
+    }
+
+    .kpi-num {
+        font-size: 1.6rem;
+        font-weight: 900;
+        color: #0f1117;
+        line-height: 1;
+    }
+
+    /* MAIN GRID */
+    .harita-grid {
+        display: grid;
+        grid-template-columns: 1fr 340px;
+        gap: 1rem;
+        height: 600px;
+    }
+
+    /* MAP CARD */
+    .map-card {
+        background: #fff;
+        border-radius: 20px;
+        border: 1px solid rgba(0,0,0,.07);
+        box-shadow: 0 4px 24px rgba(0,0,0,.08);
+        overflow: hidden;
+        position: relative;
+    }
+
+    .map-top-bar {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        right: 12px;
+        z-index: 800;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        pointer-events: none;
+    }
+
+    .map-badge {
+        background: rgba(255,255,255,.95);
+        backdrop-filter: blur(8px);
+        border-radius: 10px;
+        border: 1px solid rgba(0,0,0,.08);
+        padding: .4rem .8rem;
+        font-size: .75rem;
+        font-weight: 700;
+        color: #0f1117;
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,.1);
+        pointer-events: auto;
+    }
+
+        .map-badge i {
+            color: #3b5bdb;
+        }
+
+    .map-legend {
+        background: rgba(255,255,255,.95);
+        backdrop-filter: blur(8px);
+        border-radius: 10px;
+        border: 1px solid rgba(0,0,0,.08);
+        padding: .4rem .8rem;
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,.1);
+    }
+
+    .legend-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+
+    .legend-txt {
+        font-size: .68rem;
+        font-weight: 600;
+        color: #3d4354;
+    }
+
+    #map {
+        width: 100%;
+        height: 100%;
+    }
+
+    /* SAĞ PANEL */
+    .sag-panel {
+        display: flex;
+        flex-direction: column;
+        gap: .75rem;
+        overflow: hidden;
+    }
+
+    /* ŞEHIR KART */
+    .sehir-card {
+        background: #fff;
+        border-radius: 20px;
+        border: 1px solid rgba(0,0,0,.07);
+        box-shadow: 0 2px 12px rgba(0,0,0,.06);
+        overflow: hidden;
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .panel-head {
+        padding: .7rem 1rem;
+        border-bottom: 1px solid rgba(0,0,0,.06);
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+        flex-shrink: 0;
+    }
+
+    .panel-head-title {
+        font-size: .78rem;
+        font-weight: 800;
+        color: #0f1117;
+        flex: 1;
+    }
+
+    .panel-head i {
+        color: #3b5bdb;
+        font-size: .85rem;
+    }
+
+    .panel-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: .4rem;
+    }
+
+        .panel-body::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        .panel-body::-webkit-scrollbar-thumb {
+            background: rgba(0,0,0,.1);
+            border-radius: 3px;
+        }
+
+    /* ŞEHIR ITEM */
+    .sehir-item {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        padding: .48rem .6rem;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all .13s;
+    }
+
+        .sehir-item:hover {
+            background: rgba(59,91,219,.05);
+        }
+
+        .sehir-item.active {
+            background: rgba(59,91,219,.09);
+            box-shadow: inset 2px 0 0 #3b5bdb;
+        }
+
+    .sehir-rank {
+        width: 18px;
+        font-size: .62rem;
+        font-weight: 800;
+        color: #c0c8d8;
+        text-align: center;
+        flex-shrink: 0;
+    }
+
+    .sehir-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .sehir-adi {
+        font-size: .76rem;
+        font-weight: 700;
+        color: #0f1117;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .sehir-bar {
+        height: 3px;
+        background: rgba(59,91,219,.1);
+        border-radius: 999px;
+        margin-top: 3px;
+        overflow: hidden;
+    }
+
+    .sehir-fill {
+        height: 100%;
+        background: linear-gradient(90deg,#3b5bdb,#748ffc);
+        border-radius: 999px;
+        transition: width .5s ease;
+    }
+
+    .sehir-cnt {
+        font-size: .74rem;
+        font-weight: 800;
+        color: #3b5bdb;
+        flex-shrink: 0;
+    }
+
+    /* DETAY KART */
+    .detay-card {
+        background: #fff;
+        border-radius: 20px;
+        border: 1px solid rgba(0,0,0,.07);
+        box-shadow: 0 2px 12px rgba(0,0,0,.06);
+        overflow: hidden;
+        display: none;
+        flex-direction: column;
+        max-height: 280px;
+    }
+
+        .detay-card.open {
+            display: flex;
+        }
+
+    .detay-head {
+        padding: .65rem 1rem;
+        flex-shrink: 0;
+        background: linear-gradient(135deg,#3b5bdb,#4c6ef5);
+        display: flex;
+        align-items: center;
+    }
+
+    .detay-title {
+        font-size: .8rem;
+        font-weight: 800;
+        color: #fff;
+        flex: 1;
+    }
+
+    .detay-close {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        border: none;
+        background: rgba(255,255,255,.18);
+        color: #fff;
+        cursor: pointer;
+        font-size: .65rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background .13s;
+    }
+
+        .detay-close:hover {
+            background: rgba(255,255,255,.32);
+        }
+
+    .detay-body {
+        flex: 1;
+        overflow-y: auto;
+    }
+
+        .detay-body::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        .detay-body::-webkit-scrollbar-thumb {
+            background: rgba(0,0,0,.1);
+            border-radius: 3px;
+        }
+
+    /* HASTANE ITEM */
+    .h-item {
+        padding: .55rem .85rem;
+        border-bottom: 1px solid rgba(0,0,0,.05);
+    }
+
+        .h-item:last-child {
+            border-bottom: none;
+        }
+
+    .h-name {
+        font-size: .75rem;
+        font-weight: 700;
+        color: #0f1117;
+        display: flex;
+        align-items: center;
+        gap: .3rem;
+        margin-bottom: .2rem;
+    }
+
+        .h-name i {
+            color: #3b5bdb;
+            font-size: .72rem;
+        }
+
+    .h-name-cnt {
+        margin-left: auto;
+        font-size: .65rem;
+        font-weight: 800;
+        color: #3b5bdb;
+        background: rgba(59,91,219,.08);
+        padding: 1px 6px;
+        border-radius: 999px;
+    }
+
+    .c-row {
+        font-size: .7rem;
+        color: #3d4354;
+        display: flex;
+        align-items: center;
+        gap: .3rem;
+        padding: .1rem 0;
+    }
+
+        .c-row i {
+            color: #c0c8d8;
+            font-size: .62rem;
+        }
+
+    .c-seri {
+        margin-left: auto;
+        font-size: .64rem;
+        color: #aab0bc;
+        font-family: 'DM Mono',monospace;
+    }
+
+    .c-durum {
+        font-size: .58rem;
+        font-weight: 800;
+        padding: 1px 5px;
+        border-radius: 999px;
+        flex-shrink: 0;
+    }
+
+        .c-durum.a {
+            background: rgba(47,158,68,.1);
+            color: #2f9e44;
+        }
+
+        .c-durum.o {
+            background: rgba(230,119,0,.1);
+            color: #e67700;
+        }
+
+    .show-more-btn {
+        font-size: .69rem;
+        color: #3b5bdb;
+        font-weight: 700;
+        cursor: pointer;
+        padding: .15rem 0;
+        display: inline-block;
+    }
+
+        .show-more-btn:hover {
+            text-decoration: underline;
+        }
+
+    /* LEAFLET */
+    .leaflet-container {
+        font-family: 'Plus Jakarta Sans',sans-serif !important;
+    }
+
+    .leaflet-popup-content-wrapper {
+        border-radius: 16px !important;
+        box-shadow: 0 12px 40px rgba(0,0,0,.2) !important;
+        border: none !important;
+        padding: 0 !important;
+        overflow: hidden;
+    }
+
+    .leaflet-popup-content {
+        margin: 0 !important;
+        width: 290px !important;
+    }
+
+    .leaflet-popup-tip-container {
+        display: none;
+    }
+
+    /* POPUP */
+    .pp-head {
+        background: linear-gradient(135deg,#3b5bdb,#4c6ef5);
+        padding: .85rem 1rem .7rem;
+    }
+
+    .pp-title {
+        font-size: .88rem;
+        font-weight: 800;
+        color: #fff;
+        margin-bottom: .15rem;
+    }
+
+    .pp-sub {
+        font-size: .7rem;
+        color: rgba(255,255,255,.72);
+    }
+
+    .pp-body {
+        padding: .5rem .85rem .75rem;
+    }
+
+    .pp-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: .28rem 0;
+        border-bottom: 1px solid rgba(0,0,0,.05);
+    }
+
+        .pp-row:last-child {
+            border-bottom: none;
+        }
+
+    .pp-key {
+        font-size: .7rem;
+        color: #7c85a0;
+        font-weight: 600;
+        max-width: 150px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .pp-val {
+        font-size: .68rem;
+        color: #0f1117;
+        font-weight: 700;
+        font-family: 'DM Mono',monospace;
+    }
+
+    .pp-more {
+        font-size: .7rem;
+        color: #3b5bdb;
+        font-weight: 700;
+        cursor: pointer;
+        padding: .3rem 0 .1rem;
+        display: block;
+    }
+
+        .pp-more:hover {
+            text-decoration: underline;
+        }
+
+    .pp-hidden {
+        display: none;
+    }
+
+    /* LOADING */
+    .map-loading {
+        position: absolute;
+        inset: 0;
+        background: rgba(255,255,255,.92);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        gap: .6rem;
+        font-size: .8rem;
+        color: #7c85a0;
+        font-weight: 600;
+        font-family: 'Plus Jakarta Sans',sans-serif;
+    }
+
+    .spin {
+        width: 38px;
+        height: 38px;
+        border: 3px solid rgba(59,91,219,.12);
+        border-top-color: #3b5bdb;
+        border-radius: 50%;
+        animation: spin .7s linear infinite;
+    }
+
+    @@keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    @@media (max-width:1100px) {
+        .harita-grid {
+            grid-template-columns: 1fr;
+            height: auto;
+        }
+
+            .harita-grid > .map-card {
+                height: 460px;
+            }
+
+        .kpi-row {
+            grid-template-columns: repeat(2,1fr);
+        }
+    }
+</style>
+
+<div class="harita-page">
+
+    <!-- Başlık -->
+    <div class="d-flex align-items-center justify-content-between">
+        <div>
+            <h4 style="font-size:1.3rem;font-weight:900;color:#0f1117;margin:0;letter-spacing:-.3px">
+                <i class="bi bi-geo-alt-fill me-2" style="color:#3b5bdb"></i>Cihaz Haritası
+            </h4>
+            <div style="font-size:.8rem;color:#7c85a0;margin-top:2px">Türkiye genelinde cihaz dağılımı — gerçek zamanlı</div>
+        </div>
+        <div style="font-size:.72rem;color:#7c85a0;background:#f0f2f7;padding:.35rem .8rem;border-radius:8px;font-weight:600">
+            <i class="bi bi-clock me-1"></i><span id="clock"></span>
+        </div>
+    </div>
+
+    <!-- KPI -->
+    <div class="kpi-row">
+        <div class="kpi-box">
+            <div class="kpi-ico blue"><i class="bi bi-cpu-fill"></i></div>
+            <div><div class="kpi-lbl">Toplam Cihaz</div><div class="kpi-num" id="kpiToplam">—</div></div>
+        </div>
+        <div class="kpi-box">
+            <div class="kpi-ico green"><i class="bi bi-geo-alt-fill"></i></div>
+            <div><div class="kpi-lbl">Şehir</div><div class="kpi-num" id="kpiSehir">—</div></div>
+        </div>
+        <div class="kpi-box">
+            <div class="kpi-ico orange"><i class="bi bi-hospital-fill"></i></div>
+            <div><div class="kpi-lbl">Hastane</div><div class="kpi-num" id="kpiHastane">—</div></div>
+        </div>
+        <div class="kpi-box">
+            <div class="kpi-ico red"><i class="bi bi-pin-map"></i></div>
+            <div><div class="kpi-lbl">Koordinatsız</div><div class="kpi-num" id="kpiKoordinatsiz">—</div></div>
+        </div>
+    </div>
+
+    <!-- Harita + Sağ Panel -->
+    <div class="harita-grid">
+
+        <!-- Harita -->
+        <div class="map-card">
+            <div id="map"></div>
+            <div class="map-top-bar">
+                <div class="map-badge"><i class="bi bi-layers"></i> Türkiye Cihaz Haritası</div>
+                <div class="map-legend">
+                    <div class="legend-dot" style="background:#3b5bdb;opacity:.9"></div>
+                    <span class="legend-txt">Büyük = Çok Cihaz</span>
+                    <div class="legend-dot" style="background:#3b5bdb;opacity:.3;width:7px;height:7px"></div>
+                    <span class="legend-txt">Az Cihaz</span>
+                </div>
+            </div>
+            <div class="map-loading" id="mapLoading">
+                <div class="spin"></div>
+                Harita yükleniyor…
+            </div>
+        </div>
+
+        <!-- Sağ Panel -->
+        <div class="sag-panel">
+
+            <!-- Şehir Listesi -->
+            <div class="sehir-card">
+                <div class="panel-head">
+                    <i class="bi bi-bar-chart-line-fill"></i>
+                    <span class="panel-head-title">Şehir Sıralaması</span>
+                    <span style="font-size:.65rem;color:#aab0bc;font-weight:600" id="sehirSubtitle"></span>
+                </div>
+                <div class="panel-body" id="sehirListe">
+                    <div style="text-align:center;padding:2rem;color:#7c85a0;font-size:.78rem">
+                        <div class="spin" style="margin:0 auto .5rem;width:28px;height:28px;border-width:2px"></div>
+                        Yükleniyor…
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detay -->
+            <div class="detay-card" id="detayCard">
+                <div class="detay-head">
+                    <span class="detay-title" id="detayTitle">—</span>
+                    <button class="detay-close" id="detayClose"><i class="bi bi-x-lg"></i></button>
+                </div>
+                <div class="detay-body" id="detayBody"></div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    (function(){
+
+    /* ── Saat ─────────────────────────────────────────────────────── */
+    function tickClock(){
+    var now = new Date();
+    document.getElementById('clock').textContent =
+    now.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    }
+    tickClock(); setInterval(tickClock,1000);
+
+    /* ── İl merkezleri ────────────────────────────────────────────── */
+    var IL = {
+    "ADANA":{lat:37.00,lng:35.32},"ADIYAMAN":{lat:37.76,lng:38.28},"AFYONKARAHISAR":{lat:38.75,lng:30.54},
+    "AGRI":{lat:39.72,lng:43.05},"AMASYA":{lat:40.65,lng:35.83},"ANKARA":{lat:39.93,lng:32.86},
+    "ANTALYA":{lat:36.89,lng:30.71},"ARTVIN":{lat:41.18,lng:41.82},"AYDIN":{lat:37.84,lng:27.84},
+    "BALIKESIR":{lat:39.64,lng:27.88},"BILECIK":{lat:40.14,lng:29.98},"BINGOL":{lat:38.88,lng:40.50},
+    "BITLIS":{lat:38.40,lng:42.12},"BOLU":{lat:40.74,lng:31.61},"BURDUR":{lat:37.72,lng:30.29},
+    "BURSA":{lat:40.19,lng:29.06},"CANAKKALE":{lat:40.15,lng:26.41},"CANKIRI":{lat:40.60,lng:33.62},
+    "CORUM":{lat:40.55,lng:34.96},"DENIZLI":{lat:37.77,lng:29.09},"DIYARBAKIR":{lat:37.91,lng:40.24},
+    "EDIRNE":{lat:41.68,lng:26.56},"ELAZIG":{lat:38.68,lng:39.22},"ERZINCAN":{lat:39.75,lng:39.49},
+    "ERZURUM":{lat:39.90,lng:41.27},"ESKISEHIR":{lat:39.78,lng:30.52},"GAZIANTEP":{lat:37.07,lng:37.38},
+    "GIRESUN":{lat:40.92,lng:38.39},"GUMUSHANE":{lat:40.46,lng:39.48},"HAKKARI":{lat:37.57,lng:43.74},
+    "HATAY":{lat:36.40,lng:36.35},"ISPARTA":{lat:37.76,lng:30.56},"MERSIN":{lat:36.80,lng:34.64},
+    "ISTANBUL":{lat:41.01,lng:28.95},"IZMIR":{lat:38.42,lng:27.14},"KARS":{lat:40.60,lng:43.10},
+    "KASTAMONU":{lat:41.38,lng:33.78},"KAYSERI":{lat:38.73,lng:35.49},"KIRKLARELI":{lat:41.73,lng:27.22},
+    "KIRSEHIR":{lat:39.14,lng:34.17},"KOCAELI":{lat:40.86,lng:29.87},"KONYA":{lat:37.87,lng:32.49},
+    "KUTAHYA":{lat:39.42,lng:29.99},"MALATYA":{lat:38.35,lng:38.31},"MANISA":{lat:38.62,lng:27.43},
+    "KAHRAMANMARAS":{lat:37.59,lng:36.94},"MARDIN":{lat:37.31,lng:40.74},"MUGLA":{lat:37.22,lng:28.36},
+    "MUS":{lat:38.75,lng:41.51},"NEVSEHIR":{lat:38.62,lng:34.72},"NIGDE":{lat:37.97,lng:34.68},
+    "ORDU":{lat:40.98,lng:37.88},"RIZE":{lat:41.02,lng:40.52},"SAKARYA":{lat:40.69,lng:30.43},
+    "SAMSUN":{lat:41.29,lng:36.33},"SIIRT":{lat:37.93,lng:41.95},"SINOP":{lat:42.03,lng:35.15},
+    "SIVAS":{lat:39.75,lng:37.02},"TEKIRDAG":{lat:40.98,lng:27.51},"TOKAT":{lat:40.31,lng:36.56},
+    "TRABZON":{lat:41.00,lng:39.72},"TUNCELI":{lat:39.11,lng:39.55},"SANLIURFA":{lat:37.16,lng:38.80},
+    "USAK":{lat:38.67,lng:29.41},"VAN":{lat:38.49,lng:43.38},"YOZGAT":{lat:39.82,lng:34.80},
+    "ZONGULDAK":{lat:41.45,lng:31.79},"AKSARAY":{lat:38.37,lng:34.04},"BAYBURT":{lat:40.26,lng:40.23},
+    "KARAMAN":{lat:37.18,lng:33.22},"KIRIKKALE":{lat:39.85,lng:33.52},"BATMAN":{lat:37.88,lng:41.12},
+    "SIRNAK":{lat:37.52,lng:42.46},"BARTIN":{lat:41.63,lng:32.34},"ARDAHAN":{lat:41.11,lng:42.70},
+    "IGDIR":{lat:39.89,lng:44.02},"YALOVA":{lat:40.66,lng:29.28},"KARABUK":{lat:41.20,lng:32.63},
+    "KILIS":{lat:36.72,lng:37.12},"OSMANIYE":{lat:37.07,lng:36.25},"DUZCE":{lat:40.84,lng:31.16}
+    };
+
+    function normSehir(s){
+    if(!s) return '';
+    return s.trim().toUpperCase()
+    .replace(/\u0130/g,'I').replace(/\u011e/g,'G').replace(/\u015e/g,'S')
+    .replace(/\u00c7/g,'C').replace(/\u00d6/g,'O').replace(/\u00dc/g,'U');
+    }
+    function ilMerkez(s){ return IL[normSehir(s)] || null; }
+
+    /* ── Harita ───────────────────────────────────────────────────── */
+    var map = L.map('map',{center:[39.0,35.0],zoom:6,zoomControl:false,attributionControl:false});
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png',{maxZoom:18}).addTo(map);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png',{maxZoom:18,pane:'shadowPane'}).addTo(map);
+
+    L.control.zoom({position:'bottomright'}).addTo(map);
+
+    setTimeout(function(){ map.invalidateSize(); },300);
+
+    var hastanePins = L.layerGroup().addTo(map);
+
+    /* ── Veri yükle ───────────────────────────────────────────────── */
+    fetch('/CihazHarita/SehirOzet')
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+    document.getElementById('mapLoading').style.display = 'none';
+    var toplam = data.reduce(function(s,x){ return s+x.toplam; },0);
+    document.getElementById('kpiToplam').textContent = toplam;
+    document.getElementById('kpiSehir').textContent  = data.length;
+    document.getElementById('sehirSubtitle').textContent = data.length + ' il';
+    renderSehirListe(data);
+    addSehirMarkers(data);
+    })
+    .catch(function(){
+    document.getElementById('mapLoading').innerHTML =
+    '<i class="bi bi-exclamation-triangle" style="font-size:2rem;color:#e03131"></i><span>Veriler yüklenemedi</span>';
+    });
+
+    /* ── Şehir daireleri ──────────────────────────────────────────── */
+    function addSehirMarkers(data){
+    var max = 1;
+    data.forEach(function(d){ if(d.toplam>max) max=d.toplam; });
+    data.forEach(function(d){
+    var m = ilMerkez(d.sehir);
+    if(!m) return;
+    var r     = 8 + (d.toplam/max)*30;
+    var alpha = 0.18 + (d.toplam/max)*0.55;
+    var c = L.circleMarker([m.lat,m.lng],{
+    radius:r, fillColor:'#3b5bdb', color:'#3b5bdb',
+    weight:1.5, opacity:.6, fillOpacity:alpha
+    }).addTo(map);
+    c.bindTooltip(
+    '<div style="font-family:Plus Jakarta Sans,sans-serif;font-size:.78rem;font-weight:700;padding:5px 10px;border-radius:8px">'
+    + d.sehir + ' &mdash; <strong>' + d.toplam + ' cihaz</strong></div>',
+    {direction:'top',className:''}
+    );
+    c.on('click',function(){ loadDetay(d.sehir); });
+    });
+    }
+
+    /* ── Şehir listesi ────────────────────────────────────────────── */
+    function renderSehirListe(data){
+    var max = 1;
+    data.forEach(function(d){ if(d.toplam>max) max=d.toplam; });
+    var html = '';
+    data.slice(0,30).forEach(function(d,i){
+    var pct = Math.round(d.toplam/max*100);
+    html += '<div class="sehir-item" data-sehir="' + d.sehir + '">'
+    + '<span class="sehir-rank">'+(i+1)+'</span>'
+    + '<div class="sehir-info">'
+    + '<div class="sehir-adi">'+d.sehir+'</div>'
+    + '<div class="sehir-bar"><div class="sehir-fill" style="width:'+pct+'%"></div></div>'
+    + '</div>'
+    + '<span class="sehir-cnt">'+d.toplam+'</span>'
+    + '</div>';
+    });
+    var el = document.getElementById('sehirListe');
+    el.innerHTML = html;
+    el.querySelectorAll('.sehir-item').forEach(function(item){
+    item.addEventListener('click',function(){ loadDetay(item.getAttribute('data-sehir')); });
+    });
+    }
+
+    /* ── Detay yükle ──────────────────────────────────────────────── */
+    function loadDetay(sehir){
+    document.querySelectorAll('.sehir-item').forEach(function(el){
+    el.classList.toggle('active', el.getAttribute('data-sehir')===sehir);
+    });
+
+    var card  = document.getElementById('detayCard');
+    var body  = document.getElementById('detayBody');
+    var title = document.getElementById('detayTitle');
+    card.classList.add('open');
+    title.textContent = sehir;
+    body.innerHTML = '<div style="text-align:center;padding:1.5rem;color:#7c85a0;font-size:.78rem"><div class="spin" style="margin:0 auto .5rem;width:24px;height:24px;border-width:2px"></div></div>';
+
+    fetch('/CihazHarita/SehirDetay?sehir=' + encodeURIComponent(sehir))
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+    title.textContent = sehir + ' \u2014 ' + data.toplam + ' cihaz';
+    document.getElementById('kpiHastane').textContent = data.hastaneler.length;
+
+    var koordSiz = data.hastaneler.filter(function(h){ return !h.enlem||!h.boylam; }).length;
+    document.getElementById('kpiKoordinatsiz').textContent = koordSiz;
+
+    hastanePins.clearLayers();
+    var merkez = ilMerkez(sehir);
+    var bounds = [];
+
+    /* ── KOORDİNATSIZ hastaneleri şehir merkezine TEK PIN ── */
+    var koordinatsilar = data.hastaneler.filter(function(h){ return !h.enlem||!h.boylam; });
+    var koordinatlilar = data.hastaneler.filter(function(h){ return h.enlem&&h.boylam; });
+
+    /* Koordinatlı hastaneler — kendi pinleri */
+    koordinatlilar.forEach(function(h){
+    bounds.push([h.enlem, h.boylam]);
+    addPin(h.enlem, h.boylam, h, false);
+    });
+
+    /* Koordinatsız hastaneler — şehir merkezine TEK toplu pin */
+    if(koordinatsilar.length > 0 && merkez){
+    var toplamCihaz = koordinatsilar.reduce(function(s,h){ return s+h.cihazSayisi; },0);
+    bounds.push([merkez.lat, merkez.lng]);
+    addGroupPin(merkez.lat, merkez.lng, koordinatsilar, toplamCihaz, sehir);
+    }
+
+    if(bounds.length===1){
+    map.setView(bounds[0], 11);
+    } else if(bounds.length>1){
+    map.fitBounds(bounds, {padding:[60,60], maxZoom:13});
+    } else if(merkez){
+    map.setView([merkez.lat,merkez.lng], 9);
+    }
+
+    body.innerHTML = data.hastaneler.map(function(h){ return renderHastane(h); }).join('');
+    bindShowMore();
+    })
+    .catch(function(){
+    body.innerHTML = '<div style="color:#e03131;padding:1rem;font-size:.78rem;text-align:center">Veri yüklenemedi.</div>';
+    });
+    }
+
+    /* Tek hastane pin */
+    function addPin(lat, lng, h, isGroup){
+    var icon = L.divIcon({
+    html: '<div style="width:34px;height:34px;background:#3b5bdb;border:2.5px solid #fff;'
+    + 'border-radius:50%;box-shadow:0 3px 10px rgba(59,91,219,.45);'
+    + 'display:flex;align-items:center;justify-content:center;'
+    + 'color:#fff;font-size:.68rem;font-weight:900;font-family:Plus Jakarta Sans,sans-serif">'
+    + h.cihazSayisi + '</div>',
+    iconSize:[34,34], iconAnchor:[17,17], className:''
+    });
+    var pin = L.marker([lat,lng],{icon:icon}).addTo(hastanePins);
+    pin.bindPopup(buildPopup(h), {maxWidth:300,minWidth:290});
+    }
+
+    /* Toplu pin (koordinatsız hastaneler için) */
+    function addGroupPin(lat, lng, hastaneler, toplamCihaz, sehir){
+    var icon = L.divIcon({
+    html: '<div style="width:40px;height:40px;background:#e67700;border:2.5px solid #fff;'
+    + 'border-radius:50%;box-shadow:0 3px 10px rgba(230,119,0,.45);'
+    + 'display:flex;align-items:center;justify-content:center;'
+    + 'color:#fff;font-size:.65rem;font-weight:900;font-family:Plus Jakarta Sans,sans-serif;'
+    + 'flex-direction:column;line-height:1">'
+    + '<span style="font-size:.58rem;opacity:.8">'+ hastaneler.length +'h</span>'
+    + '<span>'+ toplamCihaz +'</span>'
+    + '</div>',
+    iconSize:[40,40], iconAnchor:[20,20], className:''
+    });
+    var allCihazlar = [];
+    hastaneler.forEach(function(h){ allCihazlar = allCihazlar.concat(h.cihazlar||[]); });
+    var fakeH = {
+    hastaneId: -1,
+    hastaneAdi: sehir + ' \u2014 Koordinatsiz Hastaneler (' + hastaneler.length + ' hastane)',
+    cihazSayisi: toplamCihaz,
+    cihazlar: allCihazlar,
+    enlem: lat, boylam: lng
+    };
+    var pin = L.marker([lat,lng],{icon:icon}).addTo(hastanePins);
+    pin.bindPopup(buildPopup(fakeH), {maxWidth:300,minWidth:290});
+    }
+
+    /* Popup HTML */
+    function buildPopup(h){
+    var INIT = 5;
+    var rows = '';
+    (h.cihazlar||[]).forEach(function(c,i){
+    var hidden = i>=INIT;
+    rows += '<div class="pp-row' + (hidden ? ' pp-hidden pp-x-'+h.hastaneId : '') + '">'
+    + '<span class="pp-key">'+c.adi+'</span>'
+    + '<span class="pp-val">'+c.seriNo+'</span>'
+    + '</div>';
+    });
+    var kalan = (h.cihazlar||[]).length - INIT;
+    var daha  = kalan>0
+    ? '<span class="pp-more" data-hid="'+h.hastaneId+'" data-k="'+kalan+'" onclick="togglePP(this)">+'+ kalan +' cihaz daha</span>'
+    : '';
+    return '<div class="pp-head"><div class="pp-title">'+h.hastaneAdi+'</div>'
+    + '<div class="pp-sub">'+h.cihazSayisi+' cihaz kayitli</div></div>'
+    + '<div class="pp-body">'+rows+daha+'</div>';
+    }
+
+    window.togglePP = function(btn){
+    var hid  = btn.getAttribute('data-hid');
+    var k    = btn.getAttribute('data-k');
+    var rows = document.querySelectorAll('.pp-x-'+hid);
+    var open = rows.length && !rows[0].classList.contains('pp-hidden');
+    rows.forEach(function(r){ r.classList.toggle('pp-hidden',open); });
+    btn.textContent = open ? ('+'+k+' cihaz daha') : 'Daha az goster';
+    };
+
+    /* Sağ panel hastane */
+    function renderHastane(h){
+    var INIT = 10;
+    var html = '<div class="h-item"><div class="h-name"><i class="bi bi-hospital"></i>'
+    + h.hastaneAdi
+    + '<span class="h-name-cnt">'+h.cihazSayisi+'</span></div>';
+    (h.cihazlar||[]).forEach(function(c,i){
+    var dc = c.durum&&c.durum.toLowerCase().indexOf('aktif')>=0 ? 'a' : 'o';
+    var cls = i>=INIT ? 'c-row extra-'+h.hastaneId : 'c-row';
+    html += '<div class="'+cls+'"><i class="bi bi-cpu"></i><span>'+c.adi+'</span>'
+    + '<span class="c-durum '+dc+'">'+c.durum+'</span>'
+    + '<span class="c-seri">'+c.seriNo+'</span></div>';
+    });
+    var kalan = (h.cihazlar||[]).length - INIT;
+    if(kalan>0){
+    html += '<span class="show-more-btn" data-hid="'+h.hastaneId+'" data-k="'+kalan+'">+'+ kalan +' daha goster</span>';
+    }
+    html += '</div>';
+    return html;
+    }
+
+    function bindShowMore(){
+    document.querySelectorAll('.show-more-btn').forEach(function(btn){
+    var hid  = btn.getAttribute('data-hid');
+    var k    = btn.getAttribute('data-k');
+    document.querySelectorAll('.extra-'+hid).forEach(function(r){ r.style.display='none'; });
+    btn.addEventListener('click',function(){
+    var rows = document.querySelectorAll('.extra-'+hid);
+    var open = rows.length && rows[0].style.display!=='none';
+    rows.forEach(function(r){ r.style.display=open?'none':'flex'; });
+    btn.textContent = open ? ('+'+k+' daha goster') : 'Daha az goster';
+    });
+    });
+    }
+
+    /* Kapat */
+    document.getElementById('detayClose').addEventListener('click',function(){
+    document.getElementById('detayCard').classList.remove('open');
+    document.querySelectorAll('.sehir-item').forEach(function(el){ el.classList.remove('active'); });
+    hastanePins.clearLayers();
+    map.setView([39.0,35.0],6);
+    document.getElementById('kpiHastane').textContent = '—';
+    document.getElementById('kpiKoordinatsiz').textContent = '—';
+    });
+
+    })();
+</script>

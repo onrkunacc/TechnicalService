@@ -5,7 +5,7 @@
         border-radius: 22px;
         border: 1px solid rgba(0,0,0,.07);
         box-shadow: 0 20px 60px rgba(0,0,0,.15);
-        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-family: 'Plus Jakarta Sans',sans-serif;
         overflow: hidden;
     }
 
@@ -76,14 +76,14 @@
     }
 
     .modal-modern .form-control, .modal-modern .form-select {
-        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-family: 'Plus Jakarta Sans',sans-serif;
         font-size: .82rem;
         font-weight: 500;
         border: 1.5px solid rgba(0,0,0,.10);
         border-radius: 10px;
         background: #f0f2f7;
         color: #0f1117;
-        transition: border-color .15s, box-shadow .15s, background .15s;
+        transition: border-color .15s,box-shadow .15s,background .15s;
         padding: .5rem .75rem;
     }
 
@@ -116,6 +116,22 @@
         display: block;
     }
 
+    .seri-feedback {
+        font-size: .72rem;
+        margin-top: 3px;
+        display: none;
+    }
+
+        .seri-feedback.warn {
+            color: #e03131;
+            display: block;
+        }
+
+        .seri-feedback.ok {
+            color: #2f9e44;
+            display: block;
+        }
+
     .age-info-row {
         display: flex;
         gap: .75rem;
@@ -141,12 +157,12 @@
         }
 
     .modal-modern .btn-modal-update {
-        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-family: 'Plus Jakarta Sans',sans-serif;
         font-size: .82rem;
         font-weight: 700;
         padding: .5rem 1.2rem;
         border-radius: 10px;
-        background: linear-gradient(135deg, #e67700, #fd7e14);
+        background: linear-gradient(135deg,#e67700,#fd7e14);
         border: none;
         color: #fff;
         cursor: pointer;
@@ -163,7 +179,7 @@
         }
 
     .modal-modern .btn-modal-cancel {
-        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-family: 'Plus Jakarta Sans',sans-serif;
         font-size: .82rem;
         font-weight: 600;
         padding: .5rem 1rem;
@@ -191,9 +207,7 @@
                 <input asp-for="CihazId" type="hidden" />
 
                 <div class="modal-header">
-                    <h5 class="modal-title" id="editModalLabel">
-                        <i class="bi bi-pencil-fill"></i> Cihaz Düzenle
-                    </h5>
+                    <h5 class="modal-title" id="editModalLabel"><i class="bi bi-pencil-fill"></i> Cihaz Düzenle</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
 
@@ -203,24 +217,32 @@
                     <div class="form-section-title"><i class="bi bi-info-circle"></i> Temel Bilgiler</div>
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label asp-for="CihazAdi" class="form-label">Cihaz Adı <span style="color:#e03131">*</span></label>
-                            <input asp-for="CihazAdi" class="form-control" placeholder="Cihaz adını girin" />
+                            <label class="form-label">Cihaz Adı <span style="color:#e03131">*</span></label>
+                            <select asp-for="CihazAdi" asp-items="Model.CihazAdiList" class="form-select">
+                                <option value="">— Cihaz adı seçin —</option>
+                            </select>
                             <span asp-validation-for="CihazAdi" class="text-danger"></span>
                         </div>
                         <div class="col-md-6">
-                            <label asp-for="SeriNo" class="form-label">Seri No <span style="color:#e03131">*</span></label>
-                            <input asp-for="SeriNo" class="form-control" placeholder="Seri numarası" />
+                            <label class="form-label">Seri No <span style="color:#e03131">*</span></label>
+                            <input asp-for="SeriNo" class="form-control" id="editSeriNo" placeholder="Seri numarası" autocomplete="off" />
+                            <div class="seri-feedback" id="editSeriFeedback"></div>
                             <span asp-validation-for="SeriNo" class="text-danger"></span>
                         </div>
                         <div class="col-md-6">
-                            <label asp-for="ModuleType" class="form-label">Module Type</label>
-                            <input asp-for="ModuleType" class="form-control" placeholder="C8000, i2, cd ruby…" />
+                            <label class="form-label">Module Type</label>
+                            <select asp-for="ModuleType" asp-items="Model.ModulTipiList" class="form-select">
+                                <option value="">— Modül tipi seçin —</option>
+                            </select>
                             <span asp-validation-for="ModuleType" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Mülkiyet Durumu</label>
+                            <select asp-for="Ownership" asp-items="Model.OwnershipList" class="form-select"></select>
                         </div>
                         <div class="col-md-6">
                             <label asp-for="Employment" class="form-label">Employment (Alan)</label>
                             <input asp-for="Employment" class="form-control" placeholder="Klinik Kimya, Hormon…" />
-                            <span asp-validation-for="Employment" class="text-danger"></span>
                         </div>
                     </div>
 
@@ -234,28 +256,22 @@
                             <select asp-for="HastaneId" asp-items="Model.Hastaneler" class="form-select">
                                 <option value="">— Seçiniz —</option>
                             </select>
-                            <span asp-validation-for="HastaneId" class="text-danger"></span>
                         </div>
                         <div class="col-md-6">
                             <label asp-for="City" class="form-label">Şehir</label>
                             <input asp-for="City" class="form-control" placeholder="İstanbul, Ankara…" />
-                            <span asp-validation-for="City" class="text-danger"></span>
                         </div>
                         <div class="col-md-6">
                             <label asp-for="Konum" class="form-label">Konum</label>
                             <input asp-for="Konum" class="form-control" placeholder="Bölüm / kat bilgisi" />
-                            <span asp-validation-for="Konum" class="text-danger"></span>
                         </div>
                         <div class="col-md-6">
                             <label asp-for="SorumluKullaniciId" class="form-label">Cihaz Sorumlusu</label>
-                            <select asp-for="SorumluKullaniciId" asp-items="Model.Kullanicilar" class="form-select">
-                            </select>
-                            <span asp-validation-for="SorumluKullaniciId" class="text-danger"></span>
+                            <select asp-for="SorumluKullaniciId" asp-items="Model.Kullanicilar" class="form-select"></select>
                         </div>
                         <div class="col-md-6">
                             <label asp-for="Durum" class="form-label">Durum</label>
                             <input asp-for="Durum" class="form-control" placeholder="Aktif / Serviste / Arızalı" />
-                            <span asp-validation-for="Durum" class="text-danger"></span>
                         </div>
                     </div>
 
@@ -267,17 +283,14 @@
                         <div class="col-md-4">
                             <label asp-for="InstallDate" class="form-label">Kurulum Tarihi</label>
                             <input asp-for="InstallDate" type="date" class="form-control" />
-                            <span asp-validation-for="InstallDate" class="text-danger"></span>
                         </div>
                         <div class="col-md-4">
                             <label asp-for="ManufactureDate" class="form-label">Üretim Tarihi</label>
                             <input asp-for="ManufactureDate" type="date" class="form-control" />
-                            <span asp-validation-for="ManufactureDate" class="text-danger"></span>
                         </div>
                         <div class="col-md-4">
                             <label asp-for="ImportDate" class="form-label">İthalat Tarihi</label>
                             <input asp-for="ImportDate" type="date" class="form-control" />
-                            <span asp-validation-for="ImportDate" class="text-danger"></span>
                         </div>
                         <div class="col-md-6 d-flex align-items-center">
                             <div class="form-check mt-2">
@@ -305,12 +318,8 @@
                 </div>
 
                 <div class="modal-footer">
-                    <button type="button" class="btn-modal-cancel" data-bs-dismiss="modal">
-                        <i class="bi bi-x-lg"></i> Vazgeç
-                    </button>
-                    <button type="submit" class="btn-modal-update">
-                        <i class="bi bi-check-lg"></i> Güncelle
-                    </button>
+                    <button type="button" class="btn-modal-cancel" data-bs-dismiss="modal"><i class="bi bi-x-lg"></i> Vazgeç</button>
+                    <button type="submit" class="btn-modal-update" id="btnEditSave"><i class="bi bi-check-lg"></i> Güncelle</button>
                 </div>
             </form>
         </div>
@@ -319,10 +328,37 @@
 
 <script>
     $(function () {
+        // ── Seri No duplikasyon kontrolü (blur) ──────────────────────────
+        var editSeriTimer;
+        var editCihazId = parseInt($('#editCihazForm input[name="CihazId"]').val() || '0', 10);
+        $('#editSeriNo').on('blur', function () {
+            var val = $(this).val().trim();
+            var fb  = $('#editSeriFeedback');
+            if (!val) { fb.removeClass('warn ok').hide(); return; }
+            clearTimeout(editSeriTimer);
+            editSeriTimer = setTimeout(function () {
+                $.get('/Cihaz/SeriNoKontrol', { seriNo: val, cihazId: editCihazId }, function (res) {
+                    if (res.exists) {
+                        fb.removeClass('ok').addClass('warn')
+                          .text('⚠️ Bu seri numarası başka bir cihazda kayıtlı!');
+                    } else {
+                        fb.removeClass('warn').addClass('ok').text('✓ Kullanılabilir');
+                        setTimeout(function(){ fb.removeClass('ok').hide(); }, 2000);
+                    }
+                });
+            }, 400);
+        });
+
+        // ── Form submit ────────────────────────────────────────────────────
         $(document).off('submit', '#editCihazForm').on('submit', '#editCihazForm', function (e) {
             e.preventDefault();
-            const $form = $(this);
-            const token = $form.find('input[name="__RequestVerificationToken"]').val();
+            if ($('#editSeriFeedback').hasClass('warn')) {
+                Swal.fire({ title: 'Uyarı', text: 'Bu seri numarası başka bir cihazda kayıtlı. Lütfen kontrol edin.', icon: 'warning', confirmButtonColor: '#3b5bdb' });
+                return;
+            }
+            var $form = $(this);
+            var token = $form.find('input[name="__RequestVerificationToken"]').val();
+            $('#btnEditSave').prop('disabled', true);
             $.ajax({
                 type: 'POST', url: '/Cihaz/Edit', data: $form.serialize(),
                 headers: { 'RequestVerificationToken': token }
@@ -335,6 +371,8 @@
                 }
             }).fail(function (xhr) {
                 Swal.fire({ title: 'Hata', text: 'Sunucuya istek gönderilemedi: ' + xhr.status, icon: 'error', confirmButtonColor: '#3b5bdb' });
+            }).always(function () {
+                $('#btnEditSave').prop('disabled', false);
             });
         });
     });

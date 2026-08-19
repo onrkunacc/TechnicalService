@@ -5,7 +5,7 @@
         border-radius: 22px;
         border: 1px solid rgba(0,0,0,.07);
         box-shadow: 0 20px 60px rgba(0,0,0,.15);
-        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-family: 'Plus Jakarta Sans',sans-serif;
         overflow: hidden;
     }
 
@@ -76,14 +76,14 @@
     }
 
     .modal-modern .form-control, .modal-modern .form-select {
-        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-family: 'Plus Jakarta Sans',sans-serif;
         font-size: .82rem;
         font-weight: 500;
         border: 1.5px solid rgba(0,0,0,.10);
         border-radius: 10px;
         background: #f0f2f7;
         color: #0f1117;
-        transition: border-color .15s, box-shadow .15s, background .15s;
+        transition: border-color .15s,box-shadow .15s,background .15s;
         padding: .5rem .75rem;
     }
 
@@ -116,13 +116,49 @@
         display: block;
     }
 
+    .seri-feedback {
+        font-size: .72rem;
+        margin-top: 3px;
+        display: none;
+    }
+
+        .seri-feedback.warn {
+            color: #e03131;
+            display: block;
+        }
+
+        .seri-feedback.ok {
+            color: #2f9e44;
+            display: block;
+        }
+
+    .ownership-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: .3rem;
+        font-size: .75rem;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 999px;
+    }
+
+        .ownership-badge.rent {
+            background: rgba(230,119,0,.1);
+            color: #e67700;
+        }
+
+        .ownership-badge.sold {
+            background: rgba(47,158,68,.1);
+            color: #2f9e44;
+        }
+
     .modal-modern .btn-modal-save {
-        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-family: 'Plus Jakarta Sans',sans-serif;
         font-size: .82rem;
         font-weight: 700;
         padding: .5rem 1.2rem;
         border-radius: 10px;
-        background: linear-gradient(135deg, #3b5bdb, #4c6ef5);
+        background: linear-gradient(135deg,#3b5bdb,#4c6ef5);
         border: none;
         color: #fff;
         cursor: pointer;
@@ -139,7 +175,7 @@
         }
 
     .modal-modern .btn-modal-cancel {
-        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-family: 'Plus Jakarta Sans',sans-serif;
         font-size: .82rem;
         font-weight: 600;
         padding: .5rem 1rem;
@@ -159,16 +195,14 @@
         }
 </style>
 
-<div class="modal fade modal-modern" id="createCihazModal" tabindex="-1" aria-labelledby="createModalLabel" aria-hidden="true">
+<div class="modal fade modal-modern" id="createCihazModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
             <form id="createCihazForm" method="post" novalidate>
                 @Html.AntiForgeryToken()
 
                 <div class="modal-header">
-                    <h5 class="modal-title" id="createModalLabel">
-                        <i class="bi bi-plus-circle-fill"></i> Yeni Cihaz Ekle
-                    </h5>
+                    <h5 class="modal-title"><i class="bi bi-plus-circle-fill"></i> Yeni Cihaz Ekle</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
 
@@ -178,24 +212,32 @@
                     <div class="form-section-title"><i class="bi bi-info-circle"></i> Temel Bilgiler</div>
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label asp-for="CihazAdi" class="form-label">Cihaz Adı <span style="color:#e03131">*</span></label>
-                            <input asp-for="CihazAdi" class="form-control" placeholder="Cihaz adını girin" />
+                            <label class="form-label">Cihaz Adı <span style="color:#e03131">*</span></label>
+                            <select asp-for="CihazAdi" asp-items="Model.CihazAdiList" class="form-select">
+                                <option value="">— Cihaz adı seçin —</option>
+                            </select>
                             <span asp-validation-for="CihazAdi" class="text-danger"></span>
                         </div>
                         <div class="col-md-6">
-                            <label asp-for="SeriNo" class="form-label">Seri No <span style="color:#e03131">*</span></label>
-                            <input asp-for="SeriNo" class="form-control" placeholder="Seri numarası" />
+                            <label class="form-label">Seri No <span style="color:#e03131">*</span></label>
+                            <input asp-for="SeriNo" class="form-control" id="createSeriNo" placeholder="Seri numarası" autocomplete="off" />
+                            <div class="seri-feedback" id="createSeriFeedback"></div>
                             <span asp-validation-for="SeriNo" class="text-danger"></span>
                         </div>
                         <div class="col-md-6">
-                            <label asp-for="ModuleType" class="form-label">Module Type</label>
-                            <input asp-for="ModuleType" class="form-control" placeholder="C8000, i2, cd ruby…" />
+                            <label class="form-label">Module Type</label>
+                            <select asp-for="ModuleType" asp-items="Model.ModulTipiList" class="form-select">
+                                <option value="">— Modül tipi seçin —</option>
+                            </select>
                             <span asp-validation-for="ModuleType" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Mülkiyet Durumu</label>
+                            <select asp-for="Ownership" asp-items="Model.OwnershipList" class="form-select"></select>
                         </div>
                         <div class="col-md-6">
                             <label asp-for="Employment" class="form-label">Employment (Alan)</label>
                             <input asp-for="Employment" class="form-control" placeholder="Klinik Kimya, Hormon…" />
-                            <span asp-validation-for="Employment" class="text-danger"></span>
                         </div>
                     </div>
 
@@ -209,28 +251,22 @@
                             <select asp-for="HastaneId" asp-items="Model.Hastaneler" class="form-select">
                                 <option value="">— Seçiniz —</option>
                             </select>
-                            <span asp-validation-for="HastaneId" class="text-danger"></span>
                         </div>
                         <div class="col-md-6">
                             <label asp-for="City" class="form-label">Şehir</label>
                             <input asp-for="City" class="form-control" placeholder="İstanbul, Ankara…" />
-                            <span asp-validation-for="City" class="text-danger"></span>
                         </div>
                         <div class="col-md-6">
                             <label asp-for="Konum" class="form-label">Konum</label>
                             <input asp-for="Konum" class="form-control" placeholder="Bölüm / kat bilgisi" />
-                            <span asp-validation-for="Konum" class="text-danger"></span>
                         </div>
                         <div class="col-md-6">
                             <label asp-for="SorumluKullaniciId" class="form-label">Cihaz Sorumlusu</label>
-                            <select asp-for="SorumluKullaniciId" asp-items="Model.Kullanicilar" class="form-select">
-                            </select>
-                            <span asp-validation-for="SorumluKullaniciId" class="text-danger"></span>
+                            <select asp-for="SorumluKullaniciId" asp-items="Model.Kullanicilar" class="form-select"></select>
                         </div>
                         <div class="col-md-6">
                             <label asp-for="Durum" class="form-label">Durum</label>
                             <input asp-for="Durum" class="form-control" placeholder="Aktif / Serviste / Arızalı" />
-                            <span asp-validation-for="Durum" class="text-danger"></span>
                         </div>
                     </div>
 
@@ -242,17 +278,14 @@
                         <div class="col-md-4">
                             <label asp-for="InstallDate" class="form-label">Kurulum Tarihi</label>
                             <input asp-for="InstallDate" type="date" class="form-control" />
-                            <span asp-validation-for="InstallDate" class="text-danger"></span>
                         </div>
                         <div class="col-md-4">
                             <label asp-for="ManufactureDate" class="form-label">Üretim Tarihi</label>
                             <input asp-for="ManufactureDate" type="date" class="form-control" />
-                            <span asp-validation-for="ManufactureDate" class="text-danger"></span>
                         </div>
                         <div class="col-md-4">
                             <label asp-for="ImportDate" class="form-label">İthalat Tarihi</label>
                             <input asp-for="ImportDate" type="date" class="form-control" />
-                            <span asp-validation-for="ImportDate" class="text-danger"></span>
                         </div>
                         <div class="col-md-6 d-flex align-items-center">
                             <div class="form-check mt-2">
@@ -265,12 +298,8 @@
                 </div>
 
                 <div class="modal-footer">
-                    <button type="button" class="btn-modal-cancel" data-bs-dismiss="modal">
-                        <i class="bi bi-x-lg"></i> Vazgeç
-                    </button>
-                    <button type="submit" class="btn-modal-save">
-                        <i class="bi bi-check-lg"></i> Kaydet
-                    </button>
+                    <button type="button" class="btn-modal-cancel" data-bs-dismiss="modal"><i class="bi bi-x-lg"></i> Vazgeç</button>
+                    <button type="submit" class="btn-modal-save" id="btnCreateSave"><i class="bi bi-check-lg"></i> Kaydet</button>
                 </div>
             </form>
         </div>
@@ -279,10 +308,38 @@
 
 <script>
     $(function () {
+        // ── Seri No duplikasyon kontrolü (blur) ──────────────────────────
+        var createSeriTimer;
+        $('#createSeriNo').on('blur', function () {
+            var val = $(this).val().trim();
+            var fb  = $('#createSeriFeedback');
+            if (!val) { fb.removeClass('warn ok').hide(); return; }
+            clearTimeout(createSeriTimer);
+            createSeriTimer = setTimeout(function () {
+                $.get('/Cihaz/SeriNoKontrol', { seriNo: val }, function (res) {
+                    if (res.exists) {
+                        fb.removeClass('ok').addClass('warn')
+                          .text('⚠️ Bu seri numarası zaten kayıtlı!');
+                    } else {
+                        fb.removeClass('warn').addClass('ok')
+                          .text('✓ Kullanılabilir');
+                        setTimeout(function(){ fb.removeClass('ok').hide(); }, 2000);
+                    }
+                });
+            }, 400);
+        });
+
+        // ── Form submit ────────────────────────────────────────────────────
         $(document).off('submit', '#createCihazForm').on('submit', '#createCihazForm', function (e) {
             e.preventDefault();
-            const $form = $(this);
-            const token = $form.find('input[name="__RequestVerificationToken"]').val();
+            // Seri no uyarısı varsa engelle
+            if ($('#createSeriFeedback').hasClass('warn')) {
+                Swal.fire({ title: 'Uyarı', text: 'Bu seri numarası zaten kayıtlı. Lütfen kontrol edin.', icon: 'warning', confirmButtonColor: '#3b5bdb' });
+                return;
+            }
+            var $form = $(this);
+            var token = $form.find('input[name="__RequestVerificationToken"]').val();
+            $('#btnCreateSave').prop('disabled', true);
             $.ajax({
                 type: 'POST', url: '/Cihaz/Create', data: $form.serialize(),
                 headers: { 'RequestVerificationToken': token }
@@ -295,6 +352,8 @@
                 }
             }).fail(function (xhr) {
                 Swal.fire({ title: 'Hata', text: 'Sunucuya istek gönderilemedi: ' + xhr.status, icon: 'error', confirmButtonColor: '#3b5bdb' });
+            }).always(function () {
+                $('#btnCreateSave').prop('disabled', false);
             });
         });
     });

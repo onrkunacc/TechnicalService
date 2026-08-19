@@ -80,7 +80,10 @@ namespace ComponentApp.Web.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Excel([FromQuery] HastaneKayitFilterVm filterVm, CancellationToken ct)
+        public async Task<IActionResult> Excel(
+            [FromQuery] HastaneKayitFilterVm filterVm,
+            [FromQuery(Name = "HastaneIds")] List<int>? hastaneIds,
+            CancellationToken ct)
         {
             try
             {
@@ -99,10 +102,15 @@ namespace ComponentApp.Web.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Pdf([FromQuery] HastaneKayitFilterVm filterVm, CancellationToken ct)
+        public async Task<IActionResult> Pdf(
+            [FromQuery] HastaneKayitFilterVm filterVm,
+            [FromQuery(Name = "HastaneIds")] List<int>? hastaneIds,
+            CancellationToken ct)
         {
             try
             {
+                // HastaneIds'i filterVm'e merge et (query string'den ayrı gelir)
+                if (hastaneIds?.Count > 0) filterVm.HastaneIds = hastaneIds;
                 var dto = BuildDto(filterVm);
                 var rows = await _hastaneKayitService.GetRowsAsync(dto, ct);
                 var bytes = _exportService.CreatePdf(rows, dto);

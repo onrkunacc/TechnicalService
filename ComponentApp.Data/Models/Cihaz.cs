@@ -6,6 +6,14 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ComponentApp.Data.Models
 {
+    // ── YENİ: Mülkiyet durumu enum ──────────────────────────────────────
+    public enum OwnershipDurumu
+    {
+        Belirsiz = 0,
+        Rent = 1,   // Kiralık
+        Sold = 2    // Satıldı (müşteriye ait)
+    }
+
     public class Cihaz
     {
         [Key]
@@ -31,17 +39,19 @@ namespace ComponentApp.Data.Models
         public int? SonServisId { get; set; }
         public string? AktifIslem { get; set; }
 
-        // ── Yeni: Cihaz Sorumlusu ──────────────────────────────────────────
         [ForeignKey("SorumluKullanici")]
         public int? SorumluKullaniciId { get; set; }
         public Kullanicilar? SorumluKullanici { get; set; }
-        // ───────────────────────────────────────────────────────────────────
 
         [StringLength(100)]
         public string? Employment { get; set; }
 
         [StringLength(100)]
         public string? ModuleType { get; set; }
+
+        // ── YENİ: Mülkiyet durumu ────────────────────────────────────────
+        public OwnershipDurumu Ownership { get; set; } = OwnershipDurumu.Belirsiz;
+        // ─────────────────────────────────────────────────────────────────
 
         public DateTime? InstallDate { get; set; }
         public DateTime? ManufactureDate { get; set; }
