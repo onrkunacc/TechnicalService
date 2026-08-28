@@ -8,77 +8,533 @@
 
 <style>
     :root {
-        --accent:#3b5bdb; --accent2:#4c6ef5; --al:rgba(59,91,219,.08);
-        --ok:#2f9e44; --ok-bg:rgba(47,158,68,.08);
-        --warn:#e67700; --warn-bg:rgba(230,119,0,.08);
-        --danger:#e03131; --danger-bg:rgba(224,49,49,.07);
-        --ink:#0f1117; --ink2:#3d4354; --muted:#7c85a0;
-        --border:rgba(0,0,0,.07); --surface:#fff; --bg:#f0f2f7;
-        --font:'Plus Jakarta Sans',sans-serif;
+        --accent: #3b5bdb;
+        --accent2: #4c6ef5;
+        --al: rgba(59,91,219,.08);
+        --ok: #2f9e44;
+        --ok-bg: rgba(47,158,68,.08);
+        --warn: #e67700;
+        --warn-bg: rgba(230,119,0,.08);
+        --danger: #e03131;
+        --danger-bg: rgba(224,49,49,.07);
+        --purple: #7950f2;
+        --purple-bg: rgba(121,80,242,.08);
+        --ink: #0f1117;
+        --ink2: #3d4354;
+        --muted: #7c85a0;
+        --border: rgba(0,0,0,.07);
+        --surface: #fff;
+        --bg: #f0f2f7;
+        --font: 'Plus Jakarta Sans',sans-serif;
     }
-    body { font-family:var(--font); background:var(--bg); }
-    .pr-wrap { padding:1.5rem 1.5rem 3rem; display:flex; flex-direction:column; gap:1.25rem; }
-    .pr-top { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.75rem; }
-    .pr-title { font-size:1.3rem; font-weight:900; color:var(--ink); margin:0; display:flex; align-items:center; gap:.5rem; }
-    .pr-title i { color:var(--accent); }
-    .pr-sub { font-size:.8rem; color:var(--muted); margin-top:2px; }
-    .btn-back { font-family:var(--font); font-size:.78rem; font-weight:700; padding:.42rem 1rem; border-radius:9px; background:var(--al); border:1px solid rgba(59,91,219,.2); color:var(--accent); text-decoration:none; display:inline-flex; align-items:center; gap:.35rem; }
-    .btn-back:hover { background:var(--accent); color:#fff; }
 
-    /* Filtre */
-    .filter-card { background:var(--surface); border-radius:16px; border:1px solid var(--border); box-shadow:0 2px 10px rgba(0,0,0,.06); padding:1rem 1.15rem; display:flex; gap:.6rem; flex-wrap:wrap; align-items:flex-end; }
-    .f-group { display:flex; flex-direction:column; gap:.3rem; }
-    .f-label { font-size:.68rem; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; }
-    .f-input, .f-select { font-family:var(--font); font-size:.79rem; border:1.5px solid rgba(0,0,0,.1); border-radius:9px; padding:.42rem .7rem; background:var(--bg); color:var(--ink); outline:none; min-width:160px; }
-    .f-input:focus, .f-select:focus { border-color:var(--accent); box-shadow:0 0 0 2px rgba(59,91,219,.12); background:#fff; }
-    .btn-filtrele { font-family:var(--font); font-size:.79rem; font-weight:700; padding:.44rem 1rem; border-radius:9px; background:var(--accent); border:none; color:#fff; cursor:pointer; }
-    .btn-temizle-f { font-family:var(--font); font-size:.79rem; font-weight:600; padding:.44rem .85rem; border-radius:9px; background:transparent; border:1px solid rgba(0,0,0,.12); color:var(--ink2); text-decoration:none; }
+    body {
+        font-family: var(--font);
+        background: var(--bg);
+    }
 
-    /* KPI */
-    .kpi-row { display:grid; grid-template-columns:repeat(4,1fr); gap:.75rem; }
-    .kpi-card { background:var(--surface); border-radius:14px; border:1px solid var(--border); box-shadow:0 2px 10px rgba(0,0,0,.06); padding:.85rem 1rem; }
-    .kpi-ico { width:32px; height:32px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:.85rem; margin-bottom:.4rem; }
-    .kpi-val { font-size:1.5rem; font-weight:900; color:var(--ink); line-height:1; }
-    .kpi-lbl { font-size:.65rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; margin-top:2px; }
+    .pr-wrap {
+        padding: 1.75rem 1.75rem 3.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.4rem;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
 
-    /* Kartlar */
-    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
-    .dash-card { background:var(--surface); border-radius:18px; border:1px solid var(--border); box-shadow:0 2px 10px rgba(0,0,0,.06); overflow:hidden; }
-    .card-head { padding:.75rem 1.1rem; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:.4rem; }
-    .card-title { font-size:.8rem; font-weight:800; color:var(--ink); display:flex; align-items:center; gap:.4rem; }
-    .card-title i { color:var(--accent); }
-    .card-body { padding:.8rem 1.1rem; max-height:340px; overflow-y:auto; }
+    /* ── Başlık ── */
+    .pr-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
 
-    .bar-row { display:flex; align-items:center; gap:.6rem; padding:.4rem 0; }
-    .bar-rank { width:18px; font-size:.62rem; font-weight:800; color:#c0c8d8; text-align:center; flex-shrink:0; }
-    .bar-info { flex:1; min-width:0; }
-    .bar-name { font-size:.78rem; font-weight:700; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .bar-meta { font-size:.66rem; color:var(--muted); }
-    .bar-track { height:4px; background:rgba(59,91,219,.1); border-radius:999px; margin-top:3px; overflow:hidden; }
-    .bar-fill { height:100%; background:linear-gradient(90deg,#3b5bdb,#748ffc); border-radius:999px; }
-    .bar-val { font-size:.8rem; font-weight:800; color:var(--accent); flex-shrink:0; min-width:36px; text-align:right; }
+    .pr-title-row {
+        display: flex;
+        align-items: center;
+        gap: .85rem;
+    }
 
-    /* Tablo */
-    .table-card { background:var(--surface); border-radius:18px; border:1px solid var(--border); box-shadow:0 2px 10px rgba(0,0,0,.06); overflow:hidden; }
-    .tbl { width:100%; border-collapse:collapse; }
-    .tbl thead th { font-size:.63rem; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); background:#f7f8fc; border-bottom:2px solid var(--border); padding:.55rem .75rem; text-align:left; white-space:nowrap; }
-    .tbl tbody td { font-size:.78rem; color:var(--ink2); padding:.5rem .75rem; border-bottom:1px solid var(--border); }
-    .tbl tbody tr:last-child td { border-bottom:none; }
-    .tbl tbody tr:hover td { background:rgba(59,91,219,.02); }
-    .stok-pill { font-size:.66rem; font-weight:800; padding:2px 8px; border-radius:999px; }
-    .stok-pill.low  { background:var(--danger-bg); color:var(--danger); }
-    .stok-pill.mid  { background:var(--warn-bg);   color:var(--warn);   }
-    .stok-pill.ok   { background:var(--ok-bg);     color:var(--ok);     }
-    .td-mono { font-family:'DM Mono',monospace; font-size:.73rem; color:var(--muted); }
-    .empty-row { text-align:center; color:var(--muted); font-size:.8rem; padding:1.5rem !important; }
+    .pr-title-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: linear-gradient(135deg,#3b5bdb,#4c6ef5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 1.3rem;
+        box-shadow: 0 4px 14px rgba(59,91,219,.3);
+        flex-shrink: 0;
+    }
+
+    .pr-title {
+        font-size: 1.4rem;
+        font-weight: 900;
+        color: var(--ink);
+        margin: 0;
+        letter-spacing: -.3px;
+    }
+
+    .pr-sub {
+        font-size: .83rem;
+        color: var(--muted);
+        margin-top: 2px;
+    }
+
+    .btn-back {
+        font-family: var(--font);
+        font-size: .8rem;
+        font-weight: 700;
+        padding: .55rem 1.1rem;
+        border-radius: 11px;
+        background: var(--al);
+        border: 1px solid rgba(59,91,219,.18);
+        color: var(--accent);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        transition: all .15s;
+    }
+
+        .btn-back:hover {
+            background: var(--accent);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+    /* ── Filtre ── */
+    .filter-card {
+        background: var(--surface);
+        border-radius: 18px;
+        border: 1px solid var(--border);
+        box-shadow: 0 3px 14px rgba(0,0,0,.05);
+        padding: 1.1rem 1.25rem;
+        display: flex;
+        gap: .75rem;
+        flex-wrap: wrap;
+        align-items: flex-end;
+    }
+
+    .f-group {
+        display: flex;
+        flex-direction: column;
+        gap: .35rem;
+    }
+
+    .f-label {
+        font-size: .68rem;
+        font-weight: 800;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: .5px;
+    }
+
+    .f-input, .f-select {
+        font-family: var(--font);
+        font-size: .81rem;
+        border: 1.5px solid rgba(0,0,0,.1);
+        border-radius: 10px;
+        padding: .5rem .8rem;
+        background: var(--bg);
+        color: var(--ink);
+        outline: none;
+        min-width: 165px;
+        transition: all .15s;
+    }
+
+        .f-input:focus, .f-select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(59,91,219,.12);
+            background: #fff;
+        }
+
+    .btn-filtrele {
+        font-family: var(--font);
+        font-size: .81rem;
+        font-weight: 700;
+        padding: .55rem 1.15rem;
+        border-radius: 10px;
+        background: linear-gradient(135deg,#3b5bdb,#4c6ef5);
+        border: none;
+        color: #fff;
+        cursor: pointer;
+        box-shadow: 0 3px 12px rgba(59,91,219,.25);
+        transition: all .15s;
+    }
+
+        .btn-filtrele:hover {
+            filter: brightness(1.07);
+            transform: translateY(-1px);
+        }
+
+    .btn-temizle-f {
+        font-family: var(--font);
+        font-size: .81rem;
+        font-weight: 600;
+        padding: .55rem 1rem;
+        border-radius: 10px;
+        background: transparent;
+        border: 1px solid rgba(0,0,0,.12);
+        color: var(--ink2);
+        text-decoration: none;
+        transition: all .15s;
+    }
+
+        .btn-temizle-f:hover {
+            background: var(--bg);
+            color: var(--ink);
+        }
+
+    /* ── KPI ── */
+    .kpi-row {
+        display: grid;
+        grid-template-columns: repeat(4,1fr);
+        gap: .9rem;
+    }
+
+    .kpi-card {
+        background: var(--surface);
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        box-shadow: 0 3px 14px rgba(0,0,0,.05);
+        padding: 1.1rem 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: .9rem;
+        transition: all .18s;
+    }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 26px rgba(0,0,0,.09);
+        }
+
+    .kpi-ico {
+        width: 46px;
+        height: 46px;
+        border-radius: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+
+    .kpi-num-wrap {
+        min-width: 0;
+    }
+
+    .kpi-val {
+        font-size: 1.65rem;
+        font-weight: 900;
+        color: var(--ink);
+        line-height: 1;
+        letter-spacing: -.5px;
+    }
+
+    .kpi-lbl {
+        font-size: .68rem;
+        font-weight: 700;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        margin-top: 4px;
+    }
+
+    /* ── Kartlar ── */
+    .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.1rem;
+    }
+
+    .dash-card {
+        background: var(--surface);
+        border-radius: 18px;
+        border: 1px solid var(--border);
+        box-shadow: 0 3px 14px rgba(0,0,0,.05);
+        overflow: hidden;
+    }
+
+    .card-head {
+        padding: .9rem 1.25rem;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        background: #fafbfe;
+    }
+
+    .card-head-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: .85rem;
+        flex-shrink: 0;
+    }
+
+    .card-title {
+        font-size: .84rem;
+        font-weight: 800;
+        color: var(--ink);
+    }
+
+    .card-body {
+        padding: 1rem 1.25rem;
+        max-height: 360px;
+        overflow-y: auto;
+    }
+
+        .card-body::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .card-body::-webkit-scrollbar-thumb {
+            background: rgba(0,0,0,.12);
+            border-radius: 5px;
+        }
+
+    .bar-row {
+        display: flex;
+        align-items: center;
+        gap: .7rem;
+        padding: .55rem 0;
+        border-bottom: 1px solid rgba(0,0,0,.04);
+    }
+
+        .bar-row:last-child {
+            border-bottom: none;
+        }
+
+    .bar-rank {
+        width: 22px;
+        height: 22px;
+        border-radius: 7px;
+        background: var(--al);
+        color: var(--accent);
+        font-size: .65rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .bar-row:nth-child(1) .bar-rank {
+        background: linear-gradient(135deg,#ffd43b,#fab005);
+        color: #fff;
+    }
+
+    .bar-row:nth-child(2) .bar-rank {
+        background: linear-gradient(135deg,#ced4da,#adb5bd);
+        color: #fff;
+    }
+
+    .bar-row:nth-child(3) .bar-rank {
+        background: linear-gradient(135deg,#e8985e,#d9822b);
+        color: #fff;
+    }
+
+    .bar-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .bar-name {
+        font-size: .82rem;
+        font-weight: 700;
+        color: var(--ink);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .bar-meta {
+        font-size: .68rem;
+        color: var(--muted);
+        margin-top: 1px;
+    }
+
+    .bar-track {
+        height: 5px;
+        background: rgba(59,91,219,.09);
+        border-radius: 999px;
+        margin-top: 5px;
+        overflow: hidden;
+    }
+
+    .bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg,#3b5bdb,#748ffc);
+        border-radius: 999px;
+        transition: width .5s ease;
+    }
+
+    .bar-val {
+        font-size: .88rem;
+        font-weight: 900;
+        color: var(--accent);
+        flex-shrink: 0;
+        min-width: 38px;
+        text-align: right;
+    }
+
+    /* ── Tablo ── */
+    .table-card {
+        background: var(--surface);
+        border-radius: 18px;
+        border: 1px solid var(--border);
+        box-shadow: 0 3px 14px rgba(0,0,0,.05);
+        overflow: hidden;
+    }
+
+    .tbl {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .tbl thead th {
+            font-size: .66rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            color: var(--muted);
+            background: #f7f8fc;
+            border-bottom: 2px solid var(--border);
+            padding: .7rem .9rem;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .tbl tbody td {
+            font-size: .81rem;
+            color: var(--ink2);
+            padding: .65rem .9rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tbl tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .tbl tbody tr:hover td {
+            background: rgba(59,91,219,.025);
+        }
+
+    .stok-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: .3rem;
+        font-size: .68rem;
+        font-weight: 800;
+        padding: 4px 10px;
+        border-radius: 999px;
+    }
+
+        .stok-pill.low {
+            background: var(--danger-bg);
+            color: var(--danger);
+            border: 1px solid rgba(224,49,49,.18);
+        }
+
+        .stok-pill.mid {
+            background: var(--warn-bg);
+            color: var(--warn);
+            border: 1px solid rgba(230,119,0,.18);
+        }
+
+        .stok-pill.ok {
+            background: var(--ok-bg);
+            color: var(--ok);
+            border: 1px solid rgba(47,158,68,.18);
+        }
+
+        .stok-pill i {
+            font-size: .62rem;
+        }
+
+    .td-mono {
+        font-family: 'DM Mono',monospace;
+        font-size: .74rem;
+        color: var(--muted);
+    }
+
+    .td-bold {
+        font-weight: 800;
+        color: var(--ink);
+    }
+
+    .td-link {
+        color: var(--accent);
+        text-decoration: none;
+        font-family: 'DM Mono',monospace;
+        font-size: .75rem;
+        font-weight: 700;
+    }
+
+        .td-link:hover {
+            text-decoration: underline;
+        }
+
+    .empty-row {
+        text-align: center;
+        color: var(--muted);
+        font-size: .85rem;
+        padding: 2.5rem !important;
+    }
+
+        .empty-row i {
+            display: block;
+            font-size: 1.8rem;
+            opacity: .2;
+            margin-bottom: .5rem;
+            color: var(--accent);
+        }
+
+    .table-card-head {
+        padding: .9rem 1.25rem;
+        border-bottom: 1px solid var(--border);
+        background: #fafbfe;
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+    }
+
+    .table-card-title {
+        font-size: .84rem;
+        font-weight: 800;
+        color: var(--ink);
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+    .table-card-note {
+        font-size: .7rem;
+        color: var(--muted);
+        font-weight: 600;
+        margin-left: .3rem;
+    }
 </style>
 
 <div class="pr-wrap">
 
+    <!-- Başlık -->
     <div class="pr-top">
-        <div>
-            <h4 class="pr-title"><i class="bi bi-box-seam-fill"></i> Parça Kullanım Raporu</h4>
-            <div class="pr-sub">Kim, ne kadar parça kullandı, nerede kullanıldı</div>
+        <div class="pr-title-row">
+            <div class="pr-title-icon"><i class="bi bi-box-seam-fill"></i></div>
+            <div>
+                <h4 class="pr-title">Parça Kullanım Raporu</h4>
+                <div class="pr-sub">Kim, ne kadar parça kullandı, nerede kullanıldı</div>
+            </div>
         </div>
         <a href="@Url.Action("Index")" class="btn-back"><i class="bi bi-arrow-left"></i> Genel Raporlar</a>
     </div>
@@ -130,31 +586,42 @@
     <!-- KPI -->
     <div class="kpi-row">
         <div class="kpi-card">
-            <div class="kpi-ico" style="background:rgba(59,91,219,.1);color:#3b5bdb"><i class="bi bi-box-seam"></i></div>
-            <div class="kpi-val">@Model.ToplamKullanimAdedi</div>
-            <div class="kpi-lbl">Toplam Kullanılan Adet</div>
+            <div class="kpi-ico" style="background:linear-gradient(135deg,rgba(59,91,219,.14),rgba(59,91,219,.06));color:#3b5bdb"><i class="bi bi-box-seam"></i></div>
+            <div class="kpi-num-wrap">
+                <div class="kpi-val">@Model.ToplamKullanimAdedi</div>
+                <div class="kpi-lbl">Toplam Kullanılan Adet</div>
+            </div>
         </div>
         <div class="kpi-card">
-            <div class="kpi-ico" style="background:rgba(230,119,0,.1);color:#e67700"><i class="bi bi-list-check"></i></div>
-            <div class="kpi-val">@Model.ToplamHareketSayisi</div>
-            <div class="kpi-lbl">Toplam Hareket</div>
+            <div class="kpi-ico" style="background:linear-gradient(135deg,rgba(230,119,0,.14),rgba(230,119,0,.06));color:#e67700"><i class="bi bi-list-check"></i></div>
+            <div class="kpi-num-wrap">
+                <div class="kpi-val">@Model.ToplamHareketSayisi</div>
+                <div class="kpi-lbl">Toplam Hareket</div>
+            </div>
         </div>
         <div class="kpi-card">
-            <div class="kpi-ico" style="background:rgba(121,80,242,.1);color:#7950f2"><i class="bi bi-puzzle"></i></div>
-            <div class="kpi-val">@Model.FarkliParcaSayisi</div>
-            <div class="kpi-lbl">Farklı Parça</div>
+            <div class="kpi-ico" style="background:linear-gradient(135deg,rgba(121,80,242,.14),rgba(121,80,242,.06));color:#7950f2"><i class="bi bi-puzzle"></i></div>
+            <div class="kpi-num-wrap">
+                <div class="kpi-val">@Model.FarkliParcaSayisi</div>
+                <div class="kpi-lbl">Farklı Parça</div>
+            </div>
         </div>
         <div class="kpi-card">
-            <div class="kpi-ico" style="background:rgba(47,158,68,.1);color:#2f9e44"><i class="bi bi-people"></i></div>
-            <div class="kpi-val">@Model.FarkliKullaniciSayisi</div>
-            <div class="kpi-lbl">Farklı Kullanıcı</div>
+            <div class="kpi-ico" style="background:linear-gradient(135deg,rgba(47,158,68,.14),rgba(47,158,68,.06));color:#2f9e44"><i class="bi bi-people"></i></div>
+            <div class="kpi-num-wrap">
+                <div class="kpi-val">@Model.FarkliKullaniciSayisi</div>
+                <div class="kpi-lbl">Farklı Kullanıcı</div>
+            </div>
         </div>
     </div>
 
     <!-- Kullanıcı + Parça bazlı -->
     <div class="grid-2">
         <div class="dash-card">
-            <div class="card-head"><div class="card-title"><i class="bi bi-person-lines-fill"></i> Kullanıcı Bazlı Kullanım</div></div>
+            <div class="card-head">
+                <div class="card-head-icon" style="background:var(--al);color:var(--accent)"><i class="bi bi-person-lines-fill"></i></div>
+                <div class="card-title">Kullanıcı Bazlı Kullanım</div>
+            </div>
             <div class="card-body">
                 @if (Model.KullaniciBazli.Any())
                 {
@@ -177,13 +644,16 @@
                 }
                 else
                 {
-                    <div class="empty-row">Kayıt bulunamadı.</div>
+                    <div class="empty-row"><i class="bi bi-inbox"></i>Kayıt bulunamadı.</div>
                 }
             </div>
         </div>
 
         <div class="dash-card">
-            <div class="card-head"><div class="card-title"><i class="bi bi-boxes"></i> Parça Bazlı Kullanım</div></div>
+            <div class="card-head">
+                <div class="card-head-icon" style="background:var(--purple-bg);color:var(--purple)"><i class="bi bi-boxes"></i></div>
+                <div class="card-title">Parça Bazlı Kullanım</div>
+            </div>
             <div class="card-body">
                 @if (Model.ParcaBazli.Any())
                 {
@@ -206,16 +676,19 @@
                 }
                 else
                 {
-                    <div class="empty-row">Kayıt bulunamadı.</div>
+                    <div class="empty-row"><i class="bi bi-inbox"></i>Kayıt bulunamadı.</div>
                 }
             </div>
         </div>
     </div>
 
     <!-- Hastane bazlı -->
-    <div class="dash-card">
-        <div class="card-head"><div class="card-title"><i class="bi bi-hospital"></i> Hastane Bazlı Kullanım</div></div>
-        <div class="card-body" style="max-height:none">
+    <div class="table-card">
+        <div class="table-card-head">
+            <div class="card-head-icon" style="background:var(--warn-bg);color:var(--warn)"><i class="bi bi-hospital"></i></div>
+            <div class="table-card-title">Hastane Bazlı Kullanım</div>
+        </div>
+        <div class="table-responsive">
             @if (Model.HastaneBazli.Any())
             {
                 <table class="tbl">
@@ -223,22 +696,24 @@
                     <tbody>
                         @foreach (var h in Model.HastaneBazli)
                         {
-                            <tr><td class="bar-name">@h.HastaneAdi</td><td>@h.ToplamAdet</td><td>@h.FarkliParcaSayisi</td></tr>
+                            <tr><td class="td-bold">@h.HastaneAdi</td><td>@h.ToplamAdet</td><td>@h.FarkliParcaSayisi</td></tr>
                         }
                     </tbody>
                 </table>
             }
             else
             {
-
-                <div class="empty-row">Kayıt bulunamadı.</div>
+                <div class="empty-row"><i class="bi bi-hospital"></i>Kayıt bulunamadı.</div>
             }
         </div>
     </div>
 
     <!-- Güncel Stok Durumu -->
     <div class="table-card">
-        <div class="card-head"><div class="card-title"><i class="bi bi-clipboard-data"></i> Güncel Stok Durumu</div></div>
+        <div class="table-card-head">
+            <div class="card-head-icon" style="background:var(--ok-bg);color:var(--ok)"><i class="bi bi-clipboard-data"></i></div>
+            <div class="table-card-title">Güncel Stok Durumu</div>
+        </div>
         <div class="table-responsive">
             <table class="tbl">
                 <thead><tr><th>Parça</th><th>Parça No</th><th>Mevcut Stok</th><th>Son 30 Gün Kullanım</th><th>Durum</th></tr></thead>
@@ -249,18 +724,19 @@
                         {
                             var cls = s.MevcutStok <= 2 ? "low" : s.MevcutStok <= 10 ? "mid" : "ok";
                             var lbl = s.MevcutStok <= 2 ? "Kritik" : s.MevcutStok <= 10 ? "Az" : "Yeterli";
+                            var icon = s.MevcutStok <= 2 ? "bi-exclamation-triangle-fill" : s.MevcutStok <= 10 ? "bi-dash-circle-fill" : "bi-check-circle-fill";
                             <tr>
-                                <td class="bar-name">@s.ParcaAdi</td>
+                                <td class="td-bold">@s.ParcaAdi</td>
                                 <td class="td-mono">@s.ParcaNo</td>
-                                <td><strong>@s.MevcutStok</strong></td>
+                                <td class="td-bold" style="font-size:.9rem">@s.MevcutStok</td>
                                 <td>@s.Son30GunKullanim</td>
-                                <td><span class="stok-pill @cls">@lbl</span></td>
+                                <td><span class="stok-pill @cls"><i class="bi @icon"></i>@lbl</span></td>
                             </tr>
                         }
                     }
                     else
                     {
-                        <tr><td colspan="5" class="empty-row">Stok kaydı bulunamadı.</td></tr>
+                        <tr><td colspan="5" class="empty-row"><i class="bi bi-clipboard-x"></i>Stok kaydı bulunamadı.</td></tr>
                     }
                 </tbody>
             </table>
@@ -269,7 +745,10 @@
 
     <!-- Detay liste -->
     <div class="table-card">
-        <div class="card-head"><div class="card-title"><i class="bi bi-list-ul"></i> Detaylı Hareket Listesi <span style="font-size:.7rem;color:var(--muted);font-weight:600">(son 200 kayıt)</span></div></div>
+        <div class="table-card-head">
+            <div class="card-head-icon" style="background:var(--al);color:var(--accent)"><i class="bi bi-list-ul"></i></div>
+            <div class="table-card-title">Detaylı Hareket Listesi <span class="table-card-note">(son 200 kayıt)</span></div>
+        </div>
         <div class="table-responsive">
             <table class="tbl">
                 <thead><tr><th>Kullanıcı</th><th>Parça</th><th>Adet</th><th>Hastane</th><th>Servis</th><th>Tarih</th></tr></thead>
@@ -281,16 +760,16 @@
                             <tr>
                                 <td>@d.Kullanici</td>
                                 <td>@d.ParcaAdi <span class="td-mono">(@d.ParcaNo)</span></td>
-                                <td><strong>@d.Adet</strong></td>
+                                <td class="td-bold">@d.Adet</td>
                                 <td>@d.Hastane</td>
-                                <td><a href="@Url.Action("Details", "Servis", new { id = d.ServisId })" target="_blank" class="td-mono" style="color:var(--accent);text-decoration:none">@d.ServisFormNo</a></td>
+                                <td><a href="@Url.Action("Details", "Servis", new { id = d.ServisId })" target="_blank" class="td-link">@d.ServisFormNo</a></td>
                                 <td class="td-mono">@d.Tarih.ToString("dd.MM.yyyy HH:mm")</td>
                             </tr>
                         }
                     }
                     else
                     {
-                        <tr><td colspan="6" class="empty-row">Kayıt bulunamadı.</td></tr>
+                        <tr><td colspan="6" class="empty-row"><i class="bi bi-list-ul"></i>Kayıt bulunamadı.</td></tr>
                     }
                 </tbody>
             </table>

@@ -57,6 +57,8 @@ builder.Services.AddScoped<IYardimciBirimHareketService, YardimciBirimHareketSer
 builder.Services.AddScoped<IEmailService, SmtpEmailService>();
 builder.Services.AddScoped<ICihazTanimiService, CihazTanimiService>();
 builder.Services.AddHostedService<KargoGecikmeKontrolService>();
+builder.Services.AddScoped<IGenelBelgeService, GenelBelgeService>();
+builder.Services.AddHostedService<GenelBelgeOtomatikSilmeService>();
 
 // ── Session ───────────────────────────────────────────────────────────────
 builder.Services.AddDistributedMemoryCache();

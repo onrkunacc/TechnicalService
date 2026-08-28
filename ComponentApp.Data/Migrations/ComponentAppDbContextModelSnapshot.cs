@@ -410,6 +410,78 @@ namespace ComponentApp.Data.Migrations
                     b.ToTable("GecmisIstekler");
                 });
 
+            modelBuilder.Entity("ComponentApp.Data.Models.GenelBelge", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Aciklama")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("BelgeAdi")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<long>("BoyutBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("DosyaAdi")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("OrijinalAd")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<DateTime?>("SilinmeTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Uzanti")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("YuklemeTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YukleyenKullaniciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("YukleyenKullaniciId");
+
+                    b.ToTable("GenelBelgeler");
+                });
+
+            modelBuilder.Entity("ComponentApp.Data.Models.GenelBelgeOkuma", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("KullaniciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("SonGorulmeTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KullaniciId");
+
+                    b.ToTable("GenelBelgeOkumalari");
+                });
+
             modelBuilder.Entity("ComponentApp.Data.Models.Hastane", b =>
                 {
                     b.Property<int>("HastaneId")
@@ -1377,6 +1449,26 @@ namespace ComponentApp.Data.Migrations
                     b.Navigation("KaydedenKullanici");
 
                     b.Navigation("YeniHastane");
+                });
+
+            modelBuilder.Entity("ComponentApp.Data.Models.GenelBelge", b =>
+                {
+                    b.HasOne("ComponentApp.Data.Models.Kullanicilar", "YukleyenKullanici")
+                        .WithMany()
+                        .HasForeignKey("YukleyenKullaniciId");
+
+                    b.Navigation("YukleyenKullanici");
+                });
+
+            modelBuilder.Entity("ComponentApp.Data.Models.GenelBelgeOkuma", b =>
+                {
+                    b.HasOne("ComponentApp.Data.Models.Kullanicilar", "Kullanici")
+                        .WithMany()
+                        .HasForeignKey("KullaniciId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Kullanici");
                 });
 
             modelBuilder.Entity("ComponentApp.Data.Models.IsTakvimGorev", b =>

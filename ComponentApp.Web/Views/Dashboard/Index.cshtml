@@ -109,6 +109,13 @@
     </div>
 </div>
 
+<!-- ── Genel Belgeler Floating Button ── -->
+<button class="nobet-fab" id="btnBelgeFab" title="Genel Belgeler" style="right:5.7rem">
+    <i class="bi bi-folder2-open"></i>
+    <span class="nobet-fab-badge" id="belgeYeniBadge" style="display:none">1</span>
+    <span class="nobet-fab-tooltip">Genel Belgeler</span>
+</button>
+
 <!-- ── Nöbet Floating Button ── -->
 <button class="nobet-fab" id="btnNobetFab" title="Nöbet Takvimi">
     <i class="bi bi-person-badge"></i>
@@ -164,6 +171,37 @@
                         </button>
                     </div>
                     <div class="nobet-err" id="nobetErr"></div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Genel Belgeler Modal ── -->
+<div class="modal fade" id="belgeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:460px">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-folder2-open me-2"></i>Genel Belgeler</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body" style="padding:1.1rem 1.3rem 1.3rem">
+
+                <div id="belgeModalList" style="max-height:340px;overflow-y:auto;margin-bottom:.75rem">
+                    <div style="text-align:center;color:var(--ink-muted,#7c85a0);font-size:.8rem;padding:1rem">Yükleniyor…</div>
+                </div>
+
+                <div style="display:flex;gap:.5rem">
+                    <a href="@Url.Action("Index", "GenelBelge")" style="flex:1;text-align:center;font-size:.78rem;font-weight:700;padding:.5rem;border-radius:9px;background:rgba(59,91,219,.08);border:1px solid rgba(59,91,219,.2);color:#3b5bdb;text-decoration:none">
+                        <i class="bi bi-arrow-up-right-square me-1"></i>Tüm Belgeleri Aç
+                    </a>
+                    @if (string.Equals(Context.Session.GetString("Rol"), "admin", StringComparison.OrdinalIgnoreCase))
+                    {
+                        <a href="@Url.Action("Index", "GenelBelge")" style="flex:1;text-align:center;font-size:.78rem;font-weight:700;padding:.5rem;border-radius:9px;background:#3b5bdb;border:none;color:#fff;text-decoration:none">
+                            <i class="bi bi-cloud-upload me-1"></i>Belge Yükle
+                        </a>
+                    }
                 </div>
 
             </div>
@@ -298,7 +336,7 @@
 
     <script>
         // ── Clock ──
-        (function () {
+        (function() {
             const el = document.getElementById('clockDisplay');
             if (!el) return;
             function tick() {
@@ -312,7 +350,7 @@
         })();
 
         // ── Dashboard ──
-        (function () {
+        (function() {
             try {
                 const el = document.getElementById('calendar');
                 if (!el) return;
@@ -416,7 +454,7 @@
                 function setMentionsSelection(ids) {
                     const values = (ids || []).map(x => String(x));
                     if (mentionsChoices) { mentionsChoices.removeActiveItems(); values.forEach(v => mentionsChoices.setChoiceByValue(v)); return; }
-                    if (ui.mentions) { const s = new Set(values); [...ui.mentions.options].forEach(o => o.selected = s.has(o.value)); }
+                    if (ui.mentions) { const s = new Set(values);[...ui.mentions.options].forEach(o => o.selected = s.has(o.value)); }
                 }
                 function getSelectedMentionIds() {
                     if (mentionsChoices) { const v = mentionsChoices.getValue(true); return (Array.isArray(v) ? v : [v]).map(x => parseInt(x, 10)).filter(x => x > 0); }
@@ -507,14 +545,14 @@
                         const who = x.olusturanAd ? `<div class="up-meta">${x.olusturanAd}</div>` : '';
                         const due = x.sonTarih ? `<div class="up-meta">Son: ${fmtTr(x.sonTarih)}</div>` : '';
                         return `
-                            <div class="up-item ${cls}" data-event-id="${x.id}">
-                                <div class="up-top">
-                                    <div class="up-title">${x.title || '-'}</div>
-                                    <div class="up-right">${badge}</div>
-                                </div>
-                                <div class="up-meta">${fmtTr(x.start)}</div>
-                                ${due}${who}
-                            </div>`;
+                                    <div class="up-item ${cls}" data-event-id="${x.id}">
+                                        <div class="up-top">
+                                            <div class="up-title">${x.title || '-'}</div>
+                                            <div class="up-right">${badge}</div>
+                                        </div>
+                                        <div class="up-meta">${fmtTr(x.start)}</div>
+                                        ${due}${who}
+                                    </div>`;
                     }).join('');
                 }
 
@@ -565,14 +603,14 @@
                                 ? `<span class="badge-late">Gecikmiş</span>`
                                 : `<span class="badge-ongoing">Devam</span>`;
                         return `
-                            <tr class="${rowClass}">
-                                <td class="fw-semibold">${x.title || '-'}</td>
-                                <td>${fmtTr(x.start)}</td>
-                                <td>${x.sonTarih ? fmtTr(x.sonTarih) : '-'}</td>
-                                <td>${badge}</td>
-                                <td>${x.olusturanAd || '-'}</td>
-                                <td class="text-end"><button class="btn-open-sm btn-history-open" data-event-id="${x.id}">Aç</button></td>
-                            </tr>`;
+                                    <tr class="${rowClass}">
+                                        <td class="fw-semibold">${x.title || '-'}</td>
+                                        <td>${fmtTr(x.start)}</td>
+                                        <td>${x.sonTarih ? fmtTr(x.sonTarih) : '-'}</td>
+                                        <td>${badge}</td>
+                                        <td>${x.olusturanAd || '-'}</td>
+                                        <td class="text-end"><button class="btn-open-sm btn-history-open" data-event-id="${x.id}">Aç</button></td>
+                                    </tr>`;
                     }).join('');
                 }
 
@@ -718,23 +756,23 @@
 
     <script>
         // ── Nöbet Takvimi ──────────────────────────────────────────────────────
-        (function () {
-            const fab            = document.getElementById('btnNobetFab');
-            const badge          = document.getElementById('nobetBadge');
-            const modalEl        = document.getElementById('nobetModal');
-            const todayWrap      = document.getElementById('nobetTodayWrap');
-            const weekList       = document.getElementById('nobetWeekList');
-            const weekLabel      = document.getElementById('nobetWeekLabel');
-            const btnPrev        = document.getElementById('btnNobetPrevWeek');
-            const btnNext        = document.getElementById('btnNobetNextWeek');
-            const btnThisWeek    = document.getElementById('btnNobetThisWeek');
-            const selKul         = document.getElementById('nobetKullanici');
-            const inpTarih       = document.getElementById('nobetTarih');
-            const btnSave        = document.getElementById('btnNobetKaydet');
-            const errEl          = document.getElementById('nobetErr');
-            const token          = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+        (function() {
+            const fab = document.getElementById('btnNobetFab');
+            const badge = document.getElementById('nobetBadge');
+            const modalEl = document.getElementById('nobetModal');
+            const todayWrap = document.getElementById('nobetTodayWrap');
+            const weekList = document.getElementById('nobetWeekList');
+            const weekLabel = document.getElementById('nobetWeekLabel');
+            const btnPrev = document.getElementById('btnNobetPrevWeek');
+            const btnNext = document.getElementById('btnNobetNextWeek');
+            const btnThisWeek = document.getElementById('btnNobetThisWeek');
+            const selKul = document.getElementById('nobetKullanici');
+            const inpTarih = document.getElementById('nobetTarih');
+            const btnSave = document.getElementById('btnNobetKaydet');
+            const errEl = document.getElementById('nobetErr');
+            const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
 
-            const bsModal  = modalEl ? (bootstrap.Modal.getOrCreateInstance?.(modalEl) ?? new bootstrap.Modal(modalEl)) : null;
+            const bsModal = modalEl ? (bootstrap.Modal.getOrCreateInstance?.(modalEl) ?? new bootstrap.Modal(modalEl)) : null;
             // Aktif hafta — 0 = bu hafta, -1 önceki, +1 sonraki
             let weekOffset = 0;
 
@@ -748,7 +786,7 @@
                 // toISOString() UTC'ye çevirir, timezone farkından tarih kayar
                 // Lokal tarihi kullanıyoruz
                 const pad = n => String(n).padStart(2, '0');
-                return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+                return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
             }
 
             const todayStr = isoDate(new Date());   // lokal tarih — isoDate'den sonra
@@ -759,7 +797,7 @@
                 const diff = ((d.getDay() || 7) - 1);
                 const mon = new Date(d); mon.setDate(d.getDate() - diff);
                 const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
-                const fmt = dt => `${String(dt.getDate()).padStart(2,'0')}.${String(dt.getMonth()+1).padStart(2,'0')}`;
+                const fmt = dt => `${String(dt.getDate()).padStart(2, '0')}.${String(dt.getMonth() + 1).padStart(2, '0')}`;
                 if (offset === 0) return `Bu Hafta  (${fmt(mon)} – ${fmt(sun)})`;
                 if (offset === -1) return `Geçen Hafta  (${fmt(mon)} – ${fmt(sun)})`;
                 if (offset === 1) return `Gelecek Hafta  (${fmt(mon)} – ${fmt(sun)})`;
@@ -769,7 +807,7 @@
             // Kullanıcıları dropdown'a yükle
             async function loadKullanicilar() {
                 try {
-                    const res  = await fetch('/Nobet/Kullanicilar');
+                    const res = await fetch('/Nobet/Kullanicilar');
                     const list = await res.json();
                     selKul.innerHTML = '<option value="">Personel seç…</option>';
                     list.forEach(u => {
@@ -777,12 +815,12 @@
                         o.value = u.value; o.textContent = u.text;
                         selKul.appendChild(o);
                     });
-                } catch {}
+                } catch { }
             }
 
             // Avatar baş harfleri
             function initials(name) {
-                return (name || '?').split(' ').slice(0,2).map(w => w[0]?.toUpperCase() || '').join('');
+                return (name || '?').split(' ').slice(0, 2).map(w => w[0]?.toUpperCase() || '').join('');
             }
 
             // Bugünkü nöbetçiyi çiz
@@ -795,21 +833,21 @@
                 }
                 // Birden fazla nöbetçi olabilir
                 todayWrap.innerHTML = list.map(x => `
-                    <div class="nobet-today-card">
-                        <div class="nobet-today-avatar">${initials(x.ad)}</div>
-                        <div>
-                            <div class="nobet-today-name">${x.ad}</div>
-                            <div class="nobet-today-sub">Bugün · ${x.tarihTr}</div>
-                            ${x.not ? `<div style="font-size:.72rem;color:var(--muted);margin-top:3px">${x.not}</div>` : ''}
-                        </div>
-                    </div>`).join('');
+                            <div class="nobet-today-card">
+                                <div class="nobet-today-avatar">${initials(x.ad)}</div>
+                                <div>
+                                    <div class="nobet-today-name">${x.ad}</div>
+                                    <div class="nobet-today-sub">Bugün · ${x.tarihTr}</div>
+                                    ${x.not ? `<div style="font-size:.72rem;color:var(--muted);margin-top:3px">${x.not}</div>` : ''}
+                                </div>
+                            </div>`).join('');
                 if (badge) { badge.textContent = list.length; badge.style.display = 'flex'; }
             }
 
             // Haftalık listeyi çiz
             function renderWeek(list, offset) {
                 if (!weekList) return;
-                const days = ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+                const days = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
                 // offset'e göre ilgili haftanın Pazartesi'sini bul
                 const slots = [];
                 const base = getWeekDate(offset);                      // offset kadar kaydırılmış gün
@@ -821,7 +859,7 @@
                     const slot = new Date(monday);
                     slot.setDate(monday.getDate() + i);
                     const iso = isoDate(slot);   // lokal tarih — timezone kaymasını önler
-                    const tr  = `${String(slot.getDate()).padStart(2,'0')}.${String(slot.getMonth()+1).padStart(2,'0')}`;
+                    const tr = `${String(slot.getDate()).padStart(2, '0')}.${String(slot.getMonth() + 1).padStart(2, '0')}`;
                     const match = list.filter(x => x.tarih === iso);
                     slots.push({ day: days[i], iso, tr, items: match });
                 }
@@ -829,18 +867,18 @@
                     const isToday = (offset === 0) && (s.iso === todayStr);
                     const cls = isToday ? 'nobet-week-item is-today' : 'nobet-week-item';
                     if (!s.items.length) return `
-                        <li class="${cls}">
-                            <span class="nobet-week-day">${s.day}</span>
-                            <span class="nobet-week-date">${s.tr}</span>
-                            <span class="nobet-week-empty">—</span>
-                        </li>`;
+                                <li class="${cls}">
+                                    <span class="nobet-week-day">${s.day}</span>
+                                    <span class="nobet-week-date">${s.tr}</span>
+                                    <span class="nobet-week-empty">—</span>
+                                </li>`;
                     return s.items.map(x => `
-                        <li class="${cls}">
-                            <span class="nobet-week-day">${s.day}</span>
-                            <span class="nobet-week-date">${s.tr}</span>
-                            <span class="nobet-week-name">${x.ad}</span>
-                            <button class="nobet-week-del" data-id="${x.id}" title="Sil"><i class="bi bi-x"></i></button>
-                        </li>`).join('');
+                                <li class="${cls}">
+                                    <span class="nobet-week-day">${s.day}</span>
+                                    <span class="nobet-week-date">${s.tr}</span>
+                                    <span class="nobet-week-name">${x.ad}</span>
+                                    <button class="nobet-week-del" data-id="${x.id}" title="Sil"><i class="bi bi-x"></i></button>
+                                </li>`).join('');
                 }).join('');
             }
 
@@ -894,16 +932,16 @@
 
             // Kaydet
             function showErr(msg) { if (errEl) { errEl.textContent = msg; errEl.style.display = 'block'; } }
-            function hideErr()    { if (errEl) errEl.style.display = 'none'; }
+            function hideErr() { if (errEl) errEl.style.display = 'none'; }
 
             btnSave?.addEventListener('click', async () => {
                 hideErr();
                 const kulId = parseInt(selKul?.value || '0', 10);
                 const tarih = inpTarih?.value;
-                if (!kulId)  { showErr('Lütfen bir personel seçin.'); return; }
-                if (!tarih)  { showErr('Lütfen tarih seçin.'); return; }
+                if (!kulId) { showErr('Lütfen bir personel seçin.'); return; }
+                if (!tarih) { showErr('Lütfen tarih seçin.'); return; }
                 try {
-                    const res  = await fetch('/Nobet/Upsert', {
+                    const res = await fetch('/Nobet/Upsert', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token },
                         body: JSON.stringify({ kullaniciId: kulId, tarih: tarih + 'T00:00:00', not: '' })
@@ -915,7 +953,75 @@
             });
 
             // Sayfa açılınca badge için today'i sessizce çek
-            fetch('/Nobet/Today').then(r => r.json()).then(renderToday).catch(() => {});
+            fetch('/Nobet/Today').then(r => r.json()).then(renderToday).catch(() => { });
+        })();
+
+        // ── Genel Belgeler FAB + Modal ──
+        (function() {
+            const fab = document.getElementById('btnBelgeFab');
+            const badge = document.getElementById('belgeYeniBadge');
+            const listEl = document.getElementById('belgeModalList');
+            const modalEl = document.getElementById('belgeModal');
+            const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+
+            function fmtIcon(uzanti) {
+                if (uzanti === '.pdf') return 'bi-file-earmark-pdf-fill';
+                if (['.doc', '.docx'].includes(uzanti)) return 'bi-file-earmark-word-fill';
+                if (['.xls', '.xlsx'].includes(uzanti)) return 'bi-file-earmark-excel-fill';
+                if (['.png', '.jpg', '.jpeg', '.webp'].includes(uzanti)) return 'bi-image-fill';
+                return 'bi-file-earmark-fill';
+            }
+
+            function loadBadge() {
+                fetch('/GenelBelge/YeniSayisi')
+                    .then(r => r.json())
+                    .then(d => {
+                        if (!badge) return;
+                        if (d.count > 0) { badge.textContent = d.count; badge.style.display = 'flex'; }
+                        else badge.style.display = 'none';
+                    }).catch(() => { });
+            }
+
+            function loadModalList() {
+                if (!listEl) return;
+                listEl.innerHTML = '<div style="text-align:center;color:var(--ink-muted,#7c85a0);font-size:.8rem;padding:1rem">Yükleniyor…</div>';
+                fetch('/GenelBelge/GetList')
+                    .then(r => r.json())
+                    .then(list => {
+                        const son8 = list.slice(0, 8);
+                        if (!son8.length) {
+                            listEl.innerHTML = '<div style="text-align:center;color:var(--ink-muted,#7c85a0);font-size:.8rem;padding:1.5rem"><i class="bi bi-folder-x" style="font-size:1.5rem;opacity:.3;display:block;margin-bottom:.4rem"></i>Henüz belge yok</div>';
+                            return;
+                        }
+                        listEl.innerHTML = son8.map(b => {
+                            const pill = b.suresiz
+                                ? '<span style="font-size:.6rem;font-weight:700;color:#2f9e44;background:rgba(47,158,68,.1);padding:1px 6px;border-radius:999px;white-space:nowrap">Süresiz</span>'
+                                : `<span style="font-size:.6rem;font-weight:700;color:#e67700;background:rgba(230,119,0,.1);padding:1px 6px;border-radius:999px;white-space:nowrap">${b.silinmeTarihi}</span>`;
+                            return `<a href="/GenelBelge/Download/${b.id}" style="display:flex;align-items:center;gap:.6rem;padding:.5rem .3rem;border-bottom:1px solid rgba(0,0,0,.06);text-decoration:none;color:inherit">
+                                        <i class="bi ${fmtIcon(b.uzanti)}" style="color:#3b5bdb;font-size:1rem;flex-shrink:0"></i>
+                                        <div style="flex:1;min-width:0">
+                                            <div style="font-size:.78rem;font-weight:700;color:var(--ink,#0f1117);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${b.belgeAdi}</div>
+                                            <div style="font-size:.66rem;color:var(--ink-muted,#7c85a0)">${b.yuklemeTarihi} · ${b.yukleyen}</div>
+                                        </div>${pill}
+                                        <i class="bi bi-download" style="color:#7c85a0;font-size:.85rem;flex-shrink:0"></i>
+                                    </a>`;
+                        }).join('');
+                    })
+                    .catch(() => { listEl.innerHTML = '<div style="color:#e03131;font-size:.8rem;text-align:center;padding:1rem">Yüklenemedi.</div>'; });
+            }
+
+            fab?.addEventListener('click', () => {
+                loadModalList();
+                if (window.bootstrap?.Modal) {
+                    (bootstrap.Modal.getOrCreateInstance?.(modalEl) ?? new bootstrap.Modal(modalEl)).show();
+                }
+                // Panel açıldı — görüldü işaretle, badge'i sıfırla
+                fetch('/GenelBelge/MarkGorundu', { method: 'POST', headers: { 'RequestVerificationToken': token } })
+                    .then(() => { if (badge) badge.style.display = 'none'; })
+                    .catch(() => { });
+            });
+
+            loadBadge();
         })();
 
     </script>

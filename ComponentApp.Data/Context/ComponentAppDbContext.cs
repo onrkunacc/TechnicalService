@@ -51,6 +51,8 @@ namespace ComponentApp.Data.Context
         public DbSet<CihazTanimi> CihazTanimlari { get; set; }
         public DbSet<ModulTipi> ModulTipleri { get; set; }
 
+        public DbSet<GenelBelge> GenelBelgeler { get; set; }
+        public DbSet<GenelBelgeOkuma> GenelBelgeOkumalari { get; set; }
 
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
