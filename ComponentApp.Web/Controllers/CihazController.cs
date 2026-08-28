@@ -1,9 +1,11 @@
 ﻿// File: ComponentApp.Web/Controllers/CihazController.cs
+using ComponentApp.Data.Context;
 using ComponentApp.Data.Models;
 using ComponentApp.Services.Interfaces;
 using ComponentApp.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 
 namespace ComponentApp.Web.Controllers
 {
@@ -14,19 +16,22 @@ namespace ComponentApp.Web.Controllers
         private readonly IKullaniciService _kullaniciService;
         private readonly ICihazTanimiService _cihazTanimiService;
         private readonly ILogger<CihazController> _logger;
+        private readonly ComponentAppDbContext _context;
 
         public CihazController(
             ICihazService cihazService,
             IHastaneService hastaneService,
             IKullaniciService kullaniciService,
             ICihazTanimiService cihazTanimiService,
-            ILogger<CihazController> logger)
+            ILogger<CihazController> logger,
+            ComponentAppDbContext context)
         {
             _cihazService = cihazService;
             _hastaneService = hastaneService;
             _kullaniciService = kullaniciService;
             _cihazTanimiService = cihazTanimiService;
             _logger = logger;
+            _context = context;
         }
 
         // ── Index ─────────────────────────────────────────────────────────
@@ -56,14 +61,24 @@ namespace ComponentApp.Web.Controllers
                     ProductionAgeYears = c.ProductionAgeYears,
                     ImportAgeYears = c.ImportAgeYears,
                     SonBakimTarihi = c.LastServiceDate,
-                    Ownership = c.Ownership           
+                    Ownership = c.Ownership
                 }).ToList();
+
+                // ── YENİ: Şehir filtre listesi için ViewBag ──────────────────
+                ViewBag.Sehirler = viewModels
+                    .Where(c => !string.IsNullOrWhiteSpace(c.City))
+                    .Select(c => c.City!.Trim())
+                    .Distinct()
+                    .OrderBy(c => c)
+                    .ToList();
+
                 return View(viewModels);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Cihaz listesi yüklenirken hata oluştu.");
                 TempData["Error"] = "Cihaz listesi yüklenemedi.";
+                ViewBag.Sehirler = new List<string>();
                 return View(new List<CihazViewModel>());
             }
         }
@@ -109,7 +124,6 @@ namespace ComponentApp.Web.Controllers
                 .OrderBy(t => t.Ad)
                 .ToList();
 
-            // Seçili değer listede yoksa başa ekle (mevcut cihazlar için)
             if (!string.IsNullOrEmpty(selected) &&
                 !tanimlar.Any(t => t.Ad.Equals(selected, StringComparison.OrdinalIgnoreCase)))
             {
@@ -143,7 +157,6 @@ namespace ComponentApp.Web.Controllers
                 .OrderBy(t => t.Ad)
                 .ToList();
 
-            // Seçili değer listede yoksa başa ekle (mevcut cihazlar için)
             if (!string.IsNullOrEmpty(selected) &&
                 !tipler.Any(t => t.Ad.Equals(selected, StringComparison.OrdinalIgnoreCase)))
             {
@@ -200,7 +213,6 @@ namespace ComponentApp.Web.Controllers
             if (!ModelState.IsValid)
                 return Json(new { success = false, message = "Lütfen gerekli alanları doldurunuz." });
 
-            // ── Seri No duplikasyon kontrolü ──────────────────────────────
             if (!string.IsNullOrWhiteSpace(model.SeriNo) &&
                 _cihazService.SeriNoExists(model.SeriNo.Trim()))
             {
@@ -219,7 +231,7 @@ namespace ComponentApp.Web.Controllers
                     SorumluKullaniciId = model.SorumluKullaniciId,
                     Employment = model.Employment,
                     ModuleType = model.ModuleType,
-                    Ownership = model.Ownership,          // ← YENİ
+                    Ownership = model.Ownership,
                     InstallDate = model.InstallDate,
                     ManufactureDate = model.ManufactureDate,
                     ImportDate = model.ImportDate,
@@ -261,7 +273,7 @@ namespace ComponentApp.Web.Controllers
                         ? $"{cihaz.SorumluKullanici.Isim} {cihaz.SorumluKullanici.Soyisim}" : null,
                     Employment = cihaz.Employment,
                     ModuleType = cihaz.ModuleType,
-                    Ownership = cihaz.Ownership,          // ← YENİ
+                    Ownership = cihaz.Ownership,
                     InstallDate = cihaz.InstallDate,
                     ManufactureDate = cihaz.ManufactureDate,
                     ImportDate = cihaz.ImportDate,
@@ -296,7 +308,6 @@ namespace ComponentApp.Web.Controllers
             if (!ModelState.IsValid)
                 return Json(new { success = false, message = "Gerekli alanlar eksik." });
 
-            // ── Seri No duplikasyon kontrolü (kendisi hariç) ──────────────
             if (!string.IsNullOrWhiteSpace(model.SeriNo) &&
                 _cihazService.SeriNoExists(model.SeriNo.Trim(), model.CihazId))
             {
@@ -317,7 +328,7 @@ namespace ComponentApp.Web.Controllers
                 cihaz.SorumluKullaniciId = model.SorumluKullaniciId;
                 cihaz.Employment = model.Employment;
                 cihaz.ModuleType = model.ModuleType;
-                cihaz.Ownership = model.Ownership;          // ← YENİ
+                cihaz.Ownership = model.Ownership;
                 cihaz.InstallDate = model.InstallDate;
                 cihaz.ManufactureDate = model.ManufactureDate;
                 cihaz.ImportDate = model.ImportDate;
@@ -396,6 +407,69 @@ namespace ComponentApp.Web.Controllers
             }
         }
 
+        // ── YENİ: Cihaza ait servisleri getir (AJAX — Details modalindeki sekme için) ──
+        [HttpGet]
+        public IActionResult GetCihazServisleri(int cihazId)
+        {
+            try
+            {
+                var servisler = _cihazService.GetServislerByCihazId(cihazId);
+
+                var acikServisler = servisler
+                    .Where(s => s.KapanmaTarih == null)
+                    .OrderByDescending(s => s.KayitTarihi)
+                    .Select(s => new
+                    {
+                        id = s.Id,
+                        formNo = s.FormNo,
+                        durum = s.Durum?.Ad ?? "-",
+                        cagriNedeni = s.CagriNedeni?.Ad ?? "-",
+                        problem = s.ProblemAciklama?.Ad ?? "-",
+                        personel = s.Personel != null ? $"{s.Personel.Isim} {s.Personel.Soyisim}" : "-",
+                        kayitTarihi = s.KayitTarihi.HasValue ? s.KayitTarihi.Value.ToString("dd.MM.yyyy") : "-"
+                    }).ToList();
+
+                var kapaliServisler = servisler
+                    .Where(s => s.KapanmaTarih != null)
+                    .OrderByDescending(s => s.KapanmaTarih)
+                    .Select(s => new
+                    {
+                        id = s.Id,
+                        formNo = s.FormNo,
+                        cagriNedeni = s.CagriNedeni?.Ad ?? "-",
+                        problem = s.ProblemAciklama?.Ad ?? "-",
+                        kapatan = s.Kapatan != null ? $"{s.Kapatan.Isim} {s.Kapatan.Soyisim}" : "-",
+                        kapanmaTarihi = s.KapanmaTarih.HasValue ? s.KapanmaTarih.Value.ToString("dd.MM.yyyy") : "-"
+                    }).ToList();
+
+                return Json(new
+                {
+                    success = true,
+                    acikSayisi = acikServisler.Count,
+                    kapaliSayisi = kapaliServisler.Count,
+                    acikServisler,
+                    kapaliServisler
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Cihaz servisleri alınamadı. CihazId: {Id}", cihazId);
+                return Json(new { success = false, message = "Servis geçmişi alınamadı." });
+            }
+        }
+
+        // ── YENİ: Cihaz PDF raporu ──────────────────────────────────────
+        [HttpGet]
+        public IActionResult Pdf(int id)
+        {
+            var cihaz = _cihazService.GetCihazById(id);
+            if (cihaz == null) return NotFound();
+
+            var pdfBytes = _cihazService.GenerateCihazRaporu(id);
+            var fileName = $"Cihaz_{cihaz.SeriNo}_{DateTime.Now:yyyyMMdd}.pdf";
+            return File(pdfBytes, "application/pdf", fileName);
+        }
+
         // ── Seri No kontrol endpoint'i (AJAX) ────────────────────────────
         [HttpGet]
         public IActionResult SeriNoKontrol(string seriNo, int? cihazId = null)
@@ -404,6 +478,21 @@ namespace ComponentApp.Web.Controllers
                 return Json(new { exists = false });
             var exists = _cihazService.SeriNoExists(seriNo.Trim(), cihazId);
             return Json(new { exists });
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetKonumlarByHastane(int hastaneId)
+        {
+            if (hastaneId <= 0) return Ok(Array.Empty<string>());
+
+            var konumlar = await _context.Cihazlar
+                .Where(c => c.HastaneId == hastaneId && !string.IsNullOrEmpty(c.Konum))
+                .Select(c => c.Konum!.Trim())
+                .Distinct()
+                .OrderBy(k => k)
+                .ToListAsync();
+
+            return Ok(konumlar);
         }
     }
 }

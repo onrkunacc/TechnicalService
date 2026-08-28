@@ -3,11 +3,6 @@ using ComponentApp.Data.Interfaces;
 using ComponentApp.Data.Models;
 using ComponentApp.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ComponentApp.Services.Services
 {
@@ -16,13 +11,18 @@ namespace ComponentApp.Services.Services
         private readonly IRepository<Istek> _istekRepository;
         private readonly ComponentAppDbContext _context;
         private readonly IRepository<GecmisIstek> _gecmisIstekRepository;
+        private readonly IParcaService _parcaService;   // ── YENİ ──
 
-        public IstekService(IRepository<Istek> istekRepository,ComponentAppDbContext context, IRepository<GecmisIstek> gecmisIstekRepository)
+        public IstekService(
+            IRepository<Istek> istekRepository,
+            ComponentAppDbContext context,
+            IRepository<GecmisIstek> gecmisIstekRepository,
+            IParcaService parcaService)                  // ── YENİ ──
         {
             _istekRepository = istekRepository;
             _context = context;
             _gecmisIstekRepository = gecmisIstekRepository;
-
+            _parcaService = parcaService;                // ── YENİ ──
         }
 
         public IQueryable<Istek> GetAllIstekler()
@@ -33,11 +33,11 @@ namespace ComponentApp.Services.Services
         public Istek GetIstekById(int id)
         {
             return _context.Istekler
-                   .Include(i => i.Parca)  // Parça ile ilişkili verileri de yükle
+                   .Include(i => i.Parca)
                    .Include(i => i.Hastane)
                    .Include(i => i.IsteyenKullanici)
                    .Include(i => i.Aksiyon)
-                   .Include(i => i.Cihaz)  // Cihazla ilgili veriler için
+                   .Include(i => i.Cihaz)
                    .FirstOrDefault(i => i.IstekId == id);
         }
 
@@ -45,7 +45,6 @@ namespace ComponentApp.Services.Services
         {
             _context.Istekler.Add(istek);
             _context.SaveChanges();
-           
         }
 
         public void UpdateIstek(Istek istek)
@@ -55,7 +54,7 @@ namespace ComponentApp.Services.Services
             // Eğer parça geldi olarak işaretlenmişse
             if (istek.GeldiMi == true)
             {
-                // **Çift kaydı önlemek için önce kontrol yap!**
+                // Çift kaydı önlemek için önce kontrol yap!
                 var existingGecmisIstek = _gecmisIstekRepository.GetAll()
                     .FirstOrDefault(g => g.IstekId == istek.IstekId);
 
@@ -82,6 +81,10 @@ namespace ComponentApp.Services.Services
                     };
 
                     _gecmisIstekRepository.Add(gecmisIstek);
+
+                    // ── YENİ: Parça geldiğinde otomatik olarak stoğa ekle ──
+                    _parcaService.StogaEkle(istek.ParcaId, istek.Adet);
+                    // ─────────────────────────────────────────────────────
                 }
             }
 
@@ -94,6 +97,35 @@ namespace ComponentApp.Services.Services
             if (istek != null)
             {
                 _istekRepository.Delete(istek);
+            }
+        }
+
+
+        public List<Istek> GetGecikenIstekler(int gunSayisi = 3)
+        {
+            var sinirTarih = DateTime.Now.AddDays(-gunSayisi);
+
+            return _context.Istekler
+                .Include(i => i.Parca)
+                .Include(i => i.Hastane)
+                .Include(i => i.IsteyenKullanici)
+                .Include(i => i.Cihaz)
+                .Where(i =>
+                    i.GeldiMi != true &&
+                    i.GecikmeBildirimGonderildi == false &&
+                    i.TarihSaat.HasValue &&
+                    i.TarihSaat.Value <= sinirTarih)
+                .ToList();
+        }
+
+        public void MarkGecikmeBildirimGonderildi(int istekId)
+        {
+            var istek = _istekRepository.GetById(istekId);
+            if (istek != null)
+            {
+                istek.GecikmeBildirimGonderildi = true;
+                _istekRepository.Update(istek);
+                _istekRepository.Save();
             }
         }
     }

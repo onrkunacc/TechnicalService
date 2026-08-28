@@ -16,6 +16,8 @@ namespace ComponentApp.Services.Interfaces
         IEnumerable<(int Id, string Text)> GetCihazSelectItemsByHastane(int hastaneId);
         Task<List<CihazIndexRow>> GetCihazIndexRowsAsync(CancellationToken ct = default);
         bool SeriNoExists(string seriNo, int? excludeId = null);
+        List<Servis> GetServislerByCihazId(int cihazId);
+        byte[] GenerateCihazRaporu(int cihazId);
     }
 
     public class CihazIndexRow

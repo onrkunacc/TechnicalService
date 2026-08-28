@@ -2,21 +2,20 @@
 using ComponentApp.Data.Models;
 using ComponentApp.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ComponentApp.Services.Services
 {
     public class ParcaHareketService : IParcaHareketService
     {
         private readonly ComponentAppDbContext _context;
+        private readonly IParcaService _parcaService;   
 
-        public ParcaHareketService(ComponentAppDbContext context)
+        public ParcaHareketService(
+            ComponentAppDbContext context,
+            IParcaService parcaService)                  
         {
             _context = context;
+            _parcaService = parcaService;                
         }
 
         public IEnumerable<ParcaHareket> GetByServisId(int servisId)
@@ -29,9 +28,23 @@ namespace ComponentApp.Services.Services
 
         public void Add(ParcaHareket hareket)
         {
+            // ── YENİ: Stok kontrolü — yoksa kullanıma izin verme ─────────
+            if (!_parcaService.StokYeterliMi(hareket.ParcaId, hareket.Adet))
+            {
+                var mevcut = _parcaService.GetStokAdedi(hareket.ParcaId);
+                var parca = _parcaService.GetParcaById(hareket.ParcaId);
+                throw new InvalidOperationException(
+                    $"'{parca?.ParcaTanimi ?? "Parça"}' için stokta yeterli miktar yok. " +
+                    $"Mevcut stok: {mevcut}, İstenen: {hareket.Adet}. " +
+                    $"Önce stok girişi yapılmalı.");
+            }
+
             hareket.Tarih = DateTime.Now;
             _context.ParcaHareketleri.Add(hareket);
             _context.SaveChanges();
+
+            // ── YENİ: Kullanılan miktarı stoktan düş ──────────────────────
+            _parcaService.StoktanDus(hareket.ParcaId, hareket.Adet);
         }
 
         public void Delete(int id)
@@ -39,6 +52,9 @@ namespace ComponentApp.Services.Services
             var entity = _context.ParcaHareketleri.Find(id);
             if (entity != null)
             {
+                // ── YENİ: Silinince stoğu geri iade et ────────────────────
+                _parcaService.StogaEkle(entity.ParcaId, entity.Adet);
+
                 _context.ParcaHareketleri.Remove(entity);
                 _context.SaveChanges();
             }

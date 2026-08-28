@@ -1,0 +1,300 @@
+﻿@model ComponentApp.Web.ViewModels.ParcaRaporViewModel
+@{
+    ViewData["Title"] = "Parça Kullanım Raporu";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+<style>
+    :root {
+        --accent:#3b5bdb; --accent2:#4c6ef5; --al:rgba(59,91,219,.08);
+        --ok:#2f9e44; --ok-bg:rgba(47,158,68,.08);
+        --warn:#e67700; --warn-bg:rgba(230,119,0,.08);
+        --danger:#e03131; --danger-bg:rgba(224,49,49,.07);
+        --ink:#0f1117; --ink2:#3d4354; --muted:#7c85a0;
+        --border:rgba(0,0,0,.07); --surface:#fff; --bg:#f0f2f7;
+        --font:'Plus Jakarta Sans',sans-serif;
+    }
+    body { font-family:var(--font); background:var(--bg); }
+    .pr-wrap { padding:1.5rem 1.5rem 3rem; display:flex; flex-direction:column; gap:1.25rem; }
+    .pr-top { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.75rem; }
+    .pr-title { font-size:1.3rem; font-weight:900; color:var(--ink); margin:0; display:flex; align-items:center; gap:.5rem; }
+    .pr-title i { color:var(--accent); }
+    .pr-sub { font-size:.8rem; color:var(--muted); margin-top:2px; }
+    .btn-back { font-family:var(--font); font-size:.78rem; font-weight:700; padding:.42rem 1rem; border-radius:9px; background:var(--al); border:1px solid rgba(59,91,219,.2); color:var(--accent); text-decoration:none; display:inline-flex; align-items:center; gap:.35rem; }
+    .btn-back:hover { background:var(--accent); color:#fff; }
+
+    /* Filtre */
+    .filter-card { background:var(--surface); border-radius:16px; border:1px solid var(--border); box-shadow:0 2px 10px rgba(0,0,0,.06); padding:1rem 1.15rem; display:flex; gap:.6rem; flex-wrap:wrap; align-items:flex-end; }
+    .f-group { display:flex; flex-direction:column; gap:.3rem; }
+    .f-label { font-size:.68rem; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; }
+    .f-input, .f-select { font-family:var(--font); font-size:.79rem; border:1.5px solid rgba(0,0,0,.1); border-radius:9px; padding:.42rem .7rem; background:var(--bg); color:var(--ink); outline:none; min-width:160px; }
+    .f-input:focus, .f-select:focus { border-color:var(--accent); box-shadow:0 0 0 2px rgba(59,91,219,.12); background:#fff; }
+    .btn-filtrele { font-family:var(--font); font-size:.79rem; font-weight:700; padding:.44rem 1rem; border-radius:9px; background:var(--accent); border:none; color:#fff; cursor:pointer; }
+    .btn-temizle-f { font-family:var(--font); font-size:.79rem; font-weight:600; padding:.44rem .85rem; border-radius:9px; background:transparent; border:1px solid rgba(0,0,0,.12); color:var(--ink2); text-decoration:none; }
+
+    /* KPI */
+    .kpi-row { display:grid; grid-template-columns:repeat(4,1fr); gap:.75rem; }
+    .kpi-card { background:var(--surface); border-radius:14px; border:1px solid var(--border); box-shadow:0 2px 10px rgba(0,0,0,.06); padding:.85rem 1rem; }
+    .kpi-ico { width:32px; height:32px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:.85rem; margin-bottom:.4rem; }
+    .kpi-val { font-size:1.5rem; font-weight:900; color:var(--ink); line-height:1; }
+    .kpi-lbl { font-size:.65rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; margin-top:2px; }
+
+    /* Kartlar */
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+    .dash-card { background:var(--surface); border-radius:18px; border:1px solid var(--border); box-shadow:0 2px 10px rgba(0,0,0,.06); overflow:hidden; }
+    .card-head { padding:.75rem 1.1rem; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:.4rem; }
+    .card-title { font-size:.8rem; font-weight:800; color:var(--ink); display:flex; align-items:center; gap:.4rem; }
+    .card-title i { color:var(--accent); }
+    .card-body { padding:.8rem 1.1rem; max-height:340px; overflow-y:auto; }
+
+    .bar-row { display:flex; align-items:center; gap:.6rem; padding:.4rem 0; }
+    .bar-rank { width:18px; font-size:.62rem; font-weight:800; color:#c0c8d8; text-align:center; flex-shrink:0; }
+    .bar-info { flex:1; min-width:0; }
+    .bar-name { font-size:.78rem; font-weight:700; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .bar-meta { font-size:.66rem; color:var(--muted); }
+    .bar-track { height:4px; background:rgba(59,91,219,.1); border-radius:999px; margin-top:3px; overflow:hidden; }
+    .bar-fill { height:100%; background:linear-gradient(90deg,#3b5bdb,#748ffc); border-radius:999px; }
+    .bar-val { font-size:.8rem; font-weight:800; color:var(--accent); flex-shrink:0; min-width:36px; text-align:right; }
+
+    /* Tablo */
+    .table-card { background:var(--surface); border-radius:18px; border:1px solid var(--border); box-shadow:0 2px 10px rgba(0,0,0,.06); overflow:hidden; }
+    .tbl { width:100%; border-collapse:collapse; }
+    .tbl thead th { font-size:.63rem; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); background:#f7f8fc; border-bottom:2px solid var(--border); padding:.55rem .75rem; text-align:left; white-space:nowrap; }
+    .tbl tbody td { font-size:.78rem; color:var(--ink2); padding:.5rem .75rem; border-bottom:1px solid var(--border); }
+    .tbl tbody tr:last-child td { border-bottom:none; }
+    .tbl tbody tr:hover td { background:rgba(59,91,219,.02); }
+    .stok-pill { font-size:.66rem; font-weight:800; padding:2px 8px; border-radius:999px; }
+    .stok-pill.low  { background:var(--danger-bg); color:var(--danger); }
+    .stok-pill.mid  { background:var(--warn-bg);   color:var(--warn);   }
+    .stok-pill.ok   { background:var(--ok-bg);     color:var(--ok);     }
+    .td-mono { font-family:'DM Mono',monospace; font-size:.73rem; color:var(--muted); }
+    .empty-row { text-align:center; color:var(--muted); font-size:.8rem; padding:1.5rem !important; }
+</style>
+
+<div class="pr-wrap">
+
+    <div class="pr-top">
+        <div>
+            <h4 class="pr-title"><i class="bi bi-box-seam-fill"></i> Parça Kullanım Raporu</h4>
+            <div class="pr-sub">Kim, ne kadar parça kullandı, nerede kullanıldı</div>
+        </div>
+        <a href="@Url.Action("Index")" class="btn-back"><i class="bi bi-arrow-left"></i> Genel Raporlar</a>
+    </div>
+
+    <!-- Filtreler -->
+    <form method="get" class="filter-card">
+        <div class="f-group">
+            <span class="f-label">Başlangıç</span>
+            <input type="date" name="Baslangic" class="f-input" value="@(Model.Baslangic?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="f-group">
+            <span class="f-label">Bitiş</span>
+            <input type="date" name="Bitis" class="f-input" value="@(Model.Bitis?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="f-group">
+            <span class="f-label">Kullanıcı</span>
+            <select name="KullaniciId" class="f-select">
+                <option value="">— Tümü —</option>
+                @foreach (var k in Model.Kullanicilar)
+                {
+                    <option value="@k.Value" selected="@(Model.KullaniciId?.ToString() == k.Value)">@k.Text</option>
+                }
+            </select>
+        </div>
+        <div class="f-group">
+            <span class="f-label">Parça</span>
+            <select name="ParcaId" class="f-select">
+                <option value="">— Tümü —</option>
+                @foreach (var p in Model.Parcalar)
+                {
+                    <option value="@p.Value" selected="@(Model.ParcaId?.ToString() == p.Value)">@p.Text</option>
+                }
+            </select>
+        </div>
+        <div class="f-group">
+            <span class="f-label">Hastane</span>
+            <select name="HastaneId" class="f-select">
+                <option value="">— Tümü —</option>
+                @foreach (var h in Model.Hastaneler)
+                {
+                    <option value="@h.Value" selected="@(Model.HastaneId?.ToString() == h.Value)">@h.Text</option>
+                }
+            </select>
+        </div>
+        <button type="submit" class="btn-filtrele"><i class="bi bi-funnel-fill me-1"></i>Filtrele</button>
+        <a href="@Url.Action("ParcaRapor")" class="btn-temizle-f">Temizle</a>
+    </form>
+
+    <!-- KPI -->
+    <div class="kpi-row">
+        <div class="kpi-card">
+            <div class="kpi-ico" style="background:rgba(59,91,219,.1);color:#3b5bdb"><i class="bi bi-box-seam"></i></div>
+            <div class="kpi-val">@Model.ToplamKullanimAdedi</div>
+            <div class="kpi-lbl">Toplam Kullanılan Adet</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-ico" style="background:rgba(230,119,0,.1);color:#e67700"><i class="bi bi-list-check"></i></div>
+            <div class="kpi-val">@Model.ToplamHareketSayisi</div>
+            <div class="kpi-lbl">Toplam Hareket</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-ico" style="background:rgba(121,80,242,.1);color:#7950f2"><i class="bi bi-puzzle"></i></div>
+            <div class="kpi-val">@Model.FarkliParcaSayisi</div>
+            <div class="kpi-lbl">Farklı Parça</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-ico" style="background:rgba(47,158,68,.1);color:#2f9e44"><i class="bi bi-people"></i></div>
+            <div class="kpi-val">@Model.FarkliKullaniciSayisi</div>
+            <div class="kpi-lbl">Farklı Kullanıcı</div>
+        </div>
+    </div>
+
+    <!-- Kullanıcı + Parça bazlı -->
+    <div class="grid-2">
+        <div class="dash-card">
+            <div class="card-head"><div class="card-title"><i class="bi bi-person-lines-fill"></i> Kullanıcı Bazlı Kullanım</div></div>
+            <div class="card-body">
+                @if (Model.KullaniciBazli.Any())
+                {
+                    var maxK = Model.KullaniciBazli.Max(x => x.ToplamAdet);
+                    if (maxK == 0) { maxK = 1; }
+                    @for (int i = 0; i < Model.KullaniciBazli.Count; i++)
+                    {
+                        var k = Model.KullaniciBazli[i];
+                        var pct = (int)Math.Round((double)k.ToplamAdet / maxK * 100);
+                        <div class="bar-row">
+                            <span class="bar-rank">@(i + 1)</span>
+                            <div class="bar-info">
+                                <div class="bar-name">@k.Ad</div>
+                                <div class="bar-meta">@k.ServisSayisi servis · @k.FarkliParcaSayisi farklı parça</div>
+                                <div class="bar-track"><div class="bar-fill" style="width:@pct%"></div></div>
+                            </div>
+                            <span class="bar-val">@k.ToplamAdet</span>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="empty-row">Kayıt bulunamadı.</div>
+                }
+            </div>
+        </div>
+
+        <div class="dash-card">
+            <div class="card-head"><div class="card-title"><i class="bi bi-boxes"></i> Parça Bazlı Kullanım</div></div>
+            <div class="card-body">
+                @if (Model.ParcaBazli.Any())
+                {
+                    var maxP = Model.ParcaBazli.Max(x => x.ToplamKullanilan);
+                    if (maxP == 0) { maxP = 1; }
+                    @for (int i = 0; i < Model.ParcaBazli.Count; i++)
+                    {
+                        var p = Model.ParcaBazli[i];
+                        var pct = (int)Math.Round((double)p.ToplamKullanilan / maxP * 100);
+                        <div class="bar-row">
+                            <span class="bar-rank">@(i + 1)</span>
+                            <div class="bar-info">
+                                <div class="bar-name">@p.ParcaAdi <span class="td-mono">(@p.ParcaNo)</span></div>
+                                <div class="bar-meta">@p.KullanimSayisi kullanım · Stokta: @p.MevcutStok</div>
+                                <div class="bar-track"><div class="bar-fill" style="width:@pct%"></div></div>
+                            </div>
+                            <span class="bar-val">@p.ToplamKullanilan</span>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="empty-row">Kayıt bulunamadı.</div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Hastane bazlı -->
+    <div class="dash-card">
+        <div class="card-head"><div class="card-title"><i class="bi bi-hospital"></i> Hastane Bazlı Kullanım</div></div>
+        <div class="card-body" style="max-height:none">
+            @if (Model.HastaneBazli.Any())
+            {
+                <table class="tbl">
+                    <thead><tr><th>Hastane</th><th>Toplam Adet</th><th>Farklı Parça</th></tr></thead>
+                    <tbody>
+                        @foreach (var h in Model.HastaneBazli)
+                        {
+                            <tr><td class="bar-name">@h.HastaneAdi</td><td>@h.ToplamAdet</td><td>@h.FarkliParcaSayisi</td></tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+
+                <div class="empty-row">Kayıt bulunamadı.</div>
+            }
+        </div>
+    </div>
+
+    <!-- Güncel Stok Durumu -->
+    <div class="table-card">
+        <div class="card-head"><div class="card-title"><i class="bi bi-clipboard-data"></i> Güncel Stok Durumu</div></div>
+        <div class="table-responsive">
+            <table class="tbl">
+                <thead><tr><th>Parça</th><th>Parça No</th><th>Mevcut Stok</th><th>Son 30 Gün Kullanım</th><th>Durum</th></tr></thead>
+                <tbody>
+                    @if (Model.StokDurumu.Any())
+                    {
+                        @foreach (var s in Model.StokDurumu)
+                        {
+                            var cls = s.MevcutStok <= 2 ? "low" : s.MevcutStok <= 10 ? "mid" : "ok";
+                            var lbl = s.MevcutStok <= 2 ? "Kritik" : s.MevcutStok <= 10 ? "Az" : "Yeterli";
+                            <tr>
+                                <td class="bar-name">@s.ParcaAdi</td>
+                                <td class="td-mono">@s.ParcaNo</td>
+                                <td><strong>@s.MevcutStok</strong></td>
+                                <td>@s.Son30GunKullanim</td>
+                                <td><span class="stok-pill @cls">@lbl</span></td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="5" class="empty-row">Stok kaydı bulunamadı.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Detay liste -->
+    <div class="table-card">
+        <div class="card-head"><div class="card-title"><i class="bi bi-list-ul"></i> Detaylı Hareket Listesi <span style="font-size:.7rem;color:var(--muted);font-weight:600">(son 200 kayıt)</span></div></div>
+        <div class="table-responsive">
+            <table class="tbl">
+                <thead><tr><th>Kullanıcı</th><th>Parça</th><th>Adet</th><th>Hastane</th><th>Servis</th><th>Tarih</th></tr></thead>
+                <tbody>
+                    @if (Model.Detaylar.Any())
+                    {
+                        @foreach (var d in Model.Detaylar)
+                        {
+                            <tr>
+                                <td>@d.Kullanici</td>
+                                <td>@d.ParcaAdi <span class="td-mono">(@d.ParcaNo)</span></td>
+                                <td><strong>@d.Adet</strong></td>
+                                <td>@d.Hastane</td>
+                                <td><a href="@Url.Action("Details", "Servis", new { id = d.ServisId })" target="_blank" class="td-mono" style="color:var(--accent);text-decoration:none">@d.ServisFormNo</a></td>
+                                <td class="td-mono">@d.Tarih.ToString("dd.MM.yyyy HH:mm")</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="6" class="empty-row">Kayıt bulunamadı.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>

@@ -367,13 +367,10 @@
                         <i class="bi bi-award-fill"></i> Sertifika
                     </a>
                 </li>
-                <li class="nav-item-wrap">
-                    <a class="nav-btn" href="~/Rapor/Index">
-                        <i class="bi bi-bar-chart-line"></i> Raporlar
-                    </a>
-                </li>
+               
                 @if (rol == "admin")
                 {
+                 
                     <li class="nav-item-wrap">
                         <a class="nav-btn" href="~/Admin/Index">
                             <i class="bi bi-lock-fill"></i> Yönetim
@@ -382,6 +379,17 @@
                     <li class="nav-item-wrap">
                         <a class="nav-btn" href="~/CihazHarita/Index">
                             <i class="bi bi-geo-alt-fill"></i> Cihaz Haritası
+                        </a>
+                    </li>
+
+                    <li class="nav-item-wrap">
+                        <a class="nav-btn" href="~/Rapor/Index">
+                            <i class="bi bi-bar-chart-line"></i> Raporlar
+                        </a>
+                    </li>
+                    <li class="nav-item-wrap"> 
+                        <a href="~/Rapor/ParcaRapor" class="nav-btn">
+                            <i class="bi bi-box-seam-fill"></i> Parça Kullanım Raporu
                         </a>
                     </li>
                 }
@@ -486,9 +494,27 @@
         <a class="mob-btn" href="~/Certificate/CreateCertificate" style="display:flex;text-decoration:none">
             <span><i class="bi bi-award-fill"></i> Sertifika Oluştur</span>
         </a>
-        <a class="mob-btn" href="~/Rapor/Index" style="display:flex;text-decoration:none">
-            <span><i class="bi bi-bar-chart-line"></i> Raporlar</span>
-        </a>
+        @if (rol == "admin")
+        {
+            <li class="nav-item-wrap">
+                <a class="nav-btn" href="~/Rapor/Index">
+                    <i class="bi bi-bar-chart-line"></i> Raporlar
+                </a>
+                <a href="~/Rapor/ParcaRapor" class="nav-btn">
+                    <i class="bi bi-box-seam-fill"></i> Parça Kullanım Raporu
+                </a>
+            </li>
+            <li class="nav-item-wrap">
+                <a class="nav-btn" href="~/Admin/Index">
+                    <i class="bi bi-lock-fill"></i> Yönetim
+                </a>
+            </li>
+            <li class="nav-item-wrap">
+                <a class="nav-btn" href="~/CihazHarita/Index">
+                    <i class="bi bi-geo-alt-fill"></i> Cihaz Haritası
+                </a>
+            </li>
+        }
         @if (rol == "admin")
         {
             <a class="mob-btn" href="~/Admin/Index" style="display:flex;text-decoration:none">

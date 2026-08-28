@@ -512,6 +512,9 @@ namespace ComponentApp.Data.Migrations
                     b.Property<string>("FseStok")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("GecikmeBildirimGonderildi")
+                        .HasColumnType("bit");
+
                     b.Property<int?>("GeldiKullaniciId")
                         .HasColumnType("int");
 

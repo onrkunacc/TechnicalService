@@ -254,5 +254,158 @@ namespace ComponentApp.Services.Services
 </body>
 </html>";
         }
+
+
+
+        public async Task SendKargoGecikmeAsync(
+            string toEmail,
+            string toName,
+            string parcaAdi,
+            string parcaNo,
+            string hastaneAdi,
+            int adet,
+            DateTime istekTarihi,
+            int gecikenGunSayisi,
+            string? kargoAdi,
+            string? cmsTicketNo,
+            int istekId)
+        {
+            var appUrl = _config["AppUrl"] ?? "https://teknik.ozemmedikal.com";
+            var istekUrl = $"{appUrl}/Istek/Index?highlightId={istekId}";
+
+            var subject = $"[OZEM] Kargo Gecikmesi Uyarisi: {parcaAdi} ({gecikenGunSayisi} gun)";
+            var html = BuildKargoGecikmeTemplate(
+                toName, parcaAdi, parcaNo, hastaneAdi, adet,
+                istekTarihi, gecikenGunSayisi, kargoAdi, cmsTicketNo, istekUrl);
+
+            await SendAsync(toEmail, subject, html);
+        }
+
+        private static string BuildKargoGecikmeTemplate(
+            string toName,
+            string parcaAdi,
+            string parcaNo,
+            string hastaneAdi,
+            int adet,
+            DateTime istekTarihi,
+            int gecikenGunSayisi,
+            string? kargoAdi,
+            string? cmsTicketNo,
+            string istekUrl)
+        {
+            var kargoRow = !string.IsNullOrWhiteSpace(kargoAdi)
+                ? $@"<tr>
+                <td style=""padding:7px 12px 7px 0;font-size:13px;color:#6b7280;white-space:nowrap;vertical-align:top;font-family:Arial,sans-serif"">Kargo Firmasi</td>
+                <td style=""padding:7px 0;font-size:13px;font-weight:600;color:#1f2937;font-family:Arial,sans-serif"">{kargoAdi}</td>
+             </tr>"
+                : "";
+
+            var ticketRow = !string.IsNullOrWhiteSpace(cmsTicketNo)
+                ? $@"<tr>
+                <td style=""padding:7px 12px 7px 0;font-size:13px;color:#6b7280;white-space:nowrap;vertical-align:top;font-family:Arial,sans-serif"">CMS Ticket No</td>
+                <td style=""padding:7px 0;font-size:13px;font-weight:600;color:#1f2937;font-family:Arial,sans-serif"">{cmsTicketNo}</td>
+             </tr>"
+                : "";
+
+            return $@"<!DOCTYPE html>
+<html lang=""tr"" xmlns=""http://www.w3.org/1999/xhtml"">
+<head>
+<meta charset=""UTF-8"">
+<meta name=""viewport"" content=""width=device-width,initial-scale=1"">
+<meta name=""color-scheme"" content=""light dark"">
+<meta name=""supported-color-schemes"" content=""light dark"">
+<title>Kargo Gecikmesi</title>
+<style type=""text/css"">
+  @media (prefers-color-scheme: dark) {{
+    .dm-bg     {{ background-color:#1a1a2e !important; }}
+    .dm-card   {{ background-color:#16213e !important; border-color:#0f3460 !important; }}
+    .dm-footer {{ background-color:#0f3460 !important; border-color:#1a1a2e !important; }}
+    .dm-text   {{ color:#e2e8f0 !important; }}
+    .dm-muted  {{ color:#94a3b8 !important; }}
+    .dm-box    {{ background-color:#0f3460 !important; border-color:#7c2d12 !important; }}
+    .dm-title  {{ color:#f1f5f9 !important; }}
+  }}
+</style>
+</head>
+<body class=""dm-bg"" style=""margin:0;padding:0;background-color:#f1f5f9;-webkit-text-size-adjust:100%"">
+<div style=""max-width:600px;margin:0 auto;padding:24px 16px"">
+<table align=""center"" border=""0"" cellpadding=""0"" cellspacing=""0"" style=""width:100%;max-width:600px"" width=""600"">
+ 
+  <!-- HEADER -->
+  <tr><td>
+    <div style=""background:linear-gradient(135deg,#e03131,#f03e3e);border-radius:16px 16px 0 0;padding:24px 28px"">
+      <table border=""0"" cellpadding=""0"" cellspacing=""0"" width=""100%""><tr>
+        <td>
+          <div style=""font-size:26px;font-weight:900;color:#ffffff;letter-spacing:-1px;font-family:Arial,sans-serif;line-height:1"">OZEM</div>
+          <div style=""font-size:12px;color:rgba(255,255,255,0.7);margin-top:3px;font-family:Arial,sans-serif"">Teknik Servis Yonetim Sistemi</div>
+        </td>
+        <td align=""right"" style=""vertical-align:middle"">
+          <table border=""0"" cellpadding=""0"" cellspacing=""0""><tr>
+            <td style=""background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.3);border-radius:8px;padding:7px 14px"">
+              <span style=""font-size:12px;color:#ffffff;font-weight:700;font-family:Arial,sans-serif"">Kargo Uyarisi</span>
+            </td>
+          </tr></table>
+        </td>
+      </tr></table>
+    </div>
+  </td></tr>
+ 
+  <!-- BODY -->
+  <tr><td class=""dm-card"" style=""background:#ffffff;border:1px solid #e2e8f0;border-top:none;padding:32px 28px"">
+ 
+    <p class=""dm-muted"" style=""margin:0 0 4px;font-size:13px;color:#6b7280;font-family:Arial,sans-serif"">Merhaba,</p>
+    <p class=""dm-title"" style=""margin:0 0 20px;font-size:17px;font-weight:800;color:#111827;font-family:Arial,sans-serif"">{toName}</p>
+ 
+    <p class=""dm-muted"" style=""margin:0 0 24px;font-size:14px;color:#4b5563;line-height:1.6;font-family:Arial,sans-serif"">
+      Talep ettiginiz parcanin kargosu <strong style=""color:#e03131"">{gecikenGunSayisi} gundur</strong> gelmedi.
+      Lutfen kargo durumunu kontrol edin.
+    </p>
+ 
+    <table class=""dm-box"" border=""0"" cellpadding=""0"" cellspacing=""0"" width=""100%""
+        style=""background:#fef2f2;border:1px solid #fecaca;border-left:4px solid #e03131;border-radius:10px;margin-bottom:20px"">
+      <tr><td style=""padding:20px 22px"">
+        <div class=""dm-title"" style=""font-size:17px;font-weight:900;color:#111827;margin-bottom:14px;font-family:Arial,sans-serif"">{parcaAdi}</div>
+        <table border=""0"" cellpadding=""0"" cellspacing=""0"" width=""100%"">
+          <tr>
+            <td style=""padding:7px 12px 7px 0;font-size:13px;color:#6b7280;white-space:nowrap;vertical-align:top;font-family:Arial,sans-serif"">Parca No</td>
+            <td style=""padding:7px 0;font-size:13px;font-weight:600;color:#1f2937;font-family:Arial,sans-serif"">{parcaNo}</td>
+          </tr>
+          <tr>
+            <td style=""padding:7px 12px 7px 0;font-size:13px;color:#6b7280;white-space:nowrap;vertical-align:top;font-family:Arial,sans-serif"">Hastane</td>
+            <td style=""padding:7px 0;font-size:13px;font-weight:600;color:#1f2937;font-family:Arial,sans-serif"">{hastaneAdi}</td>
+          </tr>
+          <tr>
+            <td style=""padding:7px 12px 7px 0;font-size:13px;color:#6b7280;white-space:nowrap;vertical-align:top;font-family:Arial,sans-serif"">Adet</td>
+            <td style=""padding:7px 0;font-size:13px;font-weight:600;color:#1f2937;font-family:Arial,sans-serif"">{adet}</td>
+          </tr>
+          <tr>
+            <td style=""padding:7px 12px 7px 0;font-size:13px;color:#6b7280;white-space:nowrap;vertical-align:top;font-family:Arial,sans-serif"">Istek Tarihi</td>
+            <td style=""padding:7px 0;font-size:13px;font-weight:600;color:#1f2937;font-family:Arial,sans-serif"">{istekTarihi:dd.MM.yyyy}</td>
+          </tr>
+          {kargoRow}
+          {ticketRow}
+        </table>
+      </td></tr>
+    </table>
+ 
+    <div style=""text-align:center;margin-bottom:8px"">
+      <a href=""{istekUrl}"" style=""display:inline-block;background:#e03131;color:#ffffff;text-decoration:none;font-size:15px;font-weight:700;padding:14px 40px;border-radius:10px;font-family:Arial,sans-serif"">Istegi Goruntule &rarr;</a>
+    </div>
+ 
+  </td></tr>
+ 
+  <!-- FOOTER -->
+  <tr><td class=""dm-footer"" style=""background:#f8fafc;border-radius:0 0 16px 16px;padding:16px 28px;border:1px solid #e2e8f0;border-top:none"">
+    <p class=""dm-muted"" style=""margin:0;font-size:11px;color:#9ca3af;line-height:1.5;font-family:Arial,sans-serif"">
+      Bu e-posta OZEM Teknik Servis sistemi tarafindan otomatik gonderilmistir.<br>{DateTime.Now:dd.MM.yyyy HH:mm}
+    </p>
+  </td></tr>
+ 
+</table>
+</div>
+</body>
+</html>";
+        }
+
     }
 }

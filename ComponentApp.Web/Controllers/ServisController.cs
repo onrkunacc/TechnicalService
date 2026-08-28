@@ -1,8 +1,10 @@
-﻿using ComponentApp.Data.Models;
+﻿using ComponentApp.Data.Context;
+using ComponentApp.Data.Models;
 using ComponentApp.Services.Interfaces;
 using ComponentApp.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
 
 namespace ComponentApp.Web.Controllers
@@ -21,6 +23,7 @@ namespace ComponentApp.Web.Controllers
         private readonly IYedekParcaService _yedekParcaService;
         private readonly ILogger<ServisController> _logger;
         private readonly IPdfService _pdfService;
+        private readonly ComponentAppDbContext _context;   // ← YENİ: server-side DataTable için
 
         public ServisController(
             IServisService servisService,
@@ -33,7 +36,8 @@ namespace ComponentApp.Web.Controllers
             IParcaService parcaService,
             IYedekParcaService yedekParcaService,
             ILogger<ServisController> logger,
-            IPdfService pdfService)
+            IPdfService pdfService,
+            ComponentAppDbContext context)               // ← YENİ
         {
             _servisService = servisService;
             _hastaneService = hastaneService;
@@ -46,6 +50,7 @@ namespace ComponentApp.Web.Controllers
             _yedekParcaService = yedekParcaService;
             _logger = logger;
             _pdfService = pdfService;
+            _context = context;                            // ← YENİ
         }
 
         // ── Yardımcı: session'dan admin mi kontrol et ─────────────────────
@@ -62,14 +67,19 @@ namespace ComponentApp.Web.Controllers
         }
 
         // ── Index ─────────────────────────────────────────────────────────
+
         public IActionResult Index()
         {
             try
             {
+                ViewBag.SessionUserId = GetSessionUserId();
+                ViewBag.IsAdmin = IsAdmin();
+
                 var viewModel = new ServisListViewModel
                 {
-                    DevamEdenServisler = _servisService.GetActive().ToList(),
-                    KapanmisServisler = _servisService.GetClosed().ToList()
+                    // Boş bırakıyoruz; DataTable'lar server-side AJAX ile dolacak.
+                    DevamEdenServisler = new List<Servis>(),
+                    KapanmisServisler = new List<Servis>()
                 };
                 return View(viewModel);
             }
@@ -81,6 +91,147 @@ namespace ComponentApp.Web.Controllers
             }
         }
 
+        // ── YENİ: Server-side DataTable — Devam Eden Servisler ────────────
+        [HttpGet]
+        public async Task<IActionResult> GetActiveServisData(
+            int draw, int start, int length, string? searchValue, CancellationToken ct)
+        {
+            try
+            {
+                var q = _context.Servisler
+                    .AsNoTracking()
+                    .Where(s => s.KapanmaTarih == null)
+                    .Include(s => s.Kurum)
+                    .Include(s => s.Cihaz)
+                    .Include(s => s.Durum)
+                    .Include(s => s.CagriNedeni)
+                    .Include(s => s.ProblemAciklama)
+                    .Include(s => s.Personel)
+                    .Include(s => s.KaydiYapan)
+                    .AsQueryable();
+
+                if (!string.IsNullOrWhiteSpace(searchValue))
+                {
+                    var s = searchValue.Trim();
+                    q = q.Where(x =>
+                        (x.FormNo != null && x.FormNo.Contains(s)) ||
+                        (x.Kurum != null && x.Kurum.HastaneAdi.Contains(s)) ||
+                        (x.Cihaz != null && x.Cihaz.CihazAdi.Contains(s)) ||
+                        (x.Cihaz != null && x.Cihaz.SeriNo.Contains(s)) ||
+                        (x.Durum != null && x.Durum.Ad.Contains(s)) ||
+                        (x.CagriNedeni != null && x.CagriNedeni.Ad.Contains(s)) ||
+                        (x.ProblemAciklama != null && x.ProblemAciklama.Ad.Contains(s)) ||
+                        (x.Personel != null && (x.Personel.Isim + " " + x.Personel.Soyisim).Contains(s)) ||
+                        (x.KaydiYapan != null && (x.KaydiYapan.Isim + " " + x.KaydiYapan.Soyisim).Contains(s)) ||
+                        (x.Detay != null && x.Detay.Contains(s)) ||
+                        (x.Aciklama != null && x.Aciklama.Contains(s)) ||
+                        (x.YapilanIsler != null && x.YapilanIsler.Contains(s)));
+                }
+
+                var total = await q.CountAsync(ct);
+                var sessionUserId = GetSessionUserId();
+                var isAdmin = IsAdmin();
+
+                var rows = await q
+                    .OrderByDescending(s => s.KayitTarihi)
+                    .Skip(start).Take(length)
+                    .Select(s => new
+                    {
+                        id = s.Id,
+                        formNo = s.FormNo,
+                        kurumAdi = s.Kurum != null ? s.Kurum.HastaneAdi : "-",
+                        cihazAdi = s.Cihaz != null ? s.Cihaz.CihazAdi : "-",
+                        seriNo = s.Cihaz != null ? s.Cihaz.SeriNo : "-",
+                        durumAdi = s.Durum != null ? s.Durum.Ad : "-",
+                        cagriNedeni = s.CagriNedeni != null ? s.CagriNedeni.Ad : "-",
+                        problem = s.ProblemAciklama != null ? s.ProblemAciklama.Ad : "-",
+                        personel = s.Personel != null ? (s.Personel.Isim + " " + s.Personel.Soyisim) : "-",
+                        kayitTarihi = s.KayitTarihi.HasValue ? s.KayitTarihi.Value.ToString("dd.MM.yyyy") : "-",
+                        acan = s.KaydiYapan != null ? (s.KaydiYapan.Isim + " " + s.KaydiYapan.Soyisim) : "-",
+                        kaydiYapanId = s.KaydiYapanId,
+                        canEdit = isAdmin || s.KaydiYapanId == sessionUserId
+                    })
+                    .ToListAsync(ct);
+
+                return Json(new { draw, recordsTotal = total, recordsFiltered = total, data = rows });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "GetActiveServisData hata");
+                return StatusCode(500);
+            }
+        }
+
+        // ── YENİ: Server-side DataTable — Kapanmış Servisler ──────────────
+        [HttpGet]
+        public async Task<IActionResult> GetClosedServisData(
+            int draw, int start, int length, string? searchValue, CancellationToken ct)
+        {
+            try
+            {
+                var q = _context.Servisler
+                    .AsNoTracking()
+                    .Where(s => s.KapanmaTarih != null)
+                    .Include(s => s.Kurum)
+                    .Include(s => s.Cihaz)
+                    .Include(s => s.CagriNedeni)
+                    .Include(s => s.ProblemAciklama)
+                    .Include(s => s.KaydiYapan)
+                    .Include(s => s.Kapatan)
+                    .AsQueryable();
+
+                if (!string.IsNullOrWhiteSpace(searchValue))
+                {
+                    var s = searchValue.Trim();
+                    q = q.Where(x =>
+                        (x.FormNo != null && x.FormNo.Contains(s)) ||
+                        (x.Kurum != null && x.Kurum.HastaneAdi.Contains(s)) ||
+                        (x.Cihaz != null && x.Cihaz.CihazAdi.Contains(s)) ||
+                        (x.Cihaz != null && x.Cihaz.SeriNo.Contains(s)) ||
+                        (x.CagriNedeni != null && x.CagriNedeni.Ad.Contains(s)) ||
+                        (x.ProblemAciklama != null && x.ProblemAciklama.Ad.Contains(s)) ||
+                        (x.KaydiYapan != null && (x.KaydiYapan.Isim + " " + x.KaydiYapan.Soyisim).Contains(s)) ||
+                        (x.Kapatan != null && (x.Kapatan.Isim + " " + x.Kapatan.Soyisim).Contains(s)) ||
+                        (x.Detay != null && x.Detay.Contains(s)) ||
+                        (x.Aciklama != null && x.Aciklama.Contains(s)) ||
+                        (x.YapilanIsler != null && x.YapilanIsler.Contains(s)));
+                }
+
+                var total = await q.CountAsync(ct);
+                var sessionUserId = GetSessionUserId();
+                var isAdmin = IsAdmin();
+
+                var rows = await q
+                    .OrderByDescending(s => s.KapanmaTarih)
+                    .Skip(start).Take(length)
+                    .Select(s => new
+                    {
+                        id = s.Id,
+                        formNo = s.FormNo,
+                        kurumAdi = s.Kurum != null ? s.Kurum.HastaneAdi : "-",
+                        cihazAdi = s.Cihaz != null ? s.Cihaz.CihazAdi : "-",
+                        seriNo = s.Cihaz != null ? s.Cihaz.SeriNo : "-",
+                        kapanmaTarihi = s.KapanmaTarih.HasValue ? s.KapanmaTarih.Value.ToString("dd.MM.yyyy") : "-",
+                        kapanmaTarihiSort = s.KapanmaTarih.HasValue ? s.KapanmaTarih.Value.ToString("yyyy-MM-ddTHH:mm:ss") : "",
+                        cagriNedeni = s.CagriNedeni != null ? s.CagriNedeni.Ad : "-",
+                        problem = s.ProblemAciklama != null ? s.ProblemAciklama.Ad : "-",
+                        acan = s.KaydiYapan != null ? (s.KaydiYapan.Isim + " " + s.KaydiYapan.Soyisim) : "-",
+                        kapatan = s.Kapatan != null ? (s.Kapatan.Isim + " " + s.Kapatan.Soyisim) : "-",
+                        cozumTarihi = s.CozumTarihi.HasValue ? s.CozumTarihi.Value.ToString("dd.MM.yyyy") : "-",
+                        kaydiYapanId = s.KaydiYapanId,
+                        canEdit = isAdmin || s.KaydiYapanId == sessionUserId
+                    })
+                    .ToListAsync(ct);
+
+                return Json(new { draw, recordsTotal = total, recordsFiltered = total, data = rows });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "GetClosedServisData hata");
+                return StatusCode(500);
+            }
+        }
+
         // ── Create ────────────────────────────────────────────────────────
         public IActionResult Create()
         {
@@ -88,6 +239,7 @@ namespace ComponentApp.Web.Controllers
             {
                 var vm = new ServisViewModel
                 {
+                    // ── Kurum alfabetik sıralı (zaten mevcuttu, korunuyor) ──
                     Hastaneler = _hastaneService.GetAllHastaneler().OrderBy(h => h.HastaneAdi).ToList(),
                     Cihazlar = Enumerable.Empty<SelectListItem>(),
                     CagriNedenleri = _cagriNedeniService.GetAll(),
@@ -171,14 +323,59 @@ namespace ComponentApp.Web.Controllers
                     }
                 }
 
-                if (yedekParcaInputs.Any())
+                var gecerliParcalar = yedekParcaInputs
+                    .Where(i => i != null && i.ParcaId > 0 && i.Adet > 0)
+                    .ToList();
+
+                if (gecerliParcalar.Any())
                 {
-                    var kayitlar = yedekParcaInputs
-                        .Where(i => i != null && i.ParcaId > 0 && i.Adet > 0)
+                    var yetersizler = new List<string>();
+                    foreach (var item in gecerliParcalar)
+                    {
+                        if (!_parcaService.StokYeterliMi(item.ParcaId, item.Adet))
+                        {
+                            var mevcut = _parcaService.GetStokAdedi(item.ParcaId);
+                            yetersizler.Add($"{item.ParcaAd ?? "Parça"} (Mevcut: {mevcut}, İstenen: {item.Adet})");
+                        }
+                    }
+
+                    if (yetersizler.Any())
+                    {
+                        _servisService.Delete(servis.Id);
+                        TempData["Error"] = "Stokta yeterli parça yok: " + string.Join(", ", yetersizler);
+                        model.Hastaneler = _hastaneService.GetAllHastaneler().OrderBy(h => h.HastaneAdi).ToList();
+                        model.CagriNedenleri = _cagriNedeniService.GetAll();
+                        model.ProblemAciklamalari = _problemAciklamaService.GetAll();
+                        model.Durumlar = _durumService.GetAll();
+                        model.Personeller = _kullaniciService.GetAllKullanicilar();
+                        model.Parcalar = _parcaService.GetAllParcalar().ToList();
+                        var cq2 = _cihazService.GetAllCihazlar().AsQueryable();
+                        if (model.KurumId > 0) cq2 = cq2.Where(c => c.HastaneId == model.KurumId);
+                        model.Cihazlar = cq2.Select(c => new SelectListItem { Value = c.CihazId.ToString(), Text = $"{c.CihazAdi} - {c.SeriNo}" }).ToList();
+                        return View(model);
+                    }
+
+                    var kayitlar = gecerliParcalar
                         .Select(i => new YedekParca { ParcaId = i.ParcaId, ParcaNo = i.ParcaNo ?? "", Ad = i.ParcaAd ?? "", Adet = i.Adet, ServisId = servis.Id })
                         .ToList();
-                    if (kayitlar.Count > 0)
-                        await _yedekParcaService.AddRangeAsync(kayitlar);
+
+                    await _yedekParcaService.AddRangeAsync(kayitlar);
+
+                    // ── Her parça için: stoktan düş + ParcaHareket denetim kaydı oluştur ──
+                    foreach (var item in gecerliParcalar)
+                    {
+                        _parcaService.StoktanDus(item.ParcaId, item.Adet);
+
+                        _context.ParcaHareketleri.Add(new ParcaHareket
+                        {
+                            ParcaId = item.ParcaId,
+                            Adet = item.Adet,
+                            ServisId = servis.Id,
+                            KullaniciId = sessionUserId,
+                            Tarih = DateTime.Now
+                        });
+                    }
+                    await _context.SaveChangesAsync();
                 }
 
                 if (closeAfterSave)
@@ -224,14 +421,20 @@ namespace ComponentApp.Web.Controllers
         }
 
         // ── GetCihazlarByHastane ──────────────────────────────────────────
+        // GÜNCELLEME: Artık sadece "Pasif" olmayan cihazlar dropdown'a düşer.
         [HttpGet, ResponseCache(Duration = 30, Location = ResponseCacheLocation.Client)]
         public IActionResult GetCihazlarByHastane([FromQuery] int hastaneId)
         {
             if (hastaneId <= 0) return Ok(Array.Empty<object>());
             try
             {
-                var cihazlar = _cihazService.GetCihazSelectItemsByHastane(hastaneId)
-                    .Select(x => new { value = x.Id, text = x.Text }).ToList();
+                var cihazlar = _cihazService.GetAllCihazlar()
+                    .Where(c => c.HastaneId == hastaneId)
+                    // ── YENİ: Pasif cihazlar servis formunda görünmesin ──
+                    .Where(c => !(c.Durum ?? "").ToLower().Contains("pasif"))
+                    .OrderBy(c => c.CihazAdi)
+                    .Select(c => new { value = c.CihazId, text = $"{c.CihazAdi} - {c.SeriNo}" })
+                    .ToList();
                 return Ok(cihazlar);
             }
             catch (Exception ex)
@@ -288,7 +491,7 @@ namespace ComponentApp.Web.Controllers
 
                 var sessionUserId = GetSessionUserId();
 
-                // ── YETKİ: admin tüm servisleri kapatabilir ──────────────
+                // ── YETKİ: admin veya kaydı yapan kapatabilir ────────────
                 if (!IsAdmin() && servis.KaydiYapanId != sessionUserId)
                     return Json(new { success = false, message = "Bu servisi kapatma yetkiniz yok." });
 
@@ -317,11 +520,16 @@ namespace ComponentApp.Web.Controllers
                 if (servis == null)
                     return Json(new { success = false, message = "Servis bulunamadı." });
 
+                var sessionUserId = GetSessionUserId();
+
+                // ── YETKİ: admin veya kaydı yapan kapatabilir ────────────
+                if (!IsAdmin() && servis.KaydiYapanId != sessionUserId)
+                    return Json(new { success = false, message = "Bu servisi kapatma yetkiniz yok." });
+
                 var hasOpen = servis.Mudahaleler?.Any(m => m.Bitis == null) == true;
                 if (hasOpen)
                     return Json(new { success = false, message = "Açık müdahale var. Önce bitirin." });
 
-                var sessionUserId = GetSessionUserId();
                 var finalId = sessionUserId > 0 ? sessionUserId : (servis.KaydiYapanId ?? 0);
                 _servisService.CloseServis(id, finalId, DateTime.Now);
                 return Json(new { success = true, message = "Servis kapatıldı." });
@@ -339,6 +547,16 @@ namespace ComponentApp.Web.Controllers
         {
             var servis = _servisService.GetById(id);
             if (servis == null) return NotFound();
+
+            var sessionUserId = GetSessionUserId();
+
+            // ── YETKİ: admin veya kaydı yapan PDF alabilir ───────────────
+            if (!IsAdmin() && servis.KaydiYapanId != sessionUserId)
+            {
+                TempData["Error"] = "Bu servisin PDF'ini alma yetkiniz yok.";
+                return RedirectToAction("Index");
+            }
+
             var pdfBytes = _pdfService.GenerateServisRaporu(id);
             Response.Headers["Content-Disposition"] = $"inline; filename=\"{servis.FormNo}.pdf\"";
             return File(pdfBytes, "application/pdf");
@@ -432,9 +650,9 @@ namespace ComponentApp.Web.Controllers
 
                 var sessionUserId = GetSessionUserId();
 
-                // ── YETKİ: admin tüm servisleri düzenleyebilir ───────────
+                // ── YETKİ: admin veya kaydı yapan düzenleyebilir ─────────
                 if (!IsAdmin() && servis.KaydiYapanId != sessionUserId)
-                    return Json(new { success = false, message = "Yetkiniz yok." });
+                    return Json(new { success = false, message = "Bu servisi düzenleme yetkiniz yok." });
 
                 servis.KurumId = model.KurumId;
                 servis.CihazId = model.CihazId;
@@ -485,9 +703,9 @@ namespace ComponentApp.Web.Controllers
 
                 var sessionUserId = GetSessionUserId();
 
-                // ── YETKİ: admin tüm servisleri silebilir ───────────────
+                // ── YETKİ: admin veya kaydı yapan silebilir ──────────────
                 if (!IsAdmin() && servis.KaydiYapanId != sessionUserId)
-                    return Json(new { success = false, message = "Yetkiniz yok." });
+                    return Json(new { success = false, message = "Bu servisi silme yetkiniz yok." });
 
                 var hasOpen = servis.Mudahaleler?.Any(m => m.Bitis == null) == true;
                 if (hasOpen)

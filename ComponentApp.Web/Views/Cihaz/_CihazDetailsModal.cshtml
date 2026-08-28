@@ -10,100 +10,667 @@
     }
 
     /* ── Tabs ── */
-    .cd-tabs { display:flex; gap:.3rem; padding:.75rem 1.25rem 0; border-bottom:1px solid rgba(0,0,0,.07); background:#fff; }
-    .cd-tab {
-        font-family:'Plus Jakarta Sans',sans-serif; font-size:.78rem; font-weight:700;
-        padding:.5rem .85rem; border-radius:8px 8px 0 0; border:none; background:transparent;
-        color:#7c85a0; cursor:pointer; display:inline-flex; align-items:center; gap:.35rem;
-        transition:all .15s; border-bottom:2px solid transparent; margin-bottom:-1px;
+    .cd-tabs {
+        display: flex;
+        gap: .3rem;
+        padding: .75rem 1.25rem 0;
+        border-bottom: 1px solid rgba(0,0,0,.07);
+        background: #fff;
     }
-    .cd-tab:hover  { color:#3b5bdb; background:rgba(59,91,219,.05); }
-    .cd-tab.active { color:#3b5bdb; border-bottom-color:#3b5bdb; background:rgba(59,91,219,.05); }
-    .cd-tab i { font-size:.82rem; }
-    .cd-panel { display:none; padding:1.1rem 1.25rem; }
-    .cd-panel.active { display:block; }
+
+    .cd-tab {
+        font-family: 'Plus Jakarta Sans',sans-serif;
+        font-size: .78rem;
+        font-weight: 700;
+        padding: .5rem .85rem;
+        border-radius: 8px 8px 0 0;
+        border: none;
+        background: transparent;
+        color: #7c85a0;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        transition: all .15s;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -1px;
+    }
+
+        .cd-tab:hover {
+            color: #3b5bdb;
+            background: rgba(59,91,219,.05);
+        }
+
+        .cd-tab.active {
+            color: #3b5bdb;
+            border-bottom-color: #3b5bdb;
+            background: rgba(59,91,219,.05);
+        }
+
+        .cd-tab i {
+            font-size: .82rem;
+        }
+
+    .cd-tab-badge {
+        font-size: .6rem;
+        font-weight: 800;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: rgba(59,91,219,.1);
+        color: #3b5bdb;
+    }
+
+    .cd-panel {
+        display: none;
+        padding: 1.1rem 1.25rem;
+    }
+
+        .cd-panel.active {
+            display: block;
+        }
 
     /* ── Info grid ── */
-    .cd-info-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:.6rem 1.2rem; }
-    .cd-info-label { font-size:.65rem; font-weight:800; letter-spacing:.5px; text-transform:uppercase; color:#7c85a0; margin-bottom:.15rem; }
-    .cd-info-value { font-size:.82rem; font-weight:600; color:#3d4354; word-break:break-word; }
-    .cd-info-value.mono { font-family:'DM Mono',monospace; font-size:.78rem; color:#7c85a0; }
-    .cd-section-title { font-size:.65rem; font-weight:800; letter-spacing:.6px; text-transform:uppercase; color:#7c85a0; margin:1rem 0 .5rem; display:flex; align-items:center; gap:.3rem; }
-    .cd-section-title i { color:#3b5bdb; font-size:.7rem; }
-    .cd-divider { height:1px; background:rgba(0,0,0,.06); margin:.75rem 0; }
+    .cd-info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill,minmax(160px,1fr));
+        gap: .6rem 1.2rem;
+    }
+
+    .cd-info-label {
+        font-size: .65rem;
+        font-weight: 800;
+        letter-spacing: .5px;
+        text-transform: uppercase;
+        color: #7c85a0;
+        margin-bottom: .15rem;
+    }
+
+    .cd-info-value {
+        font-size: .82rem;
+        font-weight: 600;
+        color: #3d4354;
+        word-break: break-word;
+    }
+
+        .cd-info-value.mono {
+            font-family: 'DM Mono',monospace;
+            font-size: .78rem;
+            color: #7c85a0;
+        }
+
+    .cd-section-title {
+        font-size: .65rem;
+        font-weight: 800;
+        letter-spacing: .6px;
+        text-transform: uppercase;
+        color: #7c85a0;
+        margin: 1rem 0 .5rem;
+        display: flex;
+        align-items: center;
+        gap: .3rem;
+    }
+
+        .cd-section-title i {
+            color: #3b5bdb;
+            font-size: .7rem;
+        }
+
+    .cd-divider {
+        height: 1px;
+        background: rgba(0,0,0,.06);
+        margin: .75rem 0;
+    }
 
     /* ── Upload area ── */
-    .belge-upload-area { border:2px dashed rgba(59,91,219,.2); border-radius:10px; background:rgba(59,91,219,.03); padding:1rem; margin-bottom:.85rem; }
-    .belge-upload-title { font-size:.68rem; font-weight:800; letter-spacing:.5px; text-transform:uppercase; color:#7c85a0; margin-bottom:.6rem; display:flex; align-items:center; gap:.3rem; }
-    .belge-upload-title i { color:#3b5bdb; }
-    .bu-row { display:flex; gap:.4rem; flex-wrap:wrap; align-items:flex-end; }
-    .bu-ctrl { font-family:'Plus Jakarta Sans',sans-serif; font-size:.79rem; border:1.5px solid rgba(0,0,0,.1); border-radius:8px; background:#f0f2f7; color:#0f1117; height:34px; padding:.3rem .65rem; transition:border-color .15s,box-shadow .15s; }
-    .bu-ctrl:focus { border-color:#3b5bdb; box-shadow:0 0 0 2px rgba(59,91,219,.15); background:#fff; outline:none; }
-    .bu-tur { width:165px; } .bu-ad { flex:1; min-width:140px; }
-    .bu-file { flex:2; min-width:180px; height:34px; padding:.25rem .5rem; }
-    .btn-bu { height:34px; padding:0 .85rem; border-radius:8px; background:linear-gradient(135deg,#3b5bdb,#4c6ef5); color:#fff; border:none; font-family:'Plus Jakarta Sans',sans-serif; font-size:.78rem; font-weight:700; display:inline-flex; align-items:center; gap:.3rem; cursor:pointer; white-space:nowrap; box-shadow:0 2px 8px rgba(59,91,219,.25); transition:all .14s; }
-    .btn-bu:hover { filter:brightness(1.07); transform:translateY(-1px); }
-    .btn-bu:disabled { opacity:.6; cursor:not-allowed; transform:none; }
-    .bu-err { font-size:.72rem; color:#e03131; margin-top:.3rem; display:none; }
-    .bu-hint { font-size:.68rem; color:#7c85a0; margin-top:.35rem; display:flex; align-items:center; gap:.25rem; }
-    .bu-hint i { color:#3b5bdb; }
+    .belge-upload-area {
+        border: 2px dashed rgba(59,91,219,.2);
+        border-radius: 10px;
+        background: rgba(59,91,219,.03);
+        padding: 1rem;
+        margin-bottom: .85rem;
+    }
+
+    .belge-upload-title {
+        font-size: .68rem;
+        font-weight: 800;
+        letter-spacing: .5px;
+        text-transform: uppercase;
+        color: #7c85a0;
+        margin-bottom: .6rem;
+        display: flex;
+        align-items: center;
+        gap: .3rem;
+    }
+
+        .belge-upload-title i {
+            color: #3b5bdb;
+        }
+
+    .bu-row {
+        display: flex;
+        gap: .4rem;
+        flex-wrap: wrap;
+        align-items: flex-end;
+    }
+
+    .bu-ctrl {
+        font-family: 'Plus Jakarta Sans',sans-serif;
+        font-size: .79rem;
+        border: 1.5px solid rgba(0,0,0,.1);
+        border-radius: 8px;
+        background: #f0f2f7;
+        color: #0f1117;
+        height: 34px;
+        padding: .3rem .65rem;
+        transition: border-color .15s,box-shadow .15s;
+    }
+
+        .bu-ctrl:focus {
+            border-color: #3b5bdb;
+            box-shadow: 0 0 0 2px rgba(59,91,219,.15);
+            background: #fff;
+            outline: none;
+        }
+
+    .bu-tur {
+        width: 165px;
+    }
+
+    .bu-ad {
+        flex: 1;
+        min-width: 140px;
+    }
+
+    .bu-file {
+        flex: 2;
+        min-width: 180px;
+        height: 34px;
+        padding: .25rem .5rem;
+    }
+
+    .btn-bu {
+        height: 34px;
+        padding: 0 .85rem;
+        border-radius: 8px;
+        background: linear-gradient(135deg,#3b5bdb,#4c6ef5);
+        color: #fff;
+        border: none;
+        font-family: 'Plus Jakarta Sans',sans-serif;
+        font-size: .78rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: .3rem;
+        cursor: pointer;
+        white-space: nowrap;
+        box-shadow: 0 2px 8px rgba(59,91,219,.25);
+        transition: all .14s;
+    }
+
+        .btn-bu:hover {
+            filter: brightness(1.07);
+            transform: translateY(-1px);
+        }
+
+        .btn-bu:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+    .bu-err {
+        font-size: .72rem;
+        color: #e03131;
+        margin-top: .3rem;
+        display: none;
+    }
+
+    .bu-hint {
+        font-size: .68rem;
+        color: #7c85a0;
+        margin-top: .35rem;
+        display: flex;
+        align-items: center;
+        gap: .25rem;
+    }
+
+        .bu-hint i {
+            color: #3b5bdb;
+        }
 
     /* ── Belge listesi ── */
-    .belge-list { list-style:none; margin:0; padding:0; }
-    .belge-item { display:flex; align-items:center; gap:.6rem; padding:.55rem .7rem; border-radius:9px; border:1px solid rgba(0,0,0,.07); background:#f7f8fc; margin-bottom:.35rem; transition:background .12s; }
-    .belge-item:hover { background:#fff; }
-    .belge-icon { width:32px; height:32px; border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:.9rem; flex-shrink:0; }
-    .belge-icon.pdf  { background:rgba(224,49,49,.1);   color:#e03131; }
-    .belge-icon.word { background:rgba(59,91,219,.1);   color:#3b5bdb; }
-    .belge-icon.xl   { background:rgba(47,158,68,.1);   color:#2f9e44; }
-    .belge-icon.img  { background:rgba(230,119,0,.1);   color:#e67700; }
-    .belge-icon.diger{ background:rgba(124,133,160,.1); color:#7c85a0; }
-    .belge-info { flex:1; min-width:0; }
-    .belge-ad  { font-size:.79rem; font-weight:700; color:#0f1117; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .belge-meta{ font-size:.68rem; color:#7c85a0; margin-top:1px; }
-    .belge-tur { font-size:.62rem; font-weight:800; padding:1px 7px; border-radius:999px; background:rgba(59,91,219,.08); color:#3b5bdb; border:1px solid rgba(59,91,219,.15); white-space:nowrap; }
-    .belge-actions { display:flex; gap:.3rem; flex-shrink:0; }
-    .btn-bact { width:28px; height:28px; border-radius:7px; font-size:.75rem; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .12s; flex-shrink:0; border:1.5px solid; background:transparent; }
-    .btn-bact.preview { border-color:rgba(47,158,68,.25); color:#2f9e44; }
-    .btn-bact.preview:hover { background:#2f9e44; color:#fff; border-color:#2f9e44; }
-    .btn-bact.download{ border-color:rgba(59,91,219,.25); color:#3b5bdb; }
-    .btn-bact.download:hover { background:#3b5bdb; color:#fff; border-color:#3b5bdb; }
-    .btn-bact.del     { border-color:rgba(224,49,49,.22); color:#e03131; }
-    .btn-bact.del:hover { background:#e03131; color:#fff; border-color:#e03131; }
-    .belge-empty   { text-align:center; padding:1.5rem 0; color:#7c85a0; font-size:.78rem; }
-    .belge-empty i { display:block; font-size:1.6rem; margin-bottom:.4rem; opacity:.3; }
-    .belge-loading { text-align:center; padding:1rem 0; color:#7c85a0; font-size:.78rem; }
+    .belge-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .belge-item {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        padding: .55rem .7rem;
+        border-radius: 9px;
+        border: 1px solid rgba(0,0,0,.07);
+        background: #f7f8fc;
+        margin-bottom: .35rem;
+        transition: background .12s;
+    }
+
+        .belge-item:hover {
+            background: #fff;
+        }
+
+    .belge-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 7px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: .9rem;
+        flex-shrink: 0;
+    }
+
+        .belge-icon.pdf {
+            background: rgba(224,49,49,.1);
+            color: #e03131;
+        }
+
+        .belge-icon.word {
+            background: rgba(59,91,219,.1);
+            color: #3b5bdb;
+        }
+
+        .belge-icon.xl {
+            background: rgba(47,158,68,.1);
+            color: #2f9e44;
+        }
+
+        .belge-icon.img {
+            background: rgba(230,119,0,.1);
+            color: #e67700;
+        }
+
+        .belge-icon.diger {
+            background: rgba(124,133,160,.1);
+            color: #7c85a0;
+        }
+
+    .belge-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .belge-ad {
+        font-size: .79rem;
+        font-weight: 700;
+        color: #0f1117;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .belge-meta {
+        font-size: .68rem;
+        color: #7c85a0;
+        margin-top: 1px;
+    }
+
+    .belge-tur {
+        font-size: .62rem;
+        font-weight: 800;
+        padding: 1px 7px;
+        border-radius: 999px;
+        background: rgba(59,91,219,.08);
+        color: #3b5bdb;
+        border: 1px solid rgba(59,91,219,.15);
+        white-space: nowrap;
+    }
+
+    .belge-actions {
+        display: flex;
+        gap: .3rem;
+        flex-shrink: 0;
+    }
+
+    .btn-bact {
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        font-size: .75rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all .12s;
+        flex-shrink: 0;
+        border: 1.5px solid;
+        background: transparent;
+    }
+
+        .btn-bact.preview {
+            border-color: rgba(47,158,68,.25);
+            color: #2f9e44;
+        }
+
+            .btn-bact.preview:hover {
+                background: #2f9e44;
+                color: #fff;
+                border-color: #2f9e44;
+            }
+
+        .btn-bact.download {
+            border-color: rgba(59,91,219,.25);
+            color: #3b5bdb;
+        }
+
+            .btn-bact.download:hover {
+                background: #3b5bdb;
+                color: #fff;
+                border-color: #3b5bdb;
+            }
+
+        .btn-bact.del {
+            border-color: rgba(224,49,49,.22);
+            color: #e03131;
+        }
+
+            .btn-bact.del:hover {
+                background: #e03131;
+                color: #fff;
+                border-color: #e03131;
+            }
+
+    .belge-empty {
+        text-align: center;
+        padding: 1.5rem 0;
+        color: #7c85a0;
+        font-size: .78rem;
+    }
+
+        .belge-empty i {
+            display: block;
+            font-size: 1.6rem;
+            margin-bottom: .4rem;
+            opacity: .3;
+        }
+
+    .belge-loading {
+        text-align: center;
+        padding: 1rem 0;
+        color: #7c85a0;
+        font-size: .78rem;
+    }
+
+    /* ── YENİ: Servisler sekmesi ── */
+    .servis-subtabs {
+        display: flex;
+        gap: .4rem;
+        margin-bottom: .85rem;
+    }
+
+    .servis-subtab {
+        font-family: 'Plus Jakarta Sans',sans-serif;
+        font-size: .75rem;
+        font-weight: 700;
+        padding: .4rem .8rem;
+        border-radius: 8px;
+        border: 1.5px solid rgba(0,0,0,.08);
+        background: #f7f8fc;
+        color: #7c85a0;
+        cursor: pointer;
+        transition: all .13s;
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+    }
+
+        .servis-subtab:hover {
+            border-color: rgba(59,91,219,.25);
+            color: #3b5bdb;
+        }
+
+        .servis-subtab.active {
+            background: #3b5bdb;
+            color: #fff;
+            border-color: #3b5bdb;
+        }
+
+        .servis-subtab .stab-count {
+            font-size: .65rem;
+            font-weight: 800;
+            padding: 1px 7px;
+            border-radius: 999px;
+            background: rgba(0,0,0,.08);
+            color: inherit;
+        }
+
+        .servis-subtab.active .stab-count {
+            background: rgba(255,255,255,.25);
+        }
+
+        .servis-subtab.open .stab-count {
+            background: rgba(230,119,0,.15);
+            color: #e67700;
+        }
+
+        .servis-subtab.active.open .stab-count {
+            background: rgba(255,255,255,.25);
+            color: #fff;
+        }
+
+    .servis-item {
+        border: 1px solid rgba(0,0,0,.07);
+        border-radius: 10px;
+        padding: .65rem .85rem;
+        margin-bottom: .5rem;
+        background: #f7f8fc;
+        transition: background .12s;
+    }
+
+        .servis-item:hover {
+            background: #fff;
+        }
+
+    .servis-item-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .5rem;
+        margin-bottom: .3rem;
+    }
+
+    .servis-formno {
+        font-family: 'DM Mono',monospace;
+        font-size: .76rem;
+        font-weight: 800;
+        color: #3b5bdb;
+        text-decoration: none;
+    }
+
+        .servis-formno:hover {
+            text-decoration: underline;
+        }
+
+    .servis-badge {
+        font-size: .62rem;
+        font-weight: 800;
+        padding: 2px 8px;
+        border-radius: 999px;
+        white-space: nowrap;
+    }
+
+        .servis-badge.open {
+            background: rgba(230,119,0,.1);
+            color: #e67700;
+            border: 1px solid rgba(230,119,0,.2);
+        }
+
+        .servis-badge.closed {
+            background: rgba(47,158,68,.1);
+            color: #2f9e44;
+            border: 1px solid rgba(47,158,68,.2);
+        }
+
+    .servis-item-body {
+        font-size: .79rem;
+        color: #3d4354;
+        font-weight: 600;
+        margin-bottom: .15rem;
+    }
+
+    .servis-item-meta {
+        font-size: .7rem;
+        color: #7c85a0;
+    }
+
+    .servis-empty {
+        text-align: center;
+        padding: 1.5rem 0;
+        color: #7c85a0;
+        font-size: .78rem;
+    }
+
+        .servis-empty i {
+            display: block;
+            font-size: 1.6rem;
+            margin-bottom: .4rem;
+            opacity: .3;
+        }
+
+    .servis-loading {
+        text-align: center;
+        padding: 1rem 0;
+        color: #7c85a0;
+        font-size: .78rem;
+    }
 
     /* ── Preview modal ── */
     .preview-overlay {
-        display:none; position:fixed; inset:0; background:rgba(0,0,0,.75);
-        z-index:9999; align-items:center; justify-content:center; padding:1rem;
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,.75);
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
     }
-    .preview-overlay.open { display:flex; }
-    .preview-box {
-        background:#fff; border-radius:16px; overflow:hidden;
-        width:100%; max-width:900px; height:85vh;
-        display:flex; flex-direction:column; box-shadow:0 25px 80px rgba(0,0,0,.3);
-    }
-    .preview-head {
-        display:flex; align-items:center; justify-content:space-between;
-        padding:.65rem 1rem; border-bottom:1px solid rgba(0,0,0,.08);
-        background:#f7f8fc; flex-shrink:0;
-    }
-    .preview-head-name { font-size:.82rem; font-weight:700; color:#0f1117; }
-    .preview-head-actions { display:flex; gap:.4rem; }
-    .btn-prev-act { height:30px; padding:0 .75rem; border-radius:7px; font-family:'Plus Jakarta Sans',sans-serif; font-size:.75rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:.3rem; border:none; transition:all .13s; text-decoration:none; }
-    .btn-prev-act.indir { background:rgba(59,91,219,.1); color:#3b5bdb; border:1.5px solid rgba(59,91,219,.2); }
-    .btn-prev-act.indir:hover { background:#3b5bdb; color:#fff; }
-    .btn-prev-act.kapat { background:rgba(224,49,49,.1); color:#e03131; border:1.5px solid rgba(224,49,49,.2); }
-    .btn-prev-act.kapat:hover { background:#e03131; color:#fff; }
-    .preview-content { flex:1; overflow:hidden; }
-    .preview-content iframe { width:100%; height:100%; border:none; }
-    .preview-content img { width:100%; height:100%; object-fit:contain; background:#f0f2f7; }
-    .preview-notsupported { display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; color:#7c85a0; gap:.5rem; }
-    .preview-notsupported i { font-size:3rem; opacity:.3; }
 
-    @@keyframes spin { to { transform:rotate(360deg); } }
+        .preview-overlay.open {
+            display: flex;
+        }
+
+    .preview-box {
+        background: #fff;
+        border-radius: 16px;
+        overflow: hidden;
+        width: 100%;
+        max-width: 900px;
+        height: 85vh;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 25px 80px rgba(0,0,0,.3);
+    }
+
+    .preview-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: .65rem 1rem;
+        border-bottom: 1px solid rgba(0,0,0,.08);
+        background: #f7f8fc;
+        flex-shrink: 0;
+    }
+
+    .preview-head-name {
+        font-size: .82rem;
+        font-weight: 700;
+        color: #0f1117;
+    }
+
+    .preview-head-actions {
+        display: flex;
+        gap: .4rem;
+    }
+
+    .btn-prev-act {
+        height: 30px;
+        padding: 0 .75rem;
+        border-radius: 7px;
+        font-family: 'Plus Jakarta Sans',sans-serif;
+        font-size: .75rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: .3rem;
+        border: none;
+        transition: all .13s;
+        text-decoration: none;
+    }
+
+        .btn-prev-act.indir {
+            background: rgba(59,91,219,.1);
+            color: #3b5bdb;
+            border: 1.5px solid rgba(59,91,219,.2);
+        }
+
+            .btn-prev-act.indir:hover {
+                background: #3b5bdb;
+                color: #fff;
+            }
+
+        .btn-prev-act.kapat {
+            background: rgba(224,49,49,.1);
+            color: #e03131;
+            border: 1.5px solid rgba(224,49,49,.2);
+        }
+
+            .btn-prev-act.kapat:hover {
+                background: #e03131;
+                color: #fff;
+            }
+
+    .preview-content {
+        flex: 1;
+        overflow: hidden;
+    }
+
+        .preview-content iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .preview-content img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: #f0f2f7;
+        }
+
+    .preview-notsupported {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        color: #7c85a0;
+        gap: .5rem;
+    }
+
+        .preview-notsupported i {
+            font-size: 3rem;
+            opacity: .3;
+        }
+
+    @@keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
 </style>
 
 <div class="modal-header" style="padding:.85rem 1.25rem;border-bottom:1px solid rgba(0,0,0,.07)">
@@ -113,11 +680,23 @@
         </h5>
         <div style="font-size:.72rem;color:#7c85a0;margin-top:2px;font-family:'DM Mono',monospace">@Model.SeriNo</div>
     </div>
-    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+    <div style="display:flex;align-items:center;gap:.5rem">
+        <a href="/Cihaz/Pdf?id=@Model.CihazId" target="_blank"
+           style="height:30px;padding:0 .8rem;border-radius:8px;background:rgba(224,49,49,.08);border:1.5px solid rgba(224,49,49,.2);color:#e03131;font-family:'Plus Jakarta Sans',sans-serif;font-size:.74rem;font-weight:700;display:inline-flex;align-items:center;gap:.3rem;text-decoration:none;transition:all .13s"
+           onmouseover="this.style.background='#e03131';this.style.color='#fff'"
+           onmouseout="this.style.background='rgba(224,49,49,.08)';this.style.color='#e03131'">
+            <i class="bi bi-file-earmark-pdf-fill"></i> PDF Raporu
+        </a>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+    </div>
 </div>
 
 <div class="cd-tabs">
     <button class="cd-tab active" data-panel="panel-genel"><i class="bi bi-info-circle"></i> Genel Bilgiler</button>
+    <button class="cd-tab" data-panel="panel-servisler">
+        <i class="bi bi-tools"></i> Servisler
+        <span class="cd-tab-badge" id="servisTabBadge" style="display:none">0</span>
+    </button>
     <button class="cd-tab" data-panel="panel-belgeler"><i class="bi bi-folder2-open"></i> Belgeler</button>
 </div>
 
@@ -184,6 +763,22 @@
         </div>
     </div>
 
+    <!-- ── YENİ: Servisler Sekmesi ── -->
+    <div class="cd-panel" id="panel-servisler" data-cihaz-id="@Model.CihazId">
+        <div class="servis-subtabs">
+            <button class="servis-subtab open active" data-tip="acik">
+                <i class="bi bi-hourglass-split"></i> Açık Servisler <span class="stab-count" id="acikServisCount">0</span>
+            </button>
+            <button class="servis-subtab" data-tip="kapali">
+                <i class="bi bi-check-circle"></i> Kapalı Servisler <span class="stab-count" id="kapaliServisCount">0</span>
+            </button>
+        </div>
+        <div id="acikServisList">
+            <div class="servis-loading"><i class="bi bi-arrow-repeat" style="animation:spin .7s linear infinite;display:inline-block"></i> Yükleniyor…</div>
+        </div>
+        <div id="kapaliServisList" style="display:none"></div>
+    </div>
+
     <!-- Belgeler -->
     <div class="cd-panel" id="panel-belgeler" data-cihaz-id="@Model.CihazId">
 
@@ -235,9 +830,10 @@
 </div>
 
 <script>
-    (function () {
+    (function() {
         const cihazId = @Model.CihazId;
-        const token   = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+        const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+        let servisleriYuklendi = false;
 
         // ── Tab switching ────────────────────────────────────────────────
         document.querySelectorAll('.cd-tab').forEach(btn => {
@@ -247,6 +843,67 @@
                 btn.classList.add('active');
                 document.getElementById(btn.dataset.panel)?.classList.add('active');
                 if (btn.dataset.panel === 'panel-belgeler') { loadBelgeler(); loadTurler(); }
+                if (btn.dataset.panel === 'panel-servisler' && !servisleriYuklendi) { loadServisGecmisi(); }
+            });
+        });
+
+        // ── YENİ: Servis geçmişi ────────────────────────────────────────
+        function fmtSubcount(el, n) { if (el) el.textContent = n; }
+
+        async function loadServisGecmisi() {
+            const acikList = document.getElementById('acikServisList');
+            const kapaliList = document.getElementById('kapaliServisList');
+            acikList.innerHTML = '<div class="servis-loading"><i class="bi bi-arrow-repeat" style="animation:spin .7s linear infinite;display:inline-block"></i> Yükleniyor…</div>';
+
+            try {
+                const res = await fetch('/Cihaz/GetCihazServisleri?cihazId=' + cihazId);
+                const data = await res.json();
+                if (!data.success) throw new Error();
+
+                servisleriYuklendi = true;
+
+                fmtSubcount(document.getElementById('acikServisCount'), data.acikSayisi);
+                fmtSubcount(document.getElementById('kapaliServisCount'), data.kapaliSayisi);
+
+                const toplam = data.acikSayisi + data.kapaliSayisi;
+                const badge = document.getElementById('servisTabBadge');
+                if (toplam > 0) { badge.textContent = toplam; badge.style.display = 'inline-flex'; }
+
+                acikList.innerHTML = data.acikServisler.length
+                    ? data.acikServisler.map(s => `
+                            <div class="servis-item">
+                                <div class="servis-item-head">
+                                    <a href="/Servis/Details?id=${s.id}" target="_blank" class="servis-formno">${s.formNo}</a>
+                                    <span class="servis-badge open">${s.durum}</span>
+                                </div>
+                                <div class="servis-item-body">${s.problem} — ${s.cagriNedeni}</div>
+                                <div class="servis-item-meta"><i class="bi bi-person"></i> ${s.personel} · ${s.kayitTarihi}</div>
+                            </div>`).join('')
+                    : '<div class="servis-empty"><i class="bi bi-check2-circle"></i>Açık servis bulunmuyor.</div>';
+
+                kapaliList.innerHTML = data.kapaliServisler.length
+                    ? data.kapaliServisler.map(s => `
+                            <div class="servis-item">
+                                <div class="servis-item-head">
+                                    <a href="/Servis/Details?id=${s.id}" target="_blank" class="servis-formno">${s.formNo}</a>
+                                    <span class="servis-badge closed">Kapalı</span>
+                                </div>
+                                <div class="servis-item-body">${s.problem} — ${s.cagriNedeni}</div>
+                                <div class="servis-item-meta"><i class="bi bi-person-check"></i> ${s.kapatan} · ${s.kapanmaTarihi}</div>
+                            </div>`).join('')
+                    : '<div class="servis-empty"><i class="bi bi-inbox"></i>Kapalı servis kaydı yok.</div>';
+            } catch {
+                acikList.innerHTML = '<div class="servis-empty"><i class="bi bi-exclamation-triangle"></i>Servis geçmişi yüklenemedi.</div>';
+            }
+        }
+
+        // Açık / Kapalı alt-sekme değişimi
+        document.querySelectorAll('.servis-subtab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.servis-subtab').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById('acikServisList').style.display = btn.dataset.tip === 'acik' ? 'block' : 'none';
+                document.getElementById('kapaliServisList').style.display = btn.dataset.tip === 'kapali' ? 'block' : 'none';
             });
         });
 
@@ -274,10 +931,10 @@
         }
 
         function extIcon(uzanti) {
-            if (uzanti === '.pdf')                     return ['pdf',  'bi-file-earmark-pdf-fill'];
-            if (['.doc','.docx'].includes(uzanti))     return ['word', 'bi-file-earmark-word-fill'];
-            if (['.xls','.xlsx'].includes(uzanti))     return ['xl',   'bi-file-earmark-excel-fill'];
-            if (['.png','.jpg','.jpeg','.webp'].includes(uzanti)) return ['img', 'bi-image-fill'];
+            if (uzanti === '.pdf') return ['pdf', 'bi-file-earmark-pdf-fill'];
+            if (['.doc', '.docx'].includes(uzanti)) return ['word', 'bi-file-earmark-word-fill'];
+            if (['.xls', '.xlsx'].includes(uzanti)) return ['xl', 'bi-file-earmark-excel-fill'];
+            if (['.png', '.jpg', '.jpeg', '.webp'].includes(uzanti)) return ['img', 'bi-image-fill'];
             return ['diger', 'bi-file-earmark-fill'];
         }
 
@@ -299,45 +956,45 @@
                     ? `<button class="btn-bact preview" data-id="${b.id}" data-ad="${b.belgeAdi}" data-pdf="${b.isPdf}" data-img="${b.isImage}" title="Ön İzle"><i class="bi bi-eye"></i></button>`
                     : `<button class="btn-bact preview" title="Ön izleme desteklenmiyor" disabled style="opacity:.3;cursor:not-allowed"><i class="bi bi-eye"></i></button>`;
                 return `<li class="belge-item">
-                    <div class="belge-icon ${cls}"><i class="bi ${icon}"></i></div>
-                    <div class="belge-info">
-                        <div class="belge-ad" title="${b.orijinalAd}">${b.belgeAdi}</div>
-                        <div class="belge-meta">${b.boyut} · ${b.yuklemeTarihi} · ${b.yukleyen}</div>
-                    </div>
-                    <span class="belge-tur">${b.belgeTuru}</span>
-                    <div class="belge-actions">
-                        ${prevBtn}
-                        <a href="/CihazBelge/Download/${b.id}" class="btn-bact download" title="İndir" download>
-                            <i class="bi bi-download"></i>
-                        </a>
-                        <button class="btn-bact del" data-id="${b.id}" title="Sil">
-                            <i class="bi bi-trash3"></i>
-                        </button>
-                    </div>
-                </li>`;
+                        <div class="belge-icon ${cls}"><i class="bi ${icon}"></i></div>
+                        <div class="belge-info">
+                            <div class="belge-ad" title="${b.orijinalAd}">${b.belgeAdi}</div>
+                            <div class="belge-meta">${b.boyut} · ${b.yuklemeTarihi} · ${b.yukleyen}</div>
+                        </div>
+                        <span class="belge-tur">${b.belgeTuru}</span>
+                        <div class="belge-actions">
+                            ${prevBtn}
+                            <a href="/CihazBelge/Download/${b.id}" class="btn-bact download" title="İndir" download>
+                                <i class="bi bi-download"></i>
+                            </a>
+                            <button class="btn-bact del" data-id="${b.id}" title="Sil">
+                                <i class="bi bi-trash3"></i>
+                            </button>
+                        </div>
+                    </li>`;
             }).join('');
             container.innerHTML = '';
             container.appendChild(ul);
         }
 
         // ── Ön izleme ────────────────────────────────────────────────────
-        const overlay  = document.getElementById('previewOverlay-'  + cihazId);
-        const prevName = document.getElementById('previewName-'     + cihazId);
-        const prevCont = document.getElementById('previewContent-'  + cihazId);
-        const prevIndir= document.getElementById('previewIndir-'    + cihazId);
+        const overlay = document.getElementById('previewOverlay-' + cihazId);
+        const prevName = document.getElementById('previewName-' + cihazId);
+        const prevCont = document.getElementById('previewContent-' + cihazId);
+        const prevIndir = document.getElementById('previewIndir-' + cihazId);
 
         document.addEventListener('click', e => {
             const btn = e.target.closest('.preview[data-id]');
             if (!btn || btn.disabled) return;
-            const id    = btn.getAttribute('data-id');
-            const ad    = btn.getAttribute('data-ad');
+            const id = btn.getAttribute('data-id');
+            const ad = btn.getAttribute('data-ad');
             const isPdf = btn.getAttribute('data-pdf') === 'true';
             const isImg = btn.getAttribute('data-img') === 'true';
-            const previewUrl  = `/CihazBelge/Preview/${id}`;
+            const previewUrl = `/CihazBelge/Preview/${id}`;
             const downloadUrl = `/CihazBelge/Download/${id}`;
 
             prevName.textContent = ad;
-            prevIndir.href       = downloadUrl;
+            prevIndir.href = downloadUrl;
 
             if (isPdf) {
                 prevCont.innerHTML = `<iframe src="${previewUrl}" style="width:100%;height:100%;border:none"></iframe>`;
@@ -359,28 +1016,28 @@
 
         // ── Yükleme ──────────────────────────────────────────────────────
         document.getElementById('buBtn-' + cihazId)?.addEventListener('click', async () => {
-            const btn   = document.getElementById('buBtn-' + cihazId);
-            const tur   = document.getElementById('buTur-'  + cihazId)?.value;
-            const ad    = document.getElementById('buAd-'   + cihazId)?.value;
-            const fi    = document.getElementById('buFile-' + cihazId);
-            const errEl = document.getElementById('buErr-'  + cihazId);
+            const btn = document.getElementById('buBtn-' + cihazId);
+            const tur = document.getElementById('buTur-' + cihazId)?.value;
+            const ad = document.getElementById('buAd-' + cihazId)?.value;
+            const fi = document.getElementById('buFile-' + cihazId);
+            const errEl = document.getElementById('buErr-' + cihazId);
             const showErr = m => { errEl.textContent = m; errEl.style.display = 'block'; };
             const hideErr = () => { errEl.style.display = 'none'; };
             hideErr();
 
-            if (!tur)               { showErr('Belge türü seçiniz.'); return; }
+            if (!tur) { showErr('Belge türü seçiniz.'); return; }
             if (!fi?.files?.length) { showErr('Dosya seçiniz.'); return; }
 
             const fd = new FormData();
-            fd.append('cihazId',   cihazId);
+            fd.append('cihazId', cihazId);
             fd.append('belgeTuru', tur);
-            fd.append('belgeAdi',  ad || '');
-            fd.append('file',      fi.files[0]);
+            fd.append('belgeAdi', ad || '');
+            fd.append('file', fi.files[0]);
 
             btn.disabled = true;
             btn.innerHTML = '<i class="bi bi-arrow-repeat" style="animation:spin .7s linear infinite;display:inline-block"></i> Yükleniyor…';
             try {
-                const res  = await fetch('/CihazBelge/Upload', {
+                const res = await fetch('/CihazBelge/Upload', {
                     method: 'POST',
                     headers: { 'RequestVerificationToken': token },
                     body: fd
@@ -403,7 +1060,7 @@
             const fd = new FormData();
             fd.append('id', btn.getAttribute('data-id'));
             fd.append('__RequestVerificationToken', token);
-            try { await fetch('/CihazBelge/Delete', { method:'POST', body:fd }); await loadBelgeler(); }
+            try { await fetch('/CihazBelge/Delete', { method: 'POST', body: fd }); await loadBelgeler(); }
             catch { alert('Silme başarısız.'); }
         });
     })();

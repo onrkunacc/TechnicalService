@@ -75,8 +75,7 @@ namespace ComponentApp.Web.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-
-        public IActionResult UpdateParcaGeldi(int id, DateTime GeldiTarih, string GeldiSaat, bool StoğaEkle, string? StokDurumu)
+        public IActionResult UpdateParcaGeldi(int id, DateTime GeldiTarih, string GeldiSaat, string StokDurumu)
         {
             using var transaction = _context.Database.BeginTransaction();
             try
@@ -92,6 +91,9 @@ namespace ComponentApp.Web.Controllers
 
                 if (istek == null)
                     return BadRequest("İstek bulunamadı.");
+
+                if (string.IsNullOrWhiteSpace(StokDurumu))
+                    return BadRequest("Stok durumu seçilmelidir.");
 
                 var saatParca = TimeSpan.TryParse(GeldiSaat, out var saat) ? saat : TimeSpan.Zero;
                 var tamZaman = GeldiTarih.Date + saatParca;
@@ -132,7 +134,10 @@ namespace ComponentApp.Web.Controllers
 
                 _istekService.UpdateIstek(istek);
 
-                if (StoğaEkle && istek.Parca != null && !string.IsNullOrEmpty(StokDurumu))
+                // ── DEĞİŞTİ: Stoğa ekleme artık HER ZAMAN otomatik yapılıyor ──────
+                // (Önceden kullanıcıya "Stoğa Eklensin mi?" diye soruluyordu, artık
+                // parça geldi işaretlenince koşulsuz stoğa ekleniyor.)
+                if (istek.Parca != null)
                 {
                     var mevcutStok = _context.Stok_Parcalar.FirstOrDefault(x => x.ParcaSeriNo == istek.Parca.ParcaNo);
 

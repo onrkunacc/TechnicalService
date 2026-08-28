@@ -62,5 +62,6 @@ namespace ComponentApp.Data.Models
 
         public ParcaDurumu ParcaDurumu { get; set; } = ParcaDurumu.OnayBekliyor;
 
+        public bool GecikmeBildirimGonderildi { get; set; } = false;
     }
 }

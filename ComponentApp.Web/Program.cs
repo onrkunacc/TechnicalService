@@ -1,4 +1,5 @@
 ﻿using ComponentApp.Data.Models;
+using ComponentApp.Services.BackgroundServices;
 using ComponentApp.Services.Interfaces;
 using ComponentApp.Services.Services;
 using DinkToPdf;
@@ -55,6 +56,8 @@ builder.Services.AddScoped<ICihazBelgeService, CihazBelgeService>();
 builder.Services.AddScoped<IYardimciBirimHareketService, YardimciBirimHareketService>();
 builder.Services.AddScoped<IEmailService, SmtpEmailService>();
 builder.Services.AddScoped<ICihazTanimiService, CihazTanimiService>();
+builder.Services.AddHostedService<KargoGecikmeKontrolService>();
+
 // ── Session ───────────────────────────────────────────────────────────────
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>

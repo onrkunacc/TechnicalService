@@ -13,5 +13,18 @@ namespace ComponentApp.Services.Interfaces
         void DeleteParcaById(int id);
         void AddIstek(Istek istek);
         List<Stok_Parcalar> GetStokParcalar();
+
+        // - - - - - Merkezi Stok Yönetimi için eklenen metotlar - - - - - 
+        /// <summary>Belirtilen parçadan istenen adet kadar stokta var mı?</summary>
+        bool StokYeterliMi(int parcaId, int istenenAdet);
+        
+        /// <summary>Stoktan adet düşer. Yetersizse InvalidOperationException fırlatır.</summary>
+        void StoktanDus(int parcaId, int adet);
+
+        /// <summary>Parça geldiğinde stoğa ekler. Kayıt yoksa otomatik oluşturur.</summary>
+        void StogaEkle(int parcaId, int adet);
+
+        /// <summary>Bir parçanın güncel stok adedini döner (yoksa 0).</summary>
+        int GetStokAdedi(int parcaId);
     }
 }

@@ -18,5 +18,19 @@ namespace ComponentApp.Services.Interfaces
             DateTime? sonTarih,
             string? aciklama,
             int gorevId);
+
+
+        Task SendKargoGecikmeAsync(
+            string toEmail,
+            string toName,
+            string parcaAdi,
+            string parcaNo,
+            string hastaneAdi,
+            int adet,
+            DateTime istekTarihi,
+            int gecikenGunSayisi,
+            string? kargoAdi,
+            string? cmsTicketNo,
+            int istekId);
     }
 }

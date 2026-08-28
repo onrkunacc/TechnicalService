@@ -1,6 +1,8 @@
 ﻿using ComponentApp.Common.DTO;
 using ComponentApp.Data.Context;
+using ComponentApp.Data.Models;
 using ComponentApp.Services.Interfaces;
+using ComponentApp.Web.Filters;
 using ComponentApp.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -9,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ComponentApp.Web.Controllers
 {
     [Route("[controller]/[action]")]
+    [RoleCheck("admin")]   // ── YENİ: Sadece admin erişebilir ─────────────────
     public class RaporController : Controller
     {
         private readonly ComponentAppDbContext _context;
@@ -84,7 +87,6 @@ namespace ComponentApp.Web.Controllers
                     .Select(x => new SelectListItem { Value = x.CihazId.ToString(), Text = $"{x.CihazAdi} - {x.SeriNo}" })
                     .ToList(),
 
-                // Seri no listesi: cihaz filtresi varsa ona özel, yoksa tümü
                 SeriNolar = _context.Cihazlar.AsNoTracking()
                     .Where(x => !string.IsNullOrEmpty(x.SeriNo) &&
                                 (!f.CihazId.HasValue || x.CihazId == f.CihazId.Value))
@@ -249,6 +251,163 @@ namespace ComponentApp.Web.Controllers
             if (f.DurumId.HasValue) q = q.Where(x => x.DurumId == f.DurumId.Value);
 
             return q;
+        }
+
+
+        [HttpGet]
+        public IActionResult ParcaRapor([FromQuery] ParcaRaporFilterDto f)
+        {
+            if (!f.Baslangic.HasValue && !f.Bitis.HasValue)
+            {
+                f.Bitis = DateTime.Today.AddDays(1).AddSeconds(-1);
+                f.Baslangic = DateTime.Today.AddDays(-30);
+            }
+
+            var vm = BuildParcaRaporViewModel(f);
+            return View(vm);
+        }
+
+        private ParcaRaporViewModel BuildParcaRaporViewModel(ParcaRaporFilterDto f)
+        {
+            var vm = new ParcaRaporViewModel
+            {
+                Baslangic = f.Baslangic,
+                Bitis = f.Bitis,
+                KullaniciId = f.KullaniciId,
+                ParcaId = f.ParcaId,
+                HastaneId = f.HastaneId,
+
+                Kullanicilar = _context.Kullanicilar.AsNoTracking()
+                    .OrderBy(k => k.Isim).ThenBy(k => k.Soyisim)
+                    .Select(k => new SelectListItem { Value = k.KullaniciId.ToString(), Text = $"{k.Isim} {k.Soyisim}" })
+                    .ToList(),
+
+                Parcalar = _context.Parcalar.AsNoTracking()
+                    .OrderBy(p => p.ParcaTanimi)
+                    .Select(p => new SelectListItem { Value = p.ParcaId.ToString(), Text = $"{p.ParcaTanimi} ({p.ParcaNo})" })
+                    .ToList(),
+
+                Hastaneler = _context.Hastaneler.AsNoTracking()
+                    .OrderBy(h => h.HastaneAdi)
+                    .Select(h => new SelectListItem { Value = h.HastaneId.ToString(), Text = h.HastaneAdi })
+                    .ToList()
+            };
+
+            var q = _context.ParcaHareketleri
+                .AsNoTracking()
+                .Include(x => x.Parca)
+                .Include(x => x.Kullanici)
+                .Include(x => x.Servis).ThenInclude(s => s.Kurum)
+                .AsQueryable();
+
+            if (f.Baslangic.HasValue) q = q.Where(x => x.Tarih >= f.Baslangic.Value);
+            if (f.Bitis.HasValue) q = q.Where(x => x.Tarih <= f.Bitis.Value);
+            if (f.KullaniciId.HasValue) q = q.Where(x => x.KullaniciId == f.KullaniciId.Value);
+            if (f.ParcaId.HasValue) q = q.Where(x => x.ParcaId == f.ParcaId.Value);
+            if (f.HastaneId.HasValue) q = q.Where(x => x.Servis != null && x.Servis.KurumId == f.HastaneId.Value);
+
+            var list = q.ToList();
+
+            vm.ToplamHareketSayisi = list.Count;
+            vm.ToplamKullanimAdedi = list.Sum(x => x.Adet);
+            vm.FarkliParcaSayisi = list.Select(x => x.ParcaId).Distinct().Count();
+            vm.FarkliKullaniciSayisi = list.Select(x => x.KullaniciId).Distinct().Count();
+
+            // ── Kullanıcı bazlı ──────────────────────────────────────────────────
+            vm.KullaniciBazli = list
+                .GroupBy(x => x.Kullanici != null ? $"{x.Kullanici.Isim} {x.Kullanici.Soyisim}" : "Bilinmiyor")
+                .Select(g => new KullaniciParcaOzet
+                {
+                    Ad = g.Key,
+                    ToplamAdet = g.Sum(x => x.Adet),
+                    ServisSayisi = g.Select(x => x.ServisId).Distinct().Count(),
+                    FarkliParcaSayisi = g.Select(x => x.ParcaId).Distinct().Count()
+                })
+                .OrderByDescending(x => x.ToplamAdet)
+                .ToList();
+
+            // ── Parça bazlı ──────────────────────────────────────────────────────
+            var stokListesi = _context.Set<Stok_Parcalar>().AsNoTracking().ToList();
+
+            vm.ParcaBazli = list
+                .GroupBy(x => new { x.ParcaId, Adi = x.Parca?.ParcaTanimi ?? "-", No = x.Parca?.ParcaNo ?? "-" })
+                .Select(g =>
+                {
+                    var stok = stokListesi.FirstOrDefault(s =>
+                        s.ParcaAdi.Trim().ToLower() == g.Key.Adi.Trim().ToLower() &&
+                        s.ParcaSeriNo.Trim().ToLower() == g.Key.No.Trim().ToLower());
+                    return new ParcaKullanimOzet
+                    {
+                        ParcaAdi = g.Key.Adi,
+                        ParcaNo = g.Key.No,
+                        ToplamKullanilan = g.Sum(x => x.Adet),
+                        KullanimSayisi = g.Count(),
+                        MevcutStok = stok?.Adet ?? 0
+                    };
+                })
+                .OrderByDescending(x => x.ToplamKullanilan)
+                .ToList();
+
+            // ── Hastane bazlı ────────────────────────────────────────────────────
+            vm.HastaneBazli = list
+                .Where(x => x.Servis?.Kurum != null)
+                .GroupBy(x => x.Servis!.Kurum!.HastaneAdi)
+                .Select(g => new HastaneParcaOzet
+                {
+                    HastaneAdi = g.Key,
+                    ToplamAdet = g.Sum(x => x.Adet),
+                    FarkliParcaSayisi = g.Select(x => x.ParcaId).Distinct().Count()
+                })
+                .OrderByDescending(x => x.ToplamAdet)
+                .ToList();
+
+            // ── Detay liste ──────────────────────────────────────────────────────
+            vm.Detaylar = list
+                .OrderByDescending(x => x.Tarih)
+                .Take(200)
+                .Select(x => new ParcaHareketDetayRow
+                {
+                    Kullanici = x.Kullanici != null ? $"{x.Kullanici.Isim} {x.Kullanici.Soyisim}" : "-",
+                    ParcaAdi = x.Parca?.ParcaTanimi ?? "-",
+                    ParcaNo = x.Parca?.ParcaNo ?? "-",
+                    Adet = x.Adet,
+                    Hastane = x.Servis?.Kurum?.HastaneAdi ?? "-",
+                    ServisFormNo = x.Servis?.FormNo ?? "-",
+                    ServisId = x.ServisId,
+                    Tarih = x.Tarih
+                })
+                .ToList();
+
+            // ── Güncel stok durumu ───────────────────────────────────────────────
+            var son30Gun = DateTime.Now.AddDays(-30);
+            var son30GunKullanimlari = _context.ParcaHareketleri
+                .AsNoTracking()
+                .Include(x => x.Parca)
+                .Where(x => x.Tarih >= son30Gun)
+                .ToList();
+
+            vm.StokDurumu = stokListesi
+                .Select(s =>
+                {
+                    var kullanim = son30GunKullanimlari
+                        .Where(x =>
+                            (x.Parca?.ParcaTanimi ?? "").Trim().ToLower() == s.ParcaAdi.Trim().ToLower() &&
+                            (x.Parca?.ParcaNo ?? "").Trim().ToLower() == s.ParcaSeriNo.Trim().ToLower())
+                        .Sum(x => x.Adet);
+
+                    return new StokDurumRow
+                    {
+                        ParcaAdi = s.ParcaAdi,
+                        ParcaNo = s.ParcaSeriNo,
+                        MevcutStok = s.Adet,
+                        StokDurumu = s.StokDurumu,
+                        Son30GunKullanim = kullanim
+                    };
+                })
+                .OrderBy(s => s.MevcutStok)
+                .ToList();
+
+            return vm;
         }
     }
 }
