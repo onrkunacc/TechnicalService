@@ -19,6 +19,8 @@
         --warn-bg: rgba(230,119,0,.08);
         --danger: #e03131;
         --danger-bg: rgba(224,49,49,.07);
+        --purple: #7950f2;
+        --purple-bg: rgba(121,80,242,.08);
         --ink: #0f1117;
         --ink-2: #3d4354;
         --muted: #7c85a0;
@@ -36,7 +38,6 @@
         background: var(--bg);
     }
 
-    /* ── Kart ─────────────────────────────────────────────── */
     .det-card {
         background: var(--surface);
         border-radius: var(--radius-lg);
@@ -73,14 +74,10 @@
         padding: 1.1rem 1.35rem;
     }
 
-    /* ── Info grid ────────────────────────────────────────── */
     .info-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-        gap: .75rem 1.5rem;
-    }
-
-    .info-item {
+        gap: .9rem 1.5rem;
     }
 
     .info-label {
@@ -105,7 +102,12 @@
             color: var(--muted);
         }
 
-    /* ── Durum badge ──────────────────────────────────────── */
+        .info-value.empty {
+            color: #c0c8d8;
+            font-style: italic;
+            font-weight: 500;
+        }
+
     .durum-badge {
         display: inline-flex;
         align-items: center;
@@ -149,7 +151,6 @@
         flex-shrink: 0;
     }
 
-    /* ── Action butonlar ──────────────────────────────────── */
     .btn-oz {
         display: inline-flex;
         align-items: center;
@@ -205,7 +206,200 @@
             font-size: .85rem;
         }
 
-    /* ── Divider ──────────────────────────────────────────── */
+    /* ── Süre özet kartları ── */
+    .sure-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
+        gap: .8rem;
+    }
+
+    .sure-card {
+        background: #fafbfe;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: .9rem 1rem;
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+    }
+
+    .sure-ico {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        flex-shrink: 0;
+    }
+
+    .sure-val {
+        font-size: 1.15rem;
+        font-weight: 900;
+        color: var(--ink);
+        line-height: 1;
+    }
+
+    .sure-lbl {
+        font-size: .65rem;
+        font-weight: 700;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        margin-top: 3px;
+    }
+
+    /* ── Kişi kartları ── */
+    .kisi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill,minmax(220px,1fr));
+        gap: .8rem;
+    }
+
+    .kisi-card {
+        display: flex;
+        align-items: center;
+        gap: .7rem;
+        background: #fafbfe;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: .8rem .95rem;
+    }
+
+    .kisi-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: .78rem;
+        font-weight: 800;
+        flex-shrink: 0;
+    }
+
+    .kisi-info {
+        min-width: 0;
+    }
+
+    .kisi-rol {
+        font-size: .64rem;
+        font-weight: 700;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: .4px;
+    }
+
+    .kisi-ad {
+        font-size: .84rem;
+        font-weight: 700;
+        color: var(--ink);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+        .kisi-ad.empty {
+            color: #c0c8d8;
+            font-style: italic;
+            font-weight: 500;
+        }
+
+   
+
+    /* ── Parça tablosu ── */
+    .parca-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .parca-table thead th {
+            font-size: .65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            color: var(--muted);
+            background: #f7f8fc;
+            border-bottom: 2px solid var(--border);
+            padding: .6rem .8rem;
+            text-align: left;
+        }
+
+        .parca-table tbody td {
+            font-size: .8rem;
+            color: var(--ink-2);
+            padding: .6rem .8rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .parca-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .parca-table tbody tr:hover td {
+            background: rgba(59,91,219,.02);
+        }
+
+    .parca-adet-badge {
+        font-size: .72rem;
+        font-weight: 800;
+        padding: 2px 10px;
+        border-radius: 999px;
+        background: var(--purple-bg);
+        color: var(--purple);
+    }
+
+    .legacy-not {
+        background: var(--warn-bg);
+        border: 1px solid rgba(230,119,0,.18);
+        border-radius: 12px;
+        padding: .75rem 1rem;
+        font-size: .8rem;
+        color: var(--ink-2);
+        margin-top: .9rem;
+        display: flex;
+        gap: .5rem;
+        align-items: flex-start;
+    }
+
+        .legacy-not i {
+            color: var(--warn);
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+    .empty-mini {
+        text-align: center;
+        padding: 1.75rem 1rem;
+        color: var(--muted);
+        font-size: .82rem;
+    }
+
+        .empty-mini i {
+            font-size: 1.8rem;
+            display: block;
+            margin-bottom: .5rem;
+            opacity: .25;
+            color: var(--accent);
+        }
+
+    .aciklama-block {
+        background: #fafbfe;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: .85rem 1rem;
+        font-size: .82rem;
+        color: var(--ink-2);
+        line-height: 1.6;
+        white-space: pre-wrap;
+    }
+
+        .aciklama-block.empty {
+            color: #c0c8d8;
+            font-style: italic;
+        }
+
     .det-divider {
         height: 1px;
         background: var(--border);
@@ -223,14 +417,19 @@
             <h4 style="font-size:1.35rem;font-weight:800;color:#0f1117;margin:0">
                 <i class="bi bi-clipboard2-pulse me-2" style="color:#3b5bdb"></i>Servis Detay
             </h4>
-            <div style="font-size:.82rem;color:#7c85a0;margin-top:3px">
-                Form No: <span style="font-family:'DM Mono',monospace;font-weight:700;color:#3b5bdb">@Model.FormNo</span>
+            <div style="font-size:.82rem;color:#7c85a0;margin-top:3px;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap">
+                <span>Form No: <span style="font-family:'DM Mono',monospace;font-weight:700;color:#3b5bdb">@Model.FormNo</span></span>
+                @{
+                    var headDl = (Model.DurumAdi ?? "").ToLower();
+                    var headCls = Model.KapandiMi ? "closed"
+                        : headDl.Contains("açık") || headDl.Contains("devam") ? "active"
+                        : headDl.Contains("bekl") ? "pending" : "default";
+                }
+                <span class="durum-badge @headCls"><span class="durum-dot"></span>@(Model.KapandiMi ? "Kapalı" : (Model.DurumAdi ?? "Açık"))</span>
             </div>
         </div>
         <div class="d-flex gap-2 flex-wrap">
-            <a class="btn-oz outline-pdf"
-               href="@Url.Action("Pdf", "Servis", new { id = Model.Id })"
-               target="_blank">
+            <a class="btn-oz outline-pdf" href="@Url.Action("Pdf", "Servis", new { id = Model.Id })" target="_blank">
                 <i class="bi bi-file-earmark-pdf"></i> PDF Görüntüle
             </a>
         </div>
@@ -243,33 +442,198 @@
         </div>
         <div class="det-card-body">
             <div class="info-grid">
-                <div class="info-item">
-                    <div class="info-label">Kurum</div>
-                    <div class="info-value">@(Model.KurumAdi ?? "—")</div>
-                </div>
-                <div class="info-item">
-                    <div class="info-label">Cihaz</div>
-                    <div class="info-value">@(Model.CihazAdi ?? "—")</div>
-                </div>
-                <div class="info-item">
+                <div><div class="info-label">Kurum</div><div class="info-value">@(Model.KurumAdi ?? "—")</div></div>
+                <div><div class="info-label">Cihaz</div><div class="info-value">@(Model.CihazAdi ?? "—")</div></div>
+                <div><div class="info-label">Cihaz Seri No</div><div class="info-value mono">@(Model.CihazSeriNo ?? "—")</div></div>
+                <div><div class="info-label">Çağrı Nedeni</div><div class="info-value">@(Model.CagriNedeniAdi ?? "—")</div></div>
+                <div><div class="info-label">Problem</div><div class="info-value">@(Model.ProblemAciklamaAdi ?? "—")</div></div>
+                <div>
                     <div class="info-label">Durum</div>
                     <div class="info-value">
                         @{
                             var dl = (Model.DurumAdi ?? "").ToLower();
-                            var dc = dl.Contains("açık") || dl.Contains("devam") ? "active"
-                            : dl.Contains("kapat") || dl.Contains("tamaml") ? "closed"
-                            : dl.Contains("bekl") ? "pending" : "default";
+                            var dc = Model.KapandiMi ? "closed"
+                                : dl.Contains("açık") || dl.Contains("devam") ? "active"
+                                : dl.Contains("bekl") ? "pending" : "default";
                         }
-                        <span class="durum-badge @dc">
-                            <span class="durum-dot"></span>@(Model.DurumAdi ?? "—")
-                        </span>
+                        <span class="durum-badge @dc"><span class="durum-dot"></span>@(Model.DurumAdi ?? "—")</span>
                     </div>
                 </div>
-                <div class="info-item">
-                    <div class="info-label">Kayıt Tarihi</div>
-                    <div class="info-value mono">@(Model.KayitTarihi?.ToString("dd.MM.yyyy HH:mm") ?? "—")</div>
+                <div><div class="info-label">Kayıt Tarihi</div><div class="info-value mono">@(Model.KayitTarihi?.ToString("dd.MM.yyyy HH:mm") ?? "—")</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sorumlular -->
+    <div class="det-card">
+        <div class="det-card-head">
+            <div class="det-card-title"><i class="bi bi-people"></i> Sorumlular</div>
+        </div>
+        <div class="det-card-body">
+            <div class="kisi-grid">
+                @{
+                    string Initials(string? ad) => string.IsNullOrWhiteSpace(ad) ? "?" : string.Concat(ad.Split(' ').Take(2).Select(w => w.Length > 0 ? w[0].ToString().ToUpper() : ""));
+                }
+                <div class="kisi-card">
+                    <div class="kisi-avatar" style="background:var(--accent-light);color:var(--accent)">@Initials(Model.KaydiYapanAdi)</div>
+                    <div class="kisi-info">
+                        <div class="kisi-rol">Kaydı Açan</div>
+                        <div class="kisi-ad @(string.IsNullOrEmpty(Model.KaydiYapanAdi) ? "empty" : "")">@(Model.KaydiYapanAdi ?? "Belirtilmemiş")</div>
+                    </div>
+                </div>
+                <div class="kisi-card">
+                    <div class="kisi-avatar" style="background:var(--purple-bg);color:var(--purple)">@Initials(Model.PersonelAdi)</div>
+                    <div class="kisi-info">
+                        <div class="kisi-rol">Sorumlu Teknisyen</div>
+                        <div class="kisi-ad @(string.IsNullOrEmpty(Model.PersonelAdi) ? "empty" : "")">@(Model.PersonelAdi ?? "Atanmamış")</div>
+                    </div>
+                </div>
+                <div class="kisi-card">
+                    <div class="kisi-avatar" style="background:@(Model.KapandiMi ? "var(--ok-bg)" : "#f1f2f6");color:@(Model.KapandiMi ? "var(--ok)" : "#c0c8d8")">@(Model.KapandiMi ? Initials(Model.KapatanAdi) : "—")</div>
+                    <div class="kisi-info">
+                        <div class="kisi-rol">Kapatan</div>
+                        <div class="kisi-ad @(string.IsNullOrEmpty(Model.KapatanAdi) ? "empty" : "")">@(Model.KapatanAdi ?? (Model.KapandiMi ? "Bilinmiyor" : "Henüz kapatılmadı"))</div>
+                    </div>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(Model.LabPersonelAdi))
+                {
+                    <div class="kisi-card">
+                        <div class="kisi-avatar" style="background:var(--warn-bg);color:var(--warn)">@Initials(Model.LabPersonelAdi)</div>
+                        <div class="kisi-info">
+                            <div class="kisi-rol">Lab Personeli</div>
+                            <div class="kisi-ad">@Model.LabPersonelAdi</div>
+                        </div>
+                    </div>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.DigerPersoneller))
+                {
+                    <div class="kisi-card">
+                        <div class="kisi-avatar" style="background:#f1f2f6;color:#7c85a0"><i class="bi bi-people-fill"></i></div>
+                        <div class="kisi-info">
+                            <div class="kisi-rol">Diğer Personeller</div>
+                            <div class="kisi-ad" style="white-space:normal">@Model.DigerPersoneller</div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Zaman Özeti -->
+    <div class="det-card">
+        <div class="det-card-head">
+            <div class="det-card-title"><i class="bi bi-clock-history"></i> Zaman Özeti</div>
+        </div>
+        <div class="det-card-body">
+            @{
+                var seyahatToplamDk = (Model.SeyahatSaat ?? 0) * 60 + (Model.SeyahatDakika ?? 0);
+                var calismaToplamDk = (Model.CalismaSaat ?? 0) * 60 + (Model.CalismaDakika ?? 0);
+                var genelToplamDk = seyahatToplamDk + calismaToplamDk;
+                string FmtDk(int dk) => dk <= 0 ? "—" : (dk >= 60 ? $"{dk / 60}s {dk % 60}dk" : $"{dk}dk");
+
+                TimeSpan? acikSure = null;
+                if (Model.KayitTarihi.HasValue)
+                {
+                    var bitisRef = Model.KapanmaTarih ?? DateTime.Now;
+                    acikSure = bitisRef - Model.KayitTarihi.Value;
+                }
+            }
+            <div class="sure-grid mb-3">
+                <div class="sure-card">
+                    <div class="sure-ico" style="background:var(--accent-light);color:var(--accent)"><i class="bi bi-signpost-split"></i></div>
+                    <div><div class="sure-val">@FmtDk(seyahatToplamDk)</div><div class="sure-lbl">Seyahat Süresi</div></div>
+                </div>
+                <div class="sure-card">
+                    <div class="sure-ico" style="background:var(--purple-bg);color:var(--purple)"><i class="bi bi-wrench-adjustable"></i></div>
+                    <div><div class="sure-val">@FmtDk(calismaToplamDk)</div><div class="sure-lbl">Müdahale Süresi</div></div>
+                </div>
+                <div class="sure-card">
+                    <div class="sure-ico" style="background:var(--ok-bg);color:var(--ok)"><i class="bi bi-stopwatch"></i></div>
+                    <div><div class="sure-val">@FmtDk(genelToplamDk)</div><div class="sure-lbl">Toplam Süre</div></div>
+                </div>
+                <div class="sure-card">
+                    <div class="sure-ico" style="background:var(--warn-bg);color:var(--warn)"><i class="bi bi-calendar-range"></i></div>
+                    <div>
+                        <div class="sure-val" style="font-size:.95rem">
+                            @(acikSure.HasValue ? (acikSure.Value.Days > 0 ? $"{acikSure.Value.Days}g {acikSure.Value.Hours}s" : $"{acikSure.Value.Hours}s {acikSure.Value.Minutes}dk") : "—")
+                        </div>
+                        <div class="sure-lbl">@(Model.KapandiMi ? "Açık Kalma Süresi" : "Şu Ana Kadar Açık")</div>
+                    </div>
                 </div>
             </div>
+
+            <div class="det-divider mb-3"></div>
+
+            <div class="info-grid">
+                <div><div class="info-label">Çağrı Alınma</div><div class="info-value mono">@(Model.CagriAlinmaTarih?.ToString("dd.MM.yyyy HH:mm") ?? "—")</div></div>
+                <div><div class="info-label">Açılma Tarihi</div><div class="info-value mono">@(Model.AcmaTarihi?.ToString("dd.MM.yyyy HH:mm") ?? "—")</div></div>
+                <div><div class="info-label">Çalışma Başlangıcı</div><div class="info-value mono">@(Model.CalismaBaslangic?.ToString("dd.MM.yyyy HH:mm") ?? "—")</div></div>
+                <div><div class="info-label">Çözüm Tarihi</div><div class="info-value mono">@(Model.CozumTarihi?.ToString("dd.MM.yyyy HH:mm") ?? "—")</div></div>
+                <div><div class="info-label">Kapanma Tarihi</div><div class="info-value mono">@(Model.KapanmaTarih?.ToString("dd.MM.yyyy HH:mm") ?? "—")</div></div>
+            </div>
+        </div>
+    </div>
+
+  
+    <!-- Kullanılan Parçalar -->
+    <div class="det-card">
+        <div class="det-card-head">
+            <div class="det-card-title"><i class="bi bi-box-seam"></i> Kullanılan Parçalar <span style="font-size:.7rem;font-weight:600;color:var(--muted)">(@(Model.ParcaHareketleri?.Count ?? 0) kayıt)</span></div>
+        </div>
+        <div class="det-card-body" style="padding:0">
+            @if (Model.ParcaHareketleri != null && Model.ParcaHareketleri.Any())
+            {
+                <div class="table-responsive">
+                    <table class="parca-table">
+                        <thead>
+                            <tr><th>Parça</th><th>Parça No</th><th>Adet</th><th>Kullanan</th><th>Tarih</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var p in Model.ParcaHareketleri)
+                            {
+                                <tr>
+                                    <td style="font-weight:700;color:var(--ink)">@(p.Parca?.ParcaTanimi ?? "—")</td>
+                                    <td style="font-family:'DM Mono',monospace;color:var(--muted)">@(p.Parca?.ParcaNo ?? "—")</td>
+                                    <td><span class="parca-adet-badge">@p.Adet</span></td>
+                                    <td>@(p.Kullanici != null ? $"{p.Kullanici.Isim} {p.Kullanici.Soyisim}" : "—")</td>
+                                    <td style="font-family:'DM Mono',monospace;color:var(--muted);font-size:.75rem">@p.Tarih.ToString("dd.MM.yyyy HH:mm")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="empty-mini" style="padding:1.75rem 1.35rem"><i class="bi bi-box"></i>Bu serviste kayıtlı parça kullanımı yok.</div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.YedekParcalarText))
+            {
+                <div style="padding:0 1.35rem 1.1rem">
+                    <div class="legacy-not">
+                        <i class="bi bi-sticky"></i>
+                        <div><strong>Not (serbest metin):</strong> @Model.YedekParcalarText</div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Açıklamalar -->
+    <div class="det-card">
+        <div class="det-card-head">
+            <div class="det-card-title"><i class="bi bi-file-text"></i> Açıklamalar</div>
+        </div>
+        <div class="det-card-body">
+            <div class="info-label mb-1">Detay</div>
+            <div class="aciklama-block @(string.IsNullOrWhiteSpace(Model.Detay) ? "empty" : "") mb-3">@(string.IsNullOrWhiteSpace(Model.Detay) ? "Detay girilmemiş." : Model.Detay)</div>
+
+            <div class="info-label mb-1">Yapılan İşler</div>
+            <div class="aciklama-block @(string.IsNullOrWhiteSpace(Model.YapilanIsler) ? "empty" : "") mb-3">@(string.IsNullOrWhiteSpace(Model.YapilanIsler) ? "Belirtilmemiş." : Model.YapilanIsler)</div>
+
+            <div class="info-label mb-1">Ek Açıklama</div>
+            <div class="aciklama-block @(string.IsNullOrWhiteSpace(Model.Aciklama) ? "empty" : "")">@(string.IsNullOrWhiteSpace(Model.Aciklama) ? "Ek açıklama yok." : Model.Aciklama)</div>
         </div>
     </div>
 
@@ -277,29 +641,37 @@
     <div class="det-card">
         <div class="det-card-head">
             <div class="det-card-title"><i class="bi bi-tools"></i> Servis İşlemleri</div>
-            <div class="d-flex gap-2 flex-wrap">
-                <form id="frmCloseServis" method="post"
-                      action="@Url.Action("Close","Servis")"
-                      class="d-inline m-0">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="id" value="@Model.Id" />
-                    <input type="hidden" name="kapatanId" value="@Model.KaydiYapanId" />
-                    <input type="hidden" name="force" value="false" />
-                    <button type="submit" class="btn-oz outline-danger">
-                        <i class="bi bi-x-circle"></i> Servisi Kapat
-                    </button>
-                </form>
-                <button type="button" id="btnForceClose" class="btn-oz solid-danger">
-                    <i class="bi bi-exclamation-triangle"></i> Zorla Kapat
-                </button>
-            </div>
+            @if (!Model.KapandiMi)
+            {
+                <div class="d-flex gap-2 flex-wrap">
+                    <form id="frmCloseServis" method="post" action="@Url.Action("Close", "Servis")" class="d-inline m-0">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <input type="hidden" name="kapatanId" value="@Model.KaydiYapanId" />
+                        <input type="hidden" name="force" value="false" />
+                        <button type="submit" class="btn-oz outline-danger"><i class="bi bi-x-circle"></i> Servisi Kapat</button>
+                    </form>
+                    <button type="button" id="btnForceClose" class="btn-oz solid-danger"><i class="bi bi-exclamation-triangle"></i> Zorla Kapat</button>
+                </div>
+            }
         </div>
         <div class="det-card-body">
-            <div style="font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:.4rem">
-                <i class="bi bi-info-circle" style="color:var(--accent)"></i>
-                Servisi kapatmak için <strong style="color:var(--ink-2)">Servisi Kapat</strong> butonunu kullanın.
-                Tüm kontrolleri atlamak için <strong style="color:var(--danger)">Zorla Kapat</strong>'ı kullanın.
-            </div>
+            @if (Model.KapandiMi)
+            {
+                <div style="font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:.4rem">
+                    <i class="bi bi-check-circle-fill" style="color:var(--ok)"></i>
+                    Bu servis <strong style="color:var(--ink-2)">@(Model.KapatanAdi ?? "bilinmeyen bir kullanıcı")</strong> tarafından
+                    <strong style="color:var(--ink-2)">@(Model.KapanmaTarih?.ToString("dd.MM.yyyy HH:mm") ?? "-")</strong> tarihinde kapatılmıştır.
+                </div>
+            }
+            else
+            {
+                <div style="font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:.4rem">
+                    <i class="bi bi-info-circle" style="color:var(--accent)"></i>
+                    Servisi kapatmak için <strong style="color:var(--ink-2)">Servisi Kapat</strong> butonunu kullanın.
+                    Tüm kontrolleri atlamak için <strong style="color:var(--danger)">Zorla Kapat</strong>'ı kullanın.
+                </div>
+            }
         </div>
     </div>
 
@@ -311,45 +683,28 @@
         (() => {
             const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
 
-            // Servisi Kapat (AJAX)
             document.getElementById('frmCloseServis')?.addEventListener('submit', async function(e) {
                 e.preventDefault();
                 const frm = e.target;
-
                 const confirm = await Swal.fire({
-                    title: 'Servis kapatılsın mı?',
-                    icon: 'question', showCancelButton: true,
+                    title: 'Servis kapatılsın mı?', icon: 'question', showCancelButton: true,
                     confirmButtonText: 'Kapat', cancelButtonText: 'Vazgeç',
-                    confirmButtonColor: '#3b5bdb', cancelButtonColor: '#6c757d',
-                    customClass: { popup: 'swal-oz' }
+                    confirmButtonColor: '#3b5bdb', cancelButtonColor: '#6c757d'
                 });
                 if (!confirm.isConfirmed) return;
-
                 try {
-                    const res  = await fetch(frm.action, {
-                        method: 'POST',
-                        headers: token ? { 'RequestVerificationToken': token } : {},
-                        body: new FormData(frm)
-                    });
+                    const res = await fetch(frm.action, { method: 'POST', headers: token ? { 'RequestVerificationToken': token } : {}, body: new FormData(frm) });
                     const data = await res.json();
-
-                    if (!data.success) {
-                        await Swal.fire({ title: 'Kapatılamadı', text: data.message || 'İşlem başarısız.', icon: 'error', confirmButtonColor: '#3b5bdb' });
-                        return;
-                    }
+                    if (!data.success) { await Swal.fire({ title: 'Kapatılamadı', text: data.message || 'İşlem başarısız.', icon: 'error', confirmButtonColor: '#3b5bdb' }); return; }
                     if (data.pdfUrl) window.open(data.pdfUrl, '_blank', 'noopener');
                     await Swal.fire({ title: 'Başarılı', text: data.message || 'Servis kapatıldı.', icon: 'success', confirmButtonColor: '#3b5bdb' });
                     location.reload();
-                } catch {
-                    Swal.fire({ title: 'Hata', text: 'Servis kapatma işlemi başarısız.', icon: 'error', confirmButtonColor: '#3b5bdb' });
-                }
+                } catch { Swal.fire({ title: 'Hata', text: 'Servis kapatma işlemi başarısız.', icon: 'error', confirmButtonColor: '#3b5bdb' }); }
             });
 
-            // Zorla Kapat
             document.getElementById('btnForceClose')?.addEventListener('click', async () => {
                 const result = await Swal.fire({
-                    title: 'Zorla kapat',
-                    text: 'Tüm kontroller atlanarak servis kapatılacak.',
+                    title: 'Zorla kapat', text: 'Tüm kontroller atlanarak servis kapatılacak.',
                     icon: 'warning', showCancelButton: true,
                     confirmButtonText: 'Evet, kapat', cancelButtonText: 'Vazgeç',
                     confirmButtonColor: '#e03131', cancelButtonColor: '#6c757d'

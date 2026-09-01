@@ -60,6 +60,7 @@ namespace ComponentApp.Services.Services
                 .ToList();
         }
 
+
         public Servis? GetById(int id)
         {
             return _context.Servisler
@@ -76,6 +77,9 @@ namespace ComponentApp.Services.Services
                 .Include(s => s.Mudahaleler)
                     .ThenInclude(m => m.Tip)
                 .Include(s => s.ParcaHareketleri)
+                    .ThenInclude(p => p.Parca)          // ← YENİ: parça adı/no için
+                .Include(s => s.ParcaHareketleri)
+                    .ThenInclude(p => p.Kullanici)      // ← YENİ: kullanan kişi için
                 .FirstOrDefault(s => s.Id == id);
         }
 

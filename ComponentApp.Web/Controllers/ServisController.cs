@@ -445,6 +445,7 @@ namespace ComponentApp.Web.Controllers
         }
 
         // ── Details ───────────────────────────────────────────────────────
+
         public IActionResult Details(int id)
         {
             try
@@ -462,12 +463,50 @@ namespace ComponentApp.Web.Controllers
                     DurumId = servis.DurumId,
                     KurumAdi = servis.Kurum?.HastaneAdi,
                     CihazAdi = servis.Cihaz?.CihazAdi,
+                    CihazSeriNo = servis.Cihaz?.SeriNo,
                     DurumAdi = servis.Durum?.Ad,
                     Detay = servis.Detay,
                     Aciklama = servis.Aciklama,
                     YapilanIsler = servis.YapilanIsler,
-                    Mudahaleler = servis.Mudahaleler?.OrderBy(m => m.Baslangic).ToList() ?? new(),
-                    ParcaHareketleri = servis.ParcaHareketleri?.ToList() ?? new()
+                    DigerPersoneller = servis.DigerPersoneller,
+                    LabPersonelAdi = servis.LabPersonelAdi,
+
+                    // ── YENİ: Sorumlular ─────────────────────────────────────────
+                    KaydiYapanId = servis.KaydiYapanId,
+                    KaydiYapanAdi = servis.KaydiYapan != null ? $"{servis.KaydiYapan.Isim} {servis.KaydiYapan.Soyisim}" : null,
+                    KapatanAdi = servis.Kapatan != null ? $"{servis.Kapatan.Isim} {servis.Kapatan.Soyisim}" : null,
+                    PersonelId = servis.PersonelId,
+                    PersonelAdi = servis.Personel != null ? $"{servis.Personel.Isim} {servis.Personel.Soyisim}" : null,
+
+                    // ── YENİ: Çağrı / Problem ─────────────────────────────────────
+                    CagriNedeniId = servis.CagriNedeniId,
+                    CagriNedeniAdi = servis.CagriNedeni?.Ad,
+                    ProblemAciklamaId = servis.ProblemAciklamaId,
+                    ProblemAciklamaAdi = servis.ProblemAciklama?.Ad,
+
+                    // ── YENİ: Tarihler ─────────────────────────────────────────────
+                    CagriAlinmaTarih = servis.CagriAlinmaTarih,
+                    AcmaTarihi = servis.AcmaTarihi,
+                    CalismaBaslangic = servis.CalismaBaslangic,
+                    CozumTarihi = servis.CozumTarihi,
+                    KapanmaTarih = servis.KapanmaTarih,
+                    KapandiMi = servis.KapandiMi,
+
+                    // ── YENİ: Süre bilgileri ───────────────────────────────────────
+                    SeyahatSaat = servis.SeyahatSaat,
+                    SeyahatDakika = servis.SeyahatDakika,
+                    CalismaSaat = servis.CalismaSaat,
+                    CalismaDakika = servis.CalismaDakika,
+
+                    // ── YENİ: Legacy serbest metin parça alanı ─────────────────────
+                    YedekParcalarText = servis.YedekParcalar,
+
+                    Mudahaleler = servis.Mudahaleler?
+                                            .OrderBy(m => m.Baslangic)
+                                            .ToList() ?? new(),
+                    ParcaHareketleri = servis.ParcaHareketleri?
+                                            .OrderBy(p => p.Tarih)
+                                            .ToList() ?? new()
                 };
                 return View(vm);
             }

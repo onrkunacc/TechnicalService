@@ -245,6 +245,90 @@
         color: var(--muted); font-size: .82rem;
     }
     .empty-state i { font-size: 2rem; display: block; margin-bottom: .75rem; opacity: .4; }
+
+    /* ── KPI tıklanabilir kart ── */
+    .kpi-clickable { cursor: pointer; }
+    .kpi-clickable:hover { border-color: rgba(59,91,219,.25); }
+    .kpi-click-hint {
+        font-size: .68rem; font-weight: 700; color: var(--accent);
+        margin-top: .7rem; display: flex; align-items: center; gap: .3rem;
+        opacity: 0; transform: translateY(3px); transition: all .18s ease;
+    }
+    .kpi-clickable:hover .kpi-click-hint { opacity: 1; transform: translateY(0); }
+
+    /* ── Servis No linki ── */
+    .servis-link {
+        color: var(--accent); text-decoration: none; font-weight: 700;
+        display: inline-flex; align-items: center; gap: .3rem;
+    }
+    .servis-link:hover { text-decoration: underline; color: var(--accent-2); }
+    .servis-link i { font-size: .68rem; opacity: .6; }
+
+    /* ── KPI Detay Paneli (sağdan kayan, Bootstrap'e bağımlı değil) ── */
+    .kpi-panel-overlay {
+        display: none; position: fixed; inset: 0; z-index: 9998;
+        background: rgba(15,17,23,.45); backdrop-filter: blur(1px);
+    }
+    .kpi-panel-overlay.open { display: block; }
+    .kpi-panel-box {
+        position: absolute; top: 0; right: 0; bottom: 0; width: 440px; max-width: 92vw;
+        background: var(--surface); box-shadow: -12px 0 40px rgba(0,0,0,.18);
+        display: flex; flex-direction: column;
+        transform: translateX(100%); transition: transform .28s cubic-bezier(.22,.68,0,1);
+    }
+    .kpi-panel-overlay.open .kpi-panel-box { transform: translateX(0); }
+    .kpi-panel-header {
+        padding: 1.1rem 1.35rem; border-bottom: 1px solid var(--border);
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+    }
+    .kpi-panel-title { font-size: .98rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: .5rem; margin: 0; }
+    .kpi-panel-close {
+        width: 32px; height: 32px; border-radius: 9px; border: none;
+        background: rgba(255,255,255,.18); color: #fff; font-size: .85rem;
+        display: flex; align-items: center; justify-content: center; cursor: pointer;
+        transition: background .15s;
+    }
+    .kpi-panel-close:hover { background: rgba(255,255,255,.32); }
+    .kpi-panel-body { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+
+    .kpi-off-summary {
+        padding: .9rem 1.35rem; border-bottom: 1px solid var(--border);
+        background: #fafbfe; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+    }
+    .kpi-off-summary-num { font-size: 1.5rem; font-weight: 900; color: var(--ink); line-height: 1; }
+    .kpi-off-summary-lbl { font-size: .68rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; margin-top: 2px; }
+    .kpi-off-summary-note { font-size: .72rem; color: var(--muted); text-align: right; max-width: 180px; }
+
+    .kpi-off-list { flex: 1; overflow-y: auto; padding: .4rem .75rem; }
+    .kpi-off-list::-webkit-scrollbar { width: 5px; }
+    .kpi-off-list::-webkit-scrollbar-thumb { background: rgba(0,0,0,.12); border-radius: 5px; }
+
+    .kpi-off-item {
+        display: flex; align-items: center; gap: .65rem; padding: .65rem .6rem;
+        border-radius: 12px; transition: background .13s ease; text-decoration: none;
+    }
+    .kpi-off-item:hover { background: var(--accent-light); }
+    .kpi-off-icon {
+        width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+        display: flex; align-items: center; justify-content: center; font-size: .95rem;
+    }
+    .kpi-off-icon.open { background: var(--warn-bg); color: var(--warn); }
+    .kpi-off-icon.closed { background: var(--ok-bg); color: var(--ok); }
+    .kpi-off-info { flex: 1; min-width: 0; }
+    .kpi-off-formno { font-size: .82rem; font-weight: 800; color: var(--ink); font-family: 'DM Mono', monospace; }
+    .kpi-off-meta { font-size: .71rem; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kpi-off-right { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }
+    .kpi-off-tarih { font-size: .68rem; color: var(--muted); font-family: 'DM Mono', monospace; }
+    .kpi-off-item i.bi-chevron-right { color: #c0c8d8; font-size: .78rem; }
+
+    .kpi-off-empty { text-align: center; padding: 3rem 1rem; color: var(--muted); font-size: .82rem; }
+    .kpi-off-empty i { font-size: 2.2rem; display: block; margin-bottom: .6rem; opacity: .25; color: var(--accent); }
+    .kpi-off-footer {
+        padding: .8rem 1.35rem; border-top: 1px solid var(--border); background: #fafbfe;
+        font-size: .72rem; color: var(--muted); text-align: center; flex-shrink: 0;
+    }
+    @@keyframes kpiSpin { to { transform: rotate(360deg); } }
 </style>
 
 <div class="container" style="padding-top:1.5rem; padding-bottom:3rem">
@@ -370,16 +454,17 @@
         }
 
         <div class="col-12 col-md-4">
-            <div class="kpi-card">
+            <div class="kpi-card kpi-clickable" data-kpi="toplam" data-title="Toplam Servis">
                 <div class="kpi-icon blue"><i class="bi bi-clipboard2-data"></i></div>
                 <div class="kpi-label">Toplam Servis</div>
                 <div class="kpi-value">@Model.ToplamServis</div>
                 <div class="kpi-sub">Seçilen dönemdeki toplam kayıt</div>
+                <div class="kpi-click-hint"><i class="bi bi-cursor-fill"></i> Detay için tıklayın</div>
             </div>
         </div>
 
         <div class="col-12 col-md-4">
-            <div class="kpi-card">
+            <div class="kpi-card kpi-clickable" data-kpi="kapanmis" data-title="Kapanmış Servisler">
                 <div class="kpi-icon green"><i class="bi bi-check2-circle"></i></div>
                 <div class="kpi-label">Kapanmış</div>
                 <div class="kpi-value">@Model.Kapanmis</div>
@@ -388,11 +473,12 @@
                     <div class="kpi-bar-label"><span>Tamamlanma oranı</span><span>%@kapanmisPct</span></div>
                     <div class="kpi-bar-track"><div class="kpi-bar-fill green" style="width:@kapanmisPct%"></div></div>
                 </div>
+                <div class="kpi-click-hint"><i class="bi bi-cursor-fill"></i> Detay için tıklayın</div>
             </div>
         </div>
 
         <div class="col-12 col-md-4">
-            <div class="kpi-card">
+            <div class="kpi-card kpi-clickable" data-kpi="devam" data-title="Devam Eden Servisler">
                 <div class="kpi-icon orange"><i class="bi bi-hourglass-split"></i></div>
                 <div class="kpi-label">Devam Eden</div>
                 <div class="kpi-value">@Model.DevamEden</div>
@@ -401,6 +487,7 @@
                     <div class="kpi-bar-label"><span>Açık oran</span><span>%@devamPct</span></div>
                     <div class="kpi-bar-track"><div class="kpi-bar-fill orange" style="width:@devamPct%"></div></div>
                 </div>
+                <div class="kpi-click-hint"><i class="bi bi-cursor-fill"></i> Detay için tıklayın</div>
             </div>
         </div>
     </div>
@@ -563,7 +650,11 @@
                                 ? "open"
                                 : "other";
                         <tr>
-                            <td class="mono fw">@r.FormNo</td>
+                            <td class="mono fw">
+                                <a href="@Url.Action("Details","Servis", new { id = r.Id })" target="_blank" rel="noopener" class="servis-link">
+                                    @r.FormNo <i class="bi bi-box-arrow-up-right"></i>
+                                </a>
+                            </td>
                             <td>@r.Kurum</td>
                             <td>@r.Cihaz</td>
                             <td class="mono">@(r.SeriNo ?? "-")</td>
@@ -590,6 +681,31 @@
         </div>
     </div>
 
+</div>
+
+<!-- ── KPI Detay Paneli (sağdan kayan — Bootstrap'e bağımlı değil) ── -->
+<div class="kpi-panel-overlay" id="kpiPanelOverlay">
+    <div class="kpi-panel-box" id="kpiPanelBox">
+        <div class="kpi-panel-header">
+            <h5 class="kpi-panel-title"><i class="bi bi-list-ul"></i> <span id="kpiOffTitleText">Servisler</span></h5>
+            <button type="button" class="kpi-panel-close" id="kpiPanelClose" aria-label="Kapat"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div class="kpi-panel-body">
+            <div class="kpi-off-summary">
+                <div>
+                    <div class="kpi-off-summary-num" id="kpiOffCount">—</div>
+                    <div class="kpi-off-summary-lbl">Eşleşen Kayıt</div>
+                </div>
+                <div class="kpi-off-summary-note">Aktif filtreye göre listelenir</div>
+            </div>
+            <div class="kpi-off-list" id="kpiOffList">
+                <div style="text-align:center;padding:2rem;color:var(--muted)">
+                    <i class="bi bi-arrow-repeat" style="font-size:1.5rem;animation:kpiSpin .7s linear infinite;display:inline-block;color:var(--accent)"></i>
+                </div>
+            </div>
+            <div class="kpi-off-footer" id="kpiOffFooter" style="display:none">İlk 50 kayıt gösteriliyor</div>
+        </div>
+    </div>
 </div>
 
 <script>
@@ -687,5 +803,97 @@
         // Sayfa yüklendiğinde cihaz seçiliyse seri noları getir
         if (cihazSel.value) loadSeriNolar(cihazSel.value);
     }
+
+    // ── KPI Detay Offcanvas ──────────────────────────────────────────────
+    function buildFilterQuery() {
+        const form = document.querySelector('.filter-card form');
+        const params = new URLSearchParams();
+        if (form) {
+            const fd = new FormData(form);
+            for (const [k, v] of fd.entries()) { if (v) params.append(k, v); }
+        }
+        return params;
+    }
+
+    function fmtTarihKisa(t) {
+        if (!t) return '-';
+        const d = new Date(t);
+        if (isNaN(d)) return '-';
+        const p = n => String(n).padStart(2, '0');
+        return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()}`;
+    }
+
+    function renderKpiOffList(data) {
+        const listEl = document.getElementById('kpiOffList');
+        const countEl = document.getElementById('kpiOffCount');
+        const footerEl = document.getElementById('kpiOffFooter');
+
+        countEl.textContent = data.toplamSayi ?? 0;
+        footerEl.style.display = (data.toplamSayi ?? 0) > 50 ? 'block' : 'none';
+
+        const liste = data.liste || [];
+        if (!liste.length) {
+            listEl.innerHTML = `<div class="kpi-off-empty"><i class="bi bi-inbox"></i>Seçilen filtrede kayıt bulunamadı.</div>`;
+            return;
+        }
+
+        listEl.innerHTML = liste.map(function (s) {
+            const kapali = !!s.kapandiMi;
+            const icoCls = kapali ? 'closed' : 'open';
+            const icoGlyph = kapali ? 'bi-check2-circle' : 'bi-hourglass-split';
+            return `<a href="/Servis/Details?id=${s.id}" target="_blank" rel="noopener" class="kpi-off-item">
+                <div class="kpi-off-icon ${icoCls}"><i class="bi ${icoGlyph}"></i></div>
+                <div class="kpi-off-info">
+                    <div class="kpi-off-formno">${s.formNo}</div>
+                    <div class="kpi-off-meta">${s.kurum} · ${s.cihaz}</div>
+                </div>
+                <div class="kpi-off-right">
+                    <span class="kpi-off-tarih">${fmtTarihKisa(s.tarih)}</span>
+                    <span style="font-size:.62rem;font-weight:700;color:${kapali ? '#2f9e44' : '#e67700'}">${s.durum}</span>
+                </div>
+                <i class="bi bi-chevron-right"></i>
+            </a>`;
+        }).join('');
+    }
+
+    async function openKpiOffcanvas(tip, title) {
+        document.getElementById('kpiOffTitleText').textContent = title;
+        document.getElementById('kpiOffCount').textContent = '—';
+        document.getElementById('kpiOffFooter').style.display = 'none';
+        document.getElementById('kpiOffList').innerHTML = `<div style="text-align:center;padding:2rem;color:var(--muted)">
+            <i class="bi bi-arrow-repeat" style="font-size:1.5rem;animation:kpiSpin .7s linear infinite;display:inline-block;color:var(--accent)"></i>
+        </div>`;
+
+        document.getElementById('kpiPanelOverlay').classList.add('open');
+
+        try {
+            const params = buildFilterQuery();
+            params.append('tip', tip);
+            const res = await fetch('/Rapor/KpiServisListesi?' + params.toString());
+            if (!res.ok) throw new Error();
+            const data = await res.json();
+            renderKpiOffList(data);
+        } catch {
+            document.getElementById('kpiOffList').innerHTML = `<div class="kpi-off-empty"><i class="bi bi-exclamation-triangle"></i>Liste yüklenemedi.</div>`;
+        }
+    }
+
+    function closeKpiPanel() {
+        document.getElementById('kpiPanelOverlay').classList.remove('open');
+    }
+
+    document.getElementById('kpiPanelClose')?.addEventListener('click', closeKpiPanel);
+    document.getElementById('kpiPanelOverlay')?.addEventListener('click', function (e) {
+        if (e.target === this) closeKpiPanel();
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeKpiPanel();
+    });
+
+    document.querySelectorAll('.kpi-clickable[data-kpi]').forEach(function (card) {
+        card.addEventListener('click', function () {
+            openKpiOffcanvas(this.getAttribute('data-kpi'), this.getAttribute('data-title'));
+        });
+    });
 })();
 </script>

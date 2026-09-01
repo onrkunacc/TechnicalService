@@ -58,5 +58,24 @@ namespace ComponentApp.Web.ViewModels
 
         // Yedek parça modal → POST gizli alanı
         public string? YedekParcalarJson { get; set; }
+
+      
+
+        // ── YENİ: Gösterim için ek alanlar ────────────────────────────────
+        public string? KaydiYapanAdi { get; set; }
+        public string? KapatanAdi { get; set; }
+        public string? PersonelAdi { get; set; }
+        public string? CagriNedeniAdi { get; set; }
+        public string? ProblemAciklamaAdi { get; set; }
+        public string? CihazSeriNo { get; set; }
+
+        public DateTime? KapanmaTarih { get; set; }
+        public DateTime? AcmaTarihi { get; set; }
+        public bool KapandiMi { get; set; }
+
+        public int? SeyahatSaat { get; set; }
+        public int? CalismaSaat { get; set; }
+
+        public string? YedekParcalarText { get; set; }   // Servis.YedekParcalar (legacy serbest metin)
     }
 }

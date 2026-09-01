@@ -40,7 +40,7 @@
     <!-- KPI grid -->
     <div class="row g-3 kpi-grid">
         <div class="col-6 col-xl-3">
-            <a class="kpi-card" href="@Url.Action("Index", "Servis")">
+            <a class="kpi-card" href="@Url.Action("Index", "Servis")" data-kpi="toplam">
                 <div class="kpi-icon">🛠️</div>
                 <div class="kpi-label">Toplam Servis</div>
                 <div class="kpi-value">@Model.ServisSayisi</div>
@@ -48,7 +48,7 @@
             </a>
         </div>
         <div class="col-6 col-xl-3">
-            <a class="kpi-card" href="@Url.Action("Index", "Servis")">
+            <a class="kpi-card" href="@Url.Action("Index", "Servis")" data-kpi="devam">
                 <div class="kpi-icon">⏳</div>
                 <div class="kpi-label">Devam Eden</div>
                 <div class="kpi-value">@Model.DevamEdenServisSayisi</div>
@@ -56,7 +56,7 @@
             </a>
         </div>
         <div class="col-6 col-xl-3">
-            <a class="kpi-card" href="@Url.Action("Index", "Home")">
+            <a class="kpi-card" href="@Url.Action("Index", "Home")" data-kpi="kargo">
                 <div class="kpi-icon">📦</div>
                 <div class="kpi-label">Bekleyen Kargo</div>
                 <div class="kpi-value">@Model.KargosuGelmeyen</div>
@@ -64,7 +64,7 @@
             </a>
         </div>
         <div class="col-6 col-xl-3">
-            <a class="kpi-card" href="@Url.Action("Index", "YardimciBirim")">
+            <a class="kpi-card" href="@Url.Action("Index", "YardimciBirim")" data-kpi="yardimci">
                 <div class="kpi-icon">🏢</div>
                 <div class="kpi-label">Yardımcı Birimler</div>
                 <div class="kpi-value">@Model.YardimciBirimSayisi</div>
@@ -203,6 +203,31 @@
                         </a>
                     }
                 </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── KPI Detay Modal ── -->
+<div class="modal fade" id="kpiModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:520px">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="kpiModalTitle"><i class="bi bi-bar-chart-fill me-2"></i>Detay</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body" style="padding:1.1rem 1.3rem 1.3rem">
+
+                <div id="kpiModalOzet" style="display:none;gap:.5rem;margin-bottom:1rem"></div>
+
+                <div id="kpiModalList" style="max-height:380px;overflow-y:auto">
+                    <div style="text-align:center;color:var(--muted,#7c85a0);font-size:.82rem;padding:1.5rem">Yükleniyor…</div>
+                </div>
+
+                <a href="#" id="kpiModalTumu" style="display:block;text-align:center;margin-top:.85rem;font-size:.8rem;font-weight:700;padding:.55rem;border-radius:10px;background:rgba(59,91,219,.08);border:1px solid rgba(59,91,219,.2);color:#3b5bdb;text-decoration:none">
+                    <i class="bi bi-arrow-up-right-square me-1"></i>Tümünü Görüntüle
+                </a>
 
             </div>
         </div>
@@ -1022,6 +1047,110 @@
             });
 
             loadBadge();
+        })();
+
+        // ── KPI Detay Modal ──
+        (function() {
+            const kpiModalEl = document.getElementById('kpiModal');
+            const kpiTitle = document.getElementById('kpiModalTitle');
+            const kpiOzet = document.getElementById('kpiModalOzet');
+            const kpiList = document.getElementById('kpiModalList');
+            const kpiTumu = document.getElementById('kpiModalTumu');
+
+            const BASLIKLAR = {
+                toplam: { baslik: 'Toplam Servis', icon: 'bi-tools', link: '@Url.Action("Index", "Servis")' },
+                devam: { baslik: 'Devam Eden Servisler', icon: 'bi-hourglass-split', link: '@Url.Action("Index", "Servis")' },
+                kargo: { baslik: 'Bekleyen Kargo', icon: 'bi-box-seam', link: '@Url.Action("Index", "Home")' },
+                yardimci: { baslik: 'Yardımcı Birimler', icon: 'bi-building', link: '@Url.Action("Index", "YardimciBirim")' }
+            };
+
+            function fmtTarih(t) {
+                if (!t) return '-';
+                const d = new Date(t);
+                if (isNaN(d)) return '-';
+                const p = n => String(n).padStart(2, '0');
+                return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()}`;
+            }
+
+            function renderOzet(tip, data) {
+                if (tip !== 'toplam') { kpiOzet.style.display = 'none'; return; }
+                kpiOzet.style.display = 'flex';
+                kpiOzet.innerHTML = `
+                            <div style="flex:1;text-align:center;background:rgba(59,91,219,.06);border:1px solid rgba(59,91,219,.15);border-radius:10px;padding:.6rem">
+                                <div style="font-size:1.15rem;font-weight:900;color:#3b5bdb">${data.ozet?.toplam ?? 0}</div>
+                                <div style="font-size:.65rem;font-weight:700;color:#7c85a0;text-transform:uppercase">Toplam</div>
+                            </div>
+                            <div style="flex:1;text-align:center;background:rgba(230,119,0,.06);border:1px solid rgba(230,119,0,.15);border-radius:10px;padding:.6rem">
+                                <div style="font-size:1.15rem;font-weight:900;color:#e67700">${data.ozet?.acik ?? 0}</div>
+                                <div style="font-size:.65rem;font-weight:700;color:#7c85a0;text-transform:uppercase">Açık</div>
+                            </div>
+                            <div style="flex:1;text-align:center;background:rgba(47,158,68,.06);border:1px solid rgba(47,158,68,.15);border-radius:10px;padding:.6rem">
+                                <div style="font-size:1.15rem;font-weight:900;color:#2f9e44">${data.ozet?.kapali ?? 0}</div>
+                                <div style="font-size:.65rem;font-weight:700;color:#7c85a0;text-transform:uppercase">Kapalı</div>
+                            </div>`;
+            }
+
+            function itemRow(baslik, sat1, sat2, href) {
+                return `<a href="${href}" target="_blank" style="display:flex;align-items:center;gap:.6rem;padding:.55rem .3rem;border-bottom:1px solid rgba(0,0,0,.06);text-decoration:none;color:inherit">
+                            <div style="flex:1;min-width:0">
+                                <div style="font-size:.8rem;font-weight:700;color:var(--ink,#0f1117);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${baslik}</div>
+                                <div style="font-size:.68rem;color:#7c85a0">${sat1}${sat2 ? ' · ' + sat2 : ''}</div>
+                            </div>
+                            <i class="bi bi-chevron-right" style="color:#c0c8d8;font-size:.75rem;flex-shrink:0"></i>
+                        </a>`;
+            }
+
+            function renderList(tip, data) {
+                const liste = data.liste || [];
+                if (!liste.length) {
+                    kpiList.innerHTML = '<div style="text-align:center;color:#7c85a0;font-size:.82rem;padding:1.5rem"><i class="bi bi-inbox" style="font-size:1.6rem;opacity:.3;display:block;margin-bottom:.4rem"></i>Kayıt bulunamadı</div>';
+                    return;
+                }
+                if (tip === 'toplam' || tip === 'devam') {
+                    kpiList.innerHTML = liste.map(s =>
+                        itemRow(s.formNo || 'Servis', (s.kurum || '-') + ' · ' + (s.cihaz || '-'),
+                            s.durum || (s.kapali ? 'Kapalı' : 'Açık'), '@Url.Action("Details", "Servis")?id=' + s.id)
+                    ).join('');
+                } else if (tip === 'kargo') {
+                    kpiList.innerHTML = liste.map(k =>
+                        itemRow(k.parca || 'Parça', k.hastane || '-', 'Adet: ' + (k.adet ?? '-'), '@Url.Action("Index", "Home")')
+                    ).join('');
+                } else if (tip === 'yardimci') {
+                    kpiList.innerHTML = liste.map(y =>
+                        itemRow(y.birimAdi || 'Birim', y.hastane || '-', y.durum || '-', '@Url.Action("Index", "YardimciBirim")')
+                    ).join('');
+                }
+            }
+
+            async function openKpiModal(tip) {
+                const info = BASLIKLAR[tip];
+                if (!info) return;
+                kpiTitle.innerHTML = `<i class="bi ${info.icon} me-2"></i>${info.baslik}`;
+                kpiTumu.href = info.link;
+                kpiOzet.style.display = 'none';
+                kpiList.innerHTML = '<div style="text-align:center;color:#7c85a0;font-size:.82rem;padding:1.5rem"><i class="bi bi-arrow-repeat" style="animation:spin .7s linear infinite;display:inline-block"></i></div>';
+
+                const bsModal = bootstrap.Modal.getOrCreateInstance?.(kpiModalEl) ?? new bootstrap.Modal(kpiModalEl);
+                bsModal.show();
+
+                try {
+                    const res = await fetch('/Dashboard/KpiDetay?tip=' + tip);
+                    if (!res.ok) throw new Error();
+                    const data = await res.json();
+                    renderOzet(tip, data);
+                    renderList(tip, data);
+                } catch {
+                    kpiList.innerHTML = '<div style="text-align:center;color:#e03131;font-size:.82rem;padding:1.5rem">Yüklenemedi.</div>';
+                }
+            }
+
+            document.querySelectorAll('.kpi-card[data-kpi]').forEach(function(card) {
+                card.addEventListener('click', function(e) {
+                    if (e.ctrlKey || e.metaKey || e.button === 1) return; // yeni sekmede açmak isteyen kullanıcıya karışma
+                    e.preventDefault();
+                    openKpiModal(this.getAttribute('data-kpi'));
+                });
+            });
         })();
 
     </script>

@@ -1,8 +1,10 @@
-﻿using ComponentApp.Data.Models;
+﻿using ComponentApp.Data.Context;
+using ComponentApp.Data.Models;
 using ComponentApp.Services.Interfaces;
 using ComponentApp.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 
 namespace ComponentApp.Web.Controllers
 {
@@ -18,6 +20,7 @@ namespace ComponentApp.Web.Controllers
         private readonly IIstekService _istekService;
         private readonly IEmailService _emailService;          // ── YENİ
         private readonly ILogger<DashboardController> _logger; // ── YENİ
+        private readonly ComponentAppDbContext _context;
 
         public DashboardController(
             IServisService servisService,
@@ -28,7 +31,7 @@ namespace ComponentApp.Web.Controllers
             INotificationService notificationService,
             IIstekService istekService,
             IEmailService emailService,
-            ILogger<DashboardController> logger)
+            ILogger<DashboardController> logger,ComponentAppDbContext context)
         {
             _servisService = servisService;
             _parcaService = parcaService;
@@ -39,6 +42,7 @@ namespace ComponentApp.Web.Controllers
             _istekService = istekService;
             _emailService = emailService;
             _logger = logger;
+            _context = context;
         }
 
         [HttpGet]
@@ -334,5 +338,108 @@ namespace ComponentApp.Web.Controllers
                     "Görev etiketi maili gönderilemedi. KullaniciId:{id}", kullaniciId);
             }
         }
+
+
+        [HttpGet]
+        public async Task<IActionResult> KpiDetay(string tip)
+        {
+            switch (tip)
+            {
+                case "toplam":
+                    {
+                        var toplam = await _context.Servisler.CountAsync();
+                        var acik = await _context.Servisler.CountAsync(s => s.KapanmaTarih == null);
+                        var kapali = toplam - acik;
+
+                        var sonServisler = await _context.Servisler
+                            .Include(s => s.Kurum)
+                            .Include(s => s.Cihaz)
+                            .OrderByDescending(s => s.KayitTarihi)
+                            .Take(8)
+                            .Select(s => new
+                            {
+                                id = s.Id,
+                                formNo = s.FormNo,
+                                kurum = s.Kurum != null ? s.Kurum.HastaneAdi : "-",
+                                cihaz = s.Cihaz != null ? s.Cihaz.CihazAdi : "-",
+                                kapali = s.KapanmaTarih != null,
+                                tarih = s.KayitTarihi
+                            })
+                            .ToListAsync();
+
+                        return Json(new { ozet = new { toplam, acik, kapali }, liste = sonServisler });
+                    }
+
+                case "devam":
+                    {
+                        var devamList = await _context.Servisler
+                            .Where(s => s.KapanmaTarih == null)
+                            .Include(s => s.Kurum)
+                            .Include(s => s.Cihaz)
+                            .Include(s => s.Durum)
+                            .OrderByDescending(s => s.KayitTarihi)
+                            .Take(10)
+                            .Select(s => new
+                            {
+                                id = s.Id,
+                                formNo = s.FormNo,
+                                kurum = s.Kurum != null ? s.Kurum.HastaneAdi : "-",
+                                cihaz = s.Cihaz != null ? s.Cihaz.CihazAdi : "-",
+                                durum = s.Durum != null ? s.Durum.Ad : "-",
+                                tarih = s.KayitTarihi
+                            })
+                            .ToListAsync();
+
+                        return Json(new { liste = devamList });
+                    }
+
+                case "kargo":
+                    {
+                        var kargoList = await _context.Istekler
+                            .Where(i => i.GeldiMi != true)
+                            .Include(i => i.Parca)
+                            .Include(i => i.Hastane)
+                            .OrderByDescending(i => i.TarihSaat)
+                            .Take(10)
+                            .Select(i => new
+                            {
+                                id = i.IstekId,
+                                parca = i.Parca != null ? i.Parca.ParcaTanimi : "-",
+                                hastane = i.Hastane != null ? i.Hastane.HastaneAdi : "-",
+                                adet = i.Adet,
+                                tarih = i.TarihSaat
+                            })
+                            .ToListAsync();
+
+                        return Json(new { liste = kargoList });
+                    }
+
+                case "yardimci":
+                    {
+                        // ⚠️ DİKKAT: YardimciBirim entity/DbSet adı ve property isimleri
+                        // projenizdeki gerçek modele göre farklıysa burayı düzenleyin.
+                        // Aşağıdaki isimler daha önceki konuşmalardaki YardimciBirimIndex
+                        // view'ından tahmin edilmiştir (BirimAdi, Marka, Model, Durum, Hastane).
+                        var ybList = await _context.YardimciBirimler
+                            .Include(y => y.Hastane)
+                            .OrderByDescending(y => y.Id)
+                            .Take(10)
+                            .Select(y => new
+                            {
+                                id = y.Id,
+                                birimAdi = y.BirimAdi,
+                                hastane = y.Hastane != null ? y.Hastane.HastaneAdi : "-",
+                                durum = y.Durum
+                            })
+                            .ToListAsync();
+
+                        return Json(new { liste = ybList });
+                    }
+
+                default:
+                    return BadRequest("Geçersiz tip.");
+            }
+        }
+
     }
 }

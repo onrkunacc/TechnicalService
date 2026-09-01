@@ -62,6 +62,37 @@ namespace ComponentApp.Web.Controllers
             return Json(list);
         }
 
+
+        // ── KPI kartına tıklanınca — mevcut filtreye göre servis listesi (offcanvas için) ──
+        [HttpGet]
+        public IActionResult KpiServisListesi([FromQuery] RaporFilterDto f, string tip)
+        {
+            var q = BuildServisQuery(f);
+
+            if (tip == "kapanmis") q = q.Where(x => x.KapandiMi);
+            else if (tip == "devam") q = q.Where(x => !x.KapandiMi);
+            // tip == "toplam" → ekstra filtre yok
+
+            var toplamSayi = q.Count();
+
+            var liste = q
+                .OrderByDescending(x => x.KayitTarihi)
+                .Take(50)
+                .Select(x => new
+                {
+                    id = x.Id,
+                    formNo = x.FormNo ?? "-",
+                    kurum = x.Kurum != null ? x.Kurum.HastaneAdi : "-",
+                    cihaz = x.Cihaz != null ? x.Cihaz.CihazAdi : "-",
+                    durum = x.Durum != null ? x.Durum.Ad : "-",
+                    kapandiMi = x.KapandiMi,
+                    tarih = x.KayitTarihi
+                })
+                .ToList();
+
+            return Json(new { toplamSayi, liste });
+        }
+
         // ────────────────────────────────────────────────────────────────────────────────
         private RaporViewModel BuildViewModel(RaporFilterDto f)
         {
