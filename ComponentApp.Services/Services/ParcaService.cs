@@ -72,10 +72,14 @@ namespace ComponentApp.Services.Services
             var ad = (parca.ParcaTanimi ?? "").Trim().ToLower();
             var no = (parca.ParcaNo ?? "").Trim().ToLower();
 
+            // ÖNEMLİ: Karşılaştırma bellekte yapılır (ToList). Veritabanı tarafında Trim() sadece
+            // boşluğu kırpar; ad sonunda TAB / satır sonu gibi karakterler varsa eşleşme kaçıyordu.
+            // C# Trim() her türlü boşluğu kırpar (servis formundaki stok göstergesi ile aynı mantık).
             return _stokParcaRepository.GetAll()
+                .ToList()
                 .FirstOrDefault(s =>
-                    s.ParcaAdi.Trim().ToLower() == ad &&
-                    s.ParcaSeriNo.Trim().ToLower() == no);
+                    (s.ParcaAdi ?? "").Trim().ToLower() == ad &&
+                    (s.ParcaSeriNo ?? "").Trim().ToLower() == no);
         }
 
         public int GetStokAdedi(int parcaId)

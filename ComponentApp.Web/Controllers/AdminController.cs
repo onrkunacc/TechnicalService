@@ -220,12 +220,30 @@ namespace ComponentApp.Web.Controllers
                     email = k.Email,
                     rolId = k.RolId,
                     rolAdi = k.Rol != null ? k.Rol.RolAdi : "-",
-                    bolge = k.Bolge ?? ""   // ← YENİ
+                    bolge = k.Bolge ?? "",
+                    aktif = k.Aktif
                 })
                 .ToListAsync();
             return Json(list);
         }
 
+        // ── 2. YENİ: Aktif/Pasif değiştirme ────────────────────────────────────
+        [HttpPost, ValidateAntiForgeryToken]
+        public IActionResult KullaniciDurumDegistir([FromForm] int id, [FromForm] bool aktif)
+        {
+            var kullanici = _context.Kullanicilar.Find(id);
+            if (kullanici == null)
+                return Json(new { success = false, message = "Kullanıcı bulunamadı." });
+
+            kullanici.Aktif = aktif;
+            _context.SaveChanges();
+
+            return Json(new
+            {
+                success = true,
+                message = aktif ? "Kullanıcı aktif edildi." : "Kullanıcı pasif edildi."
+            });
+        }
         // ════════════════════════════════════════════════════════════════════
         // CİHAZ TANIMLARI
         // ════════════════════════════════════════════════════════════════════

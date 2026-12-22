@@ -7,6 +7,8 @@ using ComponentApp.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using System.IO.Compression;
+using System.Text;
 
 namespace ComponentApp.Web.Controllers
 {
@@ -16,11 +18,16 @@ namespace ComponentApp.Web.Controllers
     {
         private readonly ComponentAppDbContext _context;
         private readonly IRaporPdfService _raporPdfService;
+        private readonly IPdfService _pdfService;
 
-        public RaporController(ComponentAppDbContext context, IRaporPdfService raporPdfService)
+        // Tek seferde ZIP'e alınabilecek en fazla servis sayısı (IIS zaman aşımı / bellek koruması)
+        private const int ZipMaksServis = 250;
+
+        public RaporController(ComponentAppDbContext context, IRaporPdfService raporPdfService, IPdfService pdfService)
         {
             _context = context;
             _raporPdfService = raporPdfService;
+            _pdfService = pdfService;
         }
 
         [HttpGet]
@@ -91,6 +98,115 @@ namespace ComponentApp.Web.Controllers
                 .ToList();
 
             return Json(new { toplamSayi, liste });
+        }
+
+        // ── ZIP: seçili kurumun servis PDF'leri ─────────────────────────────
+        // Filtre tarihleri geçerlidir; tumZaman=true ise tarih filtresi yok sayılır.
+        private IQueryable<ComponentApp.Data.Models.Servis> BuildZipQuery(RaporFilterDto f, bool tumZaman)
+        {
+            if (tumZaman)
+            {
+                f.Baslangic = null;
+                f.Bitis = null;
+            }
+            else if (f.Bitis.HasValue && f.Bitis.Value.TimeOfDay == TimeSpan.Zero)
+            {
+                // Tarih seçicisi saat göndermez; bitiş gününü de dahil et
+                f.Bitis = f.Bitis.Value.Date.AddDays(1).AddSeconds(-1);
+            }
+            return BuildServisQuery(f);
+        }
+
+        [HttpGet]
+        public IActionResult ServisPdfZipSayisi([FromQuery] RaporFilterDto f, bool tumZaman = false)
+        {
+            if (!f.KurumId.HasValue)
+                return Json(new { success = false, message = "Önce bir kurum (hastane) seçin." });
+
+            var sayi = BuildZipQuery(f, tumZaman).Count();
+            var hastane = _context.Hastaneler.AsNoTracking()
+                .Where(h => h.HastaneId == f.KurumId.Value)
+                .Select(h => h.HastaneAdi).FirstOrDefault() ?? "Kurum";
+
+            return Json(new { success = true, sayi, hastane, limit = ZipMaksServis, asildi = sayi > ZipMaksServis });
+        }
+
+        [HttpGet]
+        public IActionResult ServisPdfZip([FromQuery] RaporFilterDto f, bool tumZaman = false)
+        {
+            if (!f.KurumId.HasValue)
+                return BadRequest(new { success = false, message = "Önce bir kurum (hastane) seçin." });
+
+            var hastane = _context.Hastaneler.AsNoTracking()
+                .Where(h => h.HastaneId == f.KurumId.Value)
+                .Select(h => h.HastaneAdi).FirstOrDefault() ?? "Kurum";
+
+            var baslangic = tumZaman ? null : f.Baslangic;
+            var bitisGoster = tumZaman ? null : f.Bitis;
+
+            var servisler = BuildZipQuery(f, tumZaman)
+                .OrderBy(x => x.KayitTarihi)
+                .Select(x => new { x.Id, x.FormNo })
+                .ToList();
+
+            if (servisler.Count == 0)
+                return NotFound(new { success = false, message = "Seçilen filtrede servis kaydı bulunamadı." });
+
+            if (servisler.Count > ZipMaksServis)
+                return BadRequest(new
+                {
+                    success = false,
+                    message = $"Bir seferde en fazla {ZipMaksServis} servis indirilebilir ({servisler.Count} bulundu). Tarih aralığını daraltın."
+                });
+
+            var kullanilanAdlar = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var hatalar = new List<string>();
+
+            using var ms = new MemoryStream();
+            using (var zip = new ZipArchive(ms, ZipArchiveMode.Create, leaveOpen: true))
+            {
+                foreach (var s in servisler)
+                {
+                    try
+                    {
+                        var bytes = _pdfService.GenerateServisRaporu(s.Id);
+                        var ad = DosyaAdiTemizle(string.IsNullOrWhiteSpace(s.FormNo) ? $"Servis_{s.Id}" : s.FormNo!);
+                        var tamAd = ad + ".pdf";
+                        int n = 2;
+                        while (!kullanilanAdlar.Add(tamAd)) tamAd = $"{ad}_{n++}.pdf";
+
+                        var entry = zip.CreateEntry(tamAd, CompressionLevel.Fastest);
+                        using var es = entry.Open();
+                        es.Write(bytes, 0, bytes.Length);
+                    }
+                    catch (Exception ex)
+                    {
+                        hatalar.Add($"{s.FormNo ?? s.Id.ToString()}: {ex.Message}");
+                    }
+                }
+
+                if (hatalar.Count > 0)
+                {
+                    var entry = zip.CreateEntry("HATALAR.txt");
+                    using var w = new StreamWriter(entry.Open(), new UTF8Encoding(true));
+                    w.WriteLine("Aşağıdaki servislerin PDF'i oluşturulamadı:");
+                    foreach (var h in hatalar) w.WriteLine(h);
+                }
+            }
+
+            string aralik = tumZaman
+                ? "TumZamanlar"
+                : $"{(baslangic?.ToString("yyyyMMdd") ?? "baslangic")}-{(bitisGoster?.ToString("yyyyMMdd") ?? "bitis")}";
+            var zipAdi = $"{DosyaAdiTemizle(hastane)}_Servisler_{aralik}.zip";
+
+            return File(ms.ToArray(), "application/zip", zipAdi);
+        }
+
+        private static string DosyaAdiTemizle(string ad)
+        {
+            foreach (var ch in Path.GetInvalidFileNameChars()) ad = ad.Replace(ch, '_');
+            ad = ad.Trim().Replace(' ', '_');
+            return ad.Length > 80 ? ad.Substring(0, 80) : ad;
         }
 
         // ────────────────────────────────────────────────────────────────────────────────

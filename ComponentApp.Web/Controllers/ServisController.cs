@@ -245,7 +245,7 @@ namespace ComponentApp.Web.Controllers
                     CagriNedenleri = _cagriNedeniService.GetAll(),
                     ProblemAciklamalari = _problemAciklamaService.GetAll(),
                     Durumlar = _durumService.GetAll(),
-                    Personeller = _kullaniciService.GetAllKullanicilar(),
+                    Personeller = _kullaniciService.GetAktifKullanicilar(),
                     Parcalar = Enumerable.Empty<Parca>()
                 };
                 return View(vm);
@@ -267,7 +267,7 @@ namespace ComponentApp.Web.Controllers
                 model.CagriNedenleri = _cagriNedeniService.GetAll();
                 model.ProblemAciklamalari = _problemAciklamaService.GetAll();
                 model.Durumlar = _durumService.GetAll();
-                model.Personeller = _kullaniciService.GetAllKullanicilar();
+                model.Personeller = _kullaniciService.GetAktifKullanicilar();
                 var cq = _cihazService.GetAllCihazlar().AsQueryable();
                 if (model.KurumId > 0) cq = cq.Where(c => c.HastaneId == model.KurumId);
                 model.Cihazlar = cq.Select(c => new SelectListItem { Value = c.CihazId.ToString(), Text = $"{c.CihazAdi} - {c.SeriNo}" }).ToList();
@@ -347,7 +347,7 @@ namespace ComponentApp.Web.Controllers
                         model.CagriNedenleri = _cagriNedeniService.GetAll();
                         model.ProblemAciklamalari = _problemAciklamaService.GetAll();
                         model.Durumlar = _durumService.GetAll();
-                        model.Personeller = _kullaniciService.GetAllKullanicilar();
+                        model.Personeller = _kullaniciService.GetAktifKullanicilar();
                         model.Parcalar = _parcaService.GetAllParcalar().ToList();
                         var cq2 = _cihazService.GetAllCihazlar().AsQueryable();
                         if (model.KurumId > 0) cq2 = cq2.Where(c => c.HastaneId == model.KurumId);
@@ -392,7 +392,7 @@ namespace ComponentApp.Web.Controllers
                 model.CagriNedenleri = _cagriNedeniService.GetAll();
                 model.ProblemAciklamalari = _problemAciklamaService.GetAll();
                 model.Durumlar = _durumService.GetAll();
-                model.Personeller = _kullaniciService.GetAllKullanicilar();
+                model.Personeller = _kullaniciService.GetAktifKullanicilar();
                 model.Parcalar = _parcaService.GetAllParcalar().ToList();
                 var cq = _cihazService.GetAllCihazlar().AsQueryable();
                 if (model.KurumId > 0) cq = cq.Where(c => c.HastaneId == model.KurumId);
@@ -401,16 +401,34 @@ namespace ComponentApp.Web.Controllers
             }
         }
 
-        // ── GetParcalarByHastane ──────────────────────────────────────────
-        [HttpGet, ResponseCache(Duration = 60, Location = ResponseCacheLocation.Client)]
+        [HttpGet, ResponseCache(Duration = 30, Location = ResponseCacheLocation.Client)]
         public IActionResult GetParcalarByHastane([FromQuery] int hastaneId)
         {
             try
             {
-                var parcalar = _parcaService.GetAllParcalar()
+                var parcalarRaw = _parcaService.GetAllParcalar()
                     .Where(p => hastaneId <= 0 || p.HastaneId == null || p.HastaneId == hastaneId)
-                    .Select(p => new { value = p.ParcaId, text = $"{p.ParcaTanimi} ({p.ParcaNo})", no = p.ParcaNo, ad = p.ParcaTanimi })
                     .ToList();
+
+                // ── YENİ: Stok listesini tek seferde çek, N+1 sorgudan kaçın ──────
+                var stokListesi = _parcaService.GetStokParcalar();
+
+                var parcalar = parcalarRaw.Select(p =>
+                {
+                    var stok = stokListesi.FirstOrDefault(s =>
+                        s.ParcaAdi.Trim().ToLower() == (p.ParcaTanimi ?? "").Trim().ToLower() &&
+                        s.ParcaSeriNo.Trim().ToLower() == (p.ParcaNo ?? "").Trim().ToLower());
+
+                    return new
+                    {
+                        value = p.ParcaId,
+                        text = $"{p.ParcaTanimi} ({p.ParcaNo})",
+                        no = p.ParcaNo,
+                        ad = p.ParcaTanimi,
+                        stok = stok?.Adet ?? 0          // ← YENİ
+                    };
+                }).ToList();
+
                 return Ok(parcalar);
             }
             catch (Exception ex)
@@ -659,7 +677,7 @@ namespace ComponentApp.Web.Controllers
                 CagriNedenleri = _cagriNedeniService.GetAll(),
                 ProblemAciklamalari = _problemAciklamaService.GetAll(),
                 Durumlar = _durumService.GetAll(),
-                Personeller = _kullaniciService.GetAllKullanicilar(),
+                Personeller = _kullaniciService.GetAktifKullanicilar(),
             };
 
             var cq = _cihazService.GetAllCihazlar().AsQueryable();

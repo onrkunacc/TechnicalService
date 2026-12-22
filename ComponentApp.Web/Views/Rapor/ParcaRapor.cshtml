@@ -523,6 +523,111 @@
         font-weight: 600;
         margin-left: .3rem;
     }
+    /* ── Ana içerik + Sağ sidebar düzeni ── */
+    .main-content-grid {
+        display: grid;
+        grid-template-columns: 1fr 340px;
+        gap: 1.1rem;
+        align-items: flex-start;
+    }
+
+    .side-col {
+        position: sticky;
+        top: 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.1rem;
+    }
+
+    .main-col {
+        display: flex;
+        flex-direction: column;
+        gap: 1.4rem;
+        min-width: 0;
+    }
+
+    @@media (max-width: 1100px) {
+        .main-content-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .side-col {
+            position: static;
+        }
+    }
+
+    /* ── Kompakt stok listesi (sidebar) ── */
+    .stok-list {
+        max-height: 560px;
+        overflow-y: auto;
+    }
+
+        .stok-list::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .stok-list::-webkit-scrollbar-thumb {
+            background: rgba(0,0,0,.12);
+            border-radius: 5px;
+        }
+
+    .stok-item {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        padding: .6rem 0;
+        border-bottom: 1px solid rgba(0,0,0,.05);
+    }
+
+        .stok-item:last-child {
+            border-bottom: none;
+        }
+
+    .stok-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: .82rem;
+        flex-shrink: 0;
+    }
+
+    .stok-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .stok-name {
+        font-size: .79rem;
+        font-weight: 700;
+        color: var(--ink);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .stok-meta {
+        font-size: .68rem;
+        color: var(--muted);
+        margin-top: 1px;
+    }
+
+    .stok-right {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 3px;
+        flex-shrink: 0;
+    }
+
+    .stok-num {
+        font-size: .92rem;
+        font-weight: 900;
+        color: var(--ink);
+        line-height: 1;
+    }
 </style>
 
 <div class="pr-wrap">
@@ -682,42 +787,79 @@
         </div>
     </div>
 
-    <!-- Hastane bazlı -->
-    <div class="table-card">
-        <div class="table-card-head">
-            <div class="card-head-icon" style="background:var(--warn-bg);color:var(--warn)"><i class="bi bi-hospital"></i></div>
-            <div class="table-card-title">Hastane Bazlı Kullanım</div>
-        </div>
-        <div class="table-responsive">
-            @if (Model.HastaneBazli.Any())
-            {
-                <table class="tbl">
-                    <thead><tr><th>Hastane</th><th>Toplam Adet</th><th>Farklı Parça</th></tr></thead>
-                    <tbody>
-                        @foreach (var h in Model.HastaneBazli)
-                        {
-                            <tr><td class="td-bold">@h.HastaneAdi</td><td>@h.ToplamAdet</td><td>@h.FarkliParcaSayisi</td></tr>
-                        }
-                    </tbody>
-                </table>
-            }
-            else
-            {
-                <div class="empty-row"><i class="bi bi-hospital"></i>Kayıt bulunamadı.</div>
-            }
-        </div>
-    </div>
+    <!-- Ana içerik (sol) + Stok Durumu (sağ sidebar) -->
+    <div class="main-content-grid">
+        <div class="main-col">
 
-    <!-- Güncel Stok Durumu -->
-    <div class="table-card">
-        <div class="table-card-head">
-            <div class="card-head-icon" style="background:var(--ok-bg);color:var(--ok)"><i class="bi bi-clipboard-data"></i></div>
-            <div class="table-card-title">Güncel Stok Durumu</div>
+            <!-- Hastane bazlı -->
+            <div class="table-card">
+                <div class="table-card-head">
+                    <div class="card-head-icon" style="background:var(--warn-bg);color:var(--warn)"><i class="bi bi-hospital"></i></div>
+                    <div class="table-card-title">Hastane Bazlı Kullanım</div>
+                </div>
+                <div class="table-responsive">
+                    @if (Model.HastaneBazli.Any())
+                    {
+                        <table class="tbl">
+                            <thead><tr><th>Hastane</th><th>Toplam Adet</th><th>Farklı Parça</th></tr></thead>
+                            <tbody>
+                                @foreach (var h in Model.HastaneBazli)
+                                {
+                                    <tr><td class="td-bold">@h.HastaneAdi</td><td>@h.ToplamAdet</td><td>@h.FarkliParcaSayisi</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <div class="empty-row"><i class="bi bi-hospital"></i>Kayıt bulunamadı.</div>
+                    }
+                </div>
+            </div>
+
+            <!-- Detay liste -->
+            <div class="table-card">
+                <div class="table-card-head">
+                    <div class="card-head-icon" style="background:var(--al);color:var(--accent)"><i class="bi bi-list-ul"></i></div>
+                    <div class="table-card-title">Detaylı Hareket Listesi <span class="table-card-note">(son 200 kayıt)</span></div>
+                </div>
+                <div class="table-responsive">
+                    <table class="tbl">
+                        <thead><tr><th>Kullanıcı</th><th>Parça</th><th>Adet</th><th>Hastane</th><th>Servis</th><th>Tarih</th></tr></thead>
+                        <tbody>
+                            @if (Model.Detaylar.Any())
+                            {
+                                @foreach (var d in Model.Detaylar)
+                                {
+                                    <tr>
+                                        <td>@d.Kullanici</td>
+                                        <td>@d.ParcaAdi <span class="td-mono">(@d.ParcaNo)</span></td>
+                                        <td class="td-bold">@d.Adet</td>
+                                        <td>@d.Hastane</td>
+                                        <td><a href="@Url.Action("Details", "Servis", new { id = d.ServisId })" target="_blank" class="td-link">@d.ServisFormNo</a></td>
+                                        <td class="td-mono">@d.Tarih.ToString("dd.MM.yyyy HH:mm")</td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr><td colspan="6" class="empty-row"><i class="bi bi-list-ul"></i>Kayıt bulunamadı.</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
         </div>
-        <div class="table-responsive">
-            <table class="tbl">
-                <thead><tr><th>Parça</th><th>Parça No</th><th>Mevcut Stok</th><th>Son 30 Gün Kullanım</th><th>Durum</th></tr></thead>
-                <tbody>
+
+        <!-- Sağ Sidebar: Güncel Stok Durumu -->
+        <div class="side-col">
+            <div class="table-card">
+                <div class="table-card-head">
+                    <div class="card-head-icon" style="background:var(--ok-bg);color:var(--ok)"><i class="bi bi-clipboard-data"></i></div>
+                    <div class="table-card-title">Güncel Stok Durumu</div>
+                </div>
+                <div class="card-body stok-list" style="padding:.5rem 1rem">
                     @if (Model.StokDurumu.Any())
                     {
                         @foreach (var s in Model.StokDurumu)
@@ -725,55 +867,27 @@
                             var cls = s.MevcutStok <= 2 ? "low" : s.MevcutStok <= 10 ? "mid" : "ok";
                             var lbl = s.MevcutStok <= 2 ? "Kritik" : s.MevcutStok <= 10 ? "Az" : "Yeterli";
                             var icon = s.MevcutStok <= 2 ? "bi-exclamation-triangle-fill" : s.MevcutStok <= 10 ? "bi-dash-circle-fill" : "bi-check-circle-fill";
-                            <tr>
-                                <td class="td-bold">@s.ParcaAdi</td>
-                                <td class="td-mono">@s.ParcaNo</td>
-                                <td class="td-bold" style="font-size:.9rem">@s.MevcutStok</td>
-                                <td>@s.Son30GunKullanim</td>
-                                <td><span class="stok-pill @cls"><i class="bi @icon"></i>@lbl</span></td>
-                            </tr>
+                            <div class="stok-item">
+                                <div class="stok-icon" style="background:var(--al);color:var(--accent)"><i class="bi bi-box-seam"></i></div>
+                                <div class="stok-info">
+                                    <div class="stok-name" title="@s.ParcaAdi">@s.ParcaAdi</div>
+                                    <div class="stok-meta">@s.ParcaNo · Son 30g: @s.Son30GunKullanim</div>
+                                </div>
+                                <div class="stok-right">
+                                    <span class="stok-num">@s.MevcutStok</span>
+                                    <span class="stok-pill @cls"><i class="bi @icon"></i>@lbl</span>
+                                </div>
+                            </div>
                         }
                     }
                     else
                     {
-                        <tr><td colspan="5" class="empty-row"><i class="bi bi-clipboard-x"></i>Stok kaydı bulunamadı.</td></tr>
+                        <div class="empty-row"><i class="bi bi-clipboard-x"></i>Stok kaydı bulunamadı.</div>
                     }
-                </tbody>
-            </table>
+                </div>
+            </div>
         </div>
-    </div>
 
-    <!-- Detay liste -->
-    <div class="table-card">
-        <div class="table-card-head">
-            <div class="card-head-icon" style="background:var(--al);color:var(--accent)"><i class="bi bi-list-ul"></i></div>
-            <div class="table-card-title">Detaylı Hareket Listesi <span class="table-card-note">(son 200 kayıt)</span></div>
-        </div>
-        <div class="table-responsive">
-            <table class="tbl">
-                <thead><tr><th>Kullanıcı</th><th>Parça</th><th>Adet</th><th>Hastane</th><th>Servis</th><th>Tarih</th></tr></thead>
-                <tbody>
-                    @if (Model.Detaylar.Any())
-                    {
-                        @foreach (var d in Model.Detaylar)
-                        {
-                            <tr>
-                                <td>@d.Kullanici</td>
-                                <td>@d.ParcaAdi <span class="td-mono">(@d.ParcaNo)</span></td>
-                                <td class="td-bold">@d.Adet</td>
-                                <td>@d.Hastane</td>
-                                <td><a href="@Url.Action("Details", "Servis", new { id = d.ServisId })" target="_blank" class="td-link">@d.ServisFormNo</a></td>
-                                <td class="td-mono">@d.Tarih.ToString("dd.MM.yyyy HH:mm")</td>
-                            </tr>
-                        }
-                    }
-                    else
-                    {
-                        <tr><td colspan="6" class="empty-row"><i class="bi bi-list-ul"></i>Kayıt bulunamadı.</td></tr>
-                    }
-                </tbody>
-            </table>
-        </div>
     </div>
 
 </div>

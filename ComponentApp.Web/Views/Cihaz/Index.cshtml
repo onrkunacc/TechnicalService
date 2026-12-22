@@ -334,6 +334,28 @@
         background: currentColor;
     }
 
+    /* ── Tıklanabilir durum rozeti ── */
+    .durum-toggle {
+        cursor: pointer;
+        user-select: none;
+        transition: filter .13s, transform .13s, box-shadow .13s;
+    }
+
+        .durum-toggle:hover {
+            filter: brightness(.95);
+            box-shadow: 0 0 0 2px rgba(59,91,219,.15);
+        }
+
+        .durum-toggle i {
+            font-size: .55rem;
+            opacity: .65;
+        }
+
+        .durum-toggle.busy {
+            opacity: .5;
+            pointer-events: none;
+        }
+
     .sorumlu-cell {
         display: inline-flex;
         align-items: center;
@@ -755,6 +777,8 @@
 
 <div class="container-fluid px-4" style="padding-top:1.5rem;padding-bottom:3rem">
 
+    @Html.AntiForgeryToken()
+
     <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
         <div>
             <h4 style="font-size:1.35rem;font-weight:800;color:#0f1117;margin:0">
@@ -857,7 +881,7 @@
                                     <span style="color:#7c85a0">—</span>
                                 }
                             </td>
-                            <td><span class="status-pill @sc"><span class="status-dot"></span>@c.Durum</span></td>
+                            <td><span class="status-pill @sc durum-toggle" data-id="@c.CihazId" data-durum="@c.Durum" title="Durumu değiştirmek için tıklayın"><span class="status-dot"></span>@c.Durum <i class="bi bi-chevron-down"></i></span></td>
                             <td class="td-mono">@(c.InstallDate?.ToString("dd.MM.yyyy") ?? "—")</td>
                             <td>@(c.ProductionAgeYears.HasValue ? c.ProductionAgeYears + "yıl" : "—")</td>
                             <td class="td-mono">@(c.ImportDate?.ToString("dd.MM.yyyy") ?? "—")</td>
@@ -1067,7 +1091,7 @@
             }
 
             $(document).on('click', '.cihaz-row', async function(e) {
-                if ($(e.target).closest('.act-group').length) return;
+                if ($(e.target).closest('.act-group, .durum-toggle').length) return;
 
                 const tr = $(this);
                 const dtRow = dt.row(tr);
@@ -1111,6 +1135,59 @@
 
                 panel.querySelectorAll('.hyeni-has').forEach(s => fillSel(s, fd.hastaneler, 'Yeni Hastane…'));
                 panel.querySelectorAll('.hkul').forEach(s => fillSel(s, fd.kullanicilar, 'Kaydeden…'));
+            });
+
+            // ── Durum rozetinden hızlı Aktif/Pasif ───────────────────────────────
+            function durumSinifi(d) {
+                const l = (d || '').toLowerCase();
+                return (l.includes('aktif') || l.includes('çalışıyor')) ? 'active'
+                     : (l.includes('pasif') || l.includes('arızalı')) ? 'passive'
+                     : (l.includes('servis') || l.includes('bakım')) ? 'service' : 'default';
+            }
+
+            $(document).on('click', '.durum-toggle', async function(e) {
+                e.stopPropagation();
+                const pill = this;
+                const tr = $(pill).closest('tr.cihaz-row');
+                const id = $(pill).data('id');
+                const ad = $('<div>').text(tr.data('name') || '').html();
+                const mevcut = (pill.dataset.durum || '').trim();
+
+                const r = await Swal.fire({
+                    title: 'Cihaz durumu',
+                    html: '<b>' + ad + '</b><br><span style="font-size:.85rem;color:#7c85a0">Şu anki durum: ' + (mevcut || '—') + '</span>',
+                    icon: 'question',
+                    showDenyButton: true, showCancelButton: true,
+                    confirmButtonText: 'Aktif yap', denyButtonText: 'Pasif yap', cancelButtonText: 'Vazgeç',
+                    confirmButtonColor: '#2f9e44', denyButtonColor: '#e03131', cancelButtonColor: '#6c757d'
+                });
+                if (r.isDismissed) return;
+                const yeni = r.isConfirmed ? 'Aktif' : 'Pasif';
+                if (yeni.toLowerCase() === mevcut.toLowerCase()) return;
+
+                pill.classList.add('busy');
+                try {
+                    const token = getToken();
+                    const res = await fetch('/Cihaz/DurumDegistir', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'RequestVerificationToken': token },
+                        body: new URLSearchParams({ id: id, durum: yeni, __RequestVerificationToken: token }).toString()
+                    });
+                    const json = await res.json();
+                    if (!json?.success) {
+                        Swal.fire({ title: 'Hata', text: json?.message || 'Durum değiştirilemedi.', icon: 'error', confirmButtonColor: '#3b5bdb' });
+                        return;
+                    }
+                    pill.dataset.durum = json.durum;
+                    pill.className = 'status-pill durum-toggle ' + durumSinifi(json.durum);
+                    pill.innerHTML = '<span class="status-dot"></span>' + json.durum + ' <i class="bi bi-chevron-down"></i>';
+                    dt.row(tr).invalidate().draw(false);
+                    Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: json.message, showConfirmButton: false, timer: 1800 });
+                } catch {
+                    Swal.fire({ title: 'Hata', text: 'Sunucuya ulaşılamadı.', icon: 'error', confirmButtonColor: '#3b5bdb' });
+                } finally {
+                    pill.classList.remove('busy');
+                }
             });
 
             $(document).on('click', '.btn-hp-close', function(e) {

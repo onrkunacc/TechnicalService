@@ -1,9 +1,4 @@
 ﻿using ComponentApp.Data.Models;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ComponentApp.Services.Interfaces
 {
@@ -20,6 +15,9 @@ namespace ComponentApp.Services.Interfaces
 
         /// Ekle veya güncelle (aynı tarih varsa günceller)
         Task<NobetTakvimi> UpsertAsync(int kullaniciId, DateTime tarih, string? not = null);
+
+        /// Tarih aralığı için (başlangıç ve bitiş dahil) toplu atama; aynı kişi/gün varsa atlanır. Eklenen gün sayısını döner.
+        Task<int> UpsertRangeAsync(int kullaniciId, DateTime baslangic, DateTime bitis);
 
         /// Sil
         Task DeleteAsync(int id);

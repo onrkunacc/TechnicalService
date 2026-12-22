@@ -328,6 +328,33 @@
         padding: .8rem 1.35rem; border-top: 1px solid var(--border); background: #fafbfe;
         font-size: .72rem; color: var(--muted); text-align: center; flex-shrink: 0;
     }
+    /* ── ZIP kutusu ── */
+    .zip-box {
+        margin-top: 1rem; padding-top: 1rem; border-top: 1px dashed rgba(0,0,0,.12);
+        display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap;
+    }
+    .zip-box .zip-info { display: flex; align-items: center; gap: .65rem; min-width: 0; }
+    .zip-box .zip-ico {
+        width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+        background: var(--accent-light); color: var(--accent);
+        display: flex; align-items: center; justify-content: center; font-size: 1rem;
+    }
+    .zip-box .zip-title { font-size: .8rem; font-weight: 800; color: var(--ink); }
+    .zip-box .zip-sub { font-size: .71rem; color: var(--muted); }
+    .zip-box .zip-actions { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; }
+    .zip-check { display: inline-flex; align-items: center; gap: .4rem; font-size: .76rem; font-weight: 700; color: var(--ink-2); cursor: pointer; margin: 0; }
+    .zip-check input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+    .btn-zip {
+        font-family: var(--font); font-size: .82rem; font-weight: 700;
+        padding: .5rem 1.1rem; border-radius: var(--radius-sm);
+        background: transparent; border: 1px solid rgba(59,91,219,.4); color: var(--accent);
+        display: inline-flex; align-items: center; gap: .4rem; transition: all .15s ease; cursor: pointer;
+    }
+    .btn-zip:hover:not(:disabled) { background: var(--accent-light); transform: translateY(-1px); }
+    .btn-zip:disabled { opacity: .6; cursor: wait; }
+    .zip-msg { font-size: .74rem; font-weight: 600; width: 100%; display: none; }
+    .zip-msg.err { display: block; color: #c92a2a; }
+    .zip-msg.ok { display: block; color: var(--ok); }
     @@keyframes kpiSpin { to { transform: rotate(360deg); } }
 </style>
 
@@ -444,6 +471,22 @@
                 </div>
             </div>
         </form>
+
+        <!-- Servis PDF'lerini ZIP indir -->
+        <div class="zip-box">
+            <div class="zip-info">
+                <div class="zip-ico"><i class="bi bi-file-earmark-zip"></i></div>
+                <div>
+                    <div class="zip-title">Servis PDF'lerini ZIP olarak indir</div>
+                    <div class="zip-sub">Seçili kurumun servis formları; yukarıdaki filtreler geçerli olur.</div>
+                </div>
+            </div>
+            <div class="zip-actions">
+                <label class="zip-check"><input type="checkbox" id="zipTumZaman" /> Tüm zamanlar</label>
+                <button type="button" class="btn-zip" id="btnZipIndir"><i class="bi bi-download"></i> ZIP İndir</button>
+            </div>
+            <div class="zip-msg" id="zipMsg"></div>
+        </div>
     </div>
 
     <!-- KPI row -->
@@ -889,6 +932,67 @@
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') closeKpiPanel();
     });
+
+    // ── Seçili kurumun servis PDF'lerini ZIP indir ───────────────────────
+    (function () {
+        const btn = document.getElementById('btnZipIndir');
+        const msg = document.getElementById('zipMsg');
+        const chkTum = document.getElementById('zipTumZaman');
+        if (!btn) return;
+
+        function showMsg(text, cls) { msg.textContent = text; msg.className = 'zip-msg ' + (cls || ''); }
+        function setBusy(b) {
+            btn.disabled = b;
+            btn.innerHTML = b ? '<i class="bi bi-arrow-repeat" style="animation:kpiSpin .7s linear infinite;display:inline-block"></i> Hazırlanıyor…'
+                              : '<i class="bi bi-download"></i> ZIP İndir';
+        }
+
+        btn.addEventListener('click', async function () {
+            showMsg('', '');
+            const params = buildFilterQuery();
+            if (!params.get('KurumId')) { showMsg('Önce yukarıdan bir kurum (hastane) seçin.', 'err'); return; }
+            if (chkTum && chkTum.checked) {
+                params.delete('Baslangic'); params.delete('Bitis');
+                params.append('tumZaman', 'true');
+            }
+            const qs = params.toString();
+
+            setBusy(true);
+            try {
+                const rs = await fetch('/Rapor/ServisPdfZipSayisi?' + qs, { headers: { Accept: 'application/json' } });
+                const info = await rs.json();
+                if (!info.success) { showMsg(info.message || 'Kontrol başarısız.', 'err'); return; }
+                if (info.sayi === 0) { showMsg('Seçilen filtrede servis kaydı bulunamadı.', 'err'); return; }
+                if (info.asildi) { showMsg('Bir seferde en fazla ' + info.limit + ' servis indirilebilir (' + info.sayi + ' bulundu). Tarih aralığını daraltın.', 'err'); return; }
+                if (!confirm(info.hastane + ' için ' + info.sayi + ' servis PDF\'i ZIP olarak hazırlanacak. Devam edilsin mi?')) return;
+
+                const res = await fetch('/Rapor/ServisPdfZip?' + qs);
+                if (!res.ok) {
+                    let t = 'ZIP oluşturulamadı.';
+                    try { const j = await res.json(); if (j.message) t = j.message; } catch (e) { }
+                    showMsg(t, 'err');
+                    return;
+                }
+                const blob = await res.blob();
+                let name = 'Servisler.zip';
+                const cd = res.headers.get('Content-Disposition') || '';
+                const m = /filename\*=UTF-8''([^;]+)/i.exec(cd) || /filename="?([^";]+)"?/i.exec(cd);
+                if (m) { try { name = decodeURIComponent(m[1]); } catch (e) { name = m[1]; } }
+
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = name;
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+                showMsg(info.sayi + ' servis PDF\'i indirildi.', 'ok');
+            } catch (e) {
+                showMsg('İstek başarısız oldu. Çok sayıda servis varsa tarih aralığını daraltmayı deneyin.', 'err');
+            } finally {
+                setBusy(false);
+            }
+        });
+    })();
 
     document.querySelectorAll('.kpi-clickable[data-kpi]').forEach(function (card) {
         card.addEventListener('click', function () {

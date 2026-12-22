@@ -271,7 +271,14 @@
                         </div>
                         <div class="col-md-6">
                             <label asp-for="Durum" class="form-label">Durum</label>
-                            <input asp-for="Durum" class="form-control" placeholder="Aktif / Serviste / Arızalı" />
+                            <select asp-for="Durum" class="form-select">
+                                <option value="Aktif">Aktif</option>
+                                <option value="Pasif">Pasif</option>
+                                @if (!string.IsNullOrWhiteSpace(Model.Durum) && Model.Durum != "Aktif" && Model.Durum != "Pasif")
+                                {
+                                    <option value="@Model.Durum" selected>@Model.Durum (mevcut)</option>
+                                }
+                            </select>
                         </div>
                     </div>
 

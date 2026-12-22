@@ -158,6 +158,10 @@
                 </ul>
 
                 <!-- Nöbet Ata -->
+                <style>
+                    .nobet-chip{font-family:inherit;font-size:.68rem;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid rgba(59,91,219,.25);background:rgba(59,91,219,.08);color:#3b5bdb;cursor:pointer;transition:all .12s}
+                    .nobet-chip:hover,.nobet-chip.active{background:#3b5bdb;color:#fff;border-color:#3b5bdb}
+                </style>
                 <div class="nobet-add-section">
                     <div class="nobet-add-title"><i class="bi bi-plus-circle"></i> Nöbet Ata</div>
                     <div class="nobet-add-row">
@@ -170,6 +174,15 @@
                             <i class="bi bi-check-lg"></i> Kaydet
                         </button>
                     </div>
+                    <div class="nobet-range-row" style="display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin-top:.5rem">
+                        <span style="font-size:.7rem;font-weight:700;color:var(--muted)">Bitiş</span>
+                        <input type="date" id="nobetBitis" class="form-control" style="width:150px" />
+                        <button type="button" class="nobet-chip" data-days="0">Tek gün</button>
+                        <button type="button" class="nobet-chip" data-days="6">1 hafta</button>
+                        <button type="button" class="nobet-chip" data-days="13">2 hafta</button>
+                        <button type="button" class="nobet-chip" data-week="1">Pzt–Paz</button>
+                    </div>
+                    <div id="nobetAralikBilgi" style="font-size:.7rem;color:var(--muted);margin-top:.35rem"></div>
                     <div class="nobet-err" id="nobetErr"></div>
                 </div>
 
@@ -193,12 +206,12 @@
                 </div>
 
                 <div style="display:flex;gap:.5rem">
-                    <a href="@Url.Action("Index", "GenelBelge")" style="flex:1;text-align:center;font-size:.78rem;font-weight:700;padding:.5rem;border-radius:9px;background:rgba(59,91,219,.08);border:1px solid rgba(59,91,219,.2);color:#3b5bdb;text-decoration:none">
+                    <a href="@Url.Action("Index","GenelBelge")" style="flex:1;text-align:center;font-size:.78rem;font-weight:700;padding:.5rem;border-radius:9px;background:rgba(59,91,219,.08);border:1px solid rgba(59,91,219,.2);color:#3b5bdb;text-decoration:none">
                         <i class="bi bi-arrow-up-right-square me-1"></i>Tüm Belgeleri Aç
                     </a>
                     @if (string.Equals(Context.Session.GetString("Rol"), "admin", StringComparison.OrdinalIgnoreCase))
                     {
-                        <a href="@Url.Action("Index", "GenelBelge")" style="flex:1;text-align:center;font-size:.78rem;font-weight:700;padding:.5rem;border-radius:9px;background:#3b5bdb;border:none;color:#fff;text-decoration:none">
+                        <a href="@Url.Action("Index","GenelBelge")" style="flex:1;text-align:center;font-size:.78rem;font-weight:700;padding:.5rem;border-radius:9px;background:#3b5bdb;border:none;color:#fff;text-decoration:none">
                             <i class="bi bi-cloud-upload me-1"></i>Belge Yükle
                         </a>
                     }
@@ -361,7 +374,7 @@
 
     <script>
         // ── Clock ──
-        (function() {
+        (function () {
             const el = document.getElementById('clockDisplay');
             if (!el) return;
             function tick() {
@@ -375,7 +388,7 @@
         })();
 
         // ── Dashboard ──
-        (function() {
+        (function () {
             try {
                 const el = document.getElementById('calendar');
                 if (!el) return;
@@ -479,7 +492,7 @@
                 function setMentionsSelection(ids) {
                     const values = (ids || []).map(x => String(x));
                     if (mentionsChoices) { mentionsChoices.removeActiveItems(); values.forEach(v => mentionsChoices.setChoiceByValue(v)); return; }
-                    if (ui.mentions) { const s = new Set(values);[...ui.mentions.options].forEach(o => o.selected = s.has(o.value)); }
+                    if (ui.mentions) { const s = new Set(values); [...ui.mentions.options].forEach(o => o.selected = s.has(o.value)); }
                 }
                 function getSelectedMentionIds() {
                     if (mentionsChoices) { const v = mentionsChoices.getValue(true); return (Array.isArray(v) ? v : [v]).map(x => parseInt(x, 10)).filter(x => x > 0); }
@@ -570,14 +583,14 @@
                         const who = x.olusturanAd ? `<div class="up-meta">${x.olusturanAd}</div>` : '';
                         const due = x.sonTarih ? `<div class="up-meta">Son: ${fmtTr(x.sonTarih)}</div>` : '';
                         return `
-                                    <div class="up-item ${cls}" data-event-id="${x.id}">
-                                        <div class="up-top">
-                                            <div class="up-title">${x.title || '-'}</div>
-                                            <div class="up-right">${badge}</div>
-                                        </div>
-                                        <div class="up-meta">${fmtTr(x.start)}</div>
-                                        ${due}${who}
-                                    </div>`;
+                            <div class="up-item ${cls}" data-event-id="${x.id}">
+                                <div class="up-top">
+                                    <div class="up-title">${x.title || '-'}</div>
+                                    <div class="up-right">${badge}</div>
+                                </div>
+                                <div class="up-meta">${fmtTr(x.start)}</div>
+                                ${due}${who}
+                            </div>`;
                     }).join('');
                 }
 
@@ -628,14 +641,14 @@
                                 ? `<span class="badge-late">Gecikmiş</span>`
                                 : `<span class="badge-ongoing">Devam</span>`;
                         return `
-                                    <tr class="${rowClass}">
-                                        <td class="fw-semibold">${x.title || '-'}</td>
-                                        <td>${fmtTr(x.start)}</td>
-                                        <td>${x.sonTarih ? fmtTr(x.sonTarih) : '-'}</td>
-                                        <td>${badge}</td>
-                                        <td>${x.olusturanAd || '-'}</td>
-                                        <td class="text-end"><button class="btn-open-sm btn-history-open" data-event-id="${x.id}">Aç</button></td>
-                                    </tr>`;
+                            <tr class="${rowClass}">
+                                <td class="fw-semibold">${x.title || '-'}</td>
+                                <td>${fmtTr(x.start)}</td>
+                                <td>${x.sonTarih ? fmtTr(x.sonTarih) : '-'}</td>
+                                <td>${badge}</td>
+                                <td>${x.olusturanAd || '-'}</td>
+                                <td class="text-end"><button class="btn-open-sm btn-history-open" data-event-id="${x.id}">Aç</button></td>
+                            </tr>`;
                     }).join('');
                 }
 
@@ -781,23 +794,25 @@
 
     <script>
         // ── Nöbet Takvimi ──────────────────────────────────────────────────────
-        (function() {
-            const fab = document.getElementById('btnNobetFab');
-            const badge = document.getElementById('nobetBadge');
-            const modalEl = document.getElementById('nobetModal');
-            const todayWrap = document.getElementById('nobetTodayWrap');
-            const weekList = document.getElementById('nobetWeekList');
-            const weekLabel = document.getElementById('nobetWeekLabel');
-            const btnPrev = document.getElementById('btnNobetPrevWeek');
-            const btnNext = document.getElementById('btnNobetNextWeek');
-            const btnThisWeek = document.getElementById('btnNobetThisWeek');
-            const selKul = document.getElementById('nobetKullanici');
-            const inpTarih = document.getElementById('nobetTarih');
-            const btnSave = document.getElementById('btnNobetKaydet');
-            const errEl = document.getElementById('nobetErr');
-            const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+        (function () {
+            const fab            = document.getElementById('btnNobetFab');
+            const badge          = document.getElementById('nobetBadge');
+            const modalEl        = document.getElementById('nobetModal');
+            const todayWrap      = document.getElementById('nobetTodayWrap');
+            const weekList       = document.getElementById('nobetWeekList');
+            const weekLabel      = document.getElementById('nobetWeekLabel');
+            const btnPrev        = document.getElementById('btnNobetPrevWeek');
+            const btnNext        = document.getElementById('btnNobetNextWeek');
+            const btnThisWeek    = document.getElementById('btnNobetThisWeek');
+            const selKul         = document.getElementById('nobetKullanici');
+            const inpTarih       = document.getElementById('nobetTarih');
+            const btnSave        = document.getElementById('btnNobetKaydet');
+            const inpBitis       = document.getElementById('nobetBitis');
+            const aralikBilgi    = document.getElementById('nobetAralikBilgi');
+            const errEl          = document.getElementById('nobetErr');
+            const token          = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
 
-            const bsModal = modalEl ? (bootstrap.Modal.getOrCreateInstance?.(modalEl) ?? new bootstrap.Modal(modalEl)) : null;
+            const bsModal  = modalEl ? (bootstrap.Modal.getOrCreateInstance?.(modalEl) ?? new bootstrap.Modal(modalEl)) : null;
             // Aktif hafta — 0 = bu hafta, -1 önceki, +1 sonraki
             let weekOffset = 0;
 
@@ -811,7 +826,7 @@
                 // toISOString() UTC'ye çevirir, timezone farkından tarih kayar
                 // Lokal tarihi kullanıyoruz
                 const pad = n => String(n).padStart(2, '0');
-                return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+                return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
             }
 
             const todayStr = isoDate(new Date());   // lokal tarih — isoDate'den sonra
@@ -822,7 +837,7 @@
                 const diff = ((d.getDay() || 7) - 1);
                 const mon = new Date(d); mon.setDate(d.getDate() - diff);
                 const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
-                const fmt = dt => `${String(dt.getDate()).padStart(2, '0')}.${String(dt.getMonth() + 1).padStart(2, '0')}`;
+                const fmt = dt => `${String(dt.getDate()).padStart(2,'0')}.${String(dt.getMonth()+1).padStart(2,'0')}`;
                 if (offset === 0) return `Bu Hafta  (${fmt(mon)} – ${fmt(sun)})`;
                 if (offset === -1) return `Geçen Hafta  (${fmt(mon)} – ${fmt(sun)})`;
                 if (offset === 1) return `Gelecek Hafta  (${fmt(mon)} – ${fmt(sun)})`;
@@ -832,7 +847,7 @@
             // Kullanıcıları dropdown'a yükle
             async function loadKullanicilar() {
                 try {
-                    const res = await fetch('/Nobet/Kullanicilar');
+                    const res  = await fetch('/Nobet/Kullanicilar');
                     const list = await res.json();
                     selKul.innerHTML = '<option value="">Personel seç…</option>';
                     list.forEach(u => {
@@ -840,12 +855,12 @@
                         o.value = u.value; o.textContent = u.text;
                         selKul.appendChild(o);
                     });
-                } catch { }
+                } catch {}
             }
 
             // Avatar baş harfleri
             function initials(name) {
-                return (name || '?').split(' ').slice(0, 2).map(w => w[0]?.toUpperCase() || '').join('');
+                return (name || '?').split(' ').slice(0,2).map(w => w[0]?.toUpperCase() || '').join('');
             }
 
             // Bugünkü nöbetçiyi çiz
@@ -858,21 +873,21 @@
                 }
                 // Birden fazla nöbetçi olabilir
                 todayWrap.innerHTML = list.map(x => `
-                            <div class="nobet-today-card">
-                                <div class="nobet-today-avatar">${initials(x.ad)}</div>
-                                <div>
-                                    <div class="nobet-today-name">${x.ad}</div>
-                                    <div class="nobet-today-sub">Bugün · ${x.tarihTr}</div>
-                                    ${x.not ? `<div style="font-size:.72rem;color:var(--muted);margin-top:3px">${x.not}</div>` : ''}
-                                </div>
-                            </div>`).join('');
+                    <div class="nobet-today-card">
+                        <div class="nobet-today-avatar">${initials(x.ad)}</div>
+                        <div>
+                            <div class="nobet-today-name">${x.ad}</div>
+                            <div class="nobet-today-sub">Bugün · ${x.tarihTr}</div>
+                            ${x.not ? `<div style="font-size:.72rem;color:var(--muted);margin-top:3px">${x.not}</div>` : ''}
+                        </div>
+                    </div>`).join('');
                 if (badge) { badge.textContent = list.length; badge.style.display = 'flex'; }
             }
 
             // Haftalık listeyi çiz
             function renderWeek(list, offset) {
                 if (!weekList) return;
-                const days = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+                const days = ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
                 // offset'e göre ilgili haftanın Pazartesi'sini bul
                 const slots = [];
                 const base = getWeekDate(offset);                      // offset kadar kaydırılmış gün
@@ -884,7 +899,7 @@
                     const slot = new Date(monday);
                     slot.setDate(monday.getDate() + i);
                     const iso = isoDate(slot);   // lokal tarih — timezone kaymasını önler
-                    const tr = `${String(slot.getDate()).padStart(2, '0')}.${String(slot.getMonth() + 1).padStart(2, '0')}`;
+                    const tr  = `${String(slot.getDate()).padStart(2,'0')}.${String(slot.getMonth()+1).padStart(2,'0')}`;
                     const match = list.filter(x => x.tarih === iso);
                     slots.push({ day: days[i], iso, tr, items: match });
                 }
@@ -892,18 +907,18 @@
                     const isToday = (offset === 0) && (s.iso === todayStr);
                     const cls = isToday ? 'nobet-week-item is-today' : 'nobet-week-item';
                     if (!s.items.length) return `
-                                <li class="${cls}">
-                                    <span class="nobet-week-day">${s.day}</span>
-                                    <span class="nobet-week-date">${s.tr}</span>
-                                    <span class="nobet-week-empty">—</span>
-                                </li>`;
+                        <li class="${cls}">
+                            <span class="nobet-week-day">${s.day}</span>
+                            <span class="nobet-week-date">${s.tr}</span>
+                            <span class="nobet-week-empty">—</span>
+                        </li>`;
                     return s.items.map(x => `
-                                <li class="${cls}">
-                                    <span class="nobet-week-day">${s.day}</span>
-                                    <span class="nobet-week-date">${s.tr}</span>
-                                    <span class="nobet-week-name">${x.ad}</span>
-                                    <button class="nobet-week-del" data-id="${x.id}" title="Sil"><i class="bi bi-x"></i></button>
-                                </li>`).join('');
+                        <li class="${cls}">
+                            <span class="nobet-week-day">${s.day}</span>
+                            <span class="nobet-week-date">${s.tr}</span>
+                            <span class="nobet-week-name">${x.ad}</span>
+                            <button class="nobet-week-del" data-id="${x.id}" title="Sil"><i class="bi bi-x"></i></button>
+                        </li>`).join('');
                 }).join('');
             }
 
@@ -957,32 +972,90 @@
 
             // Kaydet
             function showErr(msg) { if (errEl) { errEl.textContent = msg; errEl.style.display = 'block'; } }
-            function hideErr() { if (errEl) errEl.style.display = 'none'; }
+            function hideErr()    { if (errEl) errEl.style.display = 'none'; }
+
+            // ── Aralık seçimi (1 hafta vb.) ──
+            function parseIso(v) { const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d); }
+            function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+            function trFmt(d) { return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`; }
+
+            function updateAralikBilgi() {
+                if (!aralikBilgi) return;
+                const b = inpTarih?.value, e = inpBitis?.value;
+                if (!b || !e) { aralikBilgi.textContent = ''; return; }
+                const gun = Math.round((parseIso(e) - parseIso(b)) / 86400000) + 1;
+                aralikBilgi.textContent = gun < 1 ? '' : (gun === 1 ? 'Tek gün nöbet atanacak.' : `${trFmt(parseIso(b))} – ${trFmt(parseIso(e))} arası ${gun} gün nöbet atanacak.`);
+            }
+
+            function setChipActive(el) {
+                document.querySelectorAll('.nobet-chip').forEach(c => c.classList.toggle('active', c === el));
+            }
+
+            document.querySelectorAll('.nobet-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    if (!inpTarih.value) inpTarih.value = isoDate(new Date());
+                    let start = parseIso(inpTarih.value);
+                    if (chip.dataset.week) {
+                        // Seçili günün haftası: Pazartesi → Pazar
+                        const diff = (start.getDay() || 7) - 1;
+                        start = addDays(start, -diff);
+                        inpTarih.value = isoDate(start);
+                        inpBitis.value = isoDate(addDays(start, 6));
+                    } else {
+                        inpBitis.value = isoDate(addDays(start, parseInt(chip.dataset.days, 10)));
+                    }
+                    setChipActive(chip);
+                    updateAralikBilgi();
+                });
+            });
+
+            inpTarih?.addEventListener('change', () => {
+                // Bitiş boşsa ya da başlangıçtan küçükse başlangıca eşitle
+                if (!inpBitis.value || inpBitis.value < inpTarih.value) inpBitis.value = inpTarih.value;
+                setChipActive(null);
+                updateAralikBilgi();
+            });
+            inpBitis?.addEventListener('change', () => {
+                if (inpBitis.value && inpTarih.value && inpBitis.value < inpTarih.value) inpBitis.value = inpTarih.value;
+                setChipActive(null);
+                updateAralikBilgi();
+            });
+            if (inpBitis && inpTarih) { inpBitis.value = inpTarih.value; updateAralikBilgi(); }
 
             btnSave?.addEventListener('click', async () => {
                 hideErr();
                 const kulId = parseInt(selKul?.value || '0', 10);
                 const tarih = inpTarih?.value;
-                if (!kulId) { showErr('Lütfen bir personel seçin.'); return; }
-                if (!tarih) { showErr('Lütfen tarih seçin.'); return; }
+                const bitis = inpBitis?.value || tarih;
+                if (!kulId)  { showErr('Lütfen bir personel seçin.'); return; }
+                if (!tarih)  { showErr('Lütfen başlangıç tarihi seçin.'); return; }
+                if (bitis < tarih) { showErr('Bitiş tarihi başlangıçtan önce olamaz.'); return; }
                 try {
-                    const res = await fetch('/Nobet/Upsert', {
+                    const res  = await fetch('/Nobet/UpsertRange', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token },
-                        body: JSON.stringify({ kullaniciId: kulId, tarih: tarih + 'T00:00:00', not: '' })
+                        body: JSON.stringify({ kullaniciId: kulId, baslangic: tarih + 'T00:00:00', bitis: bitis + 'T00:00:00' })
                     });
                     const json = await res.json();
-                    if (json.success) { selKul.value = ''; loadAll(); }
+                    if (json.success) {
+                        selKul.value = '';
+                        // Görüntülenen haftayı atamanın başladığı haftaya taşı
+                        const sel = parseIso(tarih), now = new Date(); now.setHours(0,0,0,0);
+                        const monNow = addDays(now, -((now.getDay() || 7) - 1));
+                        const monSel = addDays(sel, -((sel.getDay() || 7) - 1));
+                        weekOffset = Math.round((monSel - monNow) / (7 * 86400000));
+                        loadAll();
+                    }
                     else showErr(json.message || 'Kayıt başarısız.');
                 } catch { showErr('Sunucu hatası.'); }
             });
 
             // Sayfa açılınca badge için today'i sessizce çek
-            fetch('/Nobet/Today').then(r => r.json()).then(renderToday).catch(() => { });
+            fetch('/Nobet/Today').then(r => r.json()).then(renderToday).catch(() => {});
         })();
 
         // ── Genel Belgeler FAB + Modal ──
-        (function() {
+        (function () {
             const fab = document.getElementById('btnBelgeFab');
             const badge = document.getElementById('belgeYeniBadge');
             const listEl = document.getElementById('belgeModalList');
@@ -1004,7 +1077,7 @@
                         if (!badge) return;
                         if (d.count > 0) { badge.textContent = d.count; badge.style.display = 'flex'; }
                         else badge.style.display = 'none';
-                    }).catch(() => { });
+                    }).catch(() => {});
             }
 
             function loadModalList() {
@@ -1023,13 +1096,13 @@
                                 ? '<span style="font-size:.6rem;font-weight:700;color:#2f9e44;background:rgba(47,158,68,.1);padding:1px 6px;border-radius:999px;white-space:nowrap">Süresiz</span>'
                                 : `<span style="font-size:.6rem;font-weight:700;color:#e67700;background:rgba(230,119,0,.1);padding:1px 6px;border-radius:999px;white-space:nowrap">${b.silinmeTarihi}</span>`;
                             return `<a href="/GenelBelge/Download/${b.id}" style="display:flex;align-items:center;gap:.6rem;padding:.5rem .3rem;border-bottom:1px solid rgba(0,0,0,.06);text-decoration:none;color:inherit">
-                                        <i class="bi ${fmtIcon(b.uzanti)}" style="color:#3b5bdb;font-size:1rem;flex-shrink:0"></i>
-                                        <div style="flex:1;min-width:0">
-                                            <div style="font-size:.78rem;font-weight:700;color:var(--ink,#0f1117);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${b.belgeAdi}</div>
-                                            <div style="font-size:.66rem;color:var(--ink-muted,#7c85a0)">${b.yuklemeTarihi} · ${b.yukleyen}</div>
-                                        </div>${pill}
-                                        <i class="bi bi-download" style="color:#7c85a0;font-size:.85rem;flex-shrink:0"></i>
-                                    </a>`;
+                                <i class="bi ${fmtIcon(b.uzanti)}" style="color:#3b5bdb;font-size:1rem;flex-shrink:0"></i>
+                                <div style="flex:1;min-width:0">
+                                    <div style="font-size:.78rem;font-weight:700;color:var(--ink,#0f1117);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${b.belgeAdi}</div>
+                                    <div style="font-size:.66rem;color:var(--ink-muted,#7c85a0)">${b.yuklemeTarihi} · ${b.yukleyen}</div>
+                                </div>${pill}
+                                <i class="bi bi-download" style="color:#7c85a0;font-size:.85rem;flex-shrink:0"></i>
+                            </a>`;
                         }).join('');
                     })
                     .catch(() => { listEl.innerHTML = '<div style="color:#e03131;font-size:.8rem;text-align:center;padding:1rem">Yüklenemedi.</div>'; });
@@ -1043,14 +1116,14 @@
                 // Panel açıldı — görüldü işaretle, badge'i sıfırla
                 fetch('/GenelBelge/MarkGorundu', { method: 'POST', headers: { 'RequestVerificationToken': token } })
                     .then(() => { if (badge) badge.style.display = 'none'; })
-                    .catch(() => { });
+                    .catch(() => {});
             });
 
             loadBadge();
         })();
 
         // ── KPI Detay Modal ──
-        (function() {
+        (function () {
             const kpiModalEl = document.getElementById('kpiModal');
             const kpiTitle = document.getElementById('kpiModalTitle');
             const kpiOzet = document.getElementById('kpiModalOzet');
@@ -1058,10 +1131,10 @@
             const kpiTumu = document.getElementById('kpiModalTumu');
 
             const BASLIKLAR = {
-                toplam: { baslik: 'Toplam Servis', icon: 'bi-tools', link: '@Url.Action("Index", "Servis")' },
-                devam: { baslik: 'Devam Eden Servisler', icon: 'bi-hourglass-split', link: '@Url.Action("Index", "Servis")' },
-                kargo: { baslik: 'Bekleyen Kargo', icon: 'bi-box-seam', link: '@Url.Action("Index", "Home")' },
-                yardimci: { baslik: 'Yardımcı Birimler', icon: 'bi-building', link: '@Url.Action("Index", "YardimciBirim")' }
+                toplam: { baslik: 'Toplam Servis', icon: 'bi-tools', link: '@Url.Action("Index","Servis")' },
+                devam: { baslik: 'Devam Eden Servisler', icon: 'bi-hourglass-split', link: '@Url.Action("Index","Servis")' },
+                kargo: { baslik: 'Bekleyen Kargo', icon: 'bi-box-seam', link: '@Url.Action("Index","Home")' },
+                yardimci: { baslik: 'Yardımcı Birimler', icon: 'bi-building', link: '@Url.Action("Index","YardimciBirim")' }
             };
 
             function fmtTarih(t) {
@@ -1076,28 +1149,28 @@
                 if (tip !== 'toplam') { kpiOzet.style.display = 'none'; return; }
                 kpiOzet.style.display = 'flex';
                 kpiOzet.innerHTML = `
-                            <div style="flex:1;text-align:center;background:rgba(59,91,219,.06);border:1px solid rgba(59,91,219,.15);border-radius:10px;padding:.6rem">
-                                <div style="font-size:1.15rem;font-weight:900;color:#3b5bdb">${data.ozet?.toplam ?? 0}</div>
-                                <div style="font-size:.65rem;font-weight:700;color:#7c85a0;text-transform:uppercase">Toplam</div>
-                            </div>
-                            <div style="flex:1;text-align:center;background:rgba(230,119,0,.06);border:1px solid rgba(230,119,0,.15);border-radius:10px;padding:.6rem">
-                                <div style="font-size:1.15rem;font-weight:900;color:#e67700">${data.ozet?.acik ?? 0}</div>
-                                <div style="font-size:.65rem;font-weight:700;color:#7c85a0;text-transform:uppercase">Açık</div>
-                            </div>
-                            <div style="flex:1;text-align:center;background:rgba(47,158,68,.06);border:1px solid rgba(47,158,68,.15);border-radius:10px;padding:.6rem">
-                                <div style="font-size:1.15rem;font-weight:900;color:#2f9e44">${data.ozet?.kapali ?? 0}</div>
-                                <div style="font-size:.65rem;font-weight:700;color:#7c85a0;text-transform:uppercase">Kapalı</div>
-                            </div>`;
+                    <div style="flex:1;text-align:center;background:rgba(59,91,219,.06);border:1px solid rgba(59,91,219,.15);border-radius:10px;padding:.6rem">
+                        <div style="font-size:1.15rem;font-weight:900;color:#3b5bdb">${data.ozet?.toplam ?? 0}</div>
+                        <div style="font-size:.65rem;font-weight:700;color:#7c85a0;text-transform:uppercase">Toplam</div>
+                    </div>
+                    <div style="flex:1;text-align:center;background:rgba(230,119,0,.06);border:1px solid rgba(230,119,0,.15);border-radius:10px;padding:.6rem">
+                        <div style="font-size:1.15rem;font-weight:900;color:#e67700">${data.ozet?.acik ?? 0}</div>
+                        <div style="font-size:.65rem;font-weight:700;color:#7c85a0;text-transform:uppercase">Açık</div>
+                    </div>
+                    <div style="flex:1;text-align:center;background:rgba(47,158,68,.06);border:1px solid rgba(47,158,68,.15);border-radius:10px;padding:.6rem">
+                        <div style="font-size:1.15rem;font-weight:900;color:#2f9e44">${data.ozet?.kapali ?? 0}</div>
+                        <div style="font-size:.65rem;font-weight:700;color:#7c85a0;text-transform:uppercase">Kapalı</div>
+                    </div>`;
             }
 
             function itemRow(baslik, sat1, sat2, href) {
                 return `<a href="${href}" target="_blank" style="display:flex;align-items:center;gap:.6rem;padding:.55rem .3rem;border-bottom:1px solid rgba(0,0,0,.06);text-decoration:none;color:inherit">
-                            <div style="flex:1;min-width:0">
-                                <div style="font-size:.8rem;font-weight:700;color:var(--ink,#0f1117);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${baslik}</div>
-                                <div style="font-size:.68rem;color:#7c85a0">${sat1}${sat2 ? ' · ' + sat2 : ''}</div>
-                            </div>
-                            <i class="bi bi-chevron-right" style="color:#c0c8d8;font-size:.75rem;flex-shrink:0"></i>
-                        </a>`;
+                    <div style="flex:1;min-width:0">
+                        <div style="font-size:.8rem;font-weight:700;color:var(--ink,#0f1117);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${baslik}</div>
+                        <div style="font-size:.68rem;color:#7c85a0">${sat1}${sat2 ? ' · ' + sat2 : ''}</div>
+                    </div>
+                    <i class="bi bi-chevron-right" style="color:#c0c8d8;font-size:.75rem;flex-shrink:0"></i>
+                </a>`;
             }
 
             function renderList(tip, data) {
@@ -1109,15 +1182,15 @@
                 if (tip === 'toplam' || tip === 'devam') {
                     kpiList.innerHTML = liste.map(s =>
                         itemRow(s.formNo || 'Servis', (s.kurum || '-') + ' · ' + (s.cihaz || '-'),
-                            s.durum || (s.kapali ? 'Kapalı' : 'Açık'), '@Url.Action("Details", "Servis")?id=' + s.id)
+                            s.durum || (s.kapali ? 'Kapalı' : 'Açık'), '@Url.Action("Details","Servis")?id=' + s.id)
                     ).join('');
                 } else if (tip === 'kargo') {
                     kpiList.innerHTML = liste.map(k =>
-                        itemRow(k.parca || 'Parça', k.hastane || '-', 'Adet: ' + (k.adet ?? '-'), '@Url.Action("Index", "Home")')
+                        itemRow(k.parca || 'Parça', k.hastane || '-', 'Adet: ' + (k.adet ?? '-'), '@Url.Action("Index","Home")')
                     ).join('');
                 } else if (tip === 'yardimci') {
                     kpiList.innerHTML = liste.map(y =>
-                        itemRow(y.birimAdi || 'Birim', y.hastane || '-', y.durum || '-', '@Url.Action("Index", "YardimciBirim")')
+                        itemRow(y.birimAdi || 'Birim', y.hastane || '-', y.durum || '-', '@Url.Action("Index","YardimciBirim")')
                     ).join('');
                 }
             }
@@ -1144,8 +1217,8 @@
                 }
             }
 
-            document.querySelectorAll('.kpi-card[data-kpi]').forEach(function(card) {
-                card.addEventListener('click', function(e) {
+            document.querySelectorAll('.kpi-card[data-kpi]').forEach(function (card) {
+                card.addEventListener('click', function (e) {
                     if (e.ctrlKey || e.metaKey || e.button === 1) return; // yeni sekmede açmak isteyen kullanıcıya karışma
                     e.preventDefault();
                     openKpiModal(this.getAttribute('data-kpi'));

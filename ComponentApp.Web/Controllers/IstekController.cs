@@ -21,7 +21,7 @@ namespace ComponentApp.Web.Controllers
         private readonly ICihazService _cihazService;
         private readonly ComponentAppDbContext _context;
 
-        public IstekController(ComponentAppDbContext context,IParcaService parcaService, IKullaniciService kullaniciService, IHastaneService hastaneService, IIstekService istekService, IAksiyonService aksiyonService, ICihazService cihazService)
+        public IstekController(ComponentAppDbContext context, IParcaService parcaService, IKullaniciService kullaniciService, IHastaneService hastaneService, IIstekService istekService, IAksiyonService aksiyonService, ICihazService cihazService)
         {
             _parcaService = parcaService;
             _kullaniciService = kullaniciService;
@@ -65,7 +65,7 @@ namespace ComponentApp.Web.Controllers
                         Text = $"{(c.CihazAdi ?? "Cihaz")} - {(c.SeriNo ?? "SeriNo Yok")}"
                     }).ToList(),
 
-                Kullanicilar = _kullaniciService.GetAllKullanicilar()
+                Kullanicilar = _kullaniciService.GetAktifKullanicilar()
                     .Select(k => new SelectListItem
                     {
                         Value = k.KullaniciId.ToString(),
@@ -74,10 +74,10 @@ namespace ComponentApp.Web.Controllers
 
                 FseStoklar = _context.FseKullanicilar
                     .Select(f => new SelectListItem
-                {
-                    Value = f.Id.ToString(),
-                    Text = f.AdSoyad
-                }).ToList(),
+                    {
+                        Value = f.Id.ToString(),
+                        Text = f.AdSoyad
+                    }).ToList(),
                 ParcaDurumlari = Enum.GetValues(typeof(ParcaDurumu))
                     .Cast<ParcaDurumu>()
                     .Select(d => new SelectListItem
@@ -172,7 +172,7 @@ namespace ComponentApp.Web.Controllers
                     Text = $"{c.CihazAdi ?? "Cihaz"} - {c.SeriNo ?? "SeriNo Yok"}"
                 }).ToList();
 
-            model.Kullanicilar = _kullaniciService.GetAllKullanicilar()
+            model.Kullanicilar = _kullaniciService.GetAktifKullanicilar()
                 .Select(k => new SelectListItem
                 {
                     Value = k.KullaniciId.ToString(),

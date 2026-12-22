@@ -10,9 +10,8 @@
 <style>
     :root {
         --accent: #3b5bdb;
-        --accent-2: #4c6ef5;
-        --accent-light: rgba(59,91,219,.08);
-        --accent-glow: rgba(59,91,219,.18);
+        --accent2: #4c6ef5;
+        --al: rgba(59,91,219,.08);
         --ok: #2f9e44;
         --ok-bg: rgba(47,158,68,.08);
         --warn: #e67700;
@@ -22,14 +21,11 @@
         --purple: #7950f2;
         --purple-bg: rgba(121,80,242,.08);
         --ink: #0f1117;
-        --ink-2: #3d4354;
+        --ink2: #3d4354;
         --muted: #7c85a0;
         --border: rgba(0,0,0,.07);
         --surface: #fff;
         --bg: #f0f2f7;
-        --radius-sm: 10px;
-        --radius-lg: 22px;
-        --shadow: 0 4px 20px rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.04);
         --font: 'Plus Jakarta Sans',sans-serif;
     }
 
@@ -38,82 +34,74 @@
         background: var(--bg);
     }
 
-    .det-card {
-        background: var(--surface);
-        border-radius: var(--radius-lg);
-        border: 1px solid var(--border);
-        box-shadow: var(--shadow);
-        overflow: hidden;
-        margin-bottom: 1.25rem;
+    .pr-wrap {
+        padding: 1.75rem 1.75rem 3.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.4rem;
+        max-width: 1400px;
+        margin: 0 auto;
     }
 
-    .det-card-head {
-        padding: .9rem 1.35rem .8rem;
-        border-bottom: 1px solid var(--border);
+    /* ── Başlık ── */
+    .pr-top {
         display: flex;
         align-items: center;
         justify-content: space-between;
         flex-wrap: wrap;
-        gap: .5rem;
+        gap: 1rem;
     }
 
-    .det-card-title {
-        font-size: .85rem;
-        font-weight: 800;
-        color: var(--ink);
+    .pr-title-row {
         display: flex;
         align-items: center;
-        gap: .4rem;
+        gap: .85rem;
     }
 
-        .det-card-title i {
-            color: var(--accent);
-        }
-
-    .det-card-body {
-        padding: 1.1rem 1.35rem;
+    .pr-title-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: linear-gradient(135deg,#3b5bdb,#4c6ef5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 1.3rem;
+        box-shadow: 0 4px 14px rgba(59,91,219,.3);
+        flex-shrink: 0;
     }
 
-    .info-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-        gap: .9rem 1.5rem;
+    .pr-title {
+        font-size: 1.4rem;
+        font-weight: 900;
+        color: var(--ink);
+        margin: 0;
+        letter-spacing: -.3px;
     }
 
-    .info-label {
-        font-size: .67rem;
-        font-weight: 800;
-        letter-spacing: .6px;
-        text-transform: uppercase;
+    .pr-sub {
+        font-size: .83rem;
         color: var(--muted);
-        margin-bottom: .22rem;
+        margin-top: 3px;
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        flex-wrap: wrap;
     }
 
-    .info-value {
-        font-size: .85rem;
-        font-weight: 600;
-        color: var(--ink-2);
-        word-break: break-word;
-    }
-
-        .info-value.mono {
+        .pr-sub .formno {
             font-family: 'DM Mono',monospace;
-            font-size: .8rem;
-            color: var(--muted);
-        }
-
-        .info-value.empty {
-            color: #c0c8d8;
-            font-style: italic;
-            font-weight: 500;
+            font-weight: 700;
+            color: var(--accent);
         }
 
     .durum-badge {
         display: inline-flex;
         align-items: center;
         gap: .3rem;
-        font-size: .72rem;
-        font-weight: 700;
+        font-size: .7rem;
+        font-weight: 800;
         padding: 3px 10px;
         border-radius: 999px;
         white-space: nowrap;
@@ -138,7 +126,7 @@
         }
 
         .durum-badge.default {
-            background: var(--accent-light);
+            background: var(--al);
             color: var(--accent);
             border: 1px solid rgba(59,91,219,.15);
         }
@@ -151,82 +139,196 @@
         flex-shrink: 0;
     }
 
-    .btn-oz {
+    .btn-back {
+        font-family: var(--font);
+        font-size: .8rem;
+        font-weight: 700;
+        padding: .55rem 1.1rem;
+        border-radius: 11px;
+        background: var(--al);
+        border: 1px solid rgba(59,91,219,.18);
+        color: var(--accent);
+        text-decoration: none;
         display: inline-flex;
         align-items: center;
         gap: .4rem;
-        font-family: var(--font);
-        font-size: .81rem;
-        font-weight: 700;
-        padding: .45rem 1rem;
-        border-radius: var(--radius-sm);
-        border: none;
-        cursor: pointer;
-        transition: all .15s ease;
-        white-space: nowrap;
-        text-decoration: none;
+        transition: all .15s;
     }
 
-        .btn-oz.outline-pdf {
-            border: 1.5px solid rgba(59,91,219,.28);
-            color: var(--accent);
-            background: var(--accent-light);
+        .btn-back:hover {
+            background: var(--accent);
+            color: #fff;
+            transform: translateY(-1px);
         }
 
-            .btn-oz.outline-pdf:hover {
-                background: var(--accent);
-                color: #fff;
-                border-color: var(--accent);
-            }
+    .btn-danger-o {
+        font-family: var(--font);
+        font-size: .8rem;
+        font-weight: 700;
+        padding: .55rem 1.1rem;
+        border-radius: 11px;
+        background: var(--danger-bg);
+        border: 1px solid rgba(224,49,49,.22);
+        color: var(--danger);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        transition: all .15s;
+    }
 
-        .btn-oz.outline-danger {
-            border: 1.5px solid rgba(224,49,49,.28);
-            color: var(--danger);
-            background: var(--danger-bg);
-        }
-
-            .btn-oz.outline-danger:hover {
-                background: var(--danger);
-                color: #fff;
-                border-color: var(--danger);
-            }
-
-        .btn-oz.solid-danger {
+        .btn-danger-o:hover {
             background: var(--danger);
             color: #fff;
-            border: 1.5px solid var(--danger);
+            transform: translateY(-1px);
         }
 
-            .btn-oz.solid-danger:hover {
-                background: #c92a2a;
-                border-color: #c92a2a;
-            }
-
-        .btn-oz i {
-            font-size: .85rem;
-        }
-
-    /* ── Süre özet kartları ── */
-    .sure-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
-        gap: .8rem;
+    .btn-danger-solid {
+        font-family: var(--font);
+        font-size: .8rem;
+        font-weight: 700;
+        padding: .55rem 1.1rem;
+        border-radius: 11px;
+        background: var(--danger);
+        border: 1px solid var(--danger);
+        color: #fff;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        transition: all .15s;
     }
 
-    .sure-card {
-        background: #fafbfe;
+        .btn-danger-solid:hover {
+            background: #c92a2a;
+            transform: translateY(-1px);
+        }
+
+    /* ── Kart (ParcaRapor ile aynı dil) ── */
+    .dash-card, .table-card {
+        background: var(--surface);
+        border-radius: 18px;
         border: 1px solid var(--border);
-        border-radius: 14px;
-        padding: .9rem 1rem;
+        box-shadow: 0 3px 14px rgba(0,0,0,.05);
+        overflow: hidden;
+    }
+
+    .card-head {
+        padding: .9rem 1.25rem;
+        border-bottom: 1px solid var(--border);
         display: flex;
         align-items: center;
-        gap: .75rem;
+        gap: .6rem;
+        background: #fafbfe;
+        flex-wrap: wrap;
+        justify-content: space-between;
     }
 
-    .sure-ico {
-        width: 38px;
-        height: 38px;
-        border-radius: 11px;
+    .card-head-left {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+    }
+
+    .card-head-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: .85rem;
+        flex-shrink: 0;
+    }
+
+    .card-title {
+        font-size: .84rem;
+        font-weight: 800;
+        color: var(--ink);
+    }
+
+        .card-title .count-note {
+            font-size: .68rem;
+            font-weight: 600;
+            color: var(--muted);
+            margin-left: .3rem;
+        }
+
+    .card-body {
+        padding: 1.1rem 1.25rem;
+    }
+
+    /* ── Bilgi mini-kutucukları (dağınık metin yerine) ── */
+    .info-tile-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+        gap: .7rem;
+    }
+
+    .info-tile {
+        background: #fafbfe;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: .7rem .85rem;
+    }
+
+    .info-label {
+        font-size: .64rem;
+        font-weight: 800;
+        letter-spacing: .5px;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: .3rem;
+    }
+
+    .info-value {
+        font-size: .84rem;
+        font-weight: 700;
+        color: var(--ink);
+        word-break: break-word;
+    }
+
+        .info-value.mono {
+            font-family: 'DM Mono',monospace;
+            font-size: .78rem;
+            font-weight: 600;
+            color: var(--ink2);
+        }
+
+        .info-value.empty {
+            color: #c0c8d8;
+            font-style: italic;
+            font-weight: 500;
+        }
+
+    /* ── KPI (Zaman Özeti) ── */
+    .kpi-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit,minmax(160px,1fr));
+        gap: .9rem;
+    }
+
+    .kpi-card {
+        background: var(--surface);
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        box-shadow: 0 3px 14px rgba(0,0,0,.05);
+        padding: 1rem 1.15rem;
+        display: flex;
+        align-items: center;
+        gap: .85rem;
+        transition: all .18s;
+    }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 26px rgba(0,0,0,.09);
+        }
+
+    .kpi-ico {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -234,20 +336,21 @@
         flex-shrink: 0;
     }
 
-    .sure-val {
-        font-size: 1.15rem;
+    .kpi-val {
+        font-size: 1.35rem;
         font-weight: 900;
         color: var(--ink);
         line-height: 1;
+        letter-spacing: -.3px;
     }
 
-    .sure-lbl {
-        font-size: .65rem;
+    .kpi-lbl {
+        font-size: .64rem;
         font-weight: 700;
         color: var(--muted);
         text-transform: uppercase;
         letter-spacing: .4px;
-        margin-top: 3px;
+        margin-top: 4px;
     }
 
     /* ── Kişi kartları ── */
@@ -284,7 +387,7 @@
     }
 
     .kisi-rol {
-        font-size: .64rem;
+        font-size: .63rem;
         font-weight: 700;
         color: var(--muted);
         text-transform: uppercase;
@@ -306,15 +409,13 @@
             font-weight: 500;
         }
 
-   
-
-    /* ── Parça tablosu ── */
-    .parca-table {
+    /* ── Tablo (ParcaRapor'daki .tbl ile aynı) ── */
+    .tbl {
         width: 100%;
         border-collapse: collapse;
     }
 
-        .parca-table thead th {
+        .tbl thead th {
             font-size: .65rem;
             font-weight: 800;
             text-transform: uppercase;
@@ -322,24 +423,35 @@
             color: var(--muted);
             background: #f7f8fc;
             border-bottom: 2px solid var(--border);
-            padding: .6rem .8rem;
+            padding: .65rem .9rem;
             text-align: left;
         }
 
-        .parca-table tbody td {
+        .tbl tbody td {
             font-size: .8rem;
-            color: var(--ink-2);
-            padding: .6rem .8rem;
+            color: var(--ink2);
+            padding: .6rem .9rem;
             border-bottom: 1px solid var(--border);
         }
 
-        .parca-table tbody tr:last-child td {
+        .tbl tbody tr:last-child td {
             border-bottom: none;
         }
 
-        .parca-table tbody tr:hover td {
+        .tbl tbody tr:hover td {
             background: rgba(59,91,219,.02);
         }
+
+    .td-bold {
+        font-weight: 800;
+        color: var(--ink);
+    }
+
+    .td-mono {
+        font-family: 'DM Mono',monospace;
+        font-size: .74rem;
+        color: var(--muted);
+    }
 
     .parca-adet-badge {
         font-size: .72rem;
@@ -356,8 +468,8 @@
         border-radius: 12px;
         padding: .75rem 1rem;
         font-size: .8rem;
-        color: var(--ink-2);
-        margin-top: .9rem;
+        color: var(--ink2);
+        margin: .9rem 1.25rem 0;
         display: flex;
         gap: .5rem;
         align-items: flex-start;
@@ -369,18 +481,18 @@
             margin-top: 2px;
         }
 
-    .empty-mini {
+    .empty-row {
         text-align: center;
-        padding: 1.75rem 1rem;
         color: var(--muted);
-        font-size: .82rem;
+        font-size: .85rem;
+        padding: 2.5rem !important;
     }
 
-        .empty-mini i {
-            font-size: 1.8rem;
+        .empty-row i {
             display: block;
+            font-size: 1.8rem;
+            opacity: .2;
             margin-bottom: .5rem;
-            opacity: .25;
             color: var(--accent);
         }
 
@@ -390,7 +502,7 @@
         border-radius: 12px;
         padding: .85rem 1rem;
         font-size: .82rem;
-        color: var(--ink-2);
+        color: var(--ink2);
         line-height: 1.6;
         white-space: pre-wrap;
     }
@@ -400,54 +512,64 @@
             font-style: italic;
         }
 
-    .det-divider {
-        height: 1px;
-        background: var(--border);
-        margin: 0;
+    .aksiyon-note {
+        font-size: .82rem;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+    @@keyframes prSpin {
+        to {
+            transform: rotate(360deg);
+        }
     }
 </style>
 
-<div class="container-fluid px-4" style="padding-top:1.5rem;padding-bottom:3rem">
+<div class="pr-wrap">
 
     @Html.AntiForgeryToken()
 
-    <!-- Sayfa başlığı -->
-    <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
-        <div>
-            <h4 style="font-size:1.35rem;font-weight:800;color:#0f1117;margin:0">
-                <i class="bi bi-clipboard2-pulse me-2" style="color:#3b5bdb"></i>Servis Detay
-            </h4>
-            <div style="font-size:.82rem;color:#7c85a0;margin-top:3px;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap">
-                <span>Form No: <span style="font-family:'DM Mono',monospace;font-weight:700;color:#3b5bdb">@Model.FormNo</span></span>
-                @{
-                    var headDl = (Model.DurumAdi ?? "").ToLower();
-                    var headCls = Model.KapandiMi ? "closed"
-                        : headDl.Contains("açık") || headDl.Contains("devam") ? "active"
-                        : headDl.Contains("bekl") ? "pending" : "default";
-                }
-                <span class="durum-badge @headCls"><span class="durum-dot"></span>@(Model.KapandiMi ? "Kapalı" : (Model.DurumAdi ?? "Açık"))</span>
+    <!-- Başlık -->
+    <div class="pr-top">
+        <div class="pr-title-row">
+            <div class="pr-title-icon"><i class="bi bi-clipboard2-pulse"></i></div>
+            <div>
+                <h4 class="pr-title">Servis Detay</h4>
+                <div class="pr-sub">
+                    <span>Form No: <span class="formno">@Model.FormNo</span></span>
+                    @{
+                        var headDl = (Model.DurumAdi ?? "").ToLower();
+                        var headCls = Model.KapandiMi ? "closed"
+                            : headDl.Contains("açık") || headDl.Contains("devam") ? "active"
+                            : headDl.Contains("bekl") ? "pending" : "default";
+                    }
+                    <span class="durum-badge @headCls"><span class="durum-dot"></span>@(Model.KapandiMi ? "Kapalı" : (Model.DurumAdi ?? "Açık"))</span>
+                </div>
             </div>
         </div>
-        <div class="d-flex gap-2 flex-wrap">
-            <a class="btn-oz outline-pdf" href="@Url.Action("Pdf", "Servis", new { id = Model.Id })" target="_blank">
-                <i class="bi bi-file-earmark-pdf"></i> PDF Görüntüle
-            </a>
-        </div>
+        <a class="btn-back" href="@Url.Action("Pdf", "Servis", new { id = Model.Id })" target="_blank">
+            <i class="bi bi-file-earmark-pdf"></i> PDF Görüntüle
+        </a>
     </div>
 
     <!-- Temel Bilgiler -->
-    <div class="det-card">
-        <div class="det-card-head">
-            <div class="det-card-title"><i class="bi bi-info-circle"></i> Temel Bilgiler</div>
+    <div class="dash-card">
+        <div class="card-head">
+            <div class="card-head-left">
+                <div class="card-head-icon" style="background:var(--al);color:var(--accent)"><i class="bi bi-info-circle"></i></div>
+                <div class="card-title">Temel Bilgiler</div>
+            </div>
         </div>
-        <div class="det-card-body">
-            <div class="info-grid">
-                <div><div class="info-label">Kurum</div><div class="info-value">@(Model.KurumAdi ?? "—")</div></div>
-                <div><div class="info-label">Cihaz</div><div class="info-value">@(Model.CihazAdi ?? "—")</div></div>
-                <div><div class="info-label">Cihaz Seri No</div><div class="info-value mono">@(Model.CihazSeriNo ?? "—")</div></div>
-                <div><div class="info-label">Çağrı Nedeni</div><div class="info-value">@(Model.CagriNedeniAdi ?? "—")</div></div>
-                <div><div class="info-label">Problem</div><div class="info-value">@(Model.ProblemAciklamaAdi ?? "—")</div></div>
-                <div>
+        <div class="card-body">
+            <div class="info-tile-grid">
+                <div class="info-tile"><div class="info-label">Kurum</div><div class="info-value">@(Model.KurumAdi ?? "—")</div></div>
+                <div class="info-tile"><div class="info-label">Cihaz</div><div class="info-value">@(Model.CihazAdi ?? "—")</div></div>
+                <div class="info-tile"><div class="info-label">Cihaz Seri No</div><div class="info-value mono">@(Model.CihazSeriNo ?? "—")</div></div>
+                <div class="info-tile"><div class="info-label">Çağrı Nedeni</div><div class="info-value">@(Model.CagriNedeniAdi ?? "—")</div></div>
+                <div class="info-tile"><div class="info-label">Problem</div><div class="info-value">@(Model.ProblemAciklamaAdi ?? "—")</div></div>
+                <div class="info-tile">
                     <div class="info-label">Durum</div>
                     <div class="info-value">
                         @{
@@ -459,23 +581,26 @@
                         <span class="durum-badge @dc"><span class="durum-dot"></span>@(Model.DurumAdi ?? "—")</span>
                     </div>
                 </div>
-                <div><div class="info-label">Kayıt Tarihi</div><div class="info-value mono">@(Model.KayitTarihi?.ToString("dd.MM.yyyy HH:mm") ?? "—")</div></div>
+                <div class="info-tile"><div class="info-label">Kayıt Tarihi</div><div class="info-value mono">@(Model.KayitTarihi?.ToString("dd.MM.yyyy HH:mm") ?? "—")</div></div>
             </div>
         </div>
     </div>
 
     <!-- Sorumlular -->
-    <div class="det-card">
-        <div class="det-card-head">
-            <div class="det-card-title"><i class="bi bi-people"></i> Sorumlular</div>
+    <div class="dash-card">
+        <div class="card-head">
+            <div class="card-head-left">
+                <div class="card-head-icon" style="background:var(--purple-bg);color:var(--purple)"><i class="bi bi-people"></i></div>
+                <div class="card-title">Sorumlular</div>
+            </div>
         </div>
-        <div class="det-card-body">
+        <div class="card-body">
             <div class="kisi-grid">
                 @{
                     string Initials(string? ad) => string.IsNullOrWhiteSpace(ad) ? "?" : string.Concat(ad.Split(' ').Take(2).Select(w => w.Length > 0 ? w[0].ToString().ToUpper() : ""));
                 }
                 <div class="kisi-card">
-                    <div class="kisi-avatar" style="background:var(--accent-light);color:var(--accent)">@Initials(Model.KaydiYapanAdi)</div>
+                    <div class="kisi-avatar" style="background:var(--al);color:var(--accent)">@Initials(Model.KaydiYapanAdi)</div>
                     <div class="kisi-info">
                         <div class="kisi-rol">Kaydı Açan</div>
                         <div class="kisi-ad @(string.IsNullOrEmpty(Model.KaydiYapanAdi) ? "empty" : "")">@(Model.KaydiYapanAdi ?? "Belirtilmemiş")</div>
@@ -520,11 +645,14 @@
     </div>
 
     <!-- Zaman Özeti -->
-    <div class="det-card">
-        <div class="det-card-head">
-            <div class="det-card-title"><i class="bi bi-clock-history"></i> Zaman Özeti</div>
+    <div class="dash-card">
+        <div class="card-head">
+            <div class="card-head-left">
+                <div class="card-head-icon" style="background:var(--warn-bg);color:var(--warn)"><i class="bi bi-clock-history"></i></div>
+                <div class="card-title">Zaman Özeti</div>
+            </div>
         </div>
-        <div class="det-card-body">
+        <div class="card-body">
             @{
                 var seyahatToplamDk = (Model.SeyahatSaat ?? 0) * 60 + (Model.SeyahatDakika ?? 0);
                 var calismaToplamDk = (Model.CalismaSaat ?? 0) * 60 + (Model.CalismaDakika ?? 0);
@@ -538,94 +666,91 @@
                     acikSure = bitisRef - Model.KayitTarihi.Value;
                 }
             }
-            <div class="sure-grid mb-3">
-                <div class="sure-card">
-                    <div class="sure-ico" style="background:var(--accent-light);color:var(--accent)"><i class="bi bi-signpost-split"></i></div>
-                    <div><div class="sure-val">@FmtDk(seyahatToplamDk)</div><div class="sure-lbl">Seyahat Süresi</div></div>
+            <div class="kpi-row mb-3">
+                <div class="kpi-card">
+                    <div class="kpi-ico" style="background:linear-gradient(135deg,rgba(59,91,219,.14),rgba(59,91,219,.06));color:#3b5bdb"><i class="bi bi-signpost-split"></i></div>
+                    <div><div class="kpi-val">@FmtDk(seyahatToplamDk)</div><div class="kpi-lbl">Seyahat Süresi</div></div>
                 </div>
-                <div class="sure-card">
-                    <div class="sure-ico" style="background:var(--purple-bg);color:var(--purple)"><i class="bi bi-wrench-adjustable"></i></div>
-                    <div><div class="sure-val">@FmtDk(calismaToplamDk)</div><div class="sure-lbl">Müdahale Süresi</div></div>
+                <div class="kpi-card">
+                    <div class="kpi-ico" style="background:linear-gradient(135deg,rgba(121,80,242,.14),rgba(121,80,242,.06));color:#7950f2"><i class="bi bi-wrench-adjustable"></i></div>
+                    <div><div class="kpi-val">@FmtDk(calismaToplamDk)</div><div class="kpi-lbl">Müdahale Süresi</div></div>
                 </div>
-                <div class="sure-card">
-                    <div class="sure-ico" style="background:var(--ok-bg);color:var(--ok)"><i class="bi bi-stopwatch"></i></div>
-                    <div><div class="sure-val">@FmtDk(genelToplamDk)</div><div class="sure-lbl">Toplam Süre</div></div>
+                <div class="kpi-card">
+                    <div class="kpi-ico" style="background:linear-gradient(135deg,rgba(47,158,68,.14),rgba(47,158,68,.06));color:#2f9e44"><i class="bi bi-stopwatch"></i></div>
+                    <div><div class="kpi-val">@FmtDk(genelToplamDk)</div><div class="kpi-lbl">Toplam Süre</div></div>
                 </div>
-                <div class="sure-card">
-                    <div class="sure-ico" style="background:var(--warn-bg);color:var(--warn)"><i class="bi bi-calendar-range"></i></div>
+                <div class="kpi-card">
+                    <div class="kpi-ico" style="background:linear-gradient(135deg,rgba(230,119,0,.14),rgba(230,119,0,.06));color:#e67700"><i class="bi bi-calendar-range"></i></div>
                     <div>
-                        <div class="sure-val" style="font-size:.95rem">
+                        <div class="kpi-val" style="font-size:1.05rem">
                             @(acikSure.HasValue ? (acikSure.Value.Days > 0 ? $"{acikSure.Value.Days}g {acikSure.Value.Hours}s" : $"{acikSure.Value.Hours}s {acikSure.Value.Minutes}dk") : "—")
                         </div>
-                        <div class="sure-lbl">@(Model.KapandiMi ? "Açık Kalma Süresi" : "Şu Ana Kadar Açık")</div>
+                        <div class="kpi-lbl">@(Model.KapandiMi ? "Açık Kalma Süresi" : "Şu Ana Kadar Açık")</div>
                     </div>
                 </div>
             </div>
 
-            <div class="det-divider mb-3"></div>
-
-            <div class="info-grid">
-                <div><div class="info-label">Çağrı Alınma</div><div class="info-value mono">@(Model.CagriAlinmaTarih?.ToString("dd.MM.yyyy HH:mm") ?? "—")</div></div>
-                <div><div class="info-label">Açılma Tarihi</div><div class="info-value mono">@(Model.AcmaTarihi?.ToString("dd.MM.yyyy HH:mm") ?? "—")</div></div>
-                <div><div class="info-label">Çalışma Başlangıcı</div><div class="info-value mono">@(Model.CalismaBaslangic?.ToString("dd.MM.yyyy HH:mm") ?? "—")</div></div>
-                <div><div class="info-label">Çözüm Tarihi</div><div class="info-value mono">@(Model.CozumTarihi?.ToString("dd.MM.yyyy HH:mm") ?? "—")</div></div>
-                <div><div class="info-label">Kapanma Tarihi</div><div class="info-value mono">@(Model.KapanmaTarih?.ToString("dd.MM.yyyy HH:mm") ?? "—")</div></div>
+            <div class="info-tile-grid">
+                <div class="info-tile"><div class="info-label">Çağrı Alınma</div><div class="info-value mono">@(Model.CagriAlinmaTarih?.ToString("dd.MM.yyyy HH:mm") ?? "—")</div></div>
+                <div class="info-tile"><div class="info-label">Açılma Tarihi</div><div class="info-value mono">@(Model.AcmaTarihi?.ToString("dd.MM.yyyy HH:mm") ?? "—")</div></div>
+                <div class="info-tile"><div class="info-label">Çalışma Başlangıcı</div><div class="info-value mono">@(Model.CalismaBaslangic?.ToString("dd.MM.yyyy HH:mm") ?? "—")</div></div>
+                <div class="info-tile"><div class="info-label">Çözüm Tarihi</div><div class="info-value mono">@(Model.CozumTarihi?.ToString("dd.MM.yyyy HH:mm") ?? "—")</div></div>
+                <div class="info-tile"><div class="info-label">Kapanma Tarihi</div><div class="info-value mono">@(Model.KapanmaTarih?.ToString("dd.MM.yyyy HH:mm") ?? "—")</div></div>
             </div>
         </div>
     </div>
 
-  
     <!-- Kullanılan Parçalar -->
-    <div class="det-card">
-        <div class="det-card-head">
-            <div class="det-card-title"><i class="bi bi-box-seam"></i> Kullanılan Parçalar <span style="font-size:.7rem;font-weight:600;color:var(--muted)">(@(Model.ParcaHareketleri?.Count ?? 0) kayıt)</span></div>
+    <div class="table-card">
+        <div class="card-head">
+            <div class="card-head-left">
+                <div class="card-head-icon" style="background:var(--al);color:var(--accent)"><i class="bi bi-box-seam"></i></div>
+                <div class="card-title">Kullanılan Parçalar <span class="count-note">(@(Model.ParcaHareketleri?.Count ?? 0) kayıt)</span></div>
+            </div>
         </div>
-        <div class="det-card-body" style="padding:0">
-            @if (Model.ParcaHareketleri != null && Model.ParcaHareketleri.Any())
-            {
-                <div class="table-responsive">
-                    <table class="parca-table">
-                        <thead>
-                            <tr><th>Parça</th><th>Parça No</th><th>Adet</th><th>Kullanan</th><th>Tarih</th></tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var p in Model.ParcaHareketleri)
-                            {
-                                <tr>
-                                    <td style="font-weight:700;color:var(--ink)">@(p.Parca?.ParcaTanimi ?? "—")</td>
-                                    <td style="font-family:'DM Mono',monospace;color:var(--muted)">@(p.Parca?.ParcaNo ?? "—")</td>
-                                    <td><span class="parca-adet-badge">@p.Adet</span></td>
-                                    <td>@(p.Kullanici != null ? $"{p.Kullanici.Isim} {p.Kullanici.Soyisim}" : "—")</td>
-                                    <td style="font-family:'DM Mono',monospace;color:var(--muted);font-size:.75rem">@p.Tarih.ToString("dd.MM.yyyy HH:mm")</td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            }
-            else
-            {
-                <div class="empty-mini" style="padding:1.75rem 1.35rem"><i class="bi bi-box"></i>Bu serviste kayıtlı parça kullanımı yok.</div>
-            }
-
-            @if (!string.IsNullOrWhiteSpace(Model.YedekParcalarText))
-            {
-                <div style="padding:0 1.35rem 1.1rem">
-                    <div class="legacy-not">
-                        <i class="bi bi-sticky"></i>
-                        <div><strong>Not (serbest metin):</strong> @Model.YedekParcalarText</div>
-                    </div>
-                </div>
-            }
-        </div>
+        @if (Model.ParcaHareketleri != null && Model.ParcaHareketleri.Any())
+        {
+            <div class="table-responsive">
+                <table class="tbl">
+                    <thead><tr><th>Parça</th><th>Parça No</th><th>Adet</th><th>Kullanan</th><th>Tarih</th></tr></thead>
+                    <tbody>
+                        @foreach (var p in Model.ParcaHareketleri)
+                        {
+                            <tr>
+                                <td class="td-bold">@(p.Parca?.ParcaTanimi ?? "—")</td>
+                                <td class="td-mono">@(p.Parca?.ParcaNo ?? "—")</td>
+                                <td><span class="parca-adet-badge">@p.Adet</span></td>
+                                <td>@(p.Kullanici != null ? $"{p.Kullanici.Isim} {p.Kullanici.Soyisim}" : "—")</td>
+                                <td class="td-mono">@p.Tarih.ToString("dd.MM.yyyy HH:mm")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-row"><i class="bi bi-box"></i>Bu serviste kayıtlı parça kullanımı yok.</div>
+        }
+        @if (!string.IsNullOrWhiteSpace(Model.YedekParcalarText))
+        {
+            <div class="legacy-not">
+                <i class="bi bi-sticky"></i>
+                <div><strong>Not (serbest metin):</strong> @Model.YedekParcalarText</div>
+            </div>
+            <div style="height:1rem"></div>
+        }
     </div>
 
     <!-- Açıklamalar -->
-    <div class="det-card">
-        <div class="det-card-head">
-            <div class="det-card-title"><i class="bi bi-file-text"></i> Açıklamalar</div>
+    <div class="dash-card">
+        <div class="card-head">
+            <div class="card-head-left">
+                <div class="card-head-icon" style="background:var(--al);color:var(--accent)"><i class="bi bi-file-text"></i></div>
+                <div class="card-title">Açıklamalar</div>
+            </div>
         </div>
-        <div class="det-card-body">
+        <div class="card-body">
             <div class="info-label mb-1">Detay</div>
             <div class="aciklama-block @(string.IsNullOrWhiteSpace(Model.Detay) ? "empty" : "") mb-3">@(string.IsNullOrWhiteSpace(Model.Detay) ? "Detay girilmemiş." : Model.Detay)</div>
 
@@ -638,9 +763,12 @@
     </div>
 
     <!-- Servis İşlemleri -->
-    <div class="det-card">
-        <div class="det-card-head">
-            <div class="det-card-title"><i class="bi bi-tools"></i> Servis İşlemleri</div>
+    <div class="dash-card">
+        <div class="card-head">
+            <div class="card-head-left">
+                <div class="card-head-icon" style="background:var(--danger-bg);color:var(--danger)"><i class="bi bi-tools"></i></div>
+                <div class="card-title">Servis İşlemleri</div>
+            </div>
             @if (!Model.KapandiMi)
             {
                 <div class="d-flex gap-2 flex-wrap">
@@ -649,26 +777,26 @@
                         <input type="hidden" name="id" value="@Model.Id" />
                         <input type="hidden" name="kapatanId" value="@Model.KaydiYapanId" />
                         <input type="hidden" name="force" value="false" />
-                        <button type="submit" class="btn-oz outline-danger"><i class="bi bi-x-circle"></i> Servisi Kapat</button>
+                        <button type="submit" class="btn-danger-o"><i class="bi bi-x-circle"></i> Servisi Kapat</button>
                     </form>
-                    <button type="button" id="btnForceClose" class="btn-oz solid-danger"><i class="bi bi-exclamation-triangle"></i> Zorla Kapat</button>
+                    <button type="button" id="btnForceClose" class="btn-danger-solid"><i class="bi bi-exclamation-triangle"></i> Zorla Kapat</button>
                 </div>
             }
         </div>
-        <div class="det-card-body">
+        <div class="card-body">
             @if (Model.KapandiMi)
             {
-                <div style="font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:.4rem">
+                <div class="aksiyon-note">
                     <i class="bi bi-check-circle-fill" style="color:var(--ok)"></i>
-                    Bu servis <strong style="color:var(--ink-2)">@(Model.KapatanAdi ?? "bilinmeyen bir kullanıcı")</strong> tarafından
-                    <strong style="color:var(--ink-2)">@(Model.KapanmaTarih?.ToString("dd.MM.yyyy HH:mm") ?? "-")</strong> tarihinde kapatılmıştır.
+                    Bu servis <strong style="color:var(--ink2)">@(Model.KapatanAdi ?? "bilinmeyen bir kullanıcı")</strong> tarafından
+                    <strong style="color:var(--ink2)">@(Model.KapanmaTarih?.ToString("dd.MM.yyyy HH:mm") ?? "-")</strong> tarihinde kapatılmıştır.
                 </div>
             }
             else
             {
-                <div style="font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:.4rem">
+                <div class="aksiyon-note">
                     <i class="bi bi-info-circle" style="color:var(--accent)"></i>
-                    Servisi kapatmak için <strong style="color:var(--ink-2)">Servisi Kapat</strong> butonunu kullanın.
+                    Servisi kapatmak için <strong style="color:var(--ink2)">Servisi Kapat</strong> butonunu kullanın.
                     Tüm kontrolleri atlamak için <strong style="color:var(--danger)">Zorla Kapat</strong>'ı kullanın.
                 </div>
             }

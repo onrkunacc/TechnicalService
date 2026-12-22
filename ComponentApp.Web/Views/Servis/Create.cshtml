@@ -406,12 +406,9 @@
         }
 
     @@keyframes spin {
-        to
-
-    {
-        transform: rotate(360deg);
-    }
-
+        to {
+            transform: rotate(360deg);
+        }
     }
 
     .spin-icon {
@@ -625,11 +622,13 @@
                             <option value="@p.ParcaId" data-no="@p.ParcaNo" data-ad="@p.ParcaTanimi">@p.ParcaTanimi (@p.ParcaNo)</option>
                         }
                     </select>
+                    <div id="parcaStokHint" style="font-size:.74rem;font-weight:700;margin-top:.4rem;display:none;align-items:center;gap:.35rem"></div>
                 </div>
                 <div class="mb-1">
                     <label class="form-label">Adet</label>
                     <input type="number" class="form-control" id="parcaAdet" placeholder="Adet" min="1" value="1" />
                 </div>
+                <div id="parcaEkleErr" style="font-size:.75rem;color:var(--danger);margin-top:.5rem;padding:.5rem .7rem;background:var(--danger-bg);border-radius:8px;display:none;align-items:center;gap:.4rem"></div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn-oz ghost" data-bs-dismiss="modal"><i class="bi bi-x-lg"></i> İptal</button>
@@ -679,7 +678,7 @@
 
     <script>
         // ── Süre alanları ──
-        (function () {
+        (function() {
             function minutesToLabel(m) {
                 m = Math.max(0, parseInt(m || 0, 10));
                 const h = Math.floor(m / 60), r = m % 60;
@@ -722,8 +721,8 @@
                     if (!isNaN(m)) { inputEl.value = m.toString(); if (hintEl) hintEl.textContent = minutesToLabel(m); }
                 }
             }
-            wireDuration(document.getElementById("CalismaSureInput"),  document.getElementById("CalismaDakikaHidden"),  document.getElementById("CalismaSureHint"));
-            wireDuration(document.getElementById("SeyahatSureInput"),  document.getElementById("SeyahatDakikaHidden"),  document.getElementById("SeyahatSureHint"));
+            wireDuration(document.getElementById("CalismaSureInput"), document.getElementById("CalismaDakikaHidden"), document.getElementById("CalismaSureHint"));
+            wireDuration(document.getElementById("SeyahatSureInput"), document.getElementById("SeyahatDakikaHidden"), document.getElementById("SeyahatSureHint"));
             document.getElementById("servisForm")?.addEventListener("submit", () => {
                 document.getElementById("CalismaSureInput")?.dispatchEvent(new Event("change"));
                 document.getElementById("SeyahatSureInput")?.dispatchEvent(new Event("change"));
@@ -733,12 +732,12 @@
 
     <script>
         // ── Cihaz / Parça / Sepet ──
-        (function () {
-            const hastaneDD  = document.querySelector("select[name='KurumId']");
-            const cihazDD    = document.querySelector("select[name='CihazId']");
-            const parcaSelect= document.getElementById("parcaSelect");
-            const parcaAdet  = document.getElementById("parcaAdet");
-            const sepetBody  = document.getElementById("eklenenParcalarBody");
+        (function() {
+            const hastaneDD = document.querySelector("select[name='KurumId']");
+            const cihazDD = document.querySelector("select[name='CihazId']");
+            const parcaSelect = document.getElementById("parcaSelect");
+            const parcaAdet = document.getElementById("parcaAdet");
+            const sepetBody = document.getElementById("eklenenParcalarBody");
             const hiddenJson = document.getElementById("YedekParcalarJson");
             const countBadge = document.getElementById("parcaCountBadge");
 
@@ -749,7 +748,7 @@
             let cihazAC = null;
 
             function setCihazLoading() { cihazDD.disabled = true; cihazDD.innerHTML = `<option>Yükleniyor…</option>`; }
-            function setCihazError()   { cihazDD.disabled = false; cihazDD.innerHTML = `<option value="">Yüklenemedi</option>`; }
+            function setCihazError() { cihazDD.disabled = false; cihazDD.innerHTML = `<option value="">Yüklenemedi</option>`; }
 
             function loadCihazlar(hid) {
                 if (cihazAC) cihazAC.abort();
@@ -778,7 +777,14 @@
             function renderParcaSelect(items) {
                 if (!parcaSelect) return;
                 parcaSelect.innerHTML = `<option value="">— Parça Seçiniz —</option>`;
-                (items || []).forEach(p => { const o = document.createElement("option"); o.value = p.value; o.text = p.text; o.dataset.no = p.no || ""; o.dataset.ad = p.ad || ""; parcaSelect.appendChild(o); });
+                (items || []).forEach(p => {
+                    const o = document.createElement("option");
+                    o.value = p.value; o.text = p.text;
+                    o.dataset.no = p.no || ""; o.dataset.ad = p.ad || "";
+                    o.dataset.stok = (p.stok ?? 0);
+                    parcaSelect.appendChild(o);
+                });
+                updateStokHint();
             }
 
             function syncHidden() { if (hiddenJson) hiddenJson.value = JSON.stringify(Array.from(sepet.values())); }
@@ -795,11 +801,12 @@
                 const tbody = tbl.querySelector("tbody");
                 sepet.forEach(item => {
                     const tr = document.createElement("tr");
+                    const stokYetersiz = (item.stok !== undefined && item.adet > item.stok);
                     tr.innerHTML = `
-                        <td style="font-weight:600; color:var(--ink)">${item.parcaAd} <span style="font-size:.68rem; color:var(--muted)">(${item.parcaNo})</span></td>
-                        <td><input type="number" class="form-control adet-inp" style="padding:3px 6px; font-size:.78rem" data-id="${item.parcaId}" min="1" value="${item.adet}"></td>
-                        <td><button type="button" class="parca-del-btn sil-btn" data-id="${item.parcaId}"><i class="bi bi-x"></i></button></td>
-                    `;
+                                <td style="font-weight:600; color:var(--ink)">${item.parcaAd} <span style="font-size:.68rem; color:var(--muted)">(${item.parcaNo})</span>${stokYetersiz ? `<div style="font-size:.66rem;color:var(--danger);font-weight:700;margin-top:2px"><i class="bi bi-exclamation-triangle-fill"></i> Stok: ${item.stok} — yetersiz</div>` : ""}</td>
+                                <td><input type="number" class="form-control adet-inp" style="padding:3px 6px; font-size:.78rem${stokYetersiz ? "; border-color:var(--danger)" : ""}" data-id="${item.parcaId}" min="1" value="${item.adet}"></td>
+                                <td><button type="button" class="parca-del-btn sil-btn" data-id="${item.parcaId}"><i class="bi bi-x"></i></button></td>
+                            `;
                     tbody.appendChild(tr);
                 });
                 sepetBody.innerHTML = "";
@@ -808,7 +815,7 @@
                     inp.addEventListener("change", e => {
                         const id = parseInt(e.target.dataset.id, 10);
                         const item = sepet.get(id);
-                        if (item) { item.adet = Math.max(1, parseInt(e.target.value || 1, 10)); sepet.set(id, item); syncHidden(); }
+                        if (item) { item.adet = Math.max(1, parseInt(e.target.value || 1, 10)); sepet.set(id, item); renderSepet(); }
                     });
                 });
                 sepetBody.querySelectorAll(".sil-btn").forEach(btn => {
@@ -817,52 +824,110 @@
                 syncHidden();
             }
 
-            hastaneDD?.addEventListener("change", function () {
+            hastaneDD?.addEventListener("change", function() {
                 loadCihazlar(this.value); parcaCache.clear(); sepet.clear(); renderSepet();
             });
             if (hastaneDD?.value) loadCihazlar(hastaneDD.value);
 
             document.getElementById("parcaModal")?.addEventListener("show.bs.modal", () => loadParcalar(hastaneDD?.value || ""));
 
+            // ── YENİ: Canlı stok göstergesi ─────────────────────────────────────
+            const stokHint = document.getElementById("parcaStokHint");
+            const parcaErr = document.getElementById("parcaEkleErr");
+
+            function getSelectedStok() {
+                const sel = parcaSelect?.selectedOptions?.[0];
+                if (!sel?.value) return null;
+                return parseInt(sel.dataset.stok || "0", 10);
+            }
+
+            function sepetteKiAdet(parcaId) {
+                const mevcut = sepet.get(parcaId);
+                return mevcut ? mevcut.adet : 0;
+            }
+
+            function updateStokHint() {
+                if (!stokHint) return;
+                const sel = parcaSelect?.selectedOptions?.[0];
+                if (!sel?.value) { stokHint.style.display = "none"; return; }
+
+                const stok = getSelectedStok();
+                const istenen = Math.max(1, parseInt(parcaAdet?.value || 1, 10));
+                const zatenSepette = sepetteKiAdet(parseInt(sel.value, 10));
+                const toplamGerekli = istenen + zatenSepette;
+
+                stokHint.style.display = "flex";
+                if (stok <= 0) {
+                    stokHint.style.color = "var(--danger)";
+                    stokHint.innerHTML = `<i class="bi bi-x-octagon-fill"></i> Stokta bu parçadan hiç yok.`;
+                } else if (toplamGerekli > stok) {
+                    stokHint.style.color = "var(--danger)";
+                    stokHint.innerHTML = `<i class="bi bi-exclamation-triangle-fill"></i> Stokta ${stok} adet var${zatenSepette > 0 ? ` (sepette zaten ${zatenSepette} adet)` : ""} — yetersiz.`;
+                } else {
+                    stokHint.style.color = "var(--ok)";
+                    stokHint.innerHTML = `<i class="bi bi-check-circle-fill"></i> Stokta ${stok} adet var.`;
+                }
+            }
+
+            parcaSelect?.addEventListener("change", updateStokHint);
+            parcaAdet?.addEventListener("input", updateStokHint);
+            parcaAdet?.addEventListener("change", updateStokHint);
+
             document.getElementById("btnParcaEkle")?.addEventListener("click", () => {
+                if (parcaErr) parcaErr.style.display = "none";
                 const sel = parcaSelect?.selectedOptions?.[0];
                 const adet = Math.max(1, parseInt(parcaAdet?.value || 1, 10));
                 if (!sel?.value) { alert("Parça seçiniz."); return; }
+
                 const id = parseInt(sel.value, 10), no = sel.dataset.no || "", ad = sel.dataset.ad || sel.textContent || "";
-                if (sepet.has(id)) { sepet.get(id).adet += adet; } else { sepet.set(id, { parcaId: id, parcaNo: no, parcaAd: ad, adet }); }
+                const stok = parseInt(sel.dataset.stok || "0", 10);
+                const zatenSepette = sepetteKiAdet(id);
+
+                // ── YENİ: Stok yetersizse eklemeyi engelle ────────────────────
+                if (stok <= 0) {
+                    if (parcaErr) { parcaErr.style.display = "flex"; parcaErr.innerHTML = `<i class="bi bi-x-octagon-fill"></i> "${ad}" stokta bulunmuyor. Önce stok girişi yapılmalı.`; }
+                    return;
+                }
+                if (adet + zatenSepette > stok) {
+                    if (parcaErr) { parcaErr.style.display = "flex"; parcaErr.innerHTML = `<i class="bi bi-exclamation-triangle-fill"></i> Stokta sadece ${stok} adet var${zatenSepette > 0 ? ` (${zatenSepette} adet zaten sepette)` : ""}. Daha fazla eklenemez.`; }
+                    return;
+                }
+
+                if (sepet.has(id)) { sepet.get(id).adet += adet; } else { sepet.set(id, { parcaId: id, parcaNo: no, parcaAd: ad, adet, stok }); }
                 renderSepet();
                 if (parcaAdet) parcaAdet.value = "1";
+                updateStokHint();
             });
 
             try {
                 if (hiddenJson?.value) { (JSON.parse(hiddenJson.value) || []).forEach(x => sepet.set(x.parcaId, x)); renderSepet(); }
-            } catch {}
+            } catch { }
         })();
     </script>
 
     <script>
         // ── Açık Servisler ──
-        (function () {
-            const hastaneDD       = document.querySelector("select[name='KurumId']");
-            const tbody           = document.getElementById("openServisTbody");
-            const alertEl         = document.getElementById("openServisAlert");
+        (function() {
+            const hastaneDD = document.querySelector("select[name='KurumId']");
+            const tbody = document.getElementById("openServisTbody");
+            const alertEl = document.getElementById("openServisAlert");
             const openServisModal = document.getElementById("openServisModal");
-            const endpoint        = '@Url.Action("GetOpenServislerByKurum", "Servis")';
+            const endpoint = '@Url.Action("GetOpenServislerByKurum", "Servis")';
 
-            const setAlert  = (msg, type) => { alertEl.className = `alert alert-${type||"info"}`; alertEl.textContent = msg; alertEl.classList.remove("d-none"); };
-            const hideAlert = ()           => { alertEl.classList.add("d-none"); alertEl.textContent = ""; };
+            const setAlert = (msg, type) => { alertEl.className = `alert alert-${type || "info"}`; alertEl.textContent = msg; alertEl.classList.remove("d-none"); };
+            const hideAlert = () => { alertEl.classList.add("d-none"); alertEl.textContent = ""; };
 
             function renderRows(items) {
                 if (!items?.length) { tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted); padding:1rem; text-align:center">Bu kuruma ait açık servis yok.</td></tr>`; return; }
                 tbody.innerHTML = items.map(x => `
-                    <tr>
-                        <td style="font-family:'DM Mono',monospace; font-size:.73rem; font-weight:700">${x.formNo ?? "-"}</td>
-                        <td>${x.cihaz ?? "-"}</td>
-                        <td style="font-family:'DM Mono',monospace; font-size:.73rem">${x.seriNo ?? "-"}</td>
-                        <td>${x.durum ?? "-"}</td>
-                        <td style="font-family:'DM Mono',monospace; font-size:.73rem">${x.kayitTarihi ?? "-"}</td>
-                        <td><a style="font-family:'Plus Jakarta Sans',sans-serif; font-size:.75rem; font-weight:700; color:var(--accent); text-decoration:none" href="/Servis/Details?id=${encodeURIComponent(x.id)}" target="_blank"><i class="bi bi-box-arrow-up-right"></i> Aç</a></td>
-                    </tr>`).join("");
+                            <tr>
+                                <td style="font-family:'DM Mono',monospace; font-size:.73rem; font-weight:700">${x.formNo ?? "-"}</td>
+                                <td>${x.cihaz ?? "-"}</td>
+                                <td style="font-family:'DM Mono',monospace; font-size:.73rem">${x.seriNo ?? "-"}</td>
+                                <td>${x.durum ?? "-"}</td>
+                                <td style="font-family:'DM Mono',monospace; font-size:.73rem">${x.kayitTarihi ?? "-"}</td>
+                                <td><a style="font-family:'Plus Jakarta Sans',sans-serif; font-size:.75rem; font-weight:700; color:var(--accent); text-decoration:none" href="/Servis/Details?id=${encodeURIComponent(x.id)}" target="_blank"><i class="bi bi-box-arrow-up-right"></i> Aç</a></td>
+                            </tr>`).join("");
             }
 
             async function loadOpenServisler() {
@@ -871,7 +936,7 @@
                 if (!kurumId) { tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted); padding:1rem; text-align:center">Kurum seçiniz…</td></tr>`; return; }
                 tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted); padding:1rem; text-align:center"><i class="bi bi-arrow-repeat spin-icon"></i> Yükleniyor…</td></tr>`;
                 try {
-                    const res  = await fetch(`${endpoint}?kurumId=${encodeURIComponent(kurumId)}&_=${Date.now()}`, { headers: { Accept: "application/json" }, cache: "no-store" });
+                    const res = await fetch(`${endpoint}?kurumId=${encodeURIComponent(kurumId)}&_=${Date.now()}`, { headers: { Accept: "application/json" }, cache: "no-store" });
                     if (!res.ok) throw new Error();
                     const json = await res.json();
                     if (!json?.success) { setAlert(json?.message || "Alınamadı.", "warning"); renderRows([]); return; }

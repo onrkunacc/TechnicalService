@@ -2,11 +2,6 @@
 using ComponentApp.Data.Models;
 using ComponentApp.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ComponentApp.Services.Services
 {
@@ -80,6 +75,36 @@ namespace ComponentApp.Services.Services
             _context.NobetTakvimleri.Add(entity);
             await _context.SaveChangesAsync();
             return entity;
+        }
+
+        public async Task<int> UpsertRangeAsync(int kullaniciId, DateTime baslangic, DateTime bitis)
+        {
+            var start = baslangic.Date;
+            var end = bitis.Date;
+            if (end < start) throw new ArgumentException("Bitiş tarihi başlangıçtan önce olamaz.");
+            if ((end - start).TotalDays > 92) throw new ArgumentException("En fazla 93 günlük aralık atanabilir.");
+
+            var mevcut = await _context.NobetTakvimleri
+                .Where(x => x.KullaniciId == kullaniciId && x.Tarih >= start && x.Tarih <= end)
+                .Select(x => x.Tarih)
+                .ToListAsync();
+            var mevcutSet = new HashSet<DateTime>(mevcut.Select(t => t.Date));
+
+            int eklenen = 0;
+            for (var gun = start; gun <= end; gun = gun.AddDays(1))
+            {
+                if (mevcutSet.Contains(gun)) continue;
+                _context.NobetTakvimleri.Add(new NobetTakvimi
+                {
+                    KullaniciId = kullaniciId,
+                    Tarih = gun,
+                    OlusturmaTarihi = DateTime.Now
+                });
+                eklenen++;
+            }
+
+            if (eklenen > 0) await _context.SaveChangesAsync();
+            return eklenen;
         }
 
         public async Task DeleteAsync(int id)

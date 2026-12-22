@@ -17,5 +17,7 @@ namespace ComponentApp.Services.Interfaces
         Kullanicilar ValidateUser(string username, string password);
         Task<Kullanicilar?> GetByIdAsync(int id);
         int GetCurrentUserId();
+        IEnumerable<Kullanicilar> GetAktifKullanicilar();
+        void SetKullaniciAktif(int kullaniciId, bool aktif);
     }
 }

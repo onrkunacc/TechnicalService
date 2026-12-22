@@ -320,6 +320,44 @@
         margin-top: .25rem;
         display: none;
     }
+
+    /* Durum toggle */
+    .durum-toggle-btn {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: .7rem;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 999px;
+        border: 1px solid;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        transition: all .13s ease;
+        white-space: nowrap;
+    }
+
+        .durum-toggle-btn.aktif {
+            background: rgba(47,158,68,.08);
+            color: #2f9e44;
+            border-color: rgba(47,158,68,.25);
+        }
+
+            .durum-toggle-btn.aktif:hover {
+                background: #2f9e44;
+                color: #fff;
+            }
+
+        .durum-toggle-btn.pasif {
+            background: rgba(224,49,49,.07);
+            color: #e03131;
+            border-color: rgba(224,49,49,.22);
+        }
+
+            .durum-toggle-btn.pasif:hover {
+                background: #e03131;
+                color: #fff;
+            }
 </style>
 
 @Html.AntiForgeryToken()
@@ -465,11 +503,12 @@
                                 <th>Bölge</th>
                                 <th>E-Posta</th>
                                 <th>Rol</th>
+                                <th>Durum</th>
                                 <th style="width:50px"></th>
                             </tr>
                         </thead>
                         <tbody id="tbody-kul">
-                            <tr><td colspan="6" style="color:var(--muted);font-size:.8rem">Yükleniyor…</td></tr>
+                            <tr><td colspan="7" style="color:var(--muted);font-size:.8rem">Yükleniyor…</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -522,238 +561,254 @@
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
-        (function () {
-        const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+        (function() {
+            const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
 
-        // ── Tab switching ───────────────────────────────────────────────────
-        document.querySelectorAll('.atab').forEach(btn => {
-        btn.addEventListener('click', () => {
-        document.querySelectorAll('.atab').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
-        });
-        });
+            // ── Tab switching ───────────────────────────────────────────────────
+            document.querySelectorAll('.atab').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.atab').forEach(b => b.classList.remove('active'));
+                    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+                    btn.classList.add('active');
+                    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+                });
+            });
 
-        // ── Generic post helper ─────────────────────────────────────────────
-        async function post(url, body) {
-        const fd = new FormData();
-        Object.entries(body).forEach(([k,v]) => fd.append(k, v ?? ''));
-        fd.append('__RequestVerificationToken', token);
-        const res = await fetch(url, { method: 'POST', body: fd });
-        return res.json();
-        }
+            // ── Generic post helper ─────────────────────────────────────────────
+            async function post(url, body) {
+                const fd = new FormData();
+                Object.entries(body).forEach(([k, v]) => fd.append(k, v ?? ''));
+                fd.append('__RequestVerificationToken', token);
+                const res = await fetch(url, { method: 'POST', body: fd });
+                return res.json();
+            }
 
-        function showErr(elId, msg) {
-        const el = document.getElementById(elId);
-        if (!el) return;
-        el.textContent = msg; el.style.display = 'block';
-        setTimeout(() => { el.style.display = 'none'; }, 4000);
-        }
-        function hideErr(elId) { const el = document.getElementById(elId); if (el) el.style.display = 'none'; }
+            function showErr(elId, msg) {
+                const el = document.getElementById(elId);
+                if (!el) return;
+                el.textContent = msg; el.style.display = 'block';
+                setTimeout(() => { el.style.display = 'none'; }, 4000);
+            }
+            function hideErr(elId) { const el = document.getElementById(elId); if (el) el.style.display = 'none'; }
 
-        // ── Generic list renderer ───────────────────────────────────────────
-        function renderList(listId, cntId, items, delUrl) {
-        const ul = document.getElementById(listId);
-        const cnt = document.getElementById(cntId);
-        if (cnt) cnt.textContent = items.length + ' kayıt';
-        if (!items.length) {
-        ul.innerHTML = '<li style="color:var(--muted);font-size:.8rem;padding:.5rem">Henüz kayıt yok.</li>';
-        return;
-        }
-        ul.innerHTML = items.map(x => `
-        <li class="item-row">
-        <span class="item-name">${x.ad}</span>
-        <span class="item-id">#${x.id}</span>
-        <button class="btn-del-item" data-id="${x.id}" data-url="${delUrl}" data-name="${x.ad}" title="Sil">
-        <i class="bi bi-trash3"></i>
-        </button>
-        </li>`).join('');
-        }
+            // ── Generic list renderer ───────────────────────────────────────────
+            function renderList(listId, cntId, items, delUrl) {
+                const ul = document.getElementById(listId);
+                const cnt = document.getElementById(cntId);
+                if (cnt) cnt.textContent = items.length + ' kayıt';
+                if (!items.length) {
+                    ul.innerHTML = '<li style="color:var(--muted);font-size:.8rem;padding:.5rem">Henüz kayıt yok.</li>';
+                    return;
+                }
+                ul.innerHTML = items.map(x => `
+                <li class="item-row">
+                <span class="item-name">${x.ad}</span>
+                <span class="item-id">#${x.id}</span>
+                <button class="btn-del-item" data-id="${x.id}" data-url="${delUrl}" data-name="${x.ad}" title="Sil">
+                <i class="bi bi-trash3"></i>
+                </button>
+                </li>`).join('');
+            }
 
-        // ── Delete delegation for item lists ───────────────────────────────
-        document.addEventListener('click', async e => {
-        const btn = e.target.closest('.btn-del-item');
-        if (!btn) return;
-        const { id, url, name } = btn.dataset;
-        const confirm = await Swal.fire({
-        title: 'Silinsin mi?', text: `"${name}" silinecek.`,
-        icon: 'warning', showCancelButton: true,
-        confirmButtonText: 'Sil', cancelButtonText: 'Vazgeç',
-        confirmButtonColor: '#e03131'
-        });
-        if (!confirm.isConfirmed) return;
-        const json = await post(url, { id });
-        if (json.success) { loadAll(); }
-        else Swal.fire({ title: 'Hata', text: json.message, icon: 'error' });
-        });
+            // ── Delete delegation for item lists ───────────────────────────────
+            document.addEventListener('click', async e => {
+                const btn = e.target.closest('.btn-del-item');
+                if (!btn) return;
+                const { id, url, name } = btn.dataset;
+                const confirm = await Swal.fire({
+                    title: 'Silinsin mi?', text: `"${name}" silinecek.`,
+                    icon: 'warning', showCancelButton: true,
+                    confirmButtonText: 'Sil', cancelButtonText: 'Vazgeç',
+                    confirmButtonColor: '#e03131'
+                });
+                if (!confirm.isConfirmed) return;
+                const json = await post(url, { id });
+                if (json.success) { loadAll(); }
+                else Swal.fire({ title: 'Hata', text: json.message, icon: 'error' });
+            });
 
-        // ── ÇAĞRI NEDENLERİ ──────────────────────────────────────────────────
-        async function loadCagri() {
-        const res = await fetch('/Admin/CagriNedenleri', { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
-        const html = await res.text();
-        const parser = new DOMParser();
-        const doc = parser.parseFromString(html, 'text/html');
-        // JSON endpoint kullan
-        const json = await fetch('/Admin/GetCagriNedenleri').then(r => r.json()).catch(() => null);
-        if (json) renderList('list-cagri', 'cnt-cagri', json, '/Admin/CagriNedeniSil');
-        }
+            // ── ÇAĞRI NEDENLERİ ──────────────────────────────────────────────────
+            async function loadCagri() {
+                const res = await fetch('/Admin/CagriNedenleri', { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                const html = await res.text();
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                // JSON endpoint kullan
+                const json = await fetch('/Admin/GetCagriNedenleri').then(r => r.json()).catch(() => null);
+                if (json) renderList('list-cagri', 'cnt-cagri', json, '/Admin/CagriNedeniSil');
+            }
 
-        document.getElementById('btn-cagri-ekle')?.addEventListener('click', async () => {
-        hideErr('err-cagri');
-        const val = document.getElementById('inp-cagri')?.value?.trim();
-        if (!val) { showErr('err-cagri', 'Ad boş olamaz.'); return; }
-        const json = await post('/Admin/CagriNedeniEkle', { ad: val });
-        if (json.success) { document.getElementById('inp-cagri').value = ''; loadAll(); }
-        else showErr('err-cagri', json.message);
-        });
+            document.getElementById('btn-cagri-ekle')?.addEventListener('click', async () => {
+                hideErr('err-cagri');
+                const val = document.getElementById('inp-cagri')?.value?.trim();
+                if (!val) { showErr('err-cagri', 'Ad boş olamaz.'); return; }
+                const json = await post('/Admin/CagriNedeniEkle', { ad: val });
+                if (json.success) { document.getElementById('inp-cagri').value = ''; loadAll(); }
+                else showErr('err-cagri', json.message);
+            });
 
-        // ── DURUMLAR ──────────────────────────────────────────────────────────
-        document.getElementById('btn-durum-ekle')?.addEventListener('click', async () => {
-        hideErr('err-durum');
-        const val = document.getElementById('inp-durum')?.value?.trim();
-        if (!val) { showErr('err-durum', 'Ad boş olamaz.'); return; }
-        const json = await post('/Admin/DurumEkle', { ad: val });
-        if (json.success) { document.getElementById('inp-durum').value = ''; loadAll(); }
-        else showErr('err-durum', json.message);
-        });
+            // ── DURUMLAR ──────────────────────────────────────────────────────────
+            document.getElementById('btn-durum-ekle')?.addEventListener('click', async () => {
+                hideErr('err-durum');
+                const val = document.getElementById('inp-durum')?.value?.trim();
+                if (!val) { showErr('err-durum', 'Ad boş olamaz.'); return; }
+                const json = await post('/Admin/DurumEkle', { ad: val });
+                if (json.success) { document.getElementById('inp-durum').value = ''; loadAll(); }
+                else showErr('err-durum', json.message);
+            });
 
-        // ── PROBLEM AÇIKLAMALARI ──────────────────────────────────────────────
-        document.getElementById('btn-problem-ekle')?.addEventListener('click', async () => {
-        hideErr('err-problem');
-        const val = document.getElementById('inp-problem')?.value?.trim();
-        if (!val) { showErr('err-problem', 'Ad boş olamaz.'); return; }
-        const json = await post('/Admin/ProblemAciklamaEkle', { ad: val });
-        if (json.success) { document.getElementById('inp-problem').value = ''; loadAll(); }
-        else showErr('err-problem', json.message);
-        });
-        // ── CİHAZ TANIMLARI ──────────────────────────────────────────
-        document.getElementById('btn-cihaztanim-ekle')?.addEventListener('click', async () => {
-        hideErr('err-cihaztanim');
-        const val = document.getElementById('inp-cihaztanim')?.value?.trim();
-        if (!val) { showErr('err-cihaztanim', 'Ad boş olamaz.'); return; }
-        const json = await post('/Admin/CihazTanimiEkle', { ad: val });
-        if (json.success) { document.getElementById('inp-cihaztanim').value = ''; loadAll(); }
-        else showErr('err-cihaztanim', json.message);
-        });
+            // ── PROBLEM AÇIKLAMALARI ──────────────────────────────────────────────
+            document.getElementById('btn-problem-ekle')?.addEventListener('click', async () => {
+                hideErr('err-problem');
+                const val = document.getElementById('inp-problem')?.value?.trim();
+                if (!val) { showErr('err-problem', 'Ad boş olamaz.'); return; }
+                const json = await post('/Admin/ProblemAciklamaEkle', { ad: val });
+                if (json.success) { document.getElementById('inp-problem').value = ''; loadAll(); }
+                else showErr('err-problem', json.message);
+            });
+            // ── CİHAZ TANIMLARI ──────────────────────────────────────────
+            document.getElementById('btn-cihaztanim-ekle')?.addEventListener('click', async () => {
+                hideErr('err-cihaztanim');
+                const val = document.getElementById('inp-cihaztanim')?.value?.trim();
+                if (!val) { showErr('err-cihaztanim', 'Ad boş olamaz.'); return; }
+                const json = await post('/Admin/CihazTanimiEkle', { ad: val });
+                if (json.success) { document.getElementById('inp-cihaztanim').value = ''; loadAll(); }
+                else showErr('err-cihaztanim', json.message);
+            });
 
-        // ── MODÜL TİPLERİ ─────────────────────────────────────────────
-        document.getElementById('btn-modultip-ekle')?.addEventListener('click', async () => {
-        hideErr('err-modultip');
-        const val = document.getElementById('inp-modultip')?.value?.trim();
-        if (!val) { showErr('err-modultip', 'Ad boş olamaz.'); return; }
-        const json = await post('/Admin/ModulTipiEkle', { ad: val });
-        if (json.success) { document.getElementById('inp-modultip').value = ''; loadAll(); }
-        else showErr('err-modultip', json.message);
-        });
+            // ── MODÜL TİPLERİ ─────────────────────────────────────────────
+            document.getElementById('btn-modultip-ekle')?.addEventListener('click', async () => {
+                hideErr('err-modultip');
+                const val = document.getElementById('inp-modultip')?.value?.trim();
+                if (!val) { showErr('err-modultip', 'Ad boş olamaz.'); return; }
+                const json = await post('/Admin/ModulTipiEkle', { ad: val });
+                if (json.success) { document.getElementById('inp-modultip').value = ''; loadAll(); }
+                else showErr('err-modultip', json.message);
+            });
 
-        // ── KULLANICILAR ──────────────────────────────────────────────────────
-        // Rolleri dropdown'a yükle
-        async function loadRoller() {
-        try {
-        const res    = await fetch('/Admin/GetRoller');
-        const roller = await res.json();
-        console.log('Roller:', roller);
-        const sel = document.getElementById('kul-rol');
-        if (!sel) return;
-        sel.innerHTML = '<option value="">— Seçiniz —</option>';
-        roller.forEach(r => {
-        const o = document.createElement('option');
-        o.value = r.id; o.textContent = r.ad;
-        sel.appendChild(o);
-        });
-        } catch(err) {
-        console.error('GetRoller hatası:', err);
-        }
-        }
+            // ── KULLANICILAR ──────────────────────────────────────────────────────
+            // Rolleri dropdown'a yükle
+            async function loadRoller() {
+                try {
+                    const res = await fetch('/Admin/GetRoller');
+                    const roller = await res.json();
+                    console.log('Roller:', roller);
+                    const sel = document.getElementById('kul-rol');
+                    if (!sel) return;
+                    sel.innerHTML = '<option value="">— Seçiniz —</option>';
+                    roller.forEach(r => {
+                        const o = document.createElement('option');
+                        o.value = r.id; o.textContent = r.ad;
+                        sel.appendChild(o);
+                    });
+                } catch (err) {
+                    console.error('GetRoller hatası:', err);
+                }
+            }
 
-        document.getElementById('btn-kul-ekle')?.addEventListener('click', async () => {
-        hideErr('err-kul');
-        const isim         = document.getElementById('kul-isim')?.value?.trim();
-        const soyisim      = document.getElementById('kul-soyisim')?.value?.trim();
-        const kullaniciAdi = document.getElementById('kul-kullaniciadi')?.value?.trim();
-        const rolId        = document.getElementById('kul-rol')?.value;
-        if (!isim || !soyisim)  { showErr('err-kul', 'İsim ve soyisim zorunludur.'); return; }
-        if (!kullaniciAdi)       { showErr('err-kul', 'Kullanıcı adı zorunludur.'); return; }
-        if (!rolId)              { showErr('err-kul', 'Rol seçiniz.'); return; }
-        const json = await post('/Admin/KullaniciEkle', {
-        isim, soyisim, kullaniciAdi,
-        email: document.getElementById('kul-email')?.value || '',
-        sifre: document.getElementById('kul-sifre')?.value || '',
-        bolge: document.getElementById('kul-bolge')?.value || '',
-        rolId
-        });
-        if (json.success) {
-        ['kul-isim','kul-soyisim','kul-kullaniciadi','kul-email','kul-sifre'].forEach(id => {
-        const el = document.getElementById(id); if (el) el.value = '';
-        });
-        document.getElementById('kul-rol').selectedIndex = 0;
-        loadRoller();
-        loadAll();
-        } else showErr('err-kul', json.message);
-        });
+            document.getElementById('btn-kul-ekle')?.addEventListener('click', async () => {
+                hideErr('err-kul');
+                const isim = document.getElementById('kul-isim')?.value?.trim();
+                const soyisim = document.getElementById('kul-soyisim')?.value?.trim();
+                const kullaniciAdi = document.getElementById('kul-kullaniciadi')?.value?.trim();
+                const rolId = document.getElementById('kul-rol')?.value;
+                if (!isim || !soyisim) { showErr('err-kul', 'İsim ve soyisim zorunludur.'); return; }
+                if (!kullaniciAdi) { showErr('err-kul', 'Kullanıcı adı zorunludur.'); return; }
+                if (!rolId) { showErr('err-kul', 'Rol seçiniz.'); return; }
+                const json = await post('/Admin/KullaniciEkle', {
+                    isim, soyisim, kullaniciAdi,
+                    email: document.getElementById('kul-email')?.value || '',
+                    sifre: document.getElementById('kul-sifre')?.value || '',
+                    bolge: document.getElementById('kul-bolge')?.value || '',
+                    rolId
+                });
+                if (json.success) {
+                    ['kul-isim', 'kul-soyisim', 'kul-kullaniciadi', 'kul-email', 'kul-sifre'].forEach(id => {
+                        const el = document.getElementById(id); if (el) el.value = '';
+                    });
+                    document.getElementById('kul-rol').selectedIndex = 0;
+                    loadRoller();
+                    loadAll();
+                } else showErr('err-kul', json.message);
+            });
 
-        function renderKullanicilar(list) {
-        const cnt = document.getElementById('cnt-kul');
-        if (cnt) cnt.textContent = list.length + ' kayıt';
-        const tbody = document.getElementById('tbody-kul');
-        if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);font-size:.8rem">Henüz kullanıcı yok.</td></tr>';
-        return;
-        }
-        tbody.innerHTML = list.map(k => `
-        <tr>
-        <td style="font-size:.72rem;font-family:'DM Mono',monospace;color:var(--muted)">#${k.id}</td>
-        <td style="font-weight:700;color:#0f1117;font-family:'DM Mono',monospace;font-size:.78rem">${k.kullaniciAdi}</td>
-        <td style="font-size:.8rem">${k.adSoyad?.trim() || '—'}</td>
-        <td style="font-size:.8rem;color:#3b5bdb;font-weight:600">${k.bolge || '—'}</td>
-        <td style="font-size:.78rem">${k.email || '—'}</td>
-        <td><span class="rol-badge kullanici">${k.rolAdi}</span></td>
-        <td>
-        <button class="btn-del-item" data-id="${k.id}" data-url="/Admin/KullaniciSil" data-name="${k.adSoyad}" title="Sil">
-        <i class="bi bi-trash3"></i>
-        </button>
-        </td>
-        </tr>`).join('');
-        }
+            function renderKullanicilar(list) {
+                const cnt = document.getElementById('cnt-kul');
+                if (cnt) cnt.textContent = list.length + ' kayıt';
+                const tbody = document.getElementById('tbody-kul');
+                if (!list.length) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="color:var(--muted);font-size:.8rem">Henüz kullanıcı yok.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = list.map(k => `
+                <tr style="${k.aktif ? '' : 'opacity:.55'}">
+                <td style="font-size:.72rem;font-family:'DM Mono',monospace;color:var(--muted)">#${k.id}</td>
+                <td style="font-weight:700;color:#0f1117;font-family:'DM Mono',monospace;font-size:.78rem">${k.kullaniciAdi}</td>
+                <td style="font-size:.8rem">${k.adSoyad?.trim() || '—'}</td>
+                <td style="font-size:.8rem;color:#3b5bdb;font-weight:600">${k.bolge || '—'}</td>
+                <td style="font-size:.78rem">${k.email || '—'}</td>
+                <td><span class="rol-badge kullanici">${k.rolAdi}</span></td>
+                <td>
+                <button class="durum-toggle-btn ${k.aktif ? 'aktif' : 'pasif'}" data-id="${k.id}" data-aktif="${k.aktif}">
+                ${k.aktif ? '<i class="bi bi-check-circle-fill"></i> Aktif' : '<i class="bi bi-slash-circle"></i> Pasif'}
+                </button>
+                </td>
+                <td>
+                <button class="btn-del-item" data-id="${k.id}" data-url="/Admin/KullaniciSil" data-name="${k.adSoyad}" title="Sil">
+                <i class="bi bi-trash3"></i>
+                </button>
+                </td>
+                </tr>`).join('');
+            }
 
-        // ── Load all via JSON endpoints ────────────────────────────────────
-        async function loadAll() {
-        const [cagri, durum, problem, kullanici, cihaztanim, modultip] = await Promise.all([
-        fetch('/Admin/GetCagriNedenleri').then(r => r.json()).catch(() => []),
-        fetch('/Admin/GetDurumlar').then(r => r.json()).catch(() => []),
-        fetch('/Admin/GetProblemAciklamalari').then(r => r.json()).catch(() => []),
-        fetch('/Admin/GetKullanicilar').then(r => r.json()).catch(() => []),
-        fetch('/Admin/GetCihazTanimlari').then(r => r.json()).catch(() => []),   
-        fetch('/Admin/GetModulTipleri').then(r => r.json()).catch(() => [])       
-        ]);
-        renderList('list-cagri',      'cnt-cagri',      cagri,      '/Admin/CagriNedeniSil');
-        renderList('list-durum',      'cnt-durum',      durum,      '/Admin/DurumSil');
-        renderList('list-problem',    'cnt-problem',    problem,    '/Admin/ProblemAciklamaSil');
-        renderList('list-cihaztanim', 'cnt-cihaztanim', cihaztanim, '/Admin/CihazTanimiSil');  
-        renderList('list-modultip',   'cnt-modultip',   modultip,   '/Admin/ModulTipiSil');    
-        renderKullanicilar(kullanici);
-        }
+            // ── Durum toggle ─────────────────────────────────────────────────────
+            document.addEventListener('click', async e => {
+                const btn = e.target.closest('.durum-toggle-btn');
+                if (!btn) return;
+                const id = btn.dataset.id;
+                const yeniDurum = btn.dataset.aktif !== 'true';
+                const json = await post('/Admin/KullaniciDurumDegistir', { id, aktif: yeniDurum });
+                if (json.success) loadAll();
+                else Swal.fire({ title: 'Hata', text: json.message || 'İşlem başarısız.', icon: 'error' });
+            });
 
-        loadRoller();
-        loadAll();
+            // ── Load all via JSON endpoints ────────────────────────────────────
+            async function loadAll() {
+                const [cagri, durum, problem, kullanici, cihaztanim, modultip] = await Promise.all([
+                    fetch('/Admin/GetCagriNedenleri').then(r => r.json()).catch(() => []),
+                    fetch('/Admin/GetDurumlar').then(r => r.json()).catch(() => []),
+                    fetch('/Admin/GetProblemAciklamalari').then(r => r.json()).catch(() => []),
+                    fetch('/Admin/GetKullanicilar').then(r => r.json()).catch(() => []),
+                    fetch('/Admin/GetCihazTanimlari').then(r => r.json()).catch(() => []),
+                    fetch('/Admin/GetModulTipleri').then(r => r.json()).catch(() => [])
+                ]);
+                renderList('list-cagri', 'cnt-cagri', cagri, '/Admin/CagriNedeniSil');
+                renderList('list-durum', 'cnt-durum', durum, '/Admin/DurumSil');
+                renderList('list-problem', 'cnt-problem', problem, '/Admin/ProblemAciklamaSil');
+                renderList('list-cihaztanim', 'cnt-cihaztanim', cihaztanim, '/Admin/CihazTanimiSil');
+                renderList('list-modultip', 'cnt-modultip', modultip, '/Admin/ModulTipiSil');
+                renderKullanicilar(kullanici);
+            }
+
+            loadRoller();
+            loadAll();
         })();
     </script>
     <style>
         .swal2-popup {
-        font-family: 'Plus Jakarta Sans',sans-serif !important;
-        border-radius: 20px !important;
+            font-family: 'Plus Jakarta Sans',sans-serif !important;
+            border-radius: 20px !important;
         }
 
         .swal2-title {
-        font-size: 1rem !important;
-        font-weight: 800 !important;
+            font-size: 1rem !important;
+            font-weight: 800 !important;
         }
 
         .swal2-confirm, .swal2-cancel {
-        font-family: 'Plus Jakarta Sans',sans-serif !important;
-        font-weight: 700 !important;
-        border-radius: 10px !important;
+            font-family: 'Plus Jakarta Sans',sans-serif !important;
+            font-weight: 700 !important;
+            border-radius: 10px !important;
         }
     </style>
 }

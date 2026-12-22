@@ -480,6 +480,38 @@ namespace ComponentApp.Web.Controllers
             return Json(new { exists });
         }
 
+        // ── YENİ: Listeden hızlı Aktif/Pasif değiştirme ──────────────────
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult DurumDegistir(int id, string durum)
+        {
+            try
+            {
+                var istenen = (durum ?? "").Trim();
+                var aktifMi = istenen.Equals("Aktif", StringComparison.OrdinalIgnoreCase);
+                var pasifMi = istenen.Equals("Pasif", StringComparison.OrdinalIgnoreCase);
+                if (!aktifMi && !pasifMi)
+                    return Json(new { success = false, message = "Geçersiz durum değeri." });
+
+                var cihaz = _cihazService.GetCihazById(id);
+                if (cihaz == null)
+                    return Json(new { success = false, message = "Cihaz bulunamadı." });
+
+                var yeniDurum = aktifMi ? "Aktif" : "Pasif";
+                cihaz.Durum = yeniDurum;
+                cihaz.GuncellemeTarihi = DateTime.Now;
+                cihaz.AktifIslem = "Durum değiştirildi";
+
+                _cihazService.UpdateCihaz(cihaz);
+                return Json(new { success = true, durum = yeniDurum, message = $"Cihaz {yeniDurum.ToLower()} yapıldı." });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Cihaz durumu değiştirilirken hata oluştu. Id: {Id}", id);
+                return Json(new { success = false, message = "Durum değiştirilemedi." });
+            }
+        }
+
         [HttpGet]
         public async Task<IActionResult> GetKonumlarByHastane(int hastaneId)
         {

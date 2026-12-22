@@ -24,5 +24,7 @@ namespace ComponentApp.Data.Models
 
         [StringLength(100)]
         public string? Bolge { get; set; }
+        public bool Aktif { get; set; } = true;
+
     }
 }

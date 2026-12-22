@@ -2,6 +2,7 @@
 using ComponentApp.Data.Interfaces;
 using ComponentApp.Data.Models;
 using ComponentApp.Services.Interfaces;
+using DocumentFormat.OpenXml.InkML;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
@@ -71,6 +72,23 @@ namespace ComponentApp.Services.Services
             if (!id.HasValue || id.Value <= 0)
                 throw new InvalidOperationException("Session UserId bulunamadı.");
             return id.Value;
+        }
+
+
+        public IEnumerable<Kullanicilar> GetAktifKullanicilar()
+        {
+            return GetAllKullanicilar().Where(k => k.Aktif);
+            // NOT: GetAllKullanicilar() zaten mevcut metodunuzu çağırır.
+            // Eğer GetAllKullanicilar() bir IQueryable dönüyorsa .Where(k => k.Aktif)
+            // veritabanı seviyesinde filtrelenir, sorun yok.
+        }
+
+        public void SetKullaniciAktif(int kullaniciId, bool aktif)
+        {
+            var k = _kullaniciRepository.GetById(kullaniciId);
+            if (k == null) return;
+            k.Aktif = aktif;
+            _kullaniciRepository.Update(k);
         }
     }
 }

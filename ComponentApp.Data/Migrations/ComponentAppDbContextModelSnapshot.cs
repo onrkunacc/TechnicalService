@@ -667,6 +667,9 @@ namespace ComponentApp.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("KullaniciId"));
 
+                    b.Property<bool>("Aktif")
+                        .HasColumnType("bit");
+
                     b.Property<decimal?>("Bakiye")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");

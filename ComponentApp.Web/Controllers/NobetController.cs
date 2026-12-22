@@ -1,5 +1,6 @@
 ﻿using ComponentApp.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace ComponentApp.Web.Controllers
 {
@@ -35,7 +36,7 @@ namespace ComponentApp.Web.Controllers
         [HttpGet]
         public IActionResult Kullanicilar()
         {
-            var list = _kullaniciService.GetAllKullanicilar()
+            var list = _kullaniciService.GetAktifKullanicilar()
                 .Select(k => new
                 {
                     value = k.KullaniciId,
@@ -65,6 +66,29 @@ namespace ComponentApp.Web.Controllers
             }
         }
 
+        // ── POST /Nobet/UpsertRange — tarih aralığına toplu atama (1 hafta vb.) ─
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpsertRange([FromBody] NobetRangeDto dto)
+        {
+            if (dto == null || dto.KullaniciId <= 0 || dto.Baslangic == default || dto.Bitis == default)
+                return BadRequest(new { success = false, message = "Geçersiz veri." });
+            if (dto.Bitis.Date < dto.Baslangic.Date)
+                return BadRequest(new { success = false, message = "Bitiş tarihi başlangıçtan önce olamaz." });
+            if ((dto.Bitis.Date - dto.Baslangic.Date).TotalDays > 92)
+                return BadRequest(new { success = false, message = "En fazla 93 günlük aralık atanabilir." });
+
+            try
+            {
+                var eklenen = await _nobetService.UpsertRangeAsync(dto.KullaniciId, dto.Baslangic, dto.Bitis);
+                return Json(new { success = true, eklenen });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = ex.Message });
+            }
+        }
+
         // ── POST /Nobet/Delete ──────────────────────────────────────────────
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -86,6 +110,13 @@ namespace ComponentApp.Web.Controllers
             gunAdi = x.Tarih.ToString("dddd", new System.Globalization.CultureInfo("tr-TR")),
             not = x.Not ?? ""
         };
+    }
+
+    public class NobetRangeDto
+    {
+        public int KullaniciId { get; set; }
+        public DateTime Baslangic { get; set; }
+        public DateTime Bitis { get; set; }
     }
 
     public class NobetUpsertDto
