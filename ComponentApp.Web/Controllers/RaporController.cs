@@ -90,7 +90,7 @@ namespace ComponentApp.Web.Controllers
                     id = x.Id,
                     formNo = x.FormNo ?? "-",
                     kurum = x.Kurum != null ? x.Kurum.HastaneAdi : "-",
-                    cihaz = x.Cihaz != null ? x.Cihaz.CihazAdi : "-",
+                    cihaz = x.Cihaz != null ? x.Cihaz.CihazAdi : (x.CihazAdiArsiv ?? "-"),
                     durum = x.Durum != null ? x.Durum.Ad : "-",
                     kapandiMi = x.KapandiMi,
                     tarih = x.KayitTarihi
@@ -279,7 +279,7 @@ namespace ComponentApp.Web.Controllers
             var cihazTop = q
                 .GroupBy(x => x.Cihaz != null
                     ? (x.Cihaz.CihazAdi ?? "Cihaz") + " · " + (x.Cihaz.SeriNo ?? "-")
-                    : "Cihaz")
+                    : (x.CihazAdiArsiv != null ? x.CihazAdiArsiv + " · " + (x.CihazSeriNoArsiv ?? "-") : "Cihaz"))
                 .Select(g => new { Ad = g.Key, Say = g.Count() })
                 .OrderByDescending(x => x.Say).Take(10).ToList();
             vm.CihazLabels = cihazTop.Select(x => x.Ad).ToList();
@@ -306,8 +306,8 @@ namespace ComponentApp.Web.Controllers
                     Id = x.Id,
                     FormNo = x.FormNo ?? "-",
                     Kurum = x.Kurum != null ? (x.Kurum.HastaneAdi ?? "-") : "-",
-                    Cihaz = x.Cihaz != null ? (x.Cihaz.CihazAdi ?? "-") : "-",
-                    SeriNo = x.Cihaz != null ? (x.Cihaz.SeriNo ?? "-") : "-",
+                    Cihaz = x.Cihaz != null ? (x.Cihaz.CihazAdi ?? "-") : (x.CihazAdiArsiv ?? "-"),
+                    SeriNo = x.Cihaz != null ? (x.Cihaz.SeriNo ?? "-") : (x.CihazSeriNoArsiv ?? "-"),
                     Durum = x.Durum != null ? (x.Durum.Ad ?? "-") : "-",
                     CagriNedeni = x.CagriNedeni != null ? (x.CagriNedeni.Ad ?? "-") : "-",
                     Problem = x.ProblemAciklama != null ? (x.ProblemAciklama.Ad ?? "-") : "-",
@@ -341,7 +341,7 @@ namespace ComponentApp.Web.Controllers
             dto.CihazKarsilastirma = q
                 .GroupBy(x => x.Cihaz != null
                     ? (x.Cihaz.CihazAdi ?? "Cihaz") + " · " + (x.Cihaz.SeriNo ?? "-")
-                    : "Cihaz")
+                    : (x.CihazAdiArsiv != null ? x.CihazAdiArsiv + " · " + (x.CihazSeriNoArsiv ?? "-") : "Cihaz"))
                 .Select(g => new KeyValueItem { Ad = g.Key, Sayı = g.Count() })
                 .OrderByDescending(x => x.Sayı).Take(10).ToList();
 
@@ -361,8 +361,8 @@ namespace ComponentApp.Web.Controllers
                 {
                     FormNo = x.FormNo ?? "-",
                     Kurum = x.Kurum != null ? (x.Kurum.HastaneAdi ?? "-") : "-",
-                    Cihaz = x.Cihaz != null ? (x.Cihaz.CihazAdi ?? "-") : "-",
-                    SeriNo = x.Cihaz != null ? (x.Cihaz.SeriNo ?? "-") : "-",
+                    Cihaz = x.Cihaz != null ? (x.Cihaz.CihazAdi ?? "-") : (x.CihazAdiArsiv ?? "-"),
+                    SeriNo = x.Cihaz != null ? (x.Cihaz.SeriNo ?? "-") : (x.CihazSeriNoArsiv ?? "-"),
                     Durum = x.Durum != null ? (x.Durum.Ad ?? "-") : "-",
                     CagriNedeni = x.CagriNedeni != null ? (x.CagriNedeni.Ad ?? "-") : "-",
                     Problem = x.ProblemAciklama != null ? (x.ProblemAciklama.Ad ?? "-") : "-",
@@ -391,7 +391,7 @@ namespace ComponentApp.Web.Controllers
             if (f.KurumId.HasValue) q = q.Where(x => x.KurumId == f.KurumId.Value);
             if (f.CihazId.HasValue) q = q.Where(x => x.CihazId == f.CihazId.Value);
             if (!string.IsNullOrWhiteSpace(f.SeriNo))
-                q = q.Where(x => x.Cihaz != null && x.Cihaz.SeriNo == f.SeriNo);
+                q = q.Where(x => (x.Cihaz != null && x.Cihaz.SeriNo == f.SeriNo) || x.CihazSeriNoArsiv == f.SeriNo);
             if (f.PersonelId.HasValue) q = q.Where(x => x.KaydiYapanId == f.PersonelId.Value);
             if (f.CagriNedeniId.HasValue) q = q.Where(x => x.CagriNedeniId == f.CagriNedeniId.Value);
             if (f.ProblemAciklamaId.HasValue) q = q.Where(x => x.ProblemAciklamaId == f.ProblemAciklamaId.Value);

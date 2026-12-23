@@ -116,8 +116,8 @@ namespace ComponentApp.Web.Controllers
                     q = q.Where(x =>
                         (x.FormNo != null && x.FormNo.Contains(s)) ||
                         (x.Kurum != null && x.Kurum.HastaneAdi.Contains(s)) ||
-                        (x.Cihaz != null && x.Cihaz.CihazAdi.Contains(s)) ||
-                        (x.Cihaz != null && x.Cihaz.SeriNo.Contains(s)) ||
+                        ((x.Cihaz != null && x.Cihaz.CihazAdi.Contains(s)) || (x.CihazAdiArsiv != null && x.CihazAdiArsiv.Contains(s))) ||
+                        ((x.Cihaz != null && x.Cihaz.SeriNo.Contains(s)) || (x.CihazSeriNoArsiv != null && x.CihazSeriNoArsiv.Contains(s))) ||
                         (x.Durum != null && x.Durum.Ad.Contains(s)) ||
                         (x.CagriNedeni != null && x.CagriNedeni.Ad.Contains(s)) ||
                         (x.ProblemAciklama != null && x.ProblemAciklama.Ad.Contains(s)) ||
@@ -140,8 +140,8 @@ namespace ComponentApp.Web.Controllers
                         id = s.Id,
                         formNo = s.FormNo,
                         kurumAdi = s.Kurum != null ? s.Kurum.HastaneAdi : "-",
-                        cihazAdi = s.Cihaz != null ? s.Cihaz.CihazAdi : "-",
-                        seriNo = s.Cihaz != null ? s.Cihaz.SeriNo : "-",
+                        cihazAdi = s.Cihaz != null ? s.Cihaz.CihazAdi : (s.CihazAdiArsiv ?? "-"),
+                        seriNo = s.Cihaz != null ? s.Cihaz.SeriNo : (s.CihazSeriNoArsiv ?? "-"),
                         durumAdi = s.Durum != null ? s.Durum.Ad : "-",
                         cagriNedeni = s.CagriNedeni != null ? s.CagriNedeni.Ad : "-",
                         problem = s.ProblemAciklama != null ? s.ProblemAciklama.Ad : "-",
@@ -186,8 +186,8 @@ namespace ComponentApp.Web.Controllers
                     q = q.Where(x =>
                         (x.FormNo != null && x.FormNo.Contains(s)) ||
                         (x.Kurum != null && x.Kurum.HastaneAdi.Contains(s)) ||
-                        (x.Cihaz != null && x.Cihaz.CihazAdi.Contains(s)) ||
-                        (x.Cihaz != null && x.Cihaz.SeriNo.Contains(s)) ||
+                        ((x.Cihaz != null && x.Cihaz.CihazAdi.Contains(s)) || (x.CihazAdiArsiv != null && x.CihazAdiArsiv.Contains(s))) ||
+                        ((x.Cihaz != null && x.Cihaz.SeriNo.Contains(s)) || (x.CihazSeriNoArsiv != null && x.CihazSeriNoArsiv.Contains(s))) ||
                         (x.CagriNedeni != null && x.CagriNedeni.Ad.Contains(s)) ||
                         (x.ProblemAciklama != null && x.ProblemAciklama.Ad.Contains(s)) ||
                         (x.KaydiYapan != null && (x.KaydiYapan.Isim + " " + x.KaydiYapan.Soyisim).Contains(s)) ||
@@ -209,8 +209,8 @@ namespace ComponentApp.Web.Controllers
                         id = s.Id,
                         formNo = s.FormNo,
                         kurumAdi = s.Kurum != null ? s.Kurum.HastaneAdi : "-",
-                        cihazAdi = s.Cihaz != null ? s.Cihaz.CihazAdi : "-",
-                        seriNo = s.Cihaz != null ? s.Cihaz.SeriNo : "-",
+                        cihazAdi = s.Cihaz != null ? s.Cihaz.CihazAdi : (s.CihazAdiArsiv ?? "-"),
+                        seriNo = s.Cihaz != null ? s.Cihaz.SeriNo : (s.CihazSeriNoArsiv ?? "-"),
                         kapanmaTarihi = s.KapanmaTarih.HasValue ? s.KapanmaTarih.Value.ToString("dd.MM.yyyy") : "-",
                         kapanmaTarihiSort = s.KapanmaTarih.HasValue ? s.KapanmaTarih.Value.ToString("yyyy-MM-ddTHH:mm:ss") : "",
                         cagriNedeni = s.CagriNedeni != null ? s.CagriNedeni.Ad : "-",
@@ -480,8 +480,8 @@ namespace ComponentApp.Web.Controllers
                     CihazId = servis.CihazId,
                     DurumId = servis.DurumId,
                     KurumAdi = servis.Kurum?.HastaneAdi,
-                    CihazAdi = servis.Cihaz?.CihazAdi,
-                    CihazSeriNo = servis.Cihaz?.SeriNo,
+                    CihazAdi = servis.Cihaz?.CihazAdi ?? servis.CihazAdiArsiv,
+                    CihazSeriNo = servis.Cihaz?.SeriNo ?? servis.CihazSeriNoArsiv,
                     DurumAdi = servis.Durum?.Ad,
                     Detay = servis.Detay,
                     Aciklama = servis.Aciklama,
@@ -633,8 +633,8 @@ namespace ComponentApp.Web.Controllers
                     .Select(s => new {
                         id = s.Id,
                         formNo = s.FormNo,
-                        cihaz = s.Cihaz?.CihazAdi ?? "Cihaz",
-                        seriNo = s.Cihaz?.SeriNo ?? "-",
+                        cihaz = s.Cihaz?.CihazAdi ?? s.CihazAdiArsiv ?? "Cihaz",
+                        seriNo = s.Cihaz?.SeriNo ?? s.CihazSeriNoArsiv ?? "-",
                         durum = s.Durum?.Ad ?? "-",
                         kayitTarihi = s.KayitTarihi.HasValue ? s.KayitTarihi.Value.ToString("dd.MM.yyyy HH:mm") : "-"
                     }).ToList();

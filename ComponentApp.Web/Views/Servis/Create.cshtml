@@ -334,6 +334,111 @@
             }
 
     /* Modal */
+    /* ── Parça arama listesi (Yedek Parça Ekle) ── */
+    .parca-ara-wrap {
+        position: relative;
+    }
+
+    .parca-ara-input-wrap {
+        position: relative;
+    }
+
+        .parca-ara-input-wrap i {
+            position: absolute;
+            left: .75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: .85rem;
+            pointer-events: none;
+        }
+
+        .parca-ara-input-wrap input {
+            padding-left: 2.1rem;
+        }
+
+    .parca-ara-list {
+        margin-top: .45rem;
+        max-height: 230px;
+        overflow-y: auto;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: #fff;
+    }
+
+    .parca-ara-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .6rem;
+        padding: .5rem .8rem;
+        font-size: .79rem;
+        color: var(--ink-2);
+        cursor: pointer;
+        border-bottom: 1px solid var(--border);
+        transition: background .1s ease;
+    }
+
+        .parca-ara-item:last-child {
+            border-bottom: none;
+        }
+
+        .parca-ara-item:hover {
+            background: var(--accent-light);
+            color: var(--accent);
+        }
+
+        .parca-ara-item.selected {
+            background: var(--accent-light);
+            color: var(--accent);
+            font-weight: 700;
+            box-shadow: inset 3px 0 0 var(--accent);
+        }
+
+        .parca-ara-item .pa-name {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .parca-ara-item .pa-no {
+            display: block;
+            font-size: .68rem;
+            color: var(--muted);
+            font-family: 'DM Mono', monospace;
+            font-weight: 500;
+        }
+
+        .parca-ara-item .pa-stok {
+            flex-shrink: 0;
+            font-size: .67rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(47,158,68,.1);
+            color: #2f9e44;
+            border: 1px solid rgba(47,158,68,.22);
+        }
+
+            .parca-ara-item .pa-stok.zero {
+                background: rgba(224,49,49,.08);
+                color: #e03131;
+                border-color: rgba(224,49,49,.22);
+            }
+
+    .parca-ara-empty {
+        padding: 1rem;
+        text-align: center;
+        font-size: .78rem;
+        color: var(--muted);
+    }
+
+    .parca-ara-count {
+        font-size: .68rem;
+        color: var(--muted);
+        margin-top: .3rem;
+    }
+
     .modal-oz .modal-content {
         border-radius: var(--radius-lg);
         border: 1px solid var(--border);
@@ -615,7 +720,15 @@
             <div class="modal-body">
                 <div class="mb-3">
                     <label class="form-label">Parça Seç</label>
-                    <select class="form-select" id="parcaSelect">
+                    <div class="parca-ara-wrap">
+                        <div class="parca-ara-input-wrap">
+                            <i class="bi bi-search"></i>
+                            <input type="text" class="form-control" id="parcaAraInput" placeholder="Parça adı veya numarası yazarak arayın…" autocomplete="off" />
+                        </div>
+                        <div class="parca-ara-list" id="parcaAraList"></div>
+                        <div class="parca-ara-count" id="parcaAraCount"></div>
+                    </div>
+                    <select class="form-select" id="parcaSelect" style="display:none" tabindex="-1" aria-hidden="true">
                         <option value="">— Parça Seçiniz —</option>
                         @foreach (var p in Model.Parcalar ?? Enumerable.Empty<ComponentApp.Data.Models.Parca>())
                         {
@@ -740,6 +853,9 @@
             const sepetBody = document.getElementById("eklenenParcalarBody");
             const hiddenJson = document.getElementById("YedekParcalarJson");
             const countBadge = document.getElementById("parcaCountBadge");
+            const araInput = document.getElementById("parcaAraInput");
+            const araList = document.getElementById("parcaAraList");
+            const araCount = document.getElementById("parcaAraCount");
 
             const cihazEP = '@Url.Action("GetCihazlarByHastane", "Servis")';
             const parcaEP = '@Url.Action("GetParcalarByHastane", "Servis")';
@@ -785,7 +901,74 @@
                     parcaSelect.appendChild(o);
                 });
                 updateStokHint();
+                buildAraList();
             }
+
+            // ── Parça arama listesi: select seçeneklerinden üretilir, yazdıkça filtrelenir ──
+            function trNorm(t) { return (t || "").toLocaleLowerCase("tr").replace(/\s+/g, " ").trim(); }
+            function escH(t) { const d = document.createElement("div"); d.textContent = t == null ? "" : t; return d.innerHTML; }
+
+            function buildAraList() {
+                if (!araList || !parcaSelect) return;
+                const opts = Array.from(parcaSelect.options).filter(o => o.value);
+                if (!opts.length) {
+                    araList.innerHTML = `<div class="parca-ara-empty">Bu kuruma ait parça bulunamadı.</div>`;
+                    if (araCount) araCount.textContent = "";
+                    return;
+                }
+                araList.innerHTML = opts.map(o => {
+                    const ad = (o.dataset.ad || o.text || "").trim();
+                    const no = (o.dataset.no || "").trim();
+                    const hasStok = o.dataset.stok !== undefined && o.dataset.stok !== "";
+                    const stok = hasStok ? parseInt(o.dataset.stok, 10) : null;
+                    const badge = hasStok ? `<span class="pa-stok ${stok <= 0 ? "zero" : ""}">Stok: ${stok}</span>` : "";
+                    const sel = parcaSelect.value === o.value ? " selected" : "";
+                    return `<div class="parca-ara-item${sel}" data-value="${escH(o.value)}" data-q="${escH(trNorm(ad + " " + no))}">
+                                <span class="pa-name">${escH(ad)}${no ? `<span class="pa-no">${escH(no)}</span>` : ""}</span>${badge}</div>`;
+                }).join("") + `<div class="parca-ara-empty" id="parcaAraEmpty" style="display:none">Sonuç bulunamadı.</div>`;
+                filterAraList();
+            }
+
+            function filterAraList() {
+                if (!araList) return;
+                const terms = trNorm(araInput?.value).split(" ").filter(Boolean);
+                let visible = 0;
+                araList.querySelectorAll(".parca-ara-item").forEach(it => {
+                    const q = it.dataset.q || "";
+                    const ok = terms.every(t => q.includes(t));
+                    it.style.display = ok ? "" : "none";
+                    if (ok) visible++;
+                });
+                const empty = document.getElementById("parcaAraEmpty");
+                if (empty) empty.style.display = visible === 0 ? "" : "none";
+                const total = araList.querySelectorAll(".parca-ara-item").length;
+                if (araCount) araCount.textContent = terms.length ? `${visible} / ${total} parça` : `${total} parça`;
+            }
+
+            function markAraSelected() {
+                araList?.querySelectorAll(".parca-ara-item").forEach(it => it.classList.toggle("selected", it.dataset.value === parcaSelect.value));
+            }
+
+            function pickAraItem(value) {
+                if (!parcaSelect) return;
+                parcaSelect.value = value;
+                parcaSelect.dispatchEvent(new Event("change", { bubbles: true }));
+                markAraSelected();
+            }
+
+            araInput?.addEventListener("input", filterAraList);
+            araInput?.addEventListener("keydown", e => {
+                if (e.key !== "Enter") return;
+                e.preventDefault();
+                const first = Array.from(araList.querySelectorAll(".parca-ara-item")).find(it => it.style.display !== "none");
+                if (first) pickAraItem(first.dataset.value);
+            });
+            araList?.addEventListener("click", e => {
+                const it = e.target.closest(".parca-ara-item");
+                if (it) pickAraItem(it.dataset.value);
+            });
+            document.getElementById("parcaModal")?.addEventListener("shown.bs.modal", () => araInput?.focus());
+            buildAraList();
 
             function syncHidden() { if (hiddenJson) hiddenJson.value = JSON.stringify(Array.from(sepet.values())); }
 
@@ -803,10 +986,10 @@
                     const tr = document.createElement("tr");
                     const stokYetersiz = (item.stok !== undefined && item.adet > item.stok);
                     tr.innerHTML = `
-                                <td style="font-weight:600; color:var(--ink)">${item.parcaAd} <span style="font-size:.68rem; color:var(--muted)">(${item.parcaNo})</span>${stokYetersiz ? `<div style="font-size:.66rem;color:var(--danger);font-weight:700;margin-top:2px"><i class="bi bi-exclamation-triangle-fill"></i> Stok: ${item.stok} — yetersiz</div>` : ""}</td>
-                                <td><input type="number" class="form-control adet-inp" style="padding:3px 6px; font-size:.78rem${stokYetersiz ? "; border-color:var(--danger)" : ""}" data-id="${item.parcaId}" min="1" value="${item.adet}"></td>
-                                <td><button type="button" class="parca-del-btn sil-btn" data-id="${item.parcaId}"><i class="bi bi-x"></i></button></td>
-                            `;
+                                        <td style="font-weight:600; color:var(--ink)">${item.parcaAd} <span style="font-size:.68rem; color:var(--muted)">(${item.parcaNo})</span>${stokYetersiz ? `<div style="font-size:.66rem;color:var(--danger);font-weight:700;margin-top:2px"><i class="bi bi-exclamation-triangle-fill"></i> Stok: ${item.stok} — yetersiz</div>` : ""}</td>
+                                        <td><input type="number" class="form-control adet-inp" style="padding:3px 6px; font-size:.78rem${stokYetersiz ? "; border-color:var(--danger)" : ""}" data-id="${item.parcaId}" min="1" value="${item.adet}"></td>
+                                        <td><button type="button" class="parca-del-btn sil-btn" data-id="${item.parcaId}"><i class="bi bi-x"></i></button></td>
+                                    `;
                     tbody.appendChild(tr);
                 });
                 sepetBody.innerHTML = "";
@@ -879,7 +1062,7 @@
                 const adet = Math.max(1, parseInt(parcaAdet?.value || 1, 10));
                 if (!sel?.value) { alert("Parça seçiniz."); return; }
 
-                const id = parseInt(sel.value, 10), no = sel.dataset.no || "", ad = sel.dataset.ad || sel.textContent || "";
+                const id = parseInt(sel.value, 10), no = sel.dataset.no || "", ad = (sel.dataset.ad || sel.textContent || "").trim();
                 const stok = parseInt(sel.dataset.stok || "0", 10);
                 const zatenSepette = sepetteKiAdet(id);
 
@@ -896,7 +1079,11 @@
                 if (sepet.has(id)) { sepet.get(id).adet += adet; } else { sepet.set(id, { parcaId: id, parcaNo: no, parcaAd: ad, adet, stok }); }
                 renderSepet();
                 if (parcaAdet) parcaAdet.value = "1";
+                parcaSelect.value = "";
+                if (araInput) araInput.value = "";
+                buildAraList();
                 updateStokHint();
+                araInput?.focus();
             });
 
             try {
@@ -920,14 +1107,14 @@
             function renderRows(items) {
                 if (!items?.length) { tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted); padding:1rem; text-align:center">Bu kuruma ait açık servis yok.</td></tr>`; return; }
                 tbody.innerHTML = items.map(x => `
-                            <tr>
-                                <td style="font-family:'DM Mono',monospace; font-size:.73rem; font-weight:700">${x.formNo ?? "-"}</td>
-                                <td>${x.cihaz ?? "-"}</td>
-                                <td style="font-family:'DM Mono',monospace; font-size:.73rem">${x.seriNo ?? "-"}</td>
-                                <td>${x.durum ?? "-"}</td>
-                                <td style="font-family:'DM Mono',monospace; font-size:.73rem">${x.kayitTarihi ?? "-"}</td>
-                                <td><a style="font-family:'Plus Jakarta Sans',sans-serif; font-size:.75rem; font-weight:700; color:var(--accent); text-decoration:none" href="/Servis/Details?id=${encodeURIComponent(x.id)}" target="_blank"><i class="bi bi-box-arrow-up-right"></i> Aç</a></td>
-                            </tr>`).join("");
+                                    <tr>
+                                        <td style="font-family:'DM Mono',monospace; font-size:.73rem; font-weight:700">${x.formNo ?? "-"}</td>
+                                        <td>${x.cihaz ?? "-"}</td>
+                                        <td style="font-family:'DM Mono',monospace; font-size:.73rem">${x.seriNo ?? "-"}</td>
+                                        <td>${x.durum ?? "-"}</td>
+                                        <td style="font-family:'DM Mono',monospace; font-size:.73rem">${x.kayitTarihi ?? "-"}</td>
+                                        <td><a style="font-family:'Plus Jakarta Sans',sans-serif; font-size:.75rem; font-weight:700; color:var(--accent); text-decoration:none" href="/Servis/Details?id=${encodeURIComponent(x.id)}" target="_blank"><i class="bi bi-box-arrow-up-right"></i> Aç</a></td>
+                                    </tr>`).join("");
             }
 
             async function loadOpenServisler() {

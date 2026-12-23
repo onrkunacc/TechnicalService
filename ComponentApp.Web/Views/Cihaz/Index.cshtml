@@ -3,6 +3,7 @@
     ViewData["Title"] = "Cihaz Yönetimi";
     Layout = "~/Views/Shared/_Layout.cshtml";
     var sehirler = ViewBag.Sehirler as List<string> ?? new List<string>();
+    var isAdmin = string.Equals(Context.Session.GetString("Rol"), "admin", StringComparison.OrdinalIgnoreCase);
 }
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
@@ -141,6 +142,22 @@
             border-color: var(--accent);
             box-shadow: 0 0 0 2px rgba(59,91,219,.12);
         }
+
+    .filter-group {
+        display: flex;
+        align-items: center;
+        gap: .35rem;
+    }
+
+        .filter-group .filter-select {
+            min-width: 130px;
+        }
+
+    .filter-select.is-active {
+        border-color: var(--accent);
+        background: var(--accent-light);
+        font-weight: 700;
+    }
 
     .btn-filtre-temizle {
         font-family: var(--font);
@@ -794,16 +811,25 @@
             <div class="tc-title"><i class="bi bi-table"></i> Cihaz Listesi <span class="count-badge ms-1" id="cihazCountBadge">@Model.Count() cihaz</span></div>
         </div>
 
-        <!-- ── YENİ: Şehir / Konum Filtresi ── -->
+        <!-- ── Filtreler ── -->
         <div class="filter-bar">
-            <div class="filter-label"><i class="bi bi-geo-alt-fill" style="color:var(--accent)"></i> Şehir:</div>
-            <select class="filter-select" id="filtreSehir">
-                <option value="">— Tüm Şehirler —</option>
-                @foreach (var s in sehirler)
-                {
-                    <option value="@s">@s</option>
-                }
-            </select>
+            <div class="filter-label"><i class="bi bi-funnel-fill" style="color:var(--accent)"></i> Filtre:</div>
+
+            <div class="filter-group">
+                <select class="filter-select" id="filtreSehir" title="Şehir">
+                    <option value="">Şehir: Tümü</option>
+                    @foreach (var s in sehirler)
+                    {
+                        <option value="@s">@s</option>
+                    }
+                </select>
+            </div>
+            <div class="filter-group"><select class="filter-select" id="filtreHastane" title="Hastane"><option value="">Hastane: Tümü</option></select></div>
+            <div class="filter-group"><select class="filter-select" id="filtreDurum" title="Durum"><option value="">Durum: Tümü</option></select></div>
+            <div class="filter-group"><select class="filter-select" id="filtreMulkiyet" title="Mülkiyet"><option value="">Mülkiyet: Tümü</option></select></div>
+            <div class="filter-group"><select class="filter-select" id="filtreAlan" title="Alan"><option value="">Alan: Tümü</option></select></div>
+            <div class="filter-group"><select class="filter-select" id="filtreModul" title="Modül"><option value="">Modül: Tümü</option></select></div>
+            <div class="filter-group"><select class="filter-select" id="filtreSorumlu" title="Sorumlu"><option value="">Sorumlu: Tümü</option></select></div>
 
             <button class="btn-filtre-temizle" id="btnFiltreTemizle"><i class="bi bi-x-circle me-1"></i>Temizle</button>
 
@@ -841,7 +867,7 @@
                                : dl.Contains("servis") || dl.Contains("bakım") ? "service" : "default";
                         var si = string.IsNullOrEmpty(c.SorumluAdi) ? "" :
                                  string.Concat(c.SorumluAdi.Split(' ').Take(2).Select(w => w.Length > 0 ? w[0].ToString().ToUpper() : ""));
-                        <tr class="cihaz-row" data-id="@c.CihazId" data-name="@c.CihazAdi" data-sehir="@c.City" data-konum="@c.Konum" data-hastane="@c.HastaneId" data-hastaneadi="@c.HastaneAdi" style="cursor:pointer">
+                        <tr class="cihaz-row" data-id="@c.CihazId" data-name="@c.CihazAdi" data-sehir="@c.City" data-konum="@c.Konum" data-hastane="@c.HastaneId" data-hastaneadi="@c.HastaneAdi" data-modul="@c.ModuleType" data-mulkiyet="@c.Ownership" data-alan="@c.Employment" data-sorumlu="@c.SorumluAdi" style="cursor:pointer">
                             <td style="text-align:center"><span class="exp-icon"><i class="bi bi-chevron-right"></i></span></td>
                             <td class="td-fw td-wrap">@c.CihazAdi</td>
                             <td class="td-mono">@c.SeriNo</td>
@@ -891,7 +917,10 @@
                                 <div class="act-group">
                                     <button class="act-btn detail btn-detay" data-id="@c.CihazId" title="Detay"><i class="bi bi-eye"></i></button>
                                     <button class="act-btn edit   btn-edit" data-id="@c.CihazId" title="Düzenle"><i class="bi bi-pencil"></i></button>
-                                    <button class="act-btn del    btn-del" data-id="@c.CihazId" data-name="@c.CihazAdi" title="Sil"><i class="bi bi-trash3"></i></button>
+                                    @if (isAdmin)
+                                    {
+                                        <button class="act-btn del    btn-del" data-id="@c.CihazId" data-name="@c.CihazAdi" title="Sil"><i class="bi bi-trash3"></i></button>
+                                    }
                                 </div>
                             </td>
                         </tr>
@@ -925,31 +954,100 @@
                 ]
             });
 
-            // ── YENİ: Şehir/Konum filtre (özel arama fonksiyonu) ─────────────────
+            // ── Filtreler (özel arama fonksiyonu) + durum koruma ────────────────
+            const STATE_KEY = 'cihazListe.durum.v2';
+            const FILTERS = {
+                sehir: { el: '#filtreSehir', get: tr => (tr.dataset.sehir || '').trim() },
+                hastane: { el: '#filtreHastane', get: tr => (tr.dataset.hastaneadi || '').trim() },
+                durum: { el: '#filtreDurum', get: tr => (tr.querySelector('.durum-toggle')?.getAttribute('data-durum') || '').trim() },
+                mulkiyet: { el: '#filtreMulkiyet', get: tr => (tr.dataset.mulkiyet || '').trim() },
+                alan: { el: '#filtreAlan', get: tr => (tr.dataset.alan || '').trim() },
+                modul: { el: '#filtreModul', get: tr => (tr.dataset.modul || '').trim() },
+                sorumlu: { el: '#filtreSorumlu', get: tr => (tr.dataset.sorumlu || '').trim() }
+            };
+
+            // Seçenekleri tablodaki satırlardan üret (şehir listesi sunucudan geliyor)
+            (function fillFilterOptions() {
+                const rows = document.querySelectorAll('#cihazTable tbody tr.cihaz-row');
+                Object.keys(FILTERS).forEach(key => {
+                    if (key === 'sehir') return;
+                    const set = new Set();
+                    rows.forEach(tr => { const val = FILTERS[key].get(tr); if (val) set.add(val); });
+                    const sel = $(FILTERS[key].el);
+                    [...set].sort((a, b) => a.localeCompare(b, 'tr')).forEach(val => {
+                        sel.append($('<option>').val(val).text(val));
+                    });
+                });
+            })();
+
             $.fn.dataTable.ext.search.push(function(settings, data, dataIndex) {
                 if (settings.nTable.id !== 'cihazTable') return true;
-
-                const sehirFilter = $('#filtreSehir').val();
-                const row = dt.row(dataIndex).node();
-                const rowSehir = $(row).data('sehir') || '';
-
-                if (sehirFilter && rowSehir !== sehirFilter) return false;
+                const tr = dt.row(dataIndex).node();
+                if (!tr) return true;
+                for (const key of Object.keys(FILTERS)) {
+                    const wanted = $(FILTERS[key].el).val();
+                    if (wanted && FILTERS[key].get(tr) !== wanted) return false;
+                }
                 return true;
             });
 
-            function applyFilters() {
-                dt.draw();
+            function saveState() {
+                try {
+                    const f = {};
+                    Object.keys(FILTERS).forEach(k => f[k] = $(FILTERS[k].el).val() || '');
+                    sessionStorage.setItem(STATE_KEY, JSON.stringify({ search: dt.search(), page: dt.page(), filters: f }));
+                } catch (e) { }
+            }
+            function loadState() {
+                try { return JSON.parse(sessionStorage.getItem(STATE_KEY) || 'null'); } catch (e) { return null; }
+            }
+
+            function updateCounts() {
                 const total = dt.rows().count();
                 const visible = dt.rows({ search: 'applied' }).count();
+                let aktif = 0;
+                Object.keys(FILTERS).forEach(k => {
+                    const has = !!$(FILTERS[k].el).val();
+                    $(FILTERS[k].el).toggleClass('is-active', has);
+                    if (has) aktif++;
+                });
                 $('#filtreSonucText').text(visible < total ? `${visible} / ${total} cihaz gösteriliyor` : '');
                 $('#cihazCountBadge').text(visible + ' cihaz');
             }
 
-            $('#filtreSehir').on('change', applyFilters);
+            // Her çizimde (arama, sayfa, sıralama, filtre) durumu kaydet
+            dt.on('draw.dt', function() { updateCounts(); saveState(); });
+
+            function applyFilters() { dt.draw(); }
+
+            Object.keys(FILTERS).forEach(k => $(FILTERS[k].el).on('change', applyFilters));
+
             $('#btnFiltreTemizle').on('click', function() {
-                $('#filtreSehir').val('');
-                applyFilters();
+                Object.keys(FILTERS).forEach(k => $(FILTERS[k].el).val(''));
+                dt.search('');
+                $('#cihazTable_filter input').val('');
+                dt.page(0);
+                dt.draw();
+                try { sessionStorage.removeItem(STATE_KEY); } catch (e) { }
             });
+
+            // Sayfa yenilendikten sonra (düzenleme/ekleme/silme) önceki filtre, arama ve sayfayı geri yükle
+            (function restoreState() {
+                const st = loadState();
+                if (!st) { updateCounts(); return; }
+                Object.keys(FILTERS).forEach(k => {
+                    const val = st.filters?.[k] || '';
+                    const sel = $(FILTERS[k].el);
+                    if (val && sel.find('option').filter(function() { return this.value === val; }).length) sel.val(val);
+                });
+                if (st.search) {
+                    dt.search(st.search);
+                    $('#cihazTable_filter input').val(st.search);
+                }
+                dt.draw();
+                const pages = dt.page.info().pages;
+                if (st.page > 0 && pages > 0) dt.page(Math.min(st.page, pages - 1)).draw('page');
+            })();
 
             // ── Antiforgery ─────────────────────────────────────────────────────
             const getToken = () => $('input[name="__RequestVerificationToken"]').val() || '';
@@ -983,25 +1081,59 @@
                 });
             });
 
-            $(document).on('click', '.btn-del', function(e) {
+            function escHtml(t) { return $('<div>').text(t == null ? '' : t).html(); }
+
+            $(document).on('click', '.btn-del', async function(e) {
                 e.stopPropagation();
                 const id = $(this).data('id'), name = $(this).data('name');
-                Swal.fire({
-                    title: 'Emin misiniz?',
-                    html: '<b>' + (name || '') + '</b> adlı cihazı silmek üzeresiniz.',
+
+                // Cihaza bağlı kayıt var mı?
+                let info = null;
+                try { info = await fetch('/Cihaz/SilmeOnizle?id=' + id).then(r => r.json()); } catch (err) { }
+                if (info && info.success === false) {
+                    Swal.fire({ title: 'Hata!', text: info.message || 'Kontrol yapılamadı.', icon: 'error', confirmButtonColor: '#3b5bdb' });
+                    return;
+                }
+
+                const toplam = info?.toplam || 0;
+                let html = '<b>' + escHtml(name) + '</b> adlı cihazı silmek üzeresiniz.';
+                if (toplam > 0) {
+                    const satirlar = [];
+                    if (info.servis) satirlar.push('<li><b>' + info.servis + '</b> servis kaydı <span style="color:#7c85a0">(silinmez; cihaz adı ve seri no servis kaydında korunur)</span></li>');
+                    if (info.istek) satirlar.push('<li><b>' + info.istek + '</b> parça isteği <span style="color:#e03131">(silinir)</span></li>');
+                    if (info.hareket) satirlar.push('<li><b>' + info.hareket + '</b> cihaz hareketi <span style="color:#e03131">(silinir)</span></li>');
+                    if (info.belge) satirlar.push('<li><b>' + info.belge + '</b> belge <span style="color:#e03131">(silinir)</span></li>');
+                    html += '<div style="margin-top:.8rem;padding:.7rem .9rem;border-radius:10px;background:rgba(230,119,0,.09);border:1px solid rgba(230,119,0,.25);text-align:left;font-size:.85rem">'
+                        + '<div style="font-weight:800;color:#e67700;margin-bottom:.35rem"><i class="bi bi-exclamation-triangle-fill"></i> Bu cihaz üzerinde kayıtlar var:</div>'
+                        + '<ul style="margin:0;padding-left:1.1rem">' + satirlar.join('') + '</ul></div>'
+                        + '<div style="margin-top:.8rem;font-weight:700">Silmek istediğinize emin misiniz?</div>';
+                }
+
+                const r = await Swal.fire({
+                    title: toplam > 0 ? 'Üzerinde kayıtlar var!' : 'Emin misiniz?',
+                    html: html,
                     icon: 'warning', showCancelButton: true,
-                    confirmButtonText: 'Evet, sil', cancelButtonText: 'Vazgeç',
+                    confirmButtonText: toplam > 0 ? 'Evet, kayıtlarla birlikte sil' : 'Evet, sil',
+                    cancelButtonText: 'Vazgeç',
                     confirmButtonColor: '#e03131', cancelButtonColor: '#6c757d'
-                }).then(r => {
-                    if (!r.isConfirmed) return;
-                    $.post('/Cihaz/Delete', { id }, res => {
-                        if (res?.success)
-                            Swal.fire({ title: 'Silindi!', text: res.message, icon: 'success', confirmButtonColor: '#3b5bdb' })
-                                .then(() => location.reload());
-                        else
-                            Swal.fire({ title: 'Hata!', text: res?.message || 'Silinemedi.', icon: 'error', confirmButtonColor: '#3b5bdb' });
-                    });
                 });
+                if (!r.isConfirmed) return;
+
+                try {
+                    const token = getToken();
+                    const res = await fetch('/Cihaz/Delete', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'RequestVerificationToken': token },
+                        body: new URLSearchParams({ id: id, onay: 'true', __RequestVerificationToken: token }).toString()
+                    }).then(x => x.json());
+                    if (res?.success)
+                        Swal.fire({ title: 'Silindi!', text: res.message, icon: 'success', confirmButtonColor: '#3b5bdb' })
+                            .then(() => location.reload());
+                    else
+                        Swal.fire({ title: 'Hata!', text: res?.message || 'Silinemedi.', icon: 'error', confirmButtonColor: '#3b5bdb' });
+                } catch (err) {
+                    Swal.fire({ title: 'Hata!', text: 'Sunucuya ulaşılamadı.', icon: 'error', confirmButtonColor: '#3b5bdb' });
+                }
             });
 
             let fdCache = null;
@@ -1141,8 +1273,8 @@
             function durumSinifi(d) {
                 const l = (d || '').toLowerCase();
                 return (l.includes('aktif') || l.includes('çalışıyor')) ? 'active'
-                     : (l.includes('pasif') || l.includes('arızalı')) ? 'passive'
-                     : (l.includes('servis') || l.includes('bakım')) ? 'service' : 'default';
+                    : (l.includes('pasif') || l.includes('arızalı')) ? 'passive'
+                        : (l.includes('servis') || l.includes('bakım')) ? 'service' : 'default';
             }
 
             $(document).on('click', '.durum-toggle', async function(e) {

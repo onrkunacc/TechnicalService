@@ -31,7 +31,7 @@ namespace ComponentApp.Web.Controllers
             INotificationService notificationService,
             IIstekService istekService,
             IEmailService emailService,
-            ILogger<DashboardController> logger,ComponentAppDbContext context)
+            ILogger<DashboardController> logger, ComponentAppDbContext context)
         {
             _servisService = servisService;
             _parcaService = parcaService;
@@ -361,7 +361,7 @@ namespace ComponentApp.Web.Controllers
                                 id = s.Id,
                                 formNo = s.FormNo,
                                 kurum = s.Kurum != null ? s.Kurum.HastaneAdi : "-",
-                                cihaz = s.Cihaz != null ? s.Cihaz.CihazAdi : "-",
+                                cihaz = s.Cihaz != null ? s.Cihaz.CihazAdi : (s.CihazAdiArsiv ?? "-"),
                                 kapali = s.KapanmaTarih != null,
                                 tarih = s.KayitTarihi
                             })
@@ -384,7 +384,7 @@ namespace ComponentApp.Web.Controllers
                                 id = s.Id,
                                 formNo = s.FormNo,
                                 kurum = s.Kurum != null ? s.Kurum.HastaneAdi : "-",
-                                cihaz = s.Cihaz != null ? s.Cihaz.CihazAdi : "-",
+                                cihaz = s.Cihaz != null ? s.Cihaz.CihazAdi : (s.CihazAdiArsiv ?? "-"),
                                 durum = s.Durum != null ? s.Durum.Ad : "-",
                                 tarih = s.KayitTarihi
                             })

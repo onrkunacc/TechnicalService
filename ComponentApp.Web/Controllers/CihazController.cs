@@ -348,13 +348,77 @@ namespace ComponentApp.Web.Controllers
         }
 
         // ── Delete ────────────────────────────────────────────────────────
+        private bool IsAdmin() =>
+            string.Equals(HttpContext.Session.GetString("Rol"), "admin", StringComparison.OrdinalIgnoreCase);
+
+        // Silmeden önce: cihaza bağlı kayıtların sayısını döner (admin onay penceresi için)
+        [HttpGet]
+        public async Task<IActionResult> SilmeOnizle(int id, CancellationToken ct)
+        {
+            if (!IsAdmin())
+                return Json(new { success = false, message = "Cihaz silme yetkiniz yok." });
+
+            var varMi = await _context.Cihazlar.AsNoTracking().AnyAsync(c => c.CihazId == id, ct);
+            if (!varMi)
+                return Json(new { success = false, message = "Cihaz bulunamadı." });
+
+            var servis = await _context.Servisler.AsNoTracking().CountAsync(s => s.CihazId == id, ct);
+            var istek = await _context.Istekler.AsNoTracking().CountAsync(i => i.CihazId == id, ct);
+            var hareket = await _context.CihazHareketleri.AsNoTracking().CountAsync(h => h.CihazId == id, ct);
+            var belge = await _context.CihazBelgeleri.AsNoTracking().CountAsync(b => b.CihazId == id, ct);
+
+            return Json(new { success = true, servis, istek, hareket, belge, toplam = servis + istek + hareket + belge });
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> Delete(int id, bool onay = false, CancellationToken ct = default)
         {
+            if (!IsAdmin())
+                return Json(new { success = false, message = "Cihaz silme yetkiniz yok." });
+
             try
             {
-                _cihazService.DeleteCihaz(id);
+                var cihazBilgi = await _context.Cihazlar.AsNoTracking()
+                    .Where(c => c.CihazId == id)
+                    .Select(c => new { c.CihazAdi, c.SeriNo })
+                    .FirstOrDefaultAsync(ct);
+                if (cihazBilgi == null)
+                    return Json(new { success = false, message = "Cihaz bulunamadı." });
+
+                var servisSayisi = await _context.Servisler.AsNoTracking().CountAsync(s => s.CihazId == id, ct);
+                var istekSayisi = await _context.Istekler.AsNoTracking().CountAsync(i => i.CihazId == id, ct);
+                var hareketSayisi = await _context.CihazHareketleri.AsNoTracking().CountAsync(h => h.CihazId == id, ct);
+                var belgeSayisi = await _context.CihazBelgeleri.AsNoTracking().CountAsync(b => b.CihazId == id, ct);
+                var toplam = servisSayisi + istekSayisi + hareketSayisi + belgeSayisi;
+
+                // Bağlı kayıt varsa admin onayı olmadan silme
+                if (toplam > 0 && !onay)
+                    return Json(new { success = false, requiresConfirm = true, message = "Cihaz üzerinde kayıtlar var, onay gerekli." });
+
+                await using var tx = await _context.Database.BeginTransactionAsync(ct);
+
+                // Servis kayıtları KORUNUR: cihaz adı / seri no servis kaydına arşivlenir, sonra bağlantı kaldırılır
+                if (servisSayisi > 0)
+                {
+                    var arsivAdi = cihazBilgi.CihazAdi;
+                    var arsivSeri = cihazBilgi.SeriNo;
+                    await _context.Servisler
+                        .Where(s => s.CihazId == id)
+                        .ExecuteUpdateAsync(set => set
+                            .SetProperty(s => s.CihazAdiArsiv, arsivAdi)
+                            .SetProperty(s => s.CihazSeriNoArsiv, arsivSeri)
+                            .SetProperty(s => s.CihazId, (int?)null), ct);
+                }
+
+                // İstek / hareket / belge kayıtları veritabanında cascade ile silinir
+                await _context.Cihazlar.Where(c => c.CihazId == id).ExecuteDeleteAsync(ct);
+
+                await tx.CommitAsync(ct);
+
+                _logger.LogWarning("Cihaz silindi. Id: {Id}, Servis: {S}, İstek: {I}, Hareket: {H}, Belge: {B}, Kullanıcı: {U}",
+                    id, servisSayisi, istekSayisi, hareketSayisi, belgeSayisi, HttpContext.Session.GetString("KullaniciAdi"));
+
                 return Json(new { success = true, message = "Cihaz silindi." });
             }
             catch (Exception ex)

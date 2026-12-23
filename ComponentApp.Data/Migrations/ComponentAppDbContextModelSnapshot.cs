@@ -941,8 +941,14 @@ namespace ComponentApp.Data.Migrations
                     b.Property<int?>("CalismaSaat")
                         .HasColumnType("int");
 
+                    b.Property<string>("CihazAdiArsiv")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("CihazId")
                         .HasColumnType("int");
+
+                    b.Property<string>("CihazSeriNoArsiv")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("CozumTarihi")
                         .HasColumnType("datetime2");

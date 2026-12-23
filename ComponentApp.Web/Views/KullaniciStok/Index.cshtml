@@ -277,6 +277,45 @@
     }
 
     /* Form elements */
+    .select-ara {
+        font-family: var(--font);
+        font-size: .8rem;
+        font-weight: 500;
+        border: 1.5px solid rgba(0,0,0,.10);
+        border-radius: var(--radius-sm);
+        background: #fff;
+        color: var(--ink);
+        padding: .42rem .75rem .42rem 2rem;
+        width: 100%;
+        margin-bottom: .4rem;
+        outline: none;
+        transition: border-color .15s, box-shadow .15s;
+    }
+
+        .select-ara:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+    .select-ara-wrap {
+        position: relative;
+    }
+
+        .select-ara-wrap > i {
+            position: absolute;
+            left: .7rem;
+            top: .62rem;
+            color: var(--muted);
+            font-size: .8rem;
+            pointer-events: none;
+        }
+
+    .select-ara-info {
+        font-size: .68rem;
+        color: var(--muted);
+        margin-top: .25rem;
+    }
+
     .form-label {
         font-size: .74rem;
         font-weight: 700;
@@ -416,178 +455,143 @@
         font-size: .9rem;
         padding: 0;
     }
+
     @@keyframes toastIn {
-        from
+        from {
+            opacity: 0;
+            transform: translateY(-8px);
+        }
 
-    {
-        opacity: 0;
-        transform: translateY(-8px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
     }</style>
 
-@{
-    var successMsg = TempData["SuccessMessage"]?.ToString();
-    var errorMsg = TempData["ErrorMessage"]?.ToString();
-}
-@if (successMsg != null)
-{
-    <div class="toast-oz success" id="toastEl">
-        <i class="bi bi-check-circle-fill t-icon"></i>
-        <span>@successMsg</span>
-        <button class="t-close" onclick="this.closest('.toast-oz').remove()"><i class="bi bi-x-lg"></i></button>
-    </div>
-}
-@if (errorMsg != null)
-{
-    <div class="toast-oz error" id="toastEl">
-        <i class="bi bi-exclamation-circle-fill t-icon"></i>
-        <span>@errorMsg</span>
-        <button class="t-close" onclick="this.closest('.toast-oz').remove()"><i class="bi bi-x-lg"></i></button>
-    </div>
-}
+    @{
+        var successMsg = TempData["SuccessMessage"]?.ToString();
+        var errorMsg = TempData["ErrorMessage"]?.ToString();
+    }
+    @if (successMsg != null)
+    {
+        <div class="toast-oz success" id="toastEl">
+            <i class="bi bi-check-circle-fill t-icon"></i>
+            <span>@successMsg</span>
+            <button class="t-close" onclick="this.closest('.toast-oz').remove()"><i class="bi bi-x-lg"></i></button>
+        </div>
+    }
+    @if (errorMsg != null)
+    {
+        <div class="toast-oz error" id="toastEl">
+            <i class="bi bi-exclamation-circle-fill t-icon"></i>
+            <span>@errorMsg</span>
+            <button class="t-close" onclick="this.closest('.toast-oz').remove()"><i class="bi bi-x-lg"></i></button>
+        </div>
+    }
 
-<div class="container" style="padding-top:1.5rem; padding-bottom:3rem">
+    <div class="container" style="padding-top:1.5rem; padding-bottom:3rem">
 
-    <div class="page-header mb-4">
-        <h4><i class="bi bi-boxes"></i> Kullanıcı Stok Yönetimi</h4>
-        <div class="sub">Kullanıcı bazında stok takibi ve parça yönetimi</div>
-    </div>
-
-    <div class="row g-3 align-items-start">
-
-        <!-- Sol: Kullanıcı listesi -->
-        <div class="col-md-3">
-            <div class="user-sidebar">
-                <div class="user-sidebar-header">
-                    <i class="bi bi-people"></i> Kullanıcılar
-                </div>
-                <ul class="user-list">
-                    @foreach (var k in kullanicilar)
-                    {
-                        var initials = ((string)k.Isim)?[0].ToString().ToUpper() + ((string)k.Soyisim)?[0].ToString().ToUpper();
-                        <li class="@(k.KullaniciId == kullaniciId ? "active" : "")">
-                            <a href="@Url.Action("Index", new { kullaniciId = k.KullaniciId })">
-                                <span class="avatar">@initials</span>
-                                @k.Isim @k.Soyisim
-                            </a>
-                        </li>
-                    }
-                </ul>
-            </div>
+        <div class="page-header mb-4">
+            <h4><i class="bi bi-boxes"></i> Kullanıcı Stok Yönetimi</h4>
+            <div class="sub">Kullanıcı bazında stok takibi ve parça yönetimi</div>
         </div>
 
-        <!-- Sağ panel -->
-        <div class="col-md-9">
-            @if (kullaniciId == null || kullaniciId == 0)
-            {
-                <div class="state-box warn">
-                    <i class="bi bi-arrow-left-circle"></i>
-                    <span>Lütfen soldan bir <strong>kullanıcı</strong> seçiniz.</span>
-                </div>
-            }
-            else
-            {
-                <!-- Stok tablosu -->
-                <div class="panel-card">
-                    <div class="panel-card-header">
-                        <div class="panel-title">
-                            <i class="bi bi-table"></i> Stok Durumu
-                            <span class="count-badge ms-1">@Model.Count() parça</span>
-                        </div>
+        <div class="row g-3 align-items-start">
+
+            <!-- Sol: Kullanıcı listesi -->
+            <div class="col-md-3">
+                <div class="user-sidebar">
+                    <div class="user-sidebar-header">
+                        <i class="bi bi-people"></i> Kullanıcılar
                     </div>
-                    <div class="table-responsive">
-                        @if (Model.Any())
+                    <ul class="user-list">
+                        @foreach (var k in kullanicilar)
                         {
-                            <table class="stok-table">
-                                <thead>
-                                    <tr>
-                                        <th>Parça Adı</th>
-                                        <th>Seri No</th>
-                                        <th style="text-align:center">Adet</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach (var item in Model)
-                                    {
+                            var initials = ((string)k.Isim)?[0].ToString().ToUpper() + ((string)k.Soyisim)?[0].ToString().ToUpper();
+                            <li class="@(k.KullaniciId == kullaniciId ? "active" : "")">
+                                <a href="@Url.Action("Index", new { kullaniciId = k.KullaniciId })">
+                                    <span class="avatar">@initials</span>
+                                    @k.Isim @k.Soyisim
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Sağ panel -->
+            <div class="col-md-9">
+                @if (kullaniciId == null || kullaniciId == 0)
+                {
+                    <div class="state-box warn">
+                        <i class="bi bi-arrow-left-circle"></i>
+                        <span>Lütfen soldan bir <strong>kullanıcı</strong> seçiniz.</span>
+                    </div>
+                }
+                else
+                {
+                    <!-- Stok tablosu -->
+                    <div class="panel-card">
+                        <div class="panel-card-header">
+                            <div class="panel-title">
+                                <i class="bi bi-table"></i> Stok Durumu
+                                <span class="count-badge ms-1">@Model.Count() parça</span>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            @if (Model.Any())
+                            {
+                                <table class="stok-table">
+                                    <thead>
                                         <tr>
-                                            <td style="font-weight:600; color:var(--ink)">@item.ParcaAdi</td>
-                                            <td class="td-mono">@item.ParcaSeriNo</td>
-                                            <td style="text-align:center">
-                                                <span class="adet-pill">@item.Adet</span>
-                                            </td>
+                                            <th>Parça Adı</th>
+                                            <th>Seri No</th>
+                                            <th style="text-align:center">Adet</th>
                                         </tr>
-                                    }
-                                </tbody>
-                            </table>
-                        }
-                        else
-                        {
-                            <div style="padding:1.25rem 1.35rem">
-                                <div class="state-box info">
-                                    <i class="bi bi-inbox"></i>
-                                    <span>Bu kullanıcıya ait stok bulunmamaktadır.</span>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in Model)
+                                        {
+                                            <tr>
+                                                <td style="font-weight:600; color:var(--ink)">@item.ParcaAdi</td>
+                                                <td class="td-mono">@item.ParcaSeriNo</td>
+                                                <td style="text-align:center">
+                                                    <span class="adet-pill">@item.Adet</span>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                            else
+                            {
+                                <div style="padding:1.25rem 1.35rem">
+                                    <div class="state-box info">
+                                        <i class="bi bi-inbox"></i>
+                                        <span>Bu kullanıcıya ait stok bulunmamaktadır.</span>
+                                    </div>
                                 </div>
-                            </div>
-                        }
-                    </div>
-                </div>
-
-                <!-- Parça Ekle / Çıkar -->
-                <div class="row g-3 mt-1">
-                    <div class="col-md-6">
-                        <div class="action-card">
-                            <div class="action-card-header add-header">
-                                <i class="bi bi-plus-circle"></i> Parça Ekle
-                            </div>
-                            <div class="action-card-body">
-                                <form asp-action="KullaniciyaParcaEkle" method="post">
-                                    <input type="hidden" name="kullaniciId" value="@kullaniciId" />
-                                    <div class="mb-2">
-                                        <label class="form-label">Parça Seç</label>
-                                        <select name="parcaSeriNo" class="form-select" required>
-                                            <option value="">— Seçiniz —</option>
-                                            @foreach (var parca in stokParcalar)
-                                            {
-                                                <option value="@parca.ParcaSeriNo">@parca.ParcaAdi (@parca.ParcaSeriNo)</option>
-                                            }
-                                        </select>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label class="form-label">Adet</label>
-                                        <input type="number" name="adet" class="form-control" placeholder="Adet giriniz" min="1" required />
-                                    </div>
-                                    <button type="submit" class="btn-action add">
-                                        <i class="bi bi-plus-lg"></i> Parça Ekle
-                                    </button>
-                                </form>
-                            </div>
+                            }
                         </div>
                     </div>
 
-                    <div class="col-md-6">
-                        <div class="action-card">
-                            <div class="action-card-header del-header">
-                                <i class="bi bi-dash-circle"></i> Parça Çıkar
-                            </div>
-                            <div class="action-card-body">
-                                @if (Model.Any())
-                                {
-                                    <form asp-action="KullaniciyaParcaCikar" method="post">
+                    <!-- Parça Ekle / Çıkar -->
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-6">
+                            <div class="action-card">
+                                <div class="action-card-header add-header">
+                                    <i class="bi bi-plus-circle"></i> Parça Ekle
+                                </div>
+                                <div class="action-card-body">
+                                    <form asp-action="KullaniciyaParcaEkle" method="post">
                                         <input type="hidden" name="kullaniciId" value="@kullaniciId" />
                                         <div class="mb-2">
                                             <label class="form-label">Parça Seç</label>
-                                            <select name="parcaSeriNo" class="form-select" id="cikarDropdown" required>
-                                                @foreach (var parca in Model)
+                                            <select name="parcaSeriNo" class="form-select searchable-select" required>
+                                                <option value="">— Seçiniz —</option>
+                                                @foreach (var parca in stokParcalar)
                                                 {
-                                                    <option value="@parca.ParcaSeriNo" data-parca="@parca.ParcaAdi">
-                                                        @parca.ParcaAdi (@parca.ParcaSeriNo)
-                                                    </option>
+                                                    <option value="@parca.ParcaSeriNo">@parca.ParcaAdi (@parca.ParcaSeriNo)</option>
                                                 }
                                             </select>
                                         </div>
@@ -595,31 +599,112 @@
                                             <label class="form-label">Adet</label>
                                             <input type="number" name="adet" class="form-control" placeholder="Adet giriniz" min="1" required />
                                         </div>
-                                        <button type="submit" class="btn-action del">
-                                            <i class="bi bi-dash-lg"></i> Parça Çıkar
+                                        <button type="submit" class="btn-action add">
+                                            <i class="bi bi-plus-lg"></i> Parça Ekle
                                         </button>
                                     </form>
-                                }
-                                else
-                                {
-                                    <div class="state-box info" style="margin-top:.25rem">
-                                        <i class="bi bi-inbox"></i>
-                                        <span>Çıkarılacak stok yok.</span>
-                                    </div>
-                                }
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="action-card">
+                                <div class="action-card-header del-header">
+                                    <i class="bi bi-dash-circle"></i> Parça Çıkar
+                                </div>
+                                <div class="action-card-body">
+                                    @if (Model.Any())
+                                    {
+                                        <form asp-action="KullaniciyaParcaCikar" method="post">
+                                            <input type="hidden" name="kullaniciId" value="@kullaniciId" />
+                                            <div class="mb-2">
+                                                <label class="form-label">Parça Seç</label>
+                                                <select name="parcaSeriNo" class="form-select searchable-select" id="cikarDropdown" required>
+                                                    @foreach (var parca in Model)
+                                                    {
+                                                        <option value="@parca.ParcaSeriNo" data-parca="@parca.ParcaAdi">
+                                                            @parca.ParcaAdi (@parca.ParcaSeriNo)
+                                                        </option>
+                                                    }
+                                                </select>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Adet</label>
+                                                <input type="number" name="adet" class="form-control" placeholder="Adet giriniz" min="1" required />
+                                            </div>
+                                            <button type="submit" class="btn-action del">
+                                                <i class="bi bi-dash-lg"></i> Parça Çıkar
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <div class="state-box info" style="margin-top:.25rem">
+                                            <i class="bi bi-inbox"></i>
+                                            <span>Çıkarılacak stok yok.</span>
+                                        </div>
+                                    }
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            }
+                }
+            </div>
         </div>
     </div>
-</div>
 
-@section Scripts {
-    <script>
-        // Toast auto-dismiss
-        const toast = document.getElementById('toastEl');
-        if (toast) setTimeout(() => toast.remove(), 4000);
-    </script>
-}
+    @section Scripts {
+        <script>
+            // Toast auto-dismiss
+            const toast = document.getElementById('toastEl');
+            if (toast) setTimeout(() => toast.remove(), 4000);
+
+            // ── Parça seçimine arama kutusu: yazdıkça listeyi daraltır ──
+            (function() {
+                const trNorm = t => (t || '').toLocaleLowerCase('tr').replace(/\s+/g, ' ').trim();
+
+                document.querySelectorAll('select.searchable-select').forEach(function(sel) {
+                    const all = Array.from(sel.options).map(o => ({
+                        value: o.value, text: o.text, parca: o.getAttribute('data-parca'), q: trNorm(o.text)
+                    }));
+                    const placeholder = all.find(o => o.value === '');
+
+                    const wrap = document.createElement('div');
+                    wrap.className = 'select-ara-wrap';
+                    wrap.innerHTML = '<i class="bi bi-search"></i><input type="text" class="select-ara" placeholder="Parça adı veya numarası ara…" autocomplete="off" />';
+                    const input = wrap.querySelector('input');
+                    const info = document.createElement('div');
+                    info.className = 'select-ara-info';
+                    sel.parentNode.insertBefore(wrap, sel);
+                    sel.parentNode.insertBefore(info, sel.nextSibling);
+
+                    function render() {
+                        const terms = trNorm(input.value).split(' ').filter(Boolean);
+                        const current = sel.value;
+                        const list = all.filter(o => o.value !== '' && terms.every(t => o.q.includes(t)));
+
+                        sel.innerHTML = '';
+                        if (placeholder) sel.add(new Option(placeholder.text, ''));
+                        list.forEach(o => {
+                            const opt = new Option(o.text, o.value);
+                            if (o.parca) opt.setAttribute('data-parca', o.parca);
+                            sel.add(opt);
+                        });
+
+                        if (current && list.some(o => o.value === current)) sel.value = current;
+                        else if (terms.length && list.length === 1) sel.value = list[0].value;   // tek sonuç varsa otomatik seç
+                        else if (!placeholder && list.length) sel.selectedIndex = 0;
+
+                        const total = all.filter(o => o.value !== '').length;
+                        info.textContent = terms.length
+                            ? (list.length ? list.length + ' / ' + total + ' parça' : 'Sonuç bulunamadı.')
+                            : total + ' parça';
+                    }
+
+                    input.addEventListener('input', render);
+                    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (sel.options.length > 1) sel.selectedIndex = Math.max(sel.selectedIndex, 1); } });
+                    render();
+                });
+            })();
+        </script>
+    }

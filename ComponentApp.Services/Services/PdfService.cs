@@ -43,7 +43,7 @@ namespace ComponentApp.Services.Services
                 throw new FileNotFoundException("Logo bulunamadı (wwwroot/logo/ozem.jpeg).", logoPath);
 
             TryConfigureFontResolver(_env.WebRootPath);
-            
+
             // ======================
             // PDF INIT
             // ======================
@@ -237,11 +237,11 @@ namespace ComponentApp.Services.Services
             b.Gfx.DrawString("Cihaz:", b.FontH, b.BrushMuted, new XPoint(cihazLabelX, rowY));
 
             var cihazMaxW = Math.Max(mm(10), seriLabelX - cihazValueX - mm(2));
-            var cihazValue = FitText(b.Gfx, b.Font, NullDash(servis.Cihaz?.CihazAdi), cihazMaxW);
+            var cihazValue = FitText(b.Gfx, b.Font, NullDash(servis.Cihaz?.CihazAdi ?? servis.CihazAdiArsiv), cihazMaxW);
             b.Gfx.DrawString(cihazValue, b.Font, b.BrushText, new XPoint(cihazValueX, rowY));
 
             b.Gfx.DrawString("Seri:", b.FontH, b.BrushMuted, new XPoint(seriLabelX, rowY));
-            b.Gfx.DrawString(NullDash(servis.Cihaz?.SeriNo), b.Font, b.BrushText, new XPoint(seriValueX, rowY));
+            b.Gfx.DrawString(NullDash(servis.Cihaz?.SeriNo ?? servis.CihazSeriNoArsiv), b.Font, b.BrushText, new XPoint(seriValueX, rowY));
 
             // Right date panel (smaller fonts already)
             var rx = splitX + mm(4);

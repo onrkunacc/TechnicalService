@@ -17,6 +17,10 @@ namespace ComponentApp.Data.Models
         public int? CihazId { get; set; }
         public Cihaz? Cihaz { get; set; }
 
+        // Cihaz silinse bile servis geçmişinde cihaz bilgisi görünsün diye arşivlenen bilgiler
+        public string? CihazAdiArsiv { get; set; }
+        public string? CihazSeriNoArsiv { get; set; }
+
         public int? CagriNedeniId { get; set; }              // Yeni tablo: CagriNedenleri
         public CagriNedeni? CagriNedeni { get; set; }
 
@@ -69,7 +73,7 @@ namespace ComponentApp.Data.Models
         // Parça Bilgileri
         public string? YedekParcalar { get; set; }
 
-        public string? LabPersonelAdi { get; set; } 
+        public string? LabPersonelAdi { get; set; }
 
         // Koleksiyonlar
         public ICollection<ServisMudahale>? Mudahaleler { get; set; }
